@@ -4,6 +4,7 @@ import { icon } from '../../utils/icons.js';
 import { showToast, escapeHtml, getQueryParam, getTodayDateString } from '../../utils/helpers.js';
 import { checkPlayedToday, checkPlayedTodayAll } from '../../utils/points.js';
 import { awardDailyCompletionXp } from '../../progression/xp-service.js';
+import { summarizeDailyDay } from '../../progression/progression-service.js';
 import { advanceStreakForDailyCompletion } from '../../progression/streak-service.js';
 import { playConnectionsRound, GROUP_EMOJI } from './connections-engine.js';
 import { MAX_MISTAKES, CLASSIC_COMPLETION_POINTS, markSharedToFacebook, markSharedWithFriends } from './connections-scoring.js';
@@ -144,9 +145,8 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
 
             if (profile.kind === 'registered') {
                 const playedToday = await checkPlayedTodayAll(uid);
-                const allDone = Object.values(playedToday).every(Boolean);
-                const allWon = Object.values(playedToday).every((d) => d?.won === true);
-                await awardDailyCompletionXp(uid, allDone, allWon);
+                const { fullDay, flawlessDay } = summarizeDailyDay(playedToday);
+                await awardDailyCompletionXp(uid, fullDay, flawlessDay);
                 await advanceStreakForDailyCompletion(uid);
             }
 

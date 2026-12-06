@@ -11,8 +11,9 @@
 >   Search Daily + Classic docs never set `sharedWithFriends`, silently blocking that +10.)
 > - Site-wide copy that *lists* the games (meta descriptions, About, Terms, privacy policy, the
 >   footer share text in `app.js`, README) -- grep for the previous game list.
-> - Adding a game makes every "all games" / "every Daily" achievement (All-Rounder, Mind Master,
->   Perfect Day, Daily Mind Champion, Triple Threat) harder for existing players -- worth telling them.
+> - Adding a game makes every "all games" achievement (All-Rounder, Mind Master) harder for existing
+>   players -- worth telling them. (Perfect Day, Daily Mind Champion and Triple Threat need **any 5**
+>   Dailies since 2026-12-06, `DAILIES_FOR_FULL_DAY` in progression-service.js, so new games don't affect them.)
 > - `admin.html` needs both the game's admin section *and* its ad-slot subsection; a tournament
 >   settings form goes in `CONFIG_FORMS` + `gameSectionConfigIds` and is rendered into the game's section.
 

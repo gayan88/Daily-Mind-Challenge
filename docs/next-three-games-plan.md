@@ -23,11 +23,11 @@ overall % weights each part by its size.
 
 | Part | Share of the whole | Size (Claude days) | Progress | Status |
 |---|---|---|---|---|
-| Shared work (hidden launch switch, achievements, home page, launch) | 7% | about 6 | 30% | 🔄 |
+| Shared work (hidden launch switch, achievements, home page, launch) | 7% | about 6 | 45% | 🔄 |
 | Waypoint (7th, path puzzle) | 32% | about 26 | 0% | ⬜ |
 | Tally (8th, numbers puzzle) | 27% | about 22 | 0% | ⬜ |
 | Bygone (9th, history puzzle) | 34% | about 28 | 0% | ⬜ |
-| **Overall** | **100%** | **about 82** | **2%** | 🔄 |
+| **Overall** | **100%** | **about 82** | **3%** | 🔄 |
 
 Overall % = 0.07 × Shared + 0.32 × Waypoint + 0.27 × Tally + 0.34 × Bygone.
 Claude updates this table at the end of every work session.
@@ -64,11 +64,11 @@ opposite. At launch its failures are the to-do list.
 | ID | Task | Who | Weight | Status |
 |---|---|---|---|---|
 | S-1 | **Hidden-launch switch** (section 2): registry flag; home grid, menu, leaderboard tabs, sitemap, championships, missions and "every Daily" achievements skip unlaunched games; `noindex` on unlaunched pages; tests | 🤖 | 30 | ✅ |
-| S-2 | **"Every Daily" achievements → "any 5 Dailies in one day"** (Waypoint decision D10) so that 9 games don't make Perfect Day, Daily Mind Champion and Triple Threat nearly impossible; profile/achievement wording | 👤 decides, 🤖 builds | 15 | ⬜ |
+| S-2 | **"Every Daily" achievements → "any 5 Dailies in one day"** (Waypoint decision D10) so that 9 games don't make Perfect Day, Daily Mind Champion and Triple Threat nearly impossible; profile/achievement wording | 👤 decides, 🤖 builds | 15 | ✅ |
 | S-3 | **Home page for 9 games:** grid layout (3 rows of 3), the three `home-tile-*.png` tiles made from the logos, site text that lists the games (meta descriptions, About, Terms, privacy, footer share text, README) | 🤖 | 15 | ⬜ |
 | S-4 | **Launch release:** switch all three on, deploy, sitemap, IndexNow (Bing), release notes; Google "Request indexing" for the three pages | 🤖 + 👤 | 25 | ⬜ |
 | S-5 | **Launch marketing:** Facebook page post and group posts, share images, log in the marketing plan | 👤 posts, 🤖 writes | 15 | ⬜ |
-| | **Total** | | **100** | **30%** |
+| | **Total** | | **100** | **45%** |
 
 ## 4. Waypoint (32% of the whole)
 
@@ -150,7 +150,7 @@ Launch happens only when **Shared S-1 to S-3, Waypoint, Tally and Bygone are all
 | When | Task | Plan IDs |
 |---|---|---|
 | Before starting | Decide to lift the marketing plan's "no new games" rule | Section 0 |
-| Before starting | Decide D10 ("any 5 Dailies in one day") | S-2 |
+| Before starting | ~~Decide D10 ("any 5 Dailies in one day")~~ ✅ accepted 2026-12-06 | S-2 |
 | Before each game | Accept or change that game's decisions | W-1, TA-1, B-1 |
 | During each game | Make its 18 badges (lists in game-pipeline.md) and give a share-image tagline | W-8, TA-8, B-9, W-9 |
 | During Bygone | Spot-check the event bank | B-2 |
@@ -177,7 +177,7 @@ Sessions in one table don't need to run back to back: the recommended order is a
 | Session | Covers | Work | Needs from owner first | Ends with | Status |
 |---|---|---|---|---|---|
 | SH-1 | S-1 | Hidden-launch switch: `launched` flag in the registry; home grid, menu, leaderboard tabs, sitemap, championships, missions and "every Daily" achievements skip unlaunched games; `noindex`; tests | Start decision (section 0) | An unlaunched test game is invisible everywhere except its own address and Admin | ✅ 2026-12-06 |
-| SH-2 | S-2 (T-706) | "Any 5 Dailies in one day" for Perfect Day, Daily Mind Champion, Triple Threat: copy, `xp-service.js`, `mission-service.js`, profile progress, player note | D10 decision | Tests show 5 of 6 Dailies earns the badge | ⬜ |
+| SH-2 | S-2 (T-706) | "Any 5 Dailies in one day" for Perfect Day, Daily Mind Champion, Triple Threat: copy, `xp-service.js`, `mission-service.js`, profile progress, player note | D10 decision | Tests show 5 of 6 Dailies earns the badge | ✅ 2026-12-06 |
 | SH-3 | S-3 | Home page for 9 games (3×3 grid), site text listing the games (meta, About, Terms, privacy, footer share text, README) | All three games at 100% | Home page and text correct with the 3 games still hidden (preview with the switch on locally) | ⬜ |
 | SH-4 | S-4, S-5 (text) | Launch: final live check (section 7, step 1), switch on, deploy, sitemap, IndexNow, release notes; write the launch posts and share images | Launch approval | 9 games live; owner does Google indexing and posts | ⬜ |
 
@@ -261,3 +261,4 @@ Waypoint and Tally instead of waiting for them.
 | 2026-12-06 | Plan created. Names (Waypoint, Tally, Bygone) and logos done; waiting for the start decision. | 0% |
 | 2026-12-06 | Section 9 added: the plan split into 49 Claude Code sessions (SH, WP, TA, BY ids). | 0% |
 | 2026-12-06 | Owner started development (marketing-plan rule 1 lifted for this build). **SH-1 done:** hidden-launch switch + `tools/launch-switch-test.mjs` (40 checks pass). Emulator smoke test not run (no Java on this Mac); every changed module checked loading in Chrome. Next: SH-2 (needs the D10 decision). | 2% |
+| 2026-12-06 | Owner accepted D10 by starting SH-2. **SH-2 done:** Daily Mind Champion, Perfect Day, Triple Threat and the perfect-day XP bonus now need any 5 Dailies in a day (`DAILIES_FOR_FULL_DAY` in progression-service.js; a day can turn flawless on a later Daily); new `tools/daily-day-test.mjs`. Next: WP-01 (Waypoint decisions D2–D9). | 3% |

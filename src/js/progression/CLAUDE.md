@@ -40,6 +40,10 @@ read-only/derived-only follow-up to Phase 3, picked back up after being deferred
   (from `utils/points.js#getUserScoreByGameType`) into per-game progress *and* per-mode play
   counts, using the registry. Level is always derived from Points at call time, never stored, so
   the two can never drift apart.
+- **"Any 5 Dailies" (2026-12-06, D10):** `progression-service.js#DAILIES_FOR_FULL_DAY` (5) and
+  `summarizeDailyDay(playedToday)` decide `fullDay` / `flawlessDay`; every game page passes those to
+  `awardDailyCompletionXp()`. Notes below that say "all 3" / "every Daily" mean "any 5" now.
+  Tested by `tools/daily-day-test.mjs`.
 - **`xp-service.js`** — the global XP system (Phase 3). `XP_AMOUNTS` (the constants for every
   XP-earning event, decided with the user before implementation per the spec's "don't hardcode
   thresholds blindly" instruction -- see `docs/progression-gamification-roadmap.md`'s Phase 3

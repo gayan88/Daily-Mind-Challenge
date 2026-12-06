@@ -50,3 +50,31 @@ export function getGameProgressByGame(byGameType) {
     }
     return progress;
 }
+
+/**
+ * How many Daily Challenges make a "full day" (owner decision D10, 2026-12-06): Daily Mind Champion,
+ * Perfect Day, Triple Threat and the perfect-day XP bonus need **any 5** Dailies in one day, not
+ * every one -- otherwise each new game (7, 8, 9...) would make them harder. If fewer games than this
+ * are launched, every Daily is needed instead.
+ */
+export const DAILIES_FOR_FULL_DAY = 5;
+
+/**
+ * Turns utils/points.js#checkPlayedTodayAll()'s { [gameId]: doc-or-null } (one key per launched
+ * game) into today's counts: `fullDay` once DAILIES_FOR_FULL_DAY Dailies are completed (any
+ * outcome), `flawlessDay` once that many are *won* (`won: true`). Pure, so it is unit-tested in
+ * tools/daily-day-test.mjs.
+ */
+export function summarizeDailyDay(playedToday) {
+    const docs = Object.values(playedToday);
+    const needed = Math.min(DAILIES_FOR_FULL_DAY, docs.length);
+    const completed = docs.filter(Boolean).length;
+    const won = docs.filter((d) => d?.won === true).length;
+    return {
+        completed,
+        won,
+        needed,
+        fullDay: needed > 0 && completed >= needed,
+        flawlessDay: needed > 0 && won >= needed,
+    };
+}

@@ -19,7 +19,7 @@ import { getTodayDateString } from '../utils/helpers.js';
 export const XP_AMOUNTS = {
     DAILY_LOGIN: 5,           // awarded inside utils/points.js#applyDailyLoginBonus()'s own transaction
     DAILY_GAME_COMPLETION: 10, // per Daily Challenge finished (any game), see awardDailyCompletionXp()
-    PERFECT_DAY_BONUS: 20,     // once per day, when every registered game's Daily Challenge is done
+    PERFECT_DAY_BONUS: 20,     // once per day, when any 5 Daily Challenges are done (progression-service.js#DAILIES_FOR_FULL_DAY)
     SHARE: 5,                  // per "Share to Facebook"/"Share with Friends" action, see awardShareXp()
     ACHIEVEMENT_UNLOCK: 250,   // per newly-earned achievement (any category), see awardAchievementXp()
 };
@@ -54,6 +54,11 @@ export function calculateOverallProgress(xp) {
 }
 
 /**
+ * Since 2026-12-06 (D10) a "perfect day" means **any 5 Dailies**, not every one: callers pass
+ * progression-service.js#summarizeDailyDay()'s `fullDay` / `flawlessDay`. The two are now checked
+ * separately, because a day can become flawless on a later Daily than the one that made it full
+ * (e.g. 5 done with 4 won, then a 6th won). Older notes below say "all 3"; read "any 5".
+ *
  * Awards XP for completing a Daily Challenge, plus the one-time "perfect day" bonus when
  * `allDailyGamesCompletedToday` is true (this completion was the last of today's Daily Challenges
  * still outstanding, per utils/points.js#checkPlayedTodayAll() taken *after* the score was
@@ -85,11 +90,11 @@ export async function awardDailyCompletionXp(uid, allDailyGamesCompletedToday, a
         if (allDailyGamesCompletedToday && user.lastPerfectDayDate !== today) {
             update.xp += XP_AMOUNTS.PERFECT_DAY_BONUS;
             update.lastPerfectDayDate = today;
+        }
 
-            if (allDailyGamesWonToday && user.lastFlawlessDayDate !== today) {
-                update.lastFlawlessDayDate = today;
-                update.perfectDayCount = (user.perfectDayCount || 0) + 1;
-            }
+        if (allDailyGamesWonToday && user.lastFlawlessDayDate !== today) {
+            update.lastFlawlessDayDate = today;
+            update.perfectDayCount = (user.perfectDayCount || 0) + 1;
         }
 
         tx.update(ref, update);

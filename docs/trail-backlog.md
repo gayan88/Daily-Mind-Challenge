@@ -81,7 +81,7 @@ gameTypes: `trail` · `trail-classic` · `trail-tournament` · `trail-tournament
 | D7 | Trail Tips | Unlimited, −3 each, reveal the next stretch only | T-204 |
 | D8 | Daily replay | One scored solve per day (as Sudoku/Quilt/Pounce) | T-302 |
 | D9 | Launch content | 365 Daily · 100 per Classic difficulty · 10 Climbs (all generated) | O-08 |
-| D10 | **"Every Daily" achievements** (Perfect Day, Daily Mind Champion, Triple Threat…) | **Change to "any 5 Dailies in one day"** before Trail launches — 7 Dailies a day is a lot to ask. Owner's call; it changes badges players are working toward | T-706 |
+| D10 | **"Every Daily" achievements** (Perfect Day, Daily Mind Champion, Triple Threat…) | ✅ **Accepted 2026-12-06 and built (SH-2).** **Change to "any 5 Dailies in one day"** before Trail launches — 7 Dailies a day is a lot to ask. Owner's call; it changes badges players are working toward | T-706 |
 
 ---
 
@@ -249,7 +249,7 @@ Pounce), content guide section, `adding-a-new-game.md` lessons.
 **T-705 · Meta Pixel** · S · 🤖 · ⬜
 `GameCompleted` for `trail` / `trail-classic` / `trail-tournament`.
 
-**T-706 · "Every Daily" achievements** · S · 🤖 · ⏸ needs D10
+**T-706 · "Every Daily" achievements** · S · 🤖 · ✅ 2026-12-06 (done as SH-2 in next-three-games-plan.md)
 If D10 is accepted: Perfect Day / Daily Mind Champion / Triple Threat count **any 5** Dailies in a
 day (achievement copy, `xp-service.js`, `mission-service.js`, profile progress), with a note for
 players. Ship before or with Trail.

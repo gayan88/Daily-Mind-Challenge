@@ -5,6 +5,7 @@ import { getTodayDateString, showToast, escapeHtml, getQueryParam, formatDuratio
 import { getConfig } from '../../utils/config.js';
 import { checkPlayedToday, checkPlayedTodayAll, markSharedToFacebook, markSharedWithFriends } from '../../utils/points.js';
 import { awardDailyCompletionXp } from '../../progression/xp-service.js';
+import { summarizeDailyDay } from '../../progression/progression-service.js';
 import { advanceStreakForDailyCompletion } from '../../progression/streak-service.js';
 import { playSudokuRound } from './sudoku-engine.js';
 import { getTodayChallenge, recordDailyResult } from './sudoku-daily-data.js';
@@ -116,9 +117,8 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
             // -- checked *after* recordDailyResult() above, so it reflects this completion.
             if (profile.kind === 'registered') {
                 const playedToday = await checkPlayedTodayAll(uid);
-                const allDone = Object.values(playedToday).every(Boolean);
-                const allWon = Object.values(playedToday).every((d) => d?.won === true);
-                await awardDailyCompletionXp(uid, allDone, allWon);
+                const { fullDay, flawlessDay } = summarizeDailyDay(playedToday);
+                await awardDailyCompletionXp(uid, fullDay, flawlessDay);
                 await advanceStreakForDailyCompletion(uid);
             }
 

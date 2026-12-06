@@ -1,6 +1,7 @@
 // LAUNCHED_GAMES, not GAMES: a hidden game (launched: false) gets no achievements yet and doesn't
 // count toward the "all games" tiers -- see game-registry.js.
 import { LAUNCHED_GAMES as GAMES } from './game-registry.js';
+import { DAILIES_FOR_FULL_DAY } from './progression-service.js';
 
 /**
  * Generic achievement definitions (Section 17 of the progression spec: Game/Event -> Achievement
@@ -289,7 +290,7 @@ export const ACHIEVEMENTS = [
         id: 'daily-mind-champion',
         category: 'global',
         label: 'Daily Mind Champion',
-        description: 'Complete every Daily Challenge in a single day.',
+        description: `Complete any ${DAILIES_FOR_FULL_DAY} Daily Challenges in a single day.`,
         evaluate: (ctx) => ctx.hasPerfectDay,
         // No progress() -- "did I ever have one" isn't a cumulative fraction.
     },
@@ -297,7 +298,8 @@ export const ACHIEVEMENTS = [
         id: 'perfect-day',
         category: 'global',
         label: 'Perfect Day',
-        description: 'Complete every Daily Challenge without making an error.',
+        description: `Win any ${DAILIES_FOR_FULL_DAY} Daily Challenges in a single day.`,
+        // (Since 2026-12-06, D10: any DAILIES_FOR_FULL_DAY Dailies, not every one.)
         // Stricter than Daily Mind Champion above: also requires having *won* every Daily, not just
         // completed them (Wordle can record a score on a loss; Sudoku/Word Search Daily have no
         // loss condition at all, so this only ever meaningfully gates on Wordle -- see
@@ -308,7 +310,7 @@ export const ACHIEVEMENTS = [
         id: 'triple-threat',
         category: 'global',
         label: 'Triple Threat',
-        description: `Complete every Daily Challenge on ${TRIPLE_THREAT_DAYS} different days.`,
+        description: `Win any ${DAILIES_FOR_FULL_DAY} Daily Challenges in a day, on ${TRIPLE_THREAT_DAYS} different days.`,
         evaluate: (ctx) => (ctx.perfectDayCount || 0) >= TRIPLE_THREAT_DAYS,
         progress: (ctx) => Math.min(ctx.perfectDayCount || 0, TRIPLE_THREAT_DAYS),
         target: TRIPLE_THREAT_DAYS,
