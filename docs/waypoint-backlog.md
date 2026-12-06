@@ -105,7 +105,7 @@ gameTypes: `waypoint` · `waypoint-classic` · `waypoint-tournament` · `waypoin
 
 ## E1 — Puzzle core (no UI)
 
-**T-101 · Path generator** · L · 🤖 · ⬜
+**T-101 · Path generator** · L · 🤖 · ✅ 2026-12-06 (WP-03: 100 boards per size valid + unique, worst 170 ms on a Mac; Expedition board 4 gets 4–6 walls)
 `src/js/games/waypoint/waypoint-generator.js`, seeded (`mulberry32`/`stringToSeed`).
 - Random Hamiltonian path over the grid (random walk, fewest-onward-moves first, backtracking),
   then checkpoints on its start, end and points along it.

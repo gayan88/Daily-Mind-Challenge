@@ -103,7 +103,10 @@ export function buildGrid(board) {
  *     evenly (or by one) and the last pin must have the right colour;
  *   - dead ends: every cell left except the last pin needs two ways in/out (neighbours still free,
  *     or the line's end), the last pin needs one;
- *   - one region: every cell left must still be reachable from the line's end.
+ *   - one region: every cell left must still be reachable from the line's end;
+ *   - pin order: the next pin must be reachable without passing through a later pin;
+ *   - forced moves: a free neighbour of the line's end (other than the last pin) whose only other
+ *     way is one more cell must be entered now -- two such neighbours is a dead position.
  */
 export function countSolutions(board, { limit = 2, maxSteps = 5_000_000 } = {}) {
     const error = boardProblem(board);
@@ -125,21 +128,33 @@ export function countSolutions(board, { limit = 2, maxSteps = 5_000_000 } = {}) 
     let steps = 0;
     let exhausted = false;
 
-    function hopeless(head) {
+    // Returns HOPELESS, FREE_CHOICE, or the one cell the line is forced into next.
+    const HOPELESS = -2;
+    const FREE_CHOICE = -1;
+    function analyse(head, nextPin) {
         // Colours: the cells left run from a neighbour of `head` (the other colour) to `end`.
         const first = colour(head) ^ 1;
         const other = first ^ 1;
         if (remaining % 2 === 0) {
-            if (freeOfColour[first] !== freeOfColour[other] || colour(end) !== other) return true;
+            if (freeOfColour[first] !== freeOfColour[other] || colour(end) !== other) return HOPELESS;
         } else if (freeOfColour[first] !== freeOfColour[other] + 1 || colour(end) !== first) {
-            return true;
+            return HOPELESS;
         }
-        // Dead ends.
+        // Dead ends, and forced moves.
+        let forced = FREE_CHOICE;
         for (let i = 0; i < n; i++) {
             if (!free[i]) continue;
             let ways = 0;
-            for (const j of adj[i]) if (free[j] || j === head) ways++;
-            if (ways < (i === end ? 1 : 2)) return true;
+            let touchesHead = false;
+            for (const j of adj[i]) {
+                if (free[j]) ways++;
+                else if (j === head) { ways++; touchesHead = true; }
+            }
+            if (ways < (i === end ? 1 : 2)) return HOPELESS;
+            if (touchesHead && ways === 2 && i !== end && remaining > 1) {
+                if (forced !== FREE_CHOICE) return HOPELESS;
+                forced = i;
+            }
         }
         // One region, reachable from the line's end.
         reached.fill(0);
@@ -154,7 +169,27 @@ export function countSolutions(board, { limit = 2, maxSteps = 5_000_000 } = {}) 
                 if (free[j] && !reached[j]) { reached[j] = 1; stack[top++] = j; count++; }
             }
         }
-        return count !== remaining;
+        if (count !== remaining) return HOPELESS;
+        // Pin order: reach the next pin without stepping on a later one.
+        const target = pinCell[nextPin];
+        if (target !== undefined && free[target]) {
+            reached.fill(0);
+            top = 0;
+            let found = false;
+            const enter = (j) => {
+                if (!free[j] || reached[j] || (pin[j] && pin[j] !== nextPin)) return;
+                reached[j] = 1;
+                if (j === target) found = true;
+                stack[top++] = j;
+            };
+            for (const j of adj[head]) enter(j);
+            while (top > 0 && !found) {
+                const i = stack[--top];
+                for (const j of adj[i]) enter(j);
+            }
+            if (!found) return HOPELESS;
+        }
+        return forced;
     }
 
     function search(head, nextPin) {
@@ -164,9 +199,10 @@ export function countSolutions(board, { limit = 2, maxSteps = 5_000_000 } = {}) 
             solutions.push(path.slice());
             return;
         }
-        if (hopeless(head)) return;
+        const forced = analyse(head, nextPin);
+        if (forced === HOPELESS) return;
         for (const v of adj[head]) {
-            if (!free[v]) continue;
+            if (!free[v] || (forced !== FREE_CHOICE && v !== forced)) continue;
             const p = pin[v];
             if (p && p !== nextPin) continue;
             if (v === end && remaining !== 1) continue;
