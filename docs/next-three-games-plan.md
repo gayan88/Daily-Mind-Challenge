@@ -23,11 +23,11 @@ overall % weights each part by its size.
 
 | Part | Share of the whole | Size (Claude days) | Progress | Status |
 |---|---|---|---|---|
-| Shared work (hidden launch switch, achievements, home page, launch) | 7% | about 6 | 0% | ⬜ |
+| Shared work (hidden launch switch, achievements, home page, launch) | 7% | about 6 | 30% | 🔄 |
 | Waypoint (7th, path puzzle) | 32% | about 26 | 0% | ⬜ |
 | Tally (8th, numbers puzzle) | 27% | about 22 | 0% | ⬜ |
 | Bygone (9th, history puzzle) | 34% | about 28 | 0% | ⬜ |
-| **Overall** | **100%** | **about 82** | **0%** | ⬜ |
+| **Overall** | **100%** | **about 82** | **2%** | 🔄 |
 
 Overall % = 0.07 × Shared + 0.32 × Waypoint + 0.27 × Tally + 0.34 × Bygone.
 Claude updates this table at the end of every work session.
@@ -48,16 +48,27 @@ Built once in the shared work (S-1), then used by all three games:
   - its Admin section works, so content can be generated and checked on the live site.
 - Launch = switching it to `true` and deploying (S-4).
 
+**How it was built (S-1, 2026-12-06):** `game-registry.js` has `launched` on every game, plus
+`LAUNCHED_GAMES`, `isGameLaunched()` and `UNLAUNCHED_SCORE_TYPES`. Achievements, profile Level cards,
+championships, missions, `checkPlayedTodayAll()` (Perfect Day etc.), the home page's "played today"
+badges, the leaderboard picker (a hidden game shows only via `/leaderboard?game=<id>`), Overall
+leaderboard totals and Admin's marketing Top 10 all read the launched games only. Admin's own
+sections still see every game. The site has no header game menu. The static lists (home tile in
+`index.html`, `sitemap.xml`) and `noindex` can't read the registry, so
+**`node tools/launch-switch-test.mjs`** checks them against it: for a hidden game, no tile, no
+sitemap entry, no links from other pages, and `noindex` on its page; for a launched game, the
+opposite. At launch its failures are the to-do list.
+
 ## 3. Shared work (7% of the whole)
 
 | ID | Task | Who | Weight | Status |
 |---|---|---|---|---|
-| S-1 | **Hidden-launch switch** (section 2): registry flag; home grid, menu, leaderboard tabs, sitemap, championships, missions and "every Daily" achievements skip unlaunched games; `noindex` on unlaunched pages; tests | 🤖 | 30 | ⬜ |
+| S-1 | **Hidden-launch switch** (section 2): registry flag; home grid, menu, leaderboard tabs, sitemap, championships, missions and "every Daily" achievements skip unlaunched games; `noindex` on unlaunched pages; tests | 🤖 | 30 | ✅ |
 | S-2 | **"Every Daily" achievements → "any 5 Dailies in one day"** (Waypoint decision D10) so that 9 games don't make Perfect Day, Daily Mind Champion and Triple Threat nearly impossible; profile/achievement wording | 👤 decides, 🤖 builds | 15 | ⬜ |
 | S-3 | **Home page for 9 games:** grid layout (3 rows of 3), the three `home-tile-*.png` tiles made from the logos, site text that lists the games (meta descriptions, About, Terms, privacy, footer share text, README) | 🤖 | 15 | ⬜ |
 | S-4 | **Launch release:** switch all three on, deploy, sitemap, IndexNow (Bing), release notes; Google "Request indexing" for the three pages | 🤖 + 👤 | 25 | ⬜ |
 | S-5 | **Launch marketing:** Facebook page post and group posts, share images, log in the marketing plan | 👤 posts, 🤖 writes | 15 | ⬜ |
-| | **Total** | | **100** | **0%** |
+| | **Total** | | **100** | **30%** |
 
 ## 4. Waypoint (32% of the whole)
 
@@ -146,8 +157,107 @@ Launch happens only when **Shared S-1 to S-3, Waypoint, Tally and Bygone are all
 | End of each game | Play-test on phone, desktop and Safari; check content on the live (hidden) page | W-11, W-12, TA-11, TA-12, B-12 |
 | Launch | Approve launch, Google indexing, launch posts | S-4, S-5 |
 
-## 9. Progress log
+## 9. Work sessions (Claude Code)
+
+The tasks above, split into **sessions**: each one is a single Claude Code sitting with one clear
+result. Start a session by saying, for example, *"Run session WP-03 from next-three-games-plan.md"*.
+
+**Rules for every session**
+1. Read this plan, [adding-a-new-game.md](adding-a-new-game.md) and the game's `CLAUDE.md` (once it exists).
+2. Do only that session's work. If something blocks it (a missing owner decision or badge), stop and say so.
+3. End with the tests passing (`tools/`), the session marked ✅ below, the % tables (sections 1, 3–6)
+   and the progress log updated, and the changes ready to commit. Claude commits only when the owner asks.
+4. Never deploy, or switch a game to `launched: true`, without the owner's approval.
+5. Engine sessions are checked in **WebKit as well as Chrome** (the Pounce Safari lesson).
+
+Sessions in one table don't need to run back to back: the recommended order is at the end of this section.
+
+### Shared
+
+| Session | Covers | Work | Needs from owner first | Ends with | Status |
+|---|---|---|---|---|---|
+| SH-1 | S-1 | Hidden-launch switch: `launched` flag in the registry; home grid, menu, leaderboard tabs, sitemap, championships, missions and "every Daily" achievements skip unlaunched games; `noindex`; tests | Start decision (section 0) | An unlaunched test game is invisible everywhere except its own address and Admin | ✅ 2026-12-06 |
+| SH-2 | S-2 (T-706) | "Any 5 Dailies in one day" for Perfect Day, Daily Mind Champion, Triple Threat: copy, `xp-service.js`, `mission-service.js`, profile progress, player note | D10 decision | Tests show 5 of 6 Dailies earns the badge | ⬜ |
+| SH-3 | S-3 | Home page for 9 games (3×3 grid), site text listing the games (meta, About, Terms, privacy, footer share text, README) | All three games at 100% | Home page and text correct with the 3 games still hidden (preview with the switch on locally) | ⬜ |
+| SH-4 | S-4, S-5 (text) | Launch: final live check (section 7, step 1), switch on, deploy, sitemap, IndexNow, release notes; write the launch posts and share images | Launch approval | 9 games live; owner does Google indexing and posts | ⬜ |
+
+### Waypoint (14 sessions)
+
+| Session | Covers | Work | Needs from owner first | Ends with | Status |
+|---|---|---|---|---|---|
+| WP-01 | W-1 | Present D2–D10 with the Trail names replaced (Waypoint Tips, a new name for Trailblazer and Summit Climb); record the answers; rename `trail` → `waypoint` throughout the backlog | — (owner answers in the session) | Decisions recorded in trail-backlog.md | ⬜ |
+| WP-02 | T-102 | Uniqueness solver + `checkLine` with readable errors | WP-01 | Agrees with brute force on 300 small boards; 8×8 Hard < 200 ms | ⬜ |
+| WP-03 | T-101 | Seeded path generator, checkpoint minimising, walls on Hard | — | 100 boards per size, each < 1 s, all unique | ⬜ |
+| WP-04 | T-103, T-104, T-105 | Tips engine (forced stretch + reason), grader/validator, soak test | — | Soak test green: 1000 boards per difficulty | ⬜ |
+| WP-05 | T-201, T-202 | Board render (SVG line, pins, walls), drawing input (touch, mouse, keyboard), undo/clear | — | Playable board in a test page | ⬜ |
+| WP-06 | T-203 – T-206 | Feedback and motion, tips panel, stats and lifecycle, `waypoint.css`; Chrome + WebKit check | — | Engine sample the owner can play-test (O-07) | ⬜ |
+| WP-07 | T-301, T-302 | Page with 3 tabs + routing, Daily data + scoring | O-07 play-test notes | Daily playable on the emulators (not yet scored to the site) | ⬜ |
+| WP-08 | T-303, T-304, T-305, T-702 | Summary + share (tagged link), Firestore rules, site wiring (hidden by SH-1), tiles from the logo | Logo file from OneDrive | **Daily works end to end** (e2e: leaderboard, profile, XP) | ⬜ |
+| WP-09 | T-401, T-501 | Classic (3 levels, unsolved first), tournament data (per-board countdown, banked points, bonus) | — | Classic and tournament logic pass tests | ⬜ |
+| WP-10 | T-502, T-601 | Tournament UI; Admin section (Daily/Classic tables, View/Regenerate/Delete, JSON import/export) | — | Tournament playable; Admin lists content | ⬜ |
+| WP-11 | T-602, T-603 | Generate in the browser (progress, preview, all-or-nothing Add), tournament builder, settings form | — | All content can be made from Admin on the emulators | ⬜ |
+| WP-12 | T-701, T-703, T-705 | Badges processed and wired, SEO (How to Play, tips, FAQ), share image, Meta Pixel | 18 badges (O-04) + share tagline | Badges show on dark and light; page content done | ⬜ |
+| WP-13 | T-704, T-801, T-802 | Docs (game CLAUDE.md, content guide, game lists), full test pass, release notes | — | All tests green; owner final play-test (O-09) | ⬜ |
+| WP-14 | W-12 | Hidden deploy; owner generates content in Admin; Claude checks it live (365 Daily, Classic pools, 10 tournaments, no console errors) | Deploy approval; O-08 | **Waypoint at 100%**, hidden on the live site | ⬜ |
+
+### Tally (14 sessions)
+
+| Session | Covers | Work | Needs from owner first | Ends with | Status |
+|---|---|---|---|---|---|
+| TA-01 | TA-1 | Full name screen (stores, trademarks); 2–3 twist options with a playable sample each; proposals for scoring, hints, modes, content amounts | — | Options ready for the owner to choose | ⬜ |
+| TA-02 | TA-1 | Write `docs/tally-backlog.md` from the owner's choices (tickets in the Waypoint style) | Owner's choices from TA-01 | Backlog committed-ready; sessions below adjusted if needed | ⬜ |
+| TA-03 | TA-2 | Seeded puzzle generator + exhaustive solver (proves the target is reachable, counts solutions, grades difficulty) | — | Every generated puzzle solvable and graded | ⬜ |
+| TA-04 | TA-2 | Hint engine, validator, soak test | — | Soak test green | ⬜ |
+| TA-05 | TA-3 | Engine: number tiles, operator buttons, step-by-step working, undo, keyboard | — | Playable puzzle in a test page | ⬜ |
+| TA-06 | TA-3 | Feedback, the twist's UI, stats and lifecycle, `tally.css`; Chrome + WebKit check | — | Engine sample for the owner to play-test | ⬜ |
+| TA-07 | TA-4 | Page + routing, Daily data + scoring | Play-test notes | Daily playable on the emulators | ⬜ |
+| TA-08 | TA-4, TA-9 (tiles) | Summary + share, Firestore rules, site wiring (hidden), tiles from the logo | — | **Daily works end to end** | ⬜ |
+| TA-09 | TA-5, TA-6 | Classic pools; tournament data | — | Classic and tournament logic pass tests | ⬜ |
+| TA-10 | TA-6, TA-7 | Tournament UI; Admin section | — | Tournament playable; Admin lists content | ⬜ |
+| TA-11 | TA-7 | Generate in the browser, tournament builder | — | All content can be made from Admin | ⬜ |
+| TA-12 | TA-8, TA-9 | Badges, Pixel, SEO page content, share image | 18 badges + tagline | Page content done | ⬜ |
+| TA-13 | TA-10, TA-11 | Docs, full test pass, release notes | — | Tests green; owner play-test | ⬜ |
+| TA-14 | TA-12 | Hidden deploy, content generated and checked live | Deploy approval; content generation | **Tally at 100%**, hidden | ⬜ |
+
+### Bygone (17 sessions)
+
+| Session | Covers | Work | Needs from owner first | Ends with | Status |
+|---|---|---|---|---|---|
+| BY-01 | B-1 | Proposals: events per puzzle, guesses, scoring, hints, modes, themes, and how it differs from the Timeline card game; then `docs/bygone-backlog.md` from the answers | — (owner answers in the session) | Decisions + backlog written | ⬜ |
+| BY-02 | B-2 | Event-bank format (date, precision, category, description, source), checker tool (duplicates, ambiguous dates, missing sources), **pilot batch of ~100 events** | BY-01 | Checker green; pilot ready for owner spot-check | ⬜ |
+| BY-03 | B-2 | Batch 2: ~175 events (e.g. ancient and medieval) with sources, cross-checked | Pilot spot-check OK | Checker green; 20-event sample for the owner | ⬜ |
+| BY-04 | B-2 | Batch 3: ~175 events (e.g. science and inventions) | — | Same | ⬜ |
+| BY-05 | B-2 | Batch 4: ~175 events (e.g. exploration, space, politics) | — | Same | ⬜ |
+| BY-06 | B-2 | Batch 5: ~175 events (e.g. sport, arts, culture); final bank-wide check | Owner samples of batches 2–5 | **~800 checked events** | ⬜ |
+| BY-07 | B-3 | Puzzle builder (spread of eras, minimum date gap, difficulty grading, no repeats within the set period), soak test | BY-02 bank format | A year of sets builds from the bank | ⬜ |
+| BY-08 | B-4 | Engine: drag-to-order cards (touch + mouse + keyboard), reveal animation | — | Playable set in a test page | ⬜ |
+| BY-09 | B-4 | Stats and lifecycle, `bygone.css`, phone layout; Chrome + WebKit check | — | Engine sample for the owner to play-test | ⬜ |
+| BY-10 | B-5 | Page + routing, Daily data + scoring | Play-test notes | Daily playable on the emulators | ⬜ |
+| BY-11 | B-5, B-10 (tiles) | Summary + share, Firestore rules, site wiring (hidden), tiles from the logo | — | **Daily works end to end** | ⬜ |
+| BY-12 | B-6, B-7 | Classic pools (by difficulty or theme); tournament data + UI | — | Classic and tournament playable | ⬜ |
+| BY-13 | B-8 | Admin: event-bank editor (add, edit, import) | — | Bank editable from Admin | ⬜ |
+| BY-14 | B-8 | Admin: Generate sets, tournament builder | — | All content can be made from Admin | ⬜ |
+| BY-15 | B-9, B-10 | Badges, Pixel, SEO page content, share image | 18 badges + tagline | Page content done | ⬜ |
+| BY-16 | B-11, B-12 (tests) | Docs (incl. event-bank format), full test pass, release notes | — | Tests green; owner play-test | ⬜ |
+| BY-17 | B-12 (content) | Hidden deploy, bank imported, a year of Dailies built and checked live | Deploy approval | **Bygone at 100%**, hidden | ⬜ |
+
+### Recommended order
+
+49 sessions in all. The event bank is the slowest part and needs owner checks, so it runs alongside
+Waypoint and Tally instead of waiting for them.
+
+1. **SH-1, SH-2** (before anything is wired into the site).
+2. **WP-01 → WP-06** (Waypoint core and engine).
+3. **BY-01, BY-02** (Bygone decisions and pilot events), so the owner's spot-checks can start.
+4. **WP-07 → WP-14**, with one bank batch (**BY-03 → BY-06**) slotted in after every two Waypoint sessions.
+5. **TA-01 → TA-14** (Tally).
+6. **BY-07 → BY-17** (Bygone build, bank already done).
+7. **SH-3, SH-4** (home page and the joint launch).
+
+## 10. Progress log
 
 | Date | Update | Overall |
 |---|---|---|
 | 2026-12-06 | Plan created. Names (Waypoint, Tally, Bygone) and logos done; waiting for the start decision. | 0% |
+| 2026-12-06 | Section 9 added: the plan split into 49 Claude Code sessions (SH, WP, TA, BY ids). | 0% |
+| 2026-12-06 | Owner started development (marketing-plan rule 1 lifted for this build). **SH-1 done:** hidden-launch switch + `tools/launch-switch-test.mjs` (40 checks pass). Emulator smoke test not run (no Java on this Mac); every changed module checked loading in Chrome. Next: SH-2 (needs the D10 decision). | 2% |

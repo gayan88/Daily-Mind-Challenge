@@ -488,12 +488,8 @@ async function renderLoggedInDashboard(uid, profile, bonusApplied) {
 
     renderStatusCard(profile, userRow?.rank ?? null, todayPoints, bonusApplied, totalPoints);
 
-    markTileCompleted('wordle', !!playedToday.wordle);
-    markTileCompleted('sudoku', !!playedToday.sudoku);
-    markTileCompleted('wordsearch', !!playedToday.wordsearch);
-    markTileCompleted('connections', !!playedToday.connections);
-    markTileCompleted('quilt', !!playedToday.quilt);
-    markTileCompleted('pounce', !!playedToday.pounce);
+    // One key per launched game (points.js#checkPlayedTodayAll), so a new game needs no line here.
+    Object.entries(playedToday).forEach(([gameId, played]) => markTileCompleted(gameId, !!played));
 
     renderLeaderboardPreview(leaderboardRows, uid);
     renderWorkoutExtras(profile, missionResult, achievements.length);

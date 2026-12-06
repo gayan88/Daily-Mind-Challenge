@@ -12,7 +12,8 @@ import {
 } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
 import { db } from '../api/firebase-init.js';
 import { getTodayDateString, addDaysToDateString, getISOWeekInfo, getISOWeekMonday } from '../utils/helpers.js';
-import { GAMES } from './game-registry.js';
+// Launched games only: no championships are run for a hidden game (launched: false).
+import { LAUNCHED_GAMES as GAMES } from './game-registry.js';
 import { getGameScoresForDateRange } from '../leaderboard/leaderboard-data.js';
 import { awardAchievementXp } from './xp-service.js';
 

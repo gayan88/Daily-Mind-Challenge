@@ -13,7 +13,7 @@
 
 ## 2. Fixed rules
 
-1. **No new games or big features** until the goal is met. Trail stays paused. Bug fixes and
+1. **No new games or big features** until the goal is met. *(Lifted on 2026-12-06 for the next three games only; see the log.)* Bug fixes and
    changes that help players stay (sharing, first-visit experience) are allowed.
 2. **Every link we post is tagged** (section 5), so Google Analytics shows where players came from.
 3. **No self-promotion from new or low-karma accounts** on Reddit or similar sites. Our first
@@ -126,6 +126,7 @@ For a fuller description of every game, aimed at an agency, see
 | 2026-12-05 | Plan agreed. |
 | 2026-12-05 | Quilt posted on Reddit r/WebGames from a new account: post removed by Reddit's filters, then the account was banned across Reddit. One appeal sent. Reddit is on hold. |
 | 2026-12-05 | Facebook test ad "DMC test 1" published: Sudoku and Quilt ads, $5 a day, 6 to 13 Dec, ad account 2149964778448495. 12 accidental ad copies switched off; only the two originals are on. |
+| 2026-12-06 | **Owner decision: rule 1 lifted for building the next three games** (Waypoint, Tally, Bygone), following docs/next-three-games-plan.md. They launch hidden and go public together only when all three are finished. The channel work above continues. |
 | 2026-12-08/09 | *Due:* first ad results check. |
 | 2026-12-13 | *Due:* ad test ends; apply the decision rules in section 7. |
 | 2027-01-02 | *Due:* first monthly review. |

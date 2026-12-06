@@ -31,6 +31,14 @@
 >   so deploy → add content straight away → announce.
 > - Board/theme colours go in `base.css` tokens (`--color-<game>-*`), not hard-coded in the page CSS.
 
+> **Hidden launch (since 2026-12-06, for Waypoint, Tally and Bygone):** add the game to `GAMES` with
+> `launched: false` from the start. Its page and Admin section then work, but players don't see it
+> anywhere (achievements, missions, championships, Perfect Day, leaderboard, home badges all read
+> `LAUNCHED_GAMES`). While hidden: give the page `<meta name="robots" content="noindex">`, and add **no**
+> home tile, sitemap entry or links from other pages. `node tools/launch-switch-test.mjs` checks this.
+> To launch: set `launched: true`, then add the tile and sitemap entry and remove `noindex` until the
+> test passes. See docs/next-three-games-plan.md section 2.
+
 A checklist of everything that needs to be built or updated to add a new game (originally written
 for the fourth), based on how
 Wordle, Sudoku, and Word Search are each actually wired into the app.

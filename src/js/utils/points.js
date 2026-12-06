@@ -15,6 +15,7 @@ import { db } from '../api/firebase-init.js';
 import { getTodayDateString } from './helpers.js';
 import { getConfig } from './config.js';
 import { XP_AMOUNTS, awardShareXp } from '../progression/xp-service.js';
+import { LAUNCHED_GAMES } from '../progression/game-registry.js';
 
 function gameScoreDocId(uid, gameType, date) {
     return `${uid}_${gameType}_${date}`;
@@ -89,7 +90,10 @@ export async function checkPlayedToday(uid, gameType) {
 }
 
 /** Same as checkPlayedToday but for every game's Daily Challenge in a single round-trip (used by
- * the home page, which needs all of them) instead of one getDoc call per game. */
+ * the home page, which needs all of them) instead of one getDoc call per game. Returns
+ * { [gameId]: doc-or-null } with one key per **launched** game (game-registry.js), keyed by its
+ * Daily gameType (`modes.daily[0]`) -- so the "every Daily" checks (Perfect Day etc.) neither wait
+ * for a hidden game nor pick up other modes' docs that happen to share today's gameDate. */
 export async function checkPlayedTodayAll(uid) {
     const today = getTodayDateString();
     const q = query(
@@ -98,12 +102,10 @@ export async function checkPlayedTodayAll(uid) {
         where('gameDate', '==', today)
     );
     const snap = await getDocs(q);
-    const result = { wordle: null, sudoku: null, wordsearch: null, connections: null, quilt: null, pounce: null };
-    snap.docs.forEach((d) => {
-        const data = d.data();
-        result[data.gameType] = data;
-    });
-    return result;
+    const byType = new Map(snap.docs.map((d) => [d.data().gameType, d.data()]));
+    return Object.fromEntries(
+        Object.entries(LAUNCHED_GAMES).map(([gameId, game]) => [gameId, byType.get(game.modes.daily[0]) || null])
+    );
 }
 
 /** Lifetime game-score total and count, for the "Total Points" formula on profile.html

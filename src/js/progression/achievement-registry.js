@@ -1,4 +1,6 @@
-import { GAMES } from './game-registry.js';
+// LAUNCHED_GAMES, not GAMES: a hidden game (launched: false) gets no achievements yet and doesn't
+// count toward the "all games" tiers -- see game-registry.js.
+import { LAUNCHED_GAMES as GAMES } from './game-registry.js';
 
 /**
  * Generic achievement definitions (Section 17 of the progression spec: Game/Event -> Achievement

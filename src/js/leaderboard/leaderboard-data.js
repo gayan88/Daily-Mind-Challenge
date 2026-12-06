@@ -9,7 +9,7 @@ import {
 } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
 import { db } from '../api/firebase-init.js';
 import { getTodayDateString, getDateDaysAgo } from '../utils/helpers.js';
-import { GAMES } from '../progression/game-registry.js';
+import { GAMES, UNLAUNCHED_SCORE_TYPES } from '../progression/game-registry.js';
 
 // Rolling windows (last N days including today), not calendar-aligned weeks/months/years --
 // simpler than computing calendar boundaries and avoids timezone edge cases.
@@ -68,11 +68,12 @@ function rank(rows) {
 /** Shared aggregation: sums a gameScores query's docs per user (excluding banned users), sorted
  * highest-first. Used by every function below -- the two named-period leaderboards and Phase 6's
  * explicit-date-range version (progression/championship-service.js). */
-function aggregateScores(snap, bannedUids) {
+function aggregateScores(snap, bannedUids, { skipUnlaunched = false } = {}) {
     const totals = new Map();
     snap.docs.forEach((d) => {
         const data = d.data();
         if (bannedUids.has(data.userId)) return;
+        if (skipUnlaunched && UNLAUNCHED_SCORE_TYPES.has(data.gameType)) return;
         const entry = totals.get(data.userId) || {
             uid: data.userId,
             displayName: data.displayName,
@@ -95,7 +96,8 @@ function aggregateScores(snap, bannedUids) {
 export async function getOverallLeaderboard(period = 'today', limitCount = 50) {
     const q = query(collection(db, 'gameScores'), ...constraintsFor(period));
     const [snap, bannedUids] = await Promise.all([getDocs(q), getBannedUids()]);
-    return rank(aggregateScores(snap, bannedUids).slice(0, limitCount));
+    // Test plays of a hidden game (launched: false) don't count on Overall.
+    return rank(aggregateScores(snap, bannedUids, { skipUnlaunched: true }).slice(0, limitCount));
 }
 
 /** Leaderboard for a single game (wordle | sudoku | wordsearch) over a period -- sums across every
@@ -139,7 +141,7 @@ export async function getOverallScoresForDateRange(startDate, endDate) {
         where('scoreDate', '<=', endDate)
     );
     const [snap, bannedUids] = await Promise.all([getDocs(q), getBannedUids()]);
-    return aggregateScores(snap, bannedUids);
+    return aggregateScores(snap, bannedUids, { skipUnlaunched: true });
 }
 
 export function findUserInLeaderboard(rows, uid) {

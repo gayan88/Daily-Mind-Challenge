@@ -17,12 +17,23 @@
  *
  * `logo` is the same tile image already used on the home page's game tiles.
  *
- * Adding a new game: add one entry here with its gameId, label, logo, scoreTypes, and modes.
- * Nothing in progression-service.js needs to change.
+ * `launched` is the hidden-launch switch (docs/next-three-games-plan.md section 2). A new game is
+ * added with `launched: false`: its page works at its own address and its Admin section works, so
+ * it can be built, tested and loaded with content on the live site, but everything players see
+ * skips it -- the home page's "played today" badges, the leaderboard picker and Overall totals,
+ * championships, missions, achievements (per-game and "all games") and the "every Daily" checks
+ * (Perfect Day etc.). Those read LAUNCHED_GAMES below, not GAMES. Static lists can't read this file,
+ * so for an unlaunched game: no home tile in index.html, no sitemap entry, and `noindex` on its page
+ * -- tools/launch-switch-test.mjs checks all of that. Launch = set `launched: true`, then add the
+ * tile + sitemap entry and remove `noindex` (the test lists what's still missing).
+ *
+ * Adding a new game: add one entry here with its gameId, label, `launched: false`, logo,
+ * scoreTypes, and modes. Nothing in progression-service.js needs to change.
  */
 export const GAMES = {
     wordle: {
         label: 'Wordle',
+        launched: true,
         logo: '/assets/images/tile-wordle.png',
         scoreTypes: ['wordle', 'wordle-tournament', 'wordle-challenge', 'wordle-challenge-creator'],
         modes: {
@@ -33,6 +44,7 @@ export const GAMES = {
     },
     sudoku: {
         label: 'Sudoku',
+        launched: true,
         logo: '/assets/images/tile-sudoku.png',
         scoreTypes: ['sudoku', 'sudoku-classic', 'sudoku-tournament', 'sudoku-tournament-bonus'],
         modes: {
@@ -43,6 +55,7 @@ export const GAMES = {
     },
     wordsearch: {
         label: 'Word Search',
+        launched: true,
         logo: '/assets/images/tile-wordsearch.png',
         scoreTypes: ['wordsearch', 'wordsearch-classic', 'wordsearch-tournament', 'wordsearch-tournament-bonus'],
         modes: {
@@ -53,6 +66,7 @@ export const GAMES = {
     },
     connections: {
         label: 'Connections',
+        launched: true,
         logo: '/assets/images/tile-connections.png',
         scoreTypes: ['connections', 'connections-classic', 'connections-tournament'],
         modes: {
@@ -63,6 +77,7 @@ export const GAMES = {
     },
     quilt: {
         label: 'Quilt',
+        launched: true,
         logo: '/assets/images/tile-quilt.png',
         scoreTypes: ['quilt', 'quilt-classic', 'quilt-tournament', 'quilt-tournament-bonus'],
         modes: {
@@ -73,6 +88,7 @@ export const GAMES = {
     },
     pounce: {
         label: 'Pounce',
+        launched: true,
         logo: '/assets/images/tile-pounce.png',
         scoreTypes: ['pounce', 'pounce-classic', 'pounce-tournament', 'pounce-tournament-bonus'],
         modes: {
@@ -82,3 +98,18 @@ export const GAMES = {
         },
     },
 };
+
+/** Only the launched games -- what every player-facing list, count and "all games" check uses. */
+export const LAUNCHED_GAMES = Object.fromEntries(
+    Object.entries(GAMES).filter(([, game]) => game.launched === true)
+);
+
+export function isGameLaunched(gameId) {
+    return GAMES[gameId]?.launched === true;
+}
+
+/** Every gameType belonging to an unlaunched game -- left out of Overall leaderboard totals so test
+ * plays of a hidden game don't show up for players. Empty while every game is launched. */
+export const UNLAUNCHED_SCORE_TYPES = new Set(
+    Object.values(GAMES).filter((game) => game.launched !== true).flatMap((game) => game.scoreTypes)
+);

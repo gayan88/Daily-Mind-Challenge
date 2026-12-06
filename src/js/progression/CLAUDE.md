@@ -18,7 +18,11 @@ read-only/derived-only follow-up to Phase 3, picked back up after being deferred
 
 ## Files
 
-- **`game-registry.js`** — `GAMES`: stable `gameId` -> `{ label, logo, scoreTypes, modes }`.
+- **`game-registry.js`** — `GAMES`: stable `gameId` -> `{ label, launched, logo, scoreTypes, modes }`.
+  **`launched` (2026-12-06) is the hidden-launch switch:** player-facing code reads `LAUNCHED_GAMES`
+  (achievement-registry, progression-service, championship-service, mission-service, points.js#checkPlayedTodayAll,
+  the leaderboard picker and Overall totals via `UNLAUNCHED_SCORE_TYPES`); Admin sections and
+  leaderboard-data's per-game `GAME_TYPES` keep using `GAMES`. Checked by `tools/launch-switch-test.mjs`.
   `scoreTypes` is the full list of `gameType` strings (Daily/Classic/Tournament/etc.) that count
   toward that game's lifetime Points, mirroring the old `GAME_TYPES` map that used to live only in
   `leaderboard-data.js`. **The single source of truth** for "which gameTypes belong to which

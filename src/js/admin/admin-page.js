@@ -22,7 +22,7 @@ import { initQuiltAdmin } from './quilt-admin-page.js';
 import { initPounceAdmin } from './pounce-admin-page.js';
 import { getDailyActivitySummary } from './activity-summary-data.js';
 import { escapeHtml, showToast, getTodayDateString } from '../utils/helpers.js';
-import { GAMES } from '../progression/game-registry.js';
+import { GAMES, LAUNCHED_GAMES } from '../progression/game-registry.js';
 import {
     getAllPeriodStatuses, finalizeAllPending, finalizePendingFor, getPeriodResult, refinalizePeriod,
 } from '../progression/championship-service.js';
@@ -1638,7 +1638,8 @@ function wireChampionshipRunAll() {
 }
 
 function populateTop10ScopeSelect() {
-    const gameOptions = Object.entries(GAMES).map(([id, g]) => `<option value="${id}">${escapeHtml(g.label)}</option>`).join('');
+    // Marketing Top 10: launched games only (a hidden game has no public results to post).
+    const gameOptions = Object.entries(LAUNCHED_GAMES).map(([id, g]) => `<option value="${id}">${escapeHtml(g.label)}</option>`).join('');
     document.getElementById('top10-scope-select').innerHTML = `<option value="overall">Overall</option>${gameOptions}`;
 }
 

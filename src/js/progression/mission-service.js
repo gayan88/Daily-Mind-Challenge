@@ -10,7 +10,8 @@ import {
 import { db } from '../api/firebase-init.js';
 import { profileDocRef } from '../auth/profile-ref.js';
 import { getTodayDateString } from '../utils/helpers.js';
-import { GAMES } from './game-registry.js';
+// Launched games only: playing a hidden game (launched: false) doesn't count toward "different games".
+import { LAUNCHED_GAMES as GAMES } from './game-registry.js';
 import { checkPlayedTodayAll } from '../utils/points.js';
 import { listWordleChallengesCreatedToday, getWordleChallengeAttemptCount } from '../games/wordle/wordle-challenge-data.js';
 

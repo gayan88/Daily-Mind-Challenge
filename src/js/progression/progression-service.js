@@ -1,4 +1,5 @@
-import { GAMES } from './game-registry.js';
+// Launched games only: a hidden game (launched: false) shows no Level card on the profile yet.
+import { LAUNCHED_GAMES as GAMES } from './game-registry.js';
 
 // Spec: "Every 5,000 lifetime Points = +1 Game Level." Points never reset at level-up -- Level is
 // always derived from lifetime Points, never stored, so the two can never drift out of sync.

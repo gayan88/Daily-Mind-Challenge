@@ -5,7 +5,7 @@ import { icon } from '../utils/icons.js';
 import { getConfig } from '../utils/config.js';
 import { calculateRankProgress, GUEST_RANK_IMAGE } from '../progression/rank-service.js';
 import { showPlayerProfileModal } from './player-profile-modal.js';
-import { GAMES } from '../progression/game-registry.js';
+import { GAMES, isGameLaunched } from '../progression/game-registry.js';
 
 const EMPTY_MESSAGES = {
     today: 'No scores yet today. Be the first!',
@@ -92,7 +92,10 @@ async function init() {
     // The game picker is a <select> filled from the game registry (not a row of tabs), so adding a
     // game to GAMES adds it here with no HTML change and the control doesn't outgrow the screen.
     const gameSelect = document.getElementById('lb-game-select');
+    // A hidden game (launched: false) is listed only when deep-linked (?game=<id>), for testing.
+    const deepLinkedGame = new URLSearchParams(window.location.search).get('game');
     Object.entries(GAMES).forEach(([gameId, game]) => {
+        if (!isGameLaunched(gameId) && gameId !== deepLinkedGame) return;
         gameSelect.insertAdjacentHTML('beforeend', `<option value="${escapeHtml(gameId)}">${escapeHtml(game.label)}</option>`);
     });
     const periodSelect = document.getElementById('lb-period-select');
@@ -116,7 +119,7 @@ async function init() {
     });
 
     // Optional deep link, e.g. /leaderboard?game=connections -- ignored if it isn't a known game.
-    const requestedGame = new URLSearchParams(window.location.search).get('game');
+    const requestedGame = deepLinkedGame;
     let currentGame = requestedGame && GAMES[requestedGame] ? requestedGame : 'overall';
     let currentPeriod = 'today';
     let allRows = [];
