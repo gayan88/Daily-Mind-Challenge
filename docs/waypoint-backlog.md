@@ -114,7 +114,7 @@ gameTypes: `waypoint` · `waypoint-classic` · `waypoint-tournament` · `waypoin
   to cut off other paths and allow even fewer numbers.
 - **Done when:** 100 boards per size (5–8) generate in < 1 s each on a mid-range phone, all valid.
 
-**T-102 · Uniqueness solver** · L · 🤖 · ⬜
+**T-102 · Uniqueness solver** · L · 🤖 · ✅ 2026-12-06 (WP-02: agrees with brute force on 300 boards; 8×8 Hard ≤ 16 ms)
 `waypoint-solver.js`: counts solutions up to 2 (path search from checkpoint 1, respecting walls and
 checkpoint order), with pruning:
 - every unvisited cell must stay reachable (one connected region);
