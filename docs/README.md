@@ -30,11 +30,14 @@ in.
 | [guest-play.md](guest-play.md) | Instant guest play, guest progression, saving progress (guest → member) and Admin's guest clean-up (2026-11-14) |
 | [pounce-backlog.md](pounce-backlog.md) | Pounce tickets (Claude + owner) with per-sprint notes and test results |
 | [pounce-release-notes.md](pounce-release-notes.md) | Pounce release notes, test results, deploy order and rollback steps |
-| [trail-backlog.md](trail-backlog.md) | Trail (proposed 7th game, path-drawing puzzle): what it is, decisions to confirm, and the full ticket backlog |
+| [next-three-games-plan.md](next-three-games-plan.md) | **The build plan for games 7–9** (Waypoint, Tally, Bygone): weighted tasks with % progress per game and overall, hidden-until-launch rule, joint launch checklist, owner tasks |
+| [game-pipeline.md](game-pipeline.md) | The next 3 games (Waypoint (was Trail), Tally, Bygone (was Timeline)): order, readiness, name conflicts, restart checklist. **All paused** until the marketing goal is met |
+| [trail-backlog.md](trail-backlog.md) | Waypoint, formerly Trail (proposed 7th game, path-drawing puzzle): what it is, decisions to confirm, and the full ticket backlog |
 | [content-creation-guide.md](content-creation-guide.md) | Exact file formats for AI-assisted puzzle content generation, per game/mode |
 | [progression-gamification-roadmap.md](progression-gamification-roadmap.md) | The phased plan behind Points/XP/Rank/Achievements/Streaks/Championships |
 | [data-flow.md](data-flow.md) | Sequence-level reference for session bootstrap, auth, and scoring flows |
 | [changelog-2026-08.md](changelog-2026-08.md) | Historical record of what shipped in August 2026 |
+| [marketing-plan.md](marketing-plan.md) | **The** plan for getting players (since 2026-12-05): goal, fixed rules, channel order, weekly routine, tagged links, ad decision rules, log. Changed only at the monthly review |
 | [facebook-campaign-brief.md](facebook-campaign-brief.md) | Marketing brief for running Facebook/Meta ad campaigns |
 
 ## Supporting assets

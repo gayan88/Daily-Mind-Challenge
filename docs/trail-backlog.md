@@ -1,5 +1,10 @@
 # Trail — Development Backlog
 
+> **⏸ PAUSED (2026-12-05):** no new games until the player goal in `docs/marketing-plan.md` is
+> met. **Renamed to Waypoint on 2026-12-06** (name conflict found 2026-11-13); read "Trail" below as
+> Waypoint, and use `waypoint` for code ids, file names and badges. See
+> `docs/game-pipeline.md` for the order of the next three games and the restart checklist.
+
 > Created 2026-11-10. **Source of truth for Trail, the 7th game** (working name). It follows
 > `docs/adding-a-new-game.md` for every touchpoint and reuses Pounce's patterns (generated
 > content, Admin "Generate", tests in `tools/`). Playable concept sample:

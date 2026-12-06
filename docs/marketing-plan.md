@@ -1,0 +1,131 @@
+# Marketing plan: getting players
+
+> Started 2026-12-05. **Why:** six games are live and guests can play instantly, but the site has
+> no players yet. This is the one plan we follow. It is **only changed at the monthly review**
+> (section 6), based on the numbers, not from week to week.
+
+## 1. The goal
+
+**By 31 January 2027: 10 people playing on at least 3 days a week.**
+
+- Success is measured in **players who come back**, not visitors, clicks or page likes.
+- Facebook followers and likes are nice, but they are not the target.
+
+## 2. Fixed rules
+
+1. **No new games or big features** until the goal is met. Trail stays paused. Bug fixes and
+   changes that help players stay (sharing, first-visit experience) are allowed.
+2. **Every link we post is tagged** (section 5), so Google Analytics shows where players came from.
+3. **No self-promotion from new or low-karma accounts** on Reddit or similar sites. Our first
+   Reddit post (2026-12-05, from a brand-new account) got the account banned across Reddit.
+4. **Never open a new account to get around a ban.** That counts as ban evasion and can get
+   dailymindchallenge.com blocked on that site for everyone.
+5. **No fake upvotes, likes, reviews or comments**, from friends' accounts or anyone else.
+6. **Ads are created as drafts or paused, and only the owner publishes.**
+   - Before publishing, check the number of ads in the ad set. An automated build once created
+     6 unwanted copies of each ad.
+   - When publishing, tick only the new campaign. The account holds old drafts (The Football
+     Vault and others) that must not go live.
+7. **One test at a time, with a fixed budget and end date.** No budget increase until the decision
+   rules in section 7 say so.
+
+## 3. The channels, in order
+
+| # | Channel | Who | Cost | Status |
+|---|---|---|---|---|
+| 1 | **Friends and family:** personal WhatsApp or Messenger messages to 20 to 30 people (text in section 8) | Owner | Free | To do |
+| 2 | **Facebook test ad:** Sudoku and Quilt ads, $5 a day | Claude builds, owner publishes | $35 | Running 6 to 13 Dec 2026 |
+| 3 | **Share results in every game:** emoji results with a tagged link, so each player brings in more. Sudoku, Word Search and Pounce don't have this yet. | Claude | Free | To build |
+| 4 | **Facebook page:** one post a day (Claude writes them two weeks at a time); use "Invite friends" once | Owner posts | Free | To do |
+| 5 | **Hacker News "Show HN":** one post for the whole site | Owner posts, Claude writes | Free | After channel 3 |
+| 6 | **Facebook puzzle groups:** join 3 or 4, and share a game only where the group's rules allow it | Owner | Free | Ongoing |
+| 7 | **Reddit:** only if the ban appeal succeeds, and only after weeks of normal use of the account | Owner | Free | On hold (account banned 2026-12-05, appeal sent) |
+| 8 | **Search (Google, Bing):** Search Console "Request indexing" for every game page; daily puzzle pages later | Owner and Claude | Free | Slow, months |
+
+## 4. Weekly routine (every Saturday, about 30 minutes)
+
+1. **Count real players:** Admin → General → Guest Clean-up, set days to 0, press **Check**. This
+   only counts; it deletes nothing. Note the number of guests, and how many finished a game.
+2. **Google Analytics:** Reports → Acquisition → Traffic acquisition, last 7 days. Note the
+   visitors and engaged sessions for each source.
+3. **Ads (while one is running):** Ads Manager → landing page views and cost for each ad.
+4. **Send the numbers to Claude** and add a line to the log (section 9).
+5. **Do the week's channel actions** from section 3. Don't add new channels.
+
+## 5. Tagged links
+
+Add the label to the end of the page address. Google Analytics reads it automatically.
+
+| Where | Ending to add |
+|---|---|
+| WhatsApp or Messenger to friends | `?utm_source=whatsapp&utm_medium=friends` |
+| Facebook page post | `?utm_source=facebook&utm_medium=page` |
+| Facebook group post | `?utm_source=facebook&utm_medium=group` |
+| Facebook or Instagram ad | `?utm_source=facebook&utm_medium=paid&utm_campaign=<test name>` |
+| Players' shared results (built into the games) | `?utm_source=share` |
+| Hacker News | `?utm_source=hackernews` |
+| Reddit (if ever allowed again) | `?utm_source=reddit&utm_medium=<subreddit>` |
+
+Example: `https://dailymindchallenge.com/quilt?utm_source=facebook&utm_medium=page`
+
+## 6. Monthly review (first Saturday of each month)
+
+This is the only time the plan changes. Look at the last month's numbers and decide:
+
+- which channels to keep, stop or add;
+- whether to run another ad test, and with what budget;
+- whether the goal has been met. If it has, new work, such as the next game, can restart.
+
+Write the decision in the log.
+
+## 7. Decision rules for the Facebook ad test
+
+The figures come from Ads Manager and from Google Analytics' "facebook / paid" row.
+
+| What we see | What we do |
+|---|---|
+| Landing page view costs under $0.50, **and** at least 1 in 3 visitors plays a game | The ads work. Next test: $10 a day for the better ad. |
+| Cheap visits, but most visitors leave without playing | The first screen is the problem, not the ad. Fix the game page before spending more. |
+| People play, but nobody comes back on another day | Work on reasons to return (streak reminders, sharing) before spending more. |
+| Landing page view costs over $1 | Try new pictures or text, or cheaper countries, in the next test. Don't just add budget. |
+
+## 8. Ready-to-use text
+
+**Friends and family message:**
+
+> Hi! I've been building a free daily puzzle website in my spare time: dailymindchallenge.com
+>
+> There are 6 games, including Sudoku, a word game and a picture-reveal logic puzzle. It's free,
+> with no download and no sign-up, and there's a new puzzle every day.
+>
+> Could you try today's puzzle and tell me honestly what you think? Anything confusing or broken
+> helps a lot 🙏
+
+Link: `https://dailymindchallenge.com/?utm_source=whatsapp&utm_medium=friends`
+
+**Facebook test ad 1 (DMC test 1):**
+
+| | Sudoku ad | Quilt ad |
+|---|---|---|
+| Picture | `fb-share-sudoku.png` | `fb-share-quilt.png` |
+| Text | A fresh Sudoku every morning 🧩 Free, no download, no sign-up. Tap and start solving, then see how you rank against other players today. | Solve the puzzle, reveal the picture 🎨 Quilt is a daily logic puzzle where every finished board turns into pixel art. Free, no sign-up. |
+| Headline | Today's Sudoku is ready | What's today's hidden picture? |
+| Button | Learn more ("Play Game" isn't offered for website ads) | Learn more |
+
+**Audience:** US, UK, Canada, Australia, New Zealand; ages 30 to 65+; all genders. Interests:
+Sudoku, Crossword, Word games, Puzzle video games, Puzzles and brainteasers. Facebook and
+Instagram feeds only. Goal: landing page views.
+
+For a fuller description of every game, aimed at an agency, see
+[facebook-campaign-brief.md](facebook-campaign-brief.md).
+
+## 9. Log
+
+| Date | What happened |
+|---|---|
+| 2026-12-05 | Plan agreed. |
+| 2026-12-05 | Quilt posted on Reddit r/WebGames from a new account: post removed by Reddit's filters, then the account was banned across Reddit. One appeal sent. Reddit is on hold. |
+| 2026-12-05 | Facebook test ad "DMC test 1" published: Sudoku and Quilt ads, $5 a day, 6 to 13 Dec, ad account 2149964778448495. 12 accidental ad copies switched off; only the two originals are on. |
+| 2026-12-08/09 | *Due:* first ad results check. |
+| 2026-12-13 | *Due:* ad test ends; apply the decision rules in section 7. |
+| 2027-01-02 | *Due:* first monthly review. |
