@@ -24,6 +24,14 @@
     --color-pounce-soft: #F6C79C;
     --color-pounce-ink: #3A3340;
     --color-pounce-cream: #FBF6EC;
+    --color-waypoint: #6C3CE0;
+    --color-waypoint-dark: #4A23B0;
+    --color-waypoint-tint: #F1ECFD;
+    --color-waypoint-gold: #FFC22E;
+    --color-waypoint-gold-dark: #D99A00;
+    --color-waypoint-ink: #1C1B3A;
+    --color-waypoint-tile: #F4EFE6;
+    --color-waypoint-grout: #DDD3C2;
 
     --color-success: #1D9E75;
     --color-danger: #C0392B;

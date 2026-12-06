@@ -1,0 +1,75 @@
+<!doctype html>
+<!--
+    Dev-only preview of the Waypoint board (not deployed -- hosting serves src/ only).
+    Serve the repo root, e.g. `python3 -m http.server 8123 --bind 127.0.0.1`, then open
+    http://127.0.0.1:8123/tools/waypoint-preview.html?difficulty=hard&seed=demo
+    Params: difficulty (easy|medium|daily|hard), size (3-10), seed.
+    The round around the board (stats, Route Tips, timer) comes in WP-06; this page has plain
+    Undo / Clear / Tip buttons so the board can be tried now.
+-->
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Waypoint preview</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/src/css/base.css">
+    <link rel="stylesheet" href="/src/css/components.css">
+    <link rel="stylesheet" href="/src/css/pages/waypoint.css">
+    <style>
+        main { width: 100%; max-width: 640px; margin: 24px auto; padding: 0 16px; box-sizing: border-box; }
+        .bar { display: flex; gap: 8px; margin: 12px 0; flex-wrap: wrap; }
+        .bar button { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--color-border-strong); background: #fff; font: inherit; cursor: pointer; }
+        [data-status] { min-height: 1.5em; font-weight: 600; }
+        pre { font-size: 12px; background: #fff; padding: 8px; border-radius: 6px; white-space: pre-wrap; }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Waypoint preview</h1>
+        <p data-info></p>
+        <div id="board"></div>
+        <div class="bar">
+            <button type="button" data-undo>Undo</button>
+            <button type="button" data-clear>Clear line</button>
+            <button type="button" data-tip>Route Tip</button>
+        </div>
+        <p data-status></p>
+        <pre data-result></pre>
+    </main>
+    <script type="module">
+        import { generatePuzzle } from '/src/js/games/waypoint/waypoint-generator.js';
+        import { mountWaypointBoard } from '/src/js/games/waypoint/waypoint-engine.js';
+        import { routeTip } from '/src/js/games/waypoint/waypoint-hints.js';
+
+        const q = new URLSearchParams(location.search);
+        const puzzle = generatePuzzle({
+            difficulty: q.get('difficulty') || 'daily',
+            size: q.get('size') ? Number(q.get('size')) : undefined,
+            seed: q.get('seed') || 'demo',
+        });
+        window.__puzzle = puzzle;
+        window.__events = [];
+        const status = document.querySelector('[data-status]');
+        document.querySelector('[data-info]').textContent =
+            `${puzzle.difficulty} ${puzzle.size}×${puzzle.size} · ${puzzle.checkpoints.length} pins · ${puzzle.walls.length} walls`;
+        const view = mountWaypointBoard({
+            container: document.getElementById('board'),
+            puzzle,
+            onChange: (e) => { window.__events.push(e.action); status.textContent = `${e.filled}/${e.total} cells · next ${e.nextPin}`; view?.highlight(); },
+            onNudge: (message) => { window.__nudge = message; status.textContent = message; },
+            onSolved: (r) => { window.__solved = r; status.textContent = 'Solved!'; document.querySelector('[data-result]').textContent = JSON.stringify(r); },
+        });
+        window.__view = view;
+        document.querySelector('[data-undo]').onclick = () => view.undo();
+        document.querySelector('[data-clear]').onclick = () => view.clear();
+        document.querySelector('[data-tip]').onclick = () => {
+            const tip = routeTip(puzzle, view.getLine(), { solution: puzzle.solution });
+            if (tip.done) return;
+            view.setLine(tip.line);
+            view.highlight({ cells: tip.stretch, focus: tip.focus });
+            status.textContent = [tip.cutSentence, tip.sentence].filter(Boolean).join(' ');
+        };
+    </script>
+</body>
+</html>

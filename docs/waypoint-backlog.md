@@ -91,7 +91,7 @@ gameTypes: `waypoint` · `waypoint-classic` · `waypoint-tournament` · `waypoin
 | Epic | Tickets | Claude days (approx.) | Status |
 |---|---|---|---|
 | E1 Puzzle core | T-101 – T-105 | 6 | ✅ |
-| E2 Engine | T-201 – T-206 | 5 | ⬜ |
+| E2 Engine | T-201 – T-206 | 5 | 🔄 |
 | E3 Daily end-to-end | T-301 – T-305 | 3.5 | ⬜ |
 | E4 Classic | T-401 | 1 | ⬜ |
 | E5 Expedition | T-501 – T-502 | 2.5 | ⬜ |
@@ -142,11 +142,11 @@ seed-stable, timing, grade spread), 10 Expeditions.
 
 ## E2 — Engine
 
-**T-201 · Board render** · M · 🤖 · ⬜
+**T-201 · Board render** · M · 🤖 · ✅ 2026-12-06 (WP-05: `mountWaypointBoard()`, SVG walls/line/pins over a fixed grid; square with equal tiles at 5×5–10×10)
 `waypoint-engine.js`: grid with fixed equal tracks (`minmax(0, 1fr)`, the Pounce Safari lesson),
 map-pin checkpoints, walls, the line as an SVG footpath that stays sharp at every size.
 
-**T-202 · Drawing input** · M · 🤖 · ⬜
+**T-202 · Drawing input** · M · 🤖 · ✅ 2026-12-06 (WP-05: mouse, touch and keyboard checked in Chrome by `tools/waypoint-browser-test.mjs`; Safari in WP-06)
 Pointer events (mouse, touch, pen): start on 1 or the line's end, extend to side-by-side cells,
 back up by dragging back, tap a cell on the line to cut back to it, order rule for numbers, walls
 block moves. Keyboard play. Undo and Clear.

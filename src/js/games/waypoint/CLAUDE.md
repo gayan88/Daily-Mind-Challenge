@@ -51,7 +51,24 @@ tournament = **Expedition**. Code id `waypoint`. Not in `GAMES` yet; when it is 
   seed-stable, timing, pin/effort spread, warnings), Route Tips on every board (empty / correct /
   off-route lines, tips alone finish the board), 10 Expeditions. ~90 s on a Mac.
 
+- **`waypoint-engine.js`** (T-201, T-202, WP-05) — `mountWaypointBoard({ container, puzzle, label,
+  onChange, onNudge, onSolved })` → `{ element, getLine, setLine, undo, clear, canUndo, highlight,
+  lock, isSolved, destroy }`. Tiles are a CSS grid with `minmax(0, 1fr)` tracks; walls, the line and
+  the pins are one SVG (`viewBox` = one unit per cell) over it, `pointer-events: none` -- the board
+  maps pointer coordinates to cells itself (`DRAG_INSET` hysteresis so diagonal slips don't count).
+  Every move goes through `checkLine`, so nudge texts are the solver's. `onChange` actions: start /
+  extend / retract / cut / undo / clear / set. `setLine()` (Route Tips) records an undo step;
+  `highlight({ cells, focus })` marks a tip's stretch and its reason cell. Pin colours: 1 green, last
+  red, the rest cycle (`pinColour()`). The round (stats, timer, tips panel, solve animation) is WP-06.
+  Styles: `src/css/pages/waypoint.css` (`wp-` prefix), tokens `--color-waypoint-*` in base.css.
+  Dev page `tools/waypoint-preview.html?difficulty=hard&seed=x` (serve the repo root on 8123);
+  `node tools/waypoint-browser-test.mjs <shot-dir>` (system Chrome via puppeteer-core).
+
 ## Lessons so far
+
+- A board sized with `width: 100%` + `aspect-ratio` collapses inside a shrink-to-fit parent (the
+  site's `body` is a flex column): give the page's container a real width (the preview's `main`
+  needed `width: 100%`).
 
 - Random pins on a random path are rarely unique (2×2 "flips" stay free). Start from a pin on every
   cell and remove pins while the board stays unique: 8×8 boards with 10 walls end with ~8–12 pins.

@@ -1,0 +1,153 @@
+/* Waypoint -- waypoint.html. The board (`wp-` prefix, waypoint-engine.js); the round and page around
+   it (stats, Route Tips panel, mode tabs, summary) come in WP-06 onwards.
+   Brand (from the logo): map pins on cream tiles joined by a golden path, purple accents, navy ink.
+   Tokens: --color-waypoint-* in base.css. */
+
+.wp-board {
+    --wp-line: var(--color-waypoint-gold);
+    --wp-line-edge: var(--color-waypoint-gold-dark);
+    --wp-ink: var(--color-waypoint-ink);
+    position: relative;
+    display: grid;
+    /* minmax(0, 1fr), not 1fr: a plain 1fr track may grow to fit its content (Safari does), which
+       would make rows uneven and throw off the pointer maths. Fixed, equal tracks keep cells square. */
+    grid-template-columns: repeat(var(--wp-n), minmax(0, 1fr));
+    grid-template-rows: repeat(var(--wp-n), minmax(0, 1fr));
+    width: 100%;
+    max-width: 560px;
+    aspect-ratio: 1;
+    margin: 0 auto;
+    padding: 0;
+    background: var(--color-waypoint-grout);
+    border: 4px solid var(--wp-ink);
+    border-radius: 14px;
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    cursor: pointer;
+}
+
+.wp-board:focus {
+    outline: none;
+}
+
+.wp-board:focus-visible {
+    box-shadow: 0 0 0 3px var(--color-surface), 0 0 0 6px var(--color-waypoint);
+}
+
+.wp-cell {
+    min-width: 0;
+    min-height: 0;
+    margin: max(1px, 3%);
+    border-radius: 14%;
+    background: var(--color-waypoint-tile);
+    box-shadow: inset 0 -2px 0 rgba(28, 27, 58, 0.07);
+    transition: background-color 0.15s ease;
+}
+
+.wp-cell.wp-on {
+    background: #FFF4D6;
+}
+
+.wp-cell.wp-hint {
+    background: #FFE9A8;
+}
+
+.wp-cell.wp-focus {
+    box-shadow: inset 0 0 0 3px var(--color-waypoint);
+}
+
+.wp-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: visible;
+}
+
+.wp-wall {
+    stroke: var(--wp-ink);
+    stroke-width: 0.11;
+    stroke-linecap: round;
+}
+
+.wp-line,
+.wp-line-edge {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.wp-line-edge {
+    stroke: var(--wp-line-edge);
+    stroke-width: 0.4;
+}
+
+.wp-line {
+    stroke: var(--wp-line);
+    stroke-width: 0.3;
+}
+
+.wp-head {
+    fill: #FFFFFF;
+    stroke: var(--wp-line-edge);
+    stroke-width: 0.05;
+}
+
+.wp-solved .wp-head {
+    display: none;
+}
+
+.wp-pin-body {
+    stroke: #FFFFFF;
+    stroke-width: 0.045;
+}
+
+.wp-pin-ring {
+    fill: none;
+    stroke: none;
+    stroke-width: 0.06;
+}
+
+.wp-pin.wp-reached .wp-pin-ring {
+    stroke: var(--wp-line-edge);
+}
+
+.wp-pin.wp-next .wp-pin-ring {
+    stroke: var(--color-waypoint);
+    stroke-dasharray: 0.12 0.08;
+}
+
+.wp-pin-n {
+    fill: #FFFFFF;
+    font-family: inherit;
+    font-weight: 800;
+    text-anchor: middle;
+    dominant-baseline: central;
+}
+
+.wp-shake {
+    animation: wp-shake 0.36s ease;
+}
+
+@keyframes wp-shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-8%); }
+    50% { transform: translateX(7%); }
+    75% { transform: translateX(-4%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .wp-cell {
+        transition: none;
+    }
+
+    .wp-shake {
+        animation: none;
+        box-shadow: inset 0 0 0 3px var(--color-danger);
+    }
+}
