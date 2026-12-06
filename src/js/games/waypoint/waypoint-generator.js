@@ -16,7 +16,7 @@
  */
 
 import { mulberry32, stringToSeed } from '../../utils/helpers.js';
-import { countSolutions } from './waypoint-solver.js';
+import { countSolutions, boardProblem, checkLine, cellLabel } from './waypoint-solver.js';
 
 /**
  * `pins`: the target pin count is picked in this range; pins are removed until it is reached or no
@@ -184,4 +184,96 @@ export function buildExpedition({ seed = '' } = {}) {
             throw new Error(`Expedition board ${i + 1}: ${e.message}`);
         }
     });
+}
+
+// ---------------------------------------------------------------------------------------------
+// Grader + validator (ticket T-104): for stored and imported boards, with errors Admin can read.
+
+/**
+ * The usual pin count for each difficulty (measured over 1,000 boards each in WP-04's soak test),
+ * keyed `difficulty` or, for an Expedition board of another size, `difficulty-size`. A board
+ * outside its band is still valid; Admin gets a warning.
+ */
+export const PIN_BANDS = {
+    easy: [8, 12],
+    medium: [8, 13],
+    daily: [6, 15],
+    'daily-8': [7, 17],
+    hard: [6, 16],
+};
+
+/** The pin band for a board of this difficulty and size. */
+export const pinBand = (difficulty, size) => PIN_BANDS[`${difficulty}-${size}`] ?? PIN_BANDS[difficulty];
+
+/** Search effort Admin's checker allows an imported board before giving up (about 1–3 s). */
+export const VALIDATE_STEPS = 2_000_000;
+
+/**
+ * Grades a board: `{ checkpoints, walls, nodes }`, where `nodes` is the solver steps needed to prove
+ * it unique (higher = harder to search). Returns null if the board is broken or not unique.
+ */
+export function gradePuzzle(board, { maxSteps = VALIDATE_STEPS } = {}) {
+    if (boardProblem(board)) return null;
+    const result = countSolutions(board, { limit: 2, maxSteps });
+    if (result.count !== 1 || result.exhausted) return null;
+    return { checkpoints: board.checkpoints.length, walls: (board.walls || []).length, nodes: result.steps };
+}
+
+/**
+ * Full check of a stored or imported board. Returns a list of readable errors (empty = valid).
+ * `checkUnique: false` skips the solver (for quick checks while a form is being filled in).
+ */
+export function validatePuzzle(puzzle, { checkUnique = true, maxSteps = VALIDATE_STEPS } = {}) {
+    const errors = [];
+    const { difficulty, size, checkpoints, walls = [], solution, grade } = puzzle ?? {};
+    if (!DIFFICULTIES[difficulty]) errors.push(`Unknown difficulty "${difficulty}".`);
+    const board = { size, checkpoints, walls };
+    const problem = boardProblem(board);
+    if (problem) return [...errors, problem];
+    const wallKeys = new Set();
+    for (const w of walls) {
+        const key = `${w.x},${w.y},${w.side}`;
+        if (wallKeys.has(key)) errors.push(`The wall on the ${w.side === 'right' ? 'right' : 'bottom'} of ${cellLabel(size, w.y * size + w.x)} is listed twice.`);
+        wallKeys.add(key);
+    }
+    const n = size * size;
+    if (!Array.isArray(solution) || solution.length !== n) {
+        errors.push(`The solution must list all ${n} cells in order.`);
+    } else {
+        const check = checkLine(board, solution);
+        if (!check.ok) errors.push(`The solution breaks the rules at step ${check.at + 1}: ${check.error}`);
+        else if (!check.complete) errors.push('The solution doesn\'t finish the board.');
+    }
+    if (grade && (grade.checkpoints !== checkpoints.length || grade.walls !== walls.length)) {
+        errors.push('The grade doesn\'t match the board (pin or wall count) -- regrade it.');
+    }
+    if (errors.length || !checkUnique) return errors;
+
+    const result = countSolutions(board, { limit: 2, maxSteps });
+    if (result.exhausted) errors.push('The board is too open to check -- add pins or walls.');
+    else if (result.count === 0) errors.push('The board has no solution.');
+    else if (result.count > 1) errors.push('The board has more than one solution -- add a pin or a wall.');
+    return errors;
+}
+
+/** Soft warnings for Admin's preview (the board is still valid). */
+export function puzzleWarnings(puzzle) {
+    const warnings = [];
+    const { difficulty, size, checkpoints = [], walls = [], grade } = puzzle ?? {};
+    const spec = DIFFICULTIES[difficulty];
+    if (!spec) return warnings;
+    const band = pinBand(difficulty, size);
+    if (checkpoints.length < band[0] || checkpoints.length > band[1]) {
+        warnings.push(`${checkpoints.length} pins -- ${spec.label} boards usually have ${band[0]}–${band[1]}.`);
+    }
+    if (size !== spec.size && !EXPEDITION_BOARDS.some((b) => b.size === size && b.difficulty === difficulty)) {
+        warnings.push(`${size}×${size} -- ${spec.label} boards are usually ${spec.size}×${spec.size}.`);
+    }
+    if (walls.length && spec.walls[1] === 0 && !EXPEDITION_BOARDS.some((b) => b.difficulty === difficulty && b.walls)) {
+        warnings.push(`${walls.length} walls -- ${spec.label} boards usually have none.`);
+    }
+    if (grade?.nodes > PIN_CHECK_STEPS) {
+        warnings.push(`Search effort ${grade.nodes.toLocaleString('en-GB')} -- much harder to reason through than generated boards (at most ${PIN_CHECK_STEPS.toLocaleString('en-GB')}).`);
+    }
+    return warnings;
 }

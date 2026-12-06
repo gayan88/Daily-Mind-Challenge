@@ -29,6 +29,27 @@ tournament = **Expedition**. Code id `waypoint`. Not in `GAMES` yet; when it is 
   check, 150k per board), never in seconds, so a seed gives the same board on every device.
   Tested by `tools/waypoint-generator-test.mjs`: 100 boards per difficulty all valid and unique; worst
   170 ms on a Mac (8×8), median 0–40 ms.
+  **Grader + validator** (T-104, WP-04), for Admin: `gradePuzzle(board)` → `{ checkpoints, walls, nodes }`
+  (null if broken or not unique), `validatePuzzle(puzzle, { checkUnique })` → readable errors (empty =
+  valid; checks difficulty, structure, duplicate walls, the stored `solution` with `checkLine`, the
+  grade's counts, then uniqueness with up to `VALIDATE_STEPS` 2M steps), `puzzleWarnings(puzzle)` →
+  soft warnings (pins outside `PIN_BANDS` via `pinBand(difficulty, size)`, unusual size or walls,
+  search effort over `PIN_CHECK_STEPS`).
+
+- **`waypoint-hints.js`** (T-103, WP-04) — Route Tips. `routeTip(board, line, { solution })` →
+  `{ done }` or `{ keep, cut, cutSentence, stretch, line, sentence, kind, focus }`: keeps the part of
+  the player's line that matches the route, cuts back the rest (`cutSentence` says where), adds the
+  stretch to the next pin (at most `size` cells) and one sentence on why its first step is forced.
+  `kind`: `one-way` (edge / wall / later pin / own line leaves one move), `two-ways` (a cell beside
+  the line has two ways in left), `other-ways-fail` (each other move makes a dead end, cuts the board,
+  blocks the next pin, or gets stuck within `LOOK_AHEAD` 4 moves), `only-route` (fallback: needs the
+  full search). `focus` = the cell the engine should highlight. Pass the stored `solution`; without
+  it the board is solved first.
+
+- **`tools/waypoint-soak-test.mjs [per=1000]`** (T-105) — solver vs brute force (500 boards),
+  11 broken-board validator cases, 1,000 boards per difficulty + Expedition board 4 (validator,
+  seed-stable, timing, pin/effort spread, warnings), Route Tips on every board (empty / correct /
+  off-route lines, tips alone finish the board), 10 Expeditions. ~90 s on a Mac.
 
 ## Lessons so far
 
@@ -37,3 +58,8 @@ tournament = **Expedition**. Code id `waypoint`. Not in `GAMES` yet; when it is 
 - As few pins as possible: 5–8 on 5×5, 6–11 on 6×6, 8–14 on 7×7, 7–15 on 8×8 Hard.
 - 2–3% of 8×8 boards needed 150,000+ search steps (up to 1.4 s) before the effort caps; 8×8 boards
   with no walls are the slowest and need the most pins, so every 8×8 board gets at least a few walls.
+- Route Tips reasons over 79,000 tips (WP-04): one way on 47%, two ways in left 17%, other ways fail
+  13%, "only route" 23%. Looking further ahead than 4 moves barely helps (10 moves: 15% left) and
+  "stuck within 10 moves" isn't something a player can check, so the fallback sentence stays.
+- Soak (1,000 each): pins Easy 8–10, Medium 8–12, Daily 6–15 (median 10), Hard 6–15 (median 10),
+  Expedition 8×8 7–17 (median 12); worst board 177 ms on a Mac; a tip takes under 1 ms.

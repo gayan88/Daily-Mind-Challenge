@@ -90,7 +90,7 @@ gameTypes: `waypoint` · `waypoint-classic` · `waypoint-tournament` · `waypoin
 
 | Epic | Tickets | Claude days (approx.) | Status |
 |---|---|---|---|
-| E1 Puzzle core | T-101 – T-105 | 6 | ⬜ |
+| E1 Puzzle core | T-101 – T-105 | 6 | ✅ |
 | E2 Engine | T-201 – T-206 | 5 | ⬜ |
 | E3 Daily end-to-end | T-301 – T-305 | 3.5 | ⬜ |
 | E4 Classic | T-401 | 1 | ⬜ |
@@ -124,17 +124,17 @@ checkpoint order), with pruning:
 - **Done when:** it agrees with brute force on 300 random 4×4/5×5 boards, and an 8×8 Hard board
   checks in < 200 ms.
 
-**T-103 · Route Tips** · M · 🤖 · ⬜
+**T-103 · Route Tips** · M · 🤖 · ✅ 2026-12-06 (WP-04: tips follow the route on 79,000 test lines, each under 1 ms; reasons: one way on 48%, two ways in left 16%, other ways fail 13%, "only route" 23%)
 `waypoint-hints.js`: given the player's current line, find the longest stretch that is **forced**
 (every solution shares it) towards the next number, and explain the main reason in one sentence
 (dead-end corner, a cell with only two ways in, a wall, the only route to the next number). If
 the player's line has left the solution, the tip says so and cuts it back to the last correct cell.
 
-**T-104 · Grader + validator** · S · 🤖 · ⬜
+**T-104 · Grader + validator** · S · 🤖 · ✅ 2026-12-06 (WP-04: `validatePuzzle`, `gradePuzzle`, `puzzleWarnings` in `waypoint-generator.js`; 11 broken-board cases caught. Pin band is a warning, not an error, as for Pounce)
 Size, checkpoint order and positions, walls in range, `solution` passes `checkLine`, unique,
 grade inside the difficulty band (checkpoint count + search effort). Readable errors for Admin.
 
-**T-105 · Soak test** · S · 🤖 · ⬜
+**T-105 · Soak test** · S · 🤖 · ✅ 2026-12-06 (WP-04: `node tools/waypoint-soak-test.mjs`, ~90 s on a Mac, all green)
 `tools/waypoint-soak-test.mjs`: solver vs brute force, 1000 boards per difficulty (unique, valid,
 seed-stable, timing, grade spread), 10 Expeditions.
 

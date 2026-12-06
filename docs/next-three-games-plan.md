@@ -24,10 +24,10 @@ overall % weights each part by its size.
 | Part | Share of the whole | Size (Claude days) | Progress | Status |
 |---|---|---|---|---|
 | Shared work (hidden launch switch, achievements, home page, launch) | 7% | about 6 | 45% | 🔄 |
-| Waypoint (7th, path puzzle) | 32% | about 26 | 10.5% | 🔄 |
+| Waypoint (7th, path puzzle) | 32% | about 26 | 18% | 🔄 |
 | Tally (8th, numbers puzzle) | 27% | about 22 | 0% | ⬜ |
 | Bygone (9th, history puzzle) | 34% | about 28 | 0% | ⬜ |
-| **Overall** | **100%** | **about 82** | **6.5%** | 🔄 |
+| **Overall** | **100%** | **about 82** | **8.9%** | 🔄 |
 
 Overall % = 0.07 × Shared + 0.32 × Waypoint + 0.27 × Tally + 0.34 × Bygone.
 Claude updates this table at the end of every work session.
@@ -78,7 +78,7 @@ numbers T-xxx are the detailed tickets in [waypoint-backlog.md](waypoint-backlog
 | ID | Phase | Tasks (detail in the backlog) | Who | Weight | Status |
 |---|---|---|---|---|---|
 | W-1 | Decisions | D2–D10 accepted or changed (D1 name = Waypoint ✅); renamed: Route Tips, True North, Expedition | 👤 | 3 | ✅ |
-| W-2 | Puzzle core | T-101 path generator, T-102 uniqueness solver, T-103 tips, T-104 grader, T-105 soak test | 🤖 | 15 | 🔄 |
+| W-2 | Puzzle core | T-101 path generator, T-102 uniqueness solver, T-103 tips, T-104 grader, T-105 soak test | 🤖 | 15 | ✅ |
 | W-3 | Engine | T-201 to T-206: board, drawing, feedback, tips panel, stats, styles; Safari/WebKit check | 🤖 | 15 | ⬜ |
 | W-4 | Daily end-to-end | T-301 page, T-302 data + scoring, T-303 summary + share (with tagged link), T-304 rules, T-305 wiring | 🤖 | 15 | ⬜ |
 | W-5 | Classic | T-401 | 🤖 | 7 | ⬜ |
@@ -89,7 +89,7 @@ numbers T-xxx are the detailed tickets in [waypoint-backlog.md](waypoint-backlog
 | W-10 | Docs | T-704: game CLAUDE.md, content guide, every doc listing the games | 🤖 | 3 | ⬜ |
 | W-11 | Tests | T-801 test pass in `tools/`; owner play-tests on phone, desktop and Safari (O-07, O-09) | 🤖 + 👤 | 7 | ⬜ |
 | W-12 | Content loaded | Hidden deploy, then Admin → Generate: 365 Daily, 100 per Classic level, 10 tournaments (O-08), checked live | 🤖 + 👤 | 5 | ⬜ |
-| | **Total** | | | **100** | **10.5%** |
+| | **Total** | | | **100** | **18%** |
 
 ## 5. Tally (27% of the whole)
 
@@ -188,7 +188,7 @@ Sessions in one table don't need to run back to back: the recommended order is a
 | WP-01 | W-1 | Present D2–D10 with the Trail names replaced (Waypoint Tips, a new name for Trailblazer and Summit Climb); record the answers; rename `trail` → `waypoint` throughout the backlog | — (owner answers in the session) | Decisions recorded in waypoint-backlog.md | ✅ 2026-12-06 |
 | WP-02 | T-102 | Uniqueness solver + `checkLine` with readable errors | WP-01 | Agrees with brute force on 300 small boards; 8×8 Hard < 200 ms | ✅ 2026-12-06 |
 | WP-03 | T-101 | Seeded path generator, checkpoint minimising, walls on Hard | — | 100 boards per size, each < 1 s, all unique | ✅ 2026-12-06 |
-| WP-04 | T-103, T-104, T-105 | Tips engine (forced stretch + reason), grader/validator, soak test | — | Soak test green: 1000 boards per difficulty | ⬜ |
+| WP-04 | T-103, T-104, T-105 | Tips engine (forced stretch + reason), grader/validator, soak test | — | Soak test green: 1000 boards per difficulty | ✅ 2026-12-06 |
 | WP-05 | T-201, T-202 | Board render (SVG line, pins, walls), drawing input (touch, mouse, keyboard), undo/clear | — | Playable board in a test page | ⬜ |
 | WP-06 | T-203 – T-206 | Feedback and motion, tips panel, stats and lifecycle, `waypoint.css`; Chrome + WebKit check | — | Engine sample the owner can play-test (O-07) | ⬜ |
 | WP-07 | T-301, T-302 | Page with 3 tabs + routing, Daily data + scoring | O-07 play-test notes | Daily playable on the emulators (not yet scored to the site) | ⬜ |
@@ -265,3 +265,4 @@ Waypoint and Tally instead of waiting for them.
 | 2026-12-06 | **WP-01 done:** D2–D9 accepted as recommended; names Route Tips (hints), True North (no-tips bonus), Expedition (tournament, map route with 5 pins). Backlog renamed to waypoint-backlog.md with every Trail name replaced. Next: WP-02 (uniqueness solver). | 4% |
 | 2026-12-06 | **WP-02 done:** `waypoint-solver.js` (solution counter with pruning, `checkLine` with player messages) + `tools/waypoint-solver-test.mjs`: agrees with brute force on 300 random 4×4/5×5 boards; minimised 8×8 Hard boards check in 16 ms at worst (target 200 ms). W-2 now in progress (T-102 of T-101–T-105). Next: WP-03 (path generator). | 6.5% |
 | 2026-12-06 | **WP-03 done:** `waypoint-generator.js` (well-mixed random routes, walls off the route on Hard, pins removed while unique; search effort capped in solver steps) + `tools/waypoint-generator-test.mjs`: 100 boards per difficulty valid, unique, seed-stable; worst 170 ms on a Mac. Solver gained pin-order and forced-move shortcuts (typical boards ~2× faster). Daily 7×7 now keeps as few pins as possible (8–14); Expedition board 4 (8×8) gets 4–6 walls. W-2 still in progress (T-103–T-105 left). Next: WP-04. | 6.5% |
+| 2026-12-06 | **WP-04 done — puzzle core (W-2) complete.** `waypoint-hints.js` (Route Tips: keeps the correct part of the line, cuts back a line that left the route, draws the next stretch up to the next pin (at most `size` cells) and gives one sentence on why its first step is forced: only one way on, a cell with two ways in left, what goes wrong on every other way (dead end, board cut in two, next pin blocked, stuck within 4 moves), else "the only route that fills every cell"). Grader + validator in `waypoint-generator.js` (`gradePuzzle`, `validatePuzzle` with readable Admin errors, `puzzleWarnings`, `PIN_BANDS`). `tools/waypoint-soak-test.mjs`: solver = brute force on 500 boards, 11 broken-board cases caught, 1000 boards per difficulty + Expedition board 4 all valid and unique, worst 177 ms on a Mac, 79,000 tips each under 1 ms; 10 Expeditions pass. Next: WP-05 (board render + drawing). | 8.9% |
