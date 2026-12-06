@@ -18,7 +18,7 @@ Each game follows [adding-a-new-game.md](adding-a-new-game.md) and reuses Pounce
 
 | # | Working name | What it is | Readiness | Blocking items |
 |---|---|---|---|---|
-| 7 | **Waypoint** (was Trail) | Path drawing: one line through every cell of a grid, passing the numbered pins in order | Most ready: full backlog ([trail-backlog.md](trail-backlog.md), 30 tickets, about 26 days), logo made | Decisions D1 to D10 |
+| 7 | **Waypoint** (was Trail) | Path drawing: one line through every cell of a grid, passing the numbered pins in order | Most ready: full backlog ([waypoint-backlog.md](waypoint-backlog.md), 30 tickets, about 26 days), logo made | None: all decisions accepted 2026-12-06; **in build** |
 | 8 | **Tally** | Numbers: reach a target number by combining the given numbers with + − × ÷ | Concept and sample only | Name check, design decisions, backlog |
 | 9 | **Bygone** (was Timeline) | History: put events in the order they happened | Concept and sample only | Source of event facts, backlog |
 
@@ -35,12 +35,12 @@ Each game follows [adding-a-new-game.md](adding-a-new-game.md) and reuses Pounce
   - a map-route theme that follows the logo;
   - the Summit Climb tournament.
 - **Modes:** Daily 7×7; Classic Easy 5×5, Medium 6×6, Hard 8×8; Summit Climb, 5 timed boards.
-- **Full detail:** [trail-backlog.md](trail-backlog.md).
+- **Full detail:** [waypoint-backlog.md](waypoint-backlog.md).
 - **Renamed to Waypoint (2026-12-06).** "Trail" was taken: Puzzle Hubs and timbrica.com both run a
   daily "Trail" puzzle with the same mechanic (plus NumTrail/Sum Trail apps and a "Puzzle Trail"
   trademark application). Waypoint screening: no puzzle game or app found; the only notable use was
   Vice's former gaming news site. The pins are the waypoints ("pass every waypoint in order").
-  The backlog file is still `trail-backlog.md`; code ids will use `waypoint`.
+  The backlog file was renamed to `waypoint-backlog.md` (WP-01, 2026-12-06); code ids use `waypoint`.
 - **Never** call it "Zip" (LinkedIn's game) anywhere in the product.
 - **Open decisions:** D1 to D10 in the backlog. D10 recommends changing the "every Daily"
   achievements (such as Perfect Day) to "any 5 Dailies" before launch, so that adding a 7th game
@@ -95,7 +95,7 @@ The full build plan with % tracking is [next-three-games-plan.md](next-three-gam
 
 1. **Confirm the order** (Waypoint first, unless the review says otherwise).
 2. **Names are chosen** (Waypoint, Tally, Bygone). All three logos are done. Tally gets a full screen when picked up.
-3. **Settle the game's open decisions** (Waypoint's D1 to D10, in trail-backlog.md).
+3. **Settle the game's open decisions** (Waypoint's D1 to D10: all accepted 2026-12-06, in waypoint-backlog.md).
 4. **Build** following [adding-a-new-game.md](adding-a-new-game.md), with a release notes doc
    like Pounce's.
 5. **Plan the launch in [marketing-plan.md](marketing-plan.md):** share text with tagged links

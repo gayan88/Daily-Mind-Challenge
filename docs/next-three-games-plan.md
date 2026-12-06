@@ -2,7 +2,7 @@
 
 > Created 2026-12-06. **The one plan for building the next three games**, with weighted tasks so
 > progress can be tracked as percentages. Background, names and logos: [game-pipeline.md](game-pipeline.md).
-> Waypoint's detailed tickets: [trail-backlog.md](trail-backlog.md) (written when it was called Trail).
+> Waypoint's detailed tickets: [waypoint-backlog.md](waypoint-backlog.md) (was trail-backlog.md).
 > Every game also follows [adding-a-new-game.md](adding-a-new-game.md).
 
 ## 0. Start condition and launch rule
@@ -24,10 +24,10 @@ overall % weights each part by its size.
 | Part | Share of the whole | Size (Claude days) | Progress | Status |
 |---|---|---|---|---|
 | Shared work (hidden launch switch, achievements, home page, launch) | 7% | about 6 | 45% | 🔄 |
-| Waypoint (7th, path puzzle) | 32% | about 26 | 0% | ⬜ |
+| Waypoint (7th, path puzzle) | 32% | about 26 | 3% | 🔄 |
 | Tally (8th, numbers puzzle) | 27% | about 22 | 0% | ⬜ |
 | Bygone (9th, history puzzle) | 34% | about 28 | 0% | ⬜ |
-| **Overall** | **100%** | **about 82** | **3%** | 🔄 |
+| **Overall** | **100%** | **about 82** | **4%** | 🔄 |
 
 Overall % = 0.07 × Shared + 0.32 × Waypoint + 0.27 × Tally + 0.34 × Bygone.
 Claude updates this table at the end of every work session.
@@ -73,11 +73,11 @@ opposite. At launch its failures are the to-do list.
 ## 4. Waypoint (32% of the whole)
 
 Path drawing: one line through every cell, passing the numbered pins (waypoints) in order. Ticket
-numbers T-xxx are the detailed tickets in [trail-backlog.md](trail-backlog.md).
+numbers T-xxx are the detailed tickets in [waypoint-backlog.md](waypoint-backlog.md).
 
 | ID | Phase | Tasks (detail in the backlog) | Who | Weight | Status |
 |---|---|---|---|---|---|
-| W-1 | Decisions | D2–D10 accepted or changed (D1 name = Waypoint ✅); rename "Trail Tips", "Trailblazer", "Summit Climb" if wanted | 👤 | 3 | ⬜ |
+| W-1 | Decisions | D2–D10 accepted or changed (D1 name = Waypoint ✅); renamed: Route Tips, True North, Expedition | 👤 | 3 | ✅ |
 | W-2 | Puzzle core | T-101 path generator, T-102 uniqueness solver, T-103 tips, T-104 grader, T-105 soak test | 🤖 | 15 | ⬜ |
 | W-3 | Engine | T-201 to T-206: board, drawing, feedback, tips panel, stats, styles; Safari/WebKit check | 🤖 | 15 | ⬜ |
 | W-4 | Daily end-to-end | T-301 page, T-302 data + scoring, T-303 summary + share (with tagged link), T-304 rules, T-305 wiring | 🤖 | 15 | ⬜ |
@@ -89,7 +89,7 @@ numbers T-xxx are the detailed tickets in [trail-backlog.md](trail-backlog.md).
 | W-10 | Docs | T-704: game CLAUDE.md, content guide, every doc listing the games | 🤖 | 3 | ⬜ |
 | W-11 | Tests | T-801 test pass in `tools/`; owner play-tests on phone, desktop and Safari (O-07, O-09) | 🤖 + 👤 | 7 | ⬜ |
 | W-12 | Content loaded | Hidden deploy, then Admin → Generate: 365 Daily, 100 per Classic level, 10 tournaments (O-08), checked live | 🤖 + 👤 | 5 | ⬜ |
-| | **Total** | | | **100** | **0%** |
+| | **Total** | | | **100** | **3%** |
 
 ## 5. Tally (27% of the whole)
 
@@ -185,7 +185,7 @@ Sessions in one table don't need to run back to back: the recommended order is a
 
 | Session | Covers | Work | Needs from owner first | Ends with | Status |
 |---|---|---|---|---|---|
-| WP-01 | W-1 | Present D2–D10 with the Trail names replaced (Waypoint Tips, a new name for Trailblazer and Summit Climb); record the answers; rename `trail` → `waypoint` throughout the backlog | — (owner answers in the session) | Decisions recorded in trail-backlog.md | ⬜ |
+| WP-01 | W-1 | Present D2–D10 with the Trail names replaced (Waypoint Tips, a new name for Trailblazer and Summit Climb); record the answers; rename `trail` → `waypoint` throughout the backlog | — (owner answers in the session) | Decisions recorded in waypoint-backlog.md | ✅ 2026-12-06 |
 | WP-02 | T-102 | Uniqueness solver + `checkLine` with readable errors | WP-01 | Agrees with brute force on 300 small boards; 8×8 Hard < 200 ms | ⬜ |
 | WP-03 | T-101 | Seeded path generator, checkpoint minimising, walls on Hard | — | 100 boards per size, each < 1 s, all unique | ⬜ |
 | WP-04 | T-103, T-104, T-105 | Tips engine (forced stretch + reason), grader/validator, soak test | — | Soak test green: 1000 boards per difficulty | ⬜ |
@@ -262,3 +262,4 @@ Waypoint and Tally instead of waiting for them.
 | 2026-12-06 | Section 9 added: the plan split into 49 Claude Code sessions (SH, WP, TA, BY ids). | 0% |
 | 2026-12-06 | Owner started development (marketing-plan rule 1 lifted for this build). **SH-1 done:** hidden-launch switch + `tools/launch-switch-test.mjs` (40 checks pass). Emulator smoke test not run (no Java on this Mac); every changed module checked loading in Chrome. Next: SH-2 (needs the D10 decision). | 2% |
 | 2026-12-06 | Owner accepted D10 by starting SH-2. **SH-2 done:** Daily Mind Champion, Perfect Day, Triple Threat and the perfect-day XP bonus now need any 5 Dailies in a day (`DAILIES_FOR_FULL_DAY` in progression-service.js; a day can turn flawless on a later Daily); new `tools/daily-day-test.mjs`. Next: WP-01 (Waypoint decisions D2–D9). | 3% |
+| 2026-12-06 | **WP-01 done:** D2–D9 accepted as recommended; names Route Tips (hints), True North (no-tips bonus), Expedition (tournament, map route with 5 pins). Backlog renamed to waypoint-backlog.md with every Trail name replaced. Next: WP-02 (uniqueness solver). | 4% |

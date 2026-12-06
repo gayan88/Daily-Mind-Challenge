@@ -32,7 +32,7 @@ in.
 | [pounce-release-notes.md](pounce-release-notes.md) | Pounce release notes, test results, deploy order and rollback steps |
 | [next-three-games-plan.md](next-three-games-plan.md) | **The build plan for games 7–9** (Waypoint, Tally, Bygone): weighted tasks with % progress per game and overall, hidden-until-launch rule, joint launch checklist, owner tasks |
 | [game-pipeline.md](game-pipeline.md) | The next 3 games (Waypoint (was Trail), Tally, Bygone (was Timeline)): order, readiness, name conflicts, restart checklist. **All paused** until the marketing goal is met |
-| [trail-backlog.md](trail-backlog.md) | Waypoint, formerly Trail (proposed 7th game, path-drawing puzzle): what it is, decisions to confirm, and the full ticket backlog |
+| [waypoint-backlog.md](waypoint-backlog.md) | Waypoint, formerly Trail (7th game, path-drawing puzzle, in build): what it is, its accepted decisions, and the full ticket backlog |
 | [content-creation-guide.md](content-creation-guide.md) | Exact file formats for AI-assisted puzzle content generation, per game/mode |
 | [progression-gamification-roadmap.md](progression-gamification-roadmap.md) | The phased plan behind Points/XP/Rank/Achievements/Streaks/Championships |
 | [data-flow.md](data-flow.md) | Sequence-level reference for session bootstrap, auth, and scoring flows |
