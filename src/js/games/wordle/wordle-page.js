@@ -28,7 +28,7 @@ import {
     markSharedWithFriends as markChallengeSharedWithFriends,
 } from './wordle-challenge-data.js';
 import { showWordleSummaryModal } from './wordle-summary-modal.js';
-import { trackGameCompleted } from '../../utils/meta-pixel.js';
+import { trackGameCompleted, watchFirstMove } from '../../utils/game-events.js';
 
 const MAX_GUESSES = 6;
 const SHARE_EMOJI = { correct: '🟩', present: '🟨', absent: '⬜' };
@@ -167,7 +167,7 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
     const roundMount = document.getElementById('wordle-round-mount');
 
     setActiveRound(playWordleRound({
-        container: roundMount,
+        container: watchFirstMove(roundMount, 'wordle'),
         targetWord: challenge.word,
         maxGuesses: MAX_GUESSES,
         validateGuess: isRealWord,
@@ -348,7 +348,7 @@ async function playTournamentRound(mount, uid, profile, tournament, setActiveRou
     const roundMount = document.getElementById('wordle-round-mount');
 
     setActiveRound(playWordleRound({
-        container: roundMount,
+        container: watchFirstMove(roundMount, 'wordle-tournament'),
         targetWord: word,
         maxGuesses: MAX_GUESSES,
         timeLimitSeconds: tournament.timePerWordSeconds,
@@ -737,7 +737,7 @@ async function renderChallengeSolve(mount, uid, profile, challengeId, setActiveR
     const roundMount = document.getElementById('wordle-round-mount');
 
     setActiveRound(playWordleRound({
-        container: roundMount,
+        container: watchFirstMove(roundMount, 'wordle-challenge'),
         targetWord: challenge.word,
         maxGuesses: MAX_GUESSES,
         validateGuess: isRealWord,
