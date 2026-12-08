@@ -1,11 +1,12 @@
 <!doctype html>
 <!--
-    Dev-only preview of the Waypoint board (not deployed -- hosting serves src/ only).
-    Serve the repo root, e.g. `python3 -m http.server 8123 --bind 127.0.0.1`, then open
+    Dev-only preview of the Waypoint round (not deployed -- hosting serves src/ only). This is the
+    engine sample for the owner's play-test (O-07).
+    Serve the repo root, e.g. `python3 -m http.server 8123 --bind 0.0.0.0` (0.0.0.0 so a phone on the
+    same Wi-Fi can open it at http://<this Mac's IP>:8123/...), then open
     http://127.0.0.1:8123/tools/waypoint-preview.html?difficulty=hard&seed=demo
-    Params: difficulty (easy|medium|daily|hard), size (3-10), seed.
-    The round around the board (stats, Route Tips, timer) comes in WP-06; this page has plain
-    Undo / Clear / Tip buttons so the board can be tried now.
+    Params: difficulty (easy|medium|daily|hard), size (3-10), seed, mode (daily|classic|expedition),
+    time (expedition countdown, seconds; default 180).
 -->
 <html lang="en">
 <head>
@@ -17,59 +18,61 @@
     <link rel="stylesheet" href="/src/css/components.css">
     <link rel="stylesheet" href="/src/css/pages/waypoint.css">
     <style>
-        main { width: 100%; max-width: 640px; margin: 24px auto; padding: 0 16px; box-sizing: border-box; }
-        .bar { display: flex; gap: 8px; margin: 12px 0; flex-wrap: wrap; }
-        .bar button { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--color-border-strong); background: #fff; font: inherit; cursor: pointer; }
-        [data-status] { min-height: 1.5em; font-weight: 600; }
+        main { width: 100%; max-width: 640px; margin: 20px auto; padding: 0 12px; box-sizing: border-box; }
+        h1 { font-size: 22px; margin: 0 0 4px; }
+        .info { margin: 0 0 12px; color: var(--color-text-secondary); font-size: 14px; }
+        .links { font-size: 14px; margin: 16px 0; display: flex; flex-wrap: wrap; gap: 6px 14px; }
         pre { font-size: 12px; background: #fff; padding: 8px; border-radius: 6px; white-space: pre-wrap; }
     </style>
 </head>
 <body>
     <main>
         <h1>Waypoint preview</h1>
-        <p data-info></p>
-        <div id="board"></div>
-        <div class="bar">
-            <button type="button" data-undo>Undo</button>
-            <button type="button" data-clear>Clear line</button>
-            <button type="button" data-tip>Route Tip</button>
-        </div>
-        <p data-status></p>
+        <p class="info" data-info></p>
+        <div id="round"></div>
         <pre data-result></pre>
+        <nav class="links">
+            <a href="?difficulty=easy">Easy 5×5</a>
+            <a href="?difficulty=medium">Medium 6×6</a>
+            <a href="?difficulty=daily">Daily 7×7</a>
+            <a href="?difficulty=hard">Hard 8×8</a>
+            <a href="?difficulty=hard&mode=expedition&time=180">Expedition 3:00</a>
+            <a data-new href="#">New board</a>
+        </nav>
     </main>
     <script type="module">
         import { generatePuzzle } from '/src/js/games/waypoint/waypoint-generator.js';
-        import { mountWaypointBoard } from '/src/js/games/waypoint/waypoint-engine.js';
-        import { routeTip } from '/src/js/games/waypoint/waypoint-hints.js';
+        import { playWaypointRound } from '/src/js/games/waypoint/waypoint-engine.js';
 
         const q = new URLSearchParams(location.search);
+        const mode = q.get('mode') || 'daily';
+        const seed = q.get('seed') || String(Math.floor(Math.random() * 1e6));
         const puzzle = generatePuzzle({
             difficulty: q.get('difficulty') || 'daily',
             size: q.get('size') ? Number(q.get('size')) : undefined,
-            seed: q.get('seed') || 'demo',
+            seed,
         });
         window.__puzzle = puzzle;
-        window.__events = [];
-        const status = document.querySelector('[data-status]');
         document.querySelector('[data-info]').textContent =
-            `${puzzle.difficulty} ${puzzle.size}×${puzzle.size} · ${puzzle.checkpoints.length} pins · ${puzzle.walls.length} walls`;
-        const view = mountWaypointBoard({
-            container: document.getElementById('board'),
-            puzzle,
-            onChange: (e) => { window.__events.push(e.action); status.textContent = `${e.filled}/${e.total} cells · next ${e.nextPin}`; view?.highlight(); },
-            onNudge: (message) => { window.__nudge = message; status.textContent = message; },
-            onSolved: (r) => { window.__solved = r; status.textContent = 'Solved!'; document.querySelector('[data-result]').textContent = JSON.stringify(r); },
-        });
-        window.__view = view;
-        document.querySelector('[data-undo]').onclick = () => view.undo();
-        document.querySelector('[data-clear]').onclick = () => view.clear();
-        document.querySelector('[data-tip]').onclick = () => {
-            const tip = routeTip(puzzle, view.getLine(), { solution: puzzle.solution });
-            if (tip.done) return;
-            view.setLine(tip.line);
-            view.highlight({ cells: tip.stretch, focus: tip.focus });
-            status.textContent = [tip.cutSentence, tip.sentence].filter(Boolean).join(' ');
+            `${puzzle.difficulty} ${puzzle.size}×${puzzle.size} · ${puzzle.checkpoints.length} pins · ${puzzle.walls.length} walls · ${mode} · seed ${seed}`;
+        document.querySelector('[data-new]').onclick = (e) => {
+            e.preventDefault();
+            q.set('seed', String(Math.floor(Math.random() * 1e6)));
+            location.search = q.toString();
         };
+        const round = playWaypointRound({
+            container: document.getElementById('round'),
+            puzzle,
+            mode,
+            timeLimitSeconds: mode === 'expedition' ? Number(q.get('time') || 180) : null,
+            roundLabel: mode === 'expedition' ? 'Board 1 of 5' : null,
+            onComplete: (result) => {
+                window.__result = result;
+                document.querySelector('[data-result]').textContent = JSON.stringify(result, null, 2);
+            },
+        });
+        window.__round = round;
+        window.__view = round.board;
     </script>
 </body>
 </html>

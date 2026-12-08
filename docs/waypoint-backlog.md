@@ -91,7 +91,7 @@ gameTypes: `waypoint` · `waypoint-classic` · `waypoint-tournament` · `waypoin
 | Epic | Tickets | Claude days (approx.) | Status |
 |---|---|---|---|
 | E1 Puzzle core | T-101 – T-105 | 6 | ✅ |
-| E2 Engine | T-201 – T-206 | 5 | 🔄 |
+| E2 Engine | T-201 – T-206 | 5 | ✅ |
 | E3 Daily end-to-end | T-301 – T-305 | 3.5 | ⬜ |
 | E4 Classic | T-401 | 1 | ⬜ |
 | E5 Expedition | T-501 – T-502 | 2.5 | ⬜ |
@@ -146,24 +146,24 @@ seed-stable, timing, grade spread), 10 Expeditions.
 `waypoint-engine.js`: grid with fixed equal tracks (`minmax(0, 1fr)`, the Pounce Safari lesson),
 map-pin checkpoints, walls, the line as an SVG footpath that stays sharp at every size.
 
-**T-202 · Drawing input** · M · 🤖 · ✅ 2026-12-06 (WP-05: mouse, touch and keyboard checked in Chrome by `tools/waypoint-browser-test.mjs`; Safari in WP-06)
+**T-202 · Drawing input** · M · 🤖 · ✅ 2026-12-06 (WP-05: mouse, touch and keyboard checked in Chrome by `tools/waypoint-browser-test.mjs`; WebKit added in WP-06)
 Pointer events (mouse, touch, pen): start on 1 or the line's end, extend to side-by-side cells,
 back up by dragging back, tap a cell on the line to cut back to it, order rule for numbers, walls
 block moves. Keyboard play. Undo and Clear.
 
-**T-203 · Feedback + motion** · S · 🤖 · ⬜
+**T-203 · Feedback + motion** · S · 🤖 · ✅ 2026-12-07 (WP-06)
 Gentle nudge when a move breaks a rule ("Reach 3 before 4"), the checkpoint pin fills as it's
 reached, and the solve animation (the route draws itself, the last pin drops in). Respects
 `prefers-reduced-motion`.
 
-**T-204 · Route Tips panel** · S · 🤖 · ⬜
+**T-204 · Route Tips panel** · S · 🤖 · ✅ 2026-12-07 (WP-06)
 Hint button → draws the stretch, highlights the reason, shows the sentence; counts tips.
 
-**T-205 · Stats + lifecycle** · S · 🤖 · ⬜
+**T-205 · Stats + lifecycle** · S · 🤖 · ✅ 2026-12-07 (WP-06: `onComplete({ won, timedOut, timeTakenSeconds, tips, clears, trueNorth })`)
 Time (stopwatch from first touch; countdown for the Expedition), cells filled / total, tips; True North
 tracking; one `onComplete(result)` + `destroy()`.
 
-**T-206 · Styles** · S · 🤖 · ⬜
+**T-206 · Styles** · S · 🤖 · ✅ 2026-12-07 (WP-06: 8×8 tiles 39 px on a 360 px phone; browser test passes in Chrome and WebKit)
 `src/css/pages/waypoint.css` with `--color-waypoint-*` tokens in `base.css`. 8×8 readable on a 360 px
 phone. Tested in **WebKit as well as Chrome** this time (Safari engine), not just Chrome.
 
@@ -278,7 +278,7 @@ emulators, site smoke over all 7 games.
 | O-04 | 18 achievement badges (same set as other games) | T-701 | ⬜ |
 | O-05 | Share image 1200×630 — no art needed: Claude generates it from the logo with `tools/make-share-image.py` (needs one tagline) | T-703 | ⬜ |
 | O-06 | ~~How to Play banner~~ | T-301 | ➖ dropped 2026-11-13 — not needed: no game uses a How to Play banner image (the card shows the logo/tile) |
-| O-07 | Play-test the engine sample on your phone and in Safari | after E2 | ⬜ |
+| O-07 | Play-test the engine sample on your phone and in Safari | after E2 | ⬜ **ready 2026-12-07:** `tools/waypoint-preview.html` (see the WP-06 notes in `src/js/games/waypoint/CLAUDE.md`) |
 | O-08 | Generate content in Admin → Waypoint (365 Daily, 100 per Classic level, 10 Expeditions) | after deploy | ⬜ |
 | O-09 | Final play-test (phone, desktop, Safari) | after T-801 | ⬜ |
 | O-10 | Approve deploy | after T-802 | ⬜ |

@@ -24,6 +24,8 @@
 
 import { buildGrid, checkLine, cellLabel, boardProblem } from './waypoint-solver.js';
 import { escapeHtml } from '../../utils/helpers.js';
+import { icon } from '../../utils/icons.js';
+import { routeTip } from './waypoint-hints.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -72,10 +74,14 @@ function pinsSvg(size, checkpoints) {
     const last = checkpoints.length;
     return [...checkpoints].sort((a, b) => a.n - b.n).map((c) => {
         const idx = c.y * size + c.x;
-        return `<g class="wp-pin" data-pin="${c.n}" data-idx="${idx}" transform="translate(${c.x + 0.5} ${c.y + 0.5})">
-            <circle class="wp-pin-ring" cy="-0.1" r="0.36"/>
-            <path class="wp-pin-body" d="${PIN_PATH}" fill="${pinColour(c.n, last)}"/>
-            <text class="wp-pin-n" y="-0.1" font-size="${c.n > 9 ? 0.24 : 0.3}">${c.n}</text>
+        // The inner group carries the CSS animations (a CSS transform on the outer one would replace
+        // its translate attribute).
+        return `<g class="wp-pin${c.n === last ? ' wp-pin-last' : ''}" data-pin="${c.n}" data-idx="${idx}" transform="translate(${c.x + 0.5} ${c.y + 0.5})">
+            <g class="wp-pin-inner">
+                <circle class="wp-pin-ring" cy="-0.1" r="0.36"/>
+                <path class="wp-pin-body" d="${PIN_PATH}" fill="${pinColour(c.n, last)}"/>
+                <text class="wp-pin-n" y="-0.1" font-size="${c.n > 9 ? 0.24 : 0.3}">${c.n}</text>
+            </g>
         </g>`;
     }).join('');
 }
@@ -118,8 +124,8 @@ export function mountWaypointBoard({
             ${Array.from({ length: n }, (_, i) => `<div class="wp-cell" data-idx="${i}"></div>`).join('')}
             <svg class="wp-svg" viewBox="0 0 ${size} ${size}" aria-hidden="true" focusable="false">
                 <g class="wp-walls">${wallsSvg(board.walls)}</g>
-                <path class="wp-line-edge" d=""/>
-                <path class="wp-line" d=""/>
+                <path class="wp-line-edge" d="" pathLength="1"/>
+                <path class="wp-line" d="" pathLength="1"/>
                 <circle class="wp-head" r="0.13" cx="-1" cy="-1"/>
                 <g class="wp-pins">${pinsSvg(size, board.checkpoints)}</g>
             </svg>
@@ -386,5 +392,216 @@ export function mountWaypointBoard({
         lock: () => { locked = true; gesture = null; },
         isSolved: () => solved,
         destroy: () => { locked = true; container.innerHTML = ''; },
+    };
+}
+
+// ---------------------------------------------------------------------------------------------
+// The round (tickets T-203 feedback + motion, T-204 Route Tips panel, T-205 stats + lifecycle).
+
+/** Time from a solve to onComplete, so the route can draw itself and the last pin drop in. */
+const FINISH_DELAY_MS = 2000;
+const TIMEOUT_DELAY_MS = 1200;
+const MESSAGE_MS = 2600;
+const COUNTDOWN_WARN_SECONDS = 30;
+
+export function formatClock(totalSeconds) {
+    const t = Math.max(0, Math.round(totalSeconds));
+    return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
+}
+
+/**
+ * Mounts a playable Waypoint round into `container`. `puzzle` is the stored shape from
+ * waypoint-generator.js (`{ size, checkpoints, walls, solution }`; Route Tips use `solution`).
+ *
+ * Modes: 'daily' / 'classic' -- a stopwatch from the first touch; 'expedition' -- a countdown of
+ * `timeLimitSeconds` from mount, and the round ends as a loss when it reaches 0. `roundLabel`
+ * ("Board 2 of 5") shows in the stats bar.
+ *
+ * Route Tip (unlimited, D7; each one counted -- the mode's data file turns tips into points): keeps
+ * the part of the line that is on the route (cutting back the rest), draws the next stretch,
+ * highlights it and the cell its reason is about, and shows the reason sentence.
+ *
+ * `onComplete({ won, timedOut, timeTakenSeconds, tips, clears, trueNorth })` fires once,
+ * FINISH_DELAY_MS after a solve (the route draws itself and the last pin drops in) or
+ * TIMEOUT_DELAY_MS after time runs out. True North = solved with no Route Tips and no "Clear line"
+ * (D4). The engine knows nothing about Firebase or sessions. Returns `{ board, destroy }` (`board` =
+ * the mountWaypointBoard API, for the page and tests).
+ */
+export function playWaypointRound({
+    container, puzzle, mode = 'daily', timeLimitSeconds = null, roundLabel = null, onComplete = () => {},
+}) {
+    const countdown = mode === 'expedition' && timeLimitSeconds > 0;
+    const total = puzzle.size * puzzle.size;
+    container.innerHTML = `
+        <div class="wp-round">
+            <div class="wp-stats">
+                ${roundLabel ? `<span class="wp-stat wp-round-label">${escapeHtml(roundLabel)}</span>` : ''}
+                <span class="wp-stat">
+                    <span class="wp-stat-icon">${icon('STOPWATCH')}</span>
+                    <span class="wp-stat-label">${countdown ? 'Left' : 'Time'}</span>
+                    <span class="wp-stat-value" data-wp-time>${countdown ? formatClock(timeLimitSeconds) : '0:00'}</span>
+                </span>
+                <span class="wp-stat">
+                    <span class="wp-stat-icon" aria-hidden="true">🗺️</span>
+                    <span class="wp-stat-label">Cells</span>
+                    <span class="wp-stat-value" data-wp-cells>0/${total}</span>
+                </span>
+                <span class="wp-stat">
+                    <span class="wp-stat-icon" aria-hidden="true">🧭</span>
+                    <span class="wp-stat-label">Tips</span>
+                    <span class="wp-stat-value" data-wp-tips>0</span>
+                </span>
+            </div>
+            <div data-wp-board></div>
+            <div class="wp-message" aria-live="polite" data-wp-message></div>
+            <div class="wp-tip" aria-live="polite" hidden>
+                <span class="wp-tip-icon" aria-hidden="true">🧭</span>
+                <span class="wp-tip-text" data-wp-tip-text></span>
+            </div>
+            <div class="wp-controls">
+                <button type="button" class="wp-control-btn" data-wp-undo disabled>${icon('UNDO')} Undo</button>
+                <button type="button" class="wp-control-btn" data-wp-clear disabled>Clear line</button>
+                <button type="button" class="wp-control-btn wp-tip-btn" data-wp-tip>📍 Route Tip</button>
+            </div>
+        </div>`;
+    const $ = (sel) => container.querySelector(sel);
+    const timeEl = $('[data-wp-time]');
+    const cellsEl = $('[data-wp-cells]');
+    const tipsEl = $('[data-wp-tips]');
+    const messageEl = $('[data-wp-message]');
+    const tipEl = $('.wp-tip');
+    const tipTextEl = $('[data-wp-tip-text]');
+    const undoBtn = $('[data-wp-undo]');
+    const clearBtn = $('[data-wp-clear]');
+    const tipBtn = $('[data-wp-tip]');
+
+    let tips = 0;
+    let clears = 0;
+    let startedAt = countdown ? Date.now() : null;
+    let ticker = null;
+    let messageTimer = null;
+    let finishTimer = null;
+    let finished = false;
+    let destroyed = false;
+
+    const elapsedSeconds = () => (startedAt ? (Date.now() - startedAt) / 1000 : 0);
+
+    function tick() {
+        if (countdown) {
+            const left = timeLimitSeconds - elapsedSeconds();
+            timeEl.textContent = formatClock(Math.ceil(left));
+            timeEl.classList.toggle('wp-warn', left <= COUNTDOWN_WARN_SECONDS);
+            if (left <= 0) timeUp();
+        } else {
+            timeEl.textContent = formatClock(Math.floor(elapsedSeconds()));
+        }
+    }
+
+    function startClock() {
+        if (!startedAt) startedAt = Date.now();
+        if (!ticker) ticker = setInterval(tick, 250);
+    }
+
+    function showMessage(text, kind = 'nudge') {
+        messageEl.textContent = text;
+        messageEl.dataset.kind = kind;
+        clearTimeout(messageTimer);
+        if (kind === 'nudge') messageTimer = setTimeout(() => { messageEl.textContent = ''; }, MESSAGE_MS);
+    }
+
+    function hideTip() {
+        tipEl.hidden = true;
+        board.highlight();
+    }
+
+    function refreshControls() {
+        const locked = finished || board.isSolved();
+        undoBtn.disabled = locked || !board.canUndo();
+        clearBtn.disabled = locked || board.getLine().length === 0;
+        tipBtn.disabled = locked;
+    }
+
+    function finish(result, delay) {
+        if (finished) return;
+        finished = true;
+        clearInterval(ticker);
+        board.lock();
+        refreshControls();
+        finishTimer = setTimeout(() => {
+            if (!destroyed) onComplete(result);
+        }, delay);
+    }
+
+    function timeUp() {
+        if (finished) return;
+        timeEl.textContent = '0:00';
+        showMessage('Time\'s up!', 'end');
+        board.element.classList.add('wp-timed-out');
+        finish({ won: false, timedOut: true, timeTakenSeconds: timeLimitSeconds, tips, clears, trueNorth: false }, TIMEOUT_DELAY_MS);
+    }
+
+    const board = mountWaypointBoard({
+        container: $('[data-wp-board]'),
+        puzzle,
+        label: roundLabel ? `Waypoint board, ${roundLabel}` : 'Waypoint board',
+        onChange: ({ action, filled }) => {
+            startClock();
+            cellsEl.textContent = `${filled}/${total}`;
+            if (action !== 'set') hideTip();
+            if (action === 'clear') clears++;
+            refreshControls();
+        },
+        onNudge: (message) => {
+            startClock();
+            showMessage(message);
+        },
+        onSolved: () => {
+            const timeTakenSeconds = Math.max(1, Math.round(elapsedSeconds()));
+            clearInterval(ticker);
+            tick();
+            const trueNorth = tips === 0 && clears === 0;
+            hideTip();
+            showMessage(trueNorth ? 'Solved — True North! No tips, no fresh starts.' : 'Solved! Every cell, every pin in order.', 'end');
+            board.element.classList.add('wp-celebrate');
+            finish({ won: true, timedOut: false, timeTakenSeconds, tips, clears, trueNorth }, FINISH_DELAY_MS);
+        },
+    });
+
+    undoBtn.addEventListener('click', () => { board.undo(); board.element.focus({ preventScroll: true }); });
+    clearBtn.addEventListener('click', () => { board.clear(); });
+    tipBtn.addEventListener('click', () => {
+        if (finished || board.isSolved()) return;
+        let tip;
+        try {
+            tip = routeTip(puzzle, board.getLine(), { solution: puzzle.solution });
+        } catch (e) {
+            showMessage(e.message);
+            return;
+        }
+        if (tip.done) return;
+        startClock();
+        tips++;
+        tipsEl.textContent = String(tips);
+        board.setLine(tip.line);
+        if (board.isSolved()) return;
+        board.highlight({ cells: tip.stretch, focus: tip.focus });
+        tipTextEl.textContent = [tip.cutSentence, tip.sentence].filter(Boolean).join(' ');
+        tipEl.hidden = false;
+        refreshControls();
+    });
+
+    if (countdown) startClock();
+    refreshControls();
+
+    return {
+        board,
+        destroy() {
+            destroyed = true;
+            clearInterval(ticker);
+            clearTimeout(messageTimer);
+            clearTimeout(finishTimer);
+            board.destroy();
+            container.innerHTML = '';
+        },
     };
 }

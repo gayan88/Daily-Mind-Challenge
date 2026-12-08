@@ -59,10 +59,22 @@ tournament = **Expedition**. Code id `waypoint`. Not in `GAMES` yet; when it is 
   Every move goes through `checkLine`, so nudge texts are the solver's. `onChange` actions: start /
   extend / retract / cut / undo / clear / set. `setLine()` (Route Tips) records an undo step;
   `highlight({ cells, focus })` marks a tip's stretch and its reason cell. Pin colours: 1 green, last
-  red, the rest cycle (`pinColour()`). The round (stats, timer, tips panel, solve animation) is WP-06.
+  red, the rest cycle (`pinColour()`).
+  **The round** (T-203 – T-205, WP-06): `playWaypointRound({ container, puzzle, mode, timeLimitSeconds,
+  roundLabel, onComplete })` → `{ board, destroy }`. Stats bar (Time / Cells / Tips, optional round
+  label), message line (rule nudges, fade after 2.6 s), Route Tip panel, Undo / Clear line / 📍 Route
+  Tip buttons. daily/classic: stopwatch from the first touch; expedition: countdown from mount, 0 =
+  loss. A tip calls `routeTip()` with the stored `solution`, `setLine()`s the result, highlights the
+  stretch + reason cell and shows the sentence; the next player move hides it. Motion: pins pop as
+  they're reached; on a solve the route draws itself (`pathLength="1"` + dash offset) and the last pin
+  drops in, then `onComplete({ won, timedOut, timeTakenSeconds, tips, clears, trueNorth })` once,
+  2 s later (1.2 s after a timeout). True North = won, no tips, no Clear (undo doesn't undo a Clear's
+  count). Animations sit on `.wp-pin-inner` (a CSS transform on the outer `<g>` would replace its
+  translate attribute) and are all off under `prefers-reduced-motion`.
   Styles: `src/css/pages/waypoint.css` (`wp-` prefix), tokens `--color-waypoint-*` in base.css.
-  Dev page `tools/waypoint-preview.html?difficulty=hard&seed=x` (serve the repo root on 8123);
-  `node tools/waypoint-browser-test.mjs <shot-dir>` (system Chrome via puppeteer-core).
+  Dev page / play-test sample `tools/waypoint-preview.html?difficulty=hard&mode=expedition&seed=x`
+  (serve the repo root on 8123). `node tools/waypoint-browser-test.mjs <shot-dir> [chrome|webkit|both]`
+  -- Playwright, system Chrome + WebKit (setup line at the top of the file).
 
 ## Lessons so far
 
