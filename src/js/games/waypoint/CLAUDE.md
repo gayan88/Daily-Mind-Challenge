@@ -76,6 +76,8 @@ tournament = **Expedition**. Code id `waypoint`. Not in `GAMES` yet; when it is 
   (serve the repo root on 8123). `node tools/waypoint-browser-test.mjs <shot-dir> [chrome|webkit|both]`
   -- Playwright, system Chrome + WebKit (setup line at the top of the file).
 
+**For WP-07 (the page):** wrap each round's container in `utils/game-events.js#watchFirstMove(el, 'waypoint' | 'waypoint-classic' | 'waypoint-tournament')` and call its `trackGameCompleted()` after the result is saved (GA `game_start` / `game_complete`, added 2026-12-08).
+
 ## Lessons so far
 
 - A board sized with `width: 100%` + `aspect-ratio` collapses inside a shrink-to-fit parent (the
