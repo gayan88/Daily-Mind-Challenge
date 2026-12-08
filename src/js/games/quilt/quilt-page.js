@@ -7,7 +7,7 @@ import { checkPlayedToday, checkPlayedTodayAll, markSharedToFacebook, markShared
 import { awardDailyCompletionXp } from '../../progression/xp-service.js';
 import { summarizeDailyDay } from '../../progression/progression-service.js';
 import { advanceStreakForDailyCompletion } from '../../progression/streak-service.js';
-import { trackGameCompleted } from '../../utils/meta-pixel.js';
+import { trackGameCompleted, watchFirstMove } from '../../utils/game-events.js';
 import { playQuiltRound } from './quilt-engine.js';
 import { getTodayChallenge, recordDailyResult } from './quilt-daily-data.js';
 import { getClassicPuzzle, recordClassicResult } from './quilt-classic-data.js';
@@ -104,7 +104,7 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
     const roundMount = document.getElementById('quilt-round-mount');
 
     setActiveRound(playQuiltRound({
-        container: roundMount,
+        container: watchFirstMove(roundMount, 'quilt'),
         puzzle: challenge.puzzle,
         onComplete: async ({ timeTakenSeconds, perfect, undos, removals }) => {
             setActiveRound(null);
@@ -194,7 +194,7 @@ async function playClassicRound(mount, uid, profile, difficulty, setActiveRound,
     const playAgain = () => playClassicRound(mount, uid, profile, difficulty, setActiveRound, puzzleId);
 
     setActiveRound(playQuiltRound({
-        container: roundMount,
+        container: watchFirstMove(roundMount, 'quilt-classic'),
         puzzle,
         onComplete: async ({ timeTakenSeconds, perfect, undos, removals }) => {
             setActiveRound(null);
@@ -411,7 +411,7 @@ async function playRunTile(mount, uid, profile, tournament, settings, setActiveR
     `;
 
     setActiveRound(playQuiltRound({
-        container: document.getElementById('quilt-round-mount'),
+        container: watchFirstMove(document.getElementById('quilt-round-mount'), 'quilt-tournament'),
         puzzle: tournament.tiles[tileIndex],
         timeLimitSeconds: settings.timeLimitSeconds,
         roundLabel: `Tile ${tileIndex + 1} of ${n}`,

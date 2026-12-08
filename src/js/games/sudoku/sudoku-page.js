@@ -17,7 +17,7 @@ import {
     markSharedWithFriends as markTournamentSharedWithFriends,
 } from './sudoku-tournament-data.js';
 import { showSudokuSummaryModal } from './sudoku-summary-modal.js';
-import { trackGameCompleted } from '../../utils/meta-pixel.js';
+import { trackGameCompleted, watchFirstMove } from '../../utils/game-events.js';
 
 const DIFFICULTY_LABELS = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
 const DIFFICULTY_POINTS = { easy: 10, medium: 15, hard: 25 };
@@ -100,7 +100,7 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
     const roundMount = document.getElementById('sudoku-round-mount');
 
     setActiveRound(playSudokuRound({
-        container: roundMount,
+        container: watchFirstMove(roundMount, 'sudoku'),
         puzzle: challenge.puzzle,
         solution: challenge.solution,
         onComplete: async ({ errors, timeTakenSeconds }) => {
@@ -176,7 +176,7 @@ async function playClassicRound(mount, uid, profile, difficulty, setActiveRound)
     const roundMount = document.getElementById('sudoku-round-mount');
 
     setActiveRound(playSudokuRound({
-        container: roundMount,
+        container: watchFirstMove(roundMount, 'sudoku-classic'),
         puzzle: puzzleData.puzzle,
         solution: puzzleData.solution,
         onComplete: async ({ errors, timeTakenSeconds }) => {
@@ -351,7 +351,7 @@ async function playSudokuTournamentRound(mount, uid, profile, tournament, setAct
     const roundMount = document.getElementById('sudoku-round-mount');
 
     setActiveRound(playSudokuRound({
-        container: roundMount,
+        container: watchFirstMove(roundMount, 'sudoku-tournament'),
         puzzle: puzzleData.puzzle,
         solution: puzzleData.solution,
         timeLimitSeconds: settings.timeLimitSeconds,

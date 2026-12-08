@@ -12,7 +12,7 @@ import { getTodayChallenge, recordDailyResult, getDailyAttemptState, recordDaily
 import { getRandomClassicPuzzle, recordClassicResult } from './connections-classic-data.js';
 import { listActiveTournaments, getAttempt, getOrStartAttempt, recordPuzzleResult, finalizeTournament } from './connections-tournament-data.js';
 import { showConnectionsSummaryModal } from './connections-summary-modal.js';
-import { trackGameCompleted } from '../../utils/meta-pixel.js';
+import { trackGameCompleted, watchFirstMove } from '../../utils/game-events.js';
 
 const FACEBOOK_GROUP_URL = 'https://www.facebook.com/groups/playdailymindchallenge';
 const TOURNAMENTS_TAB_URL = `${window.location.origin}/connections?tab=tournaments`;
@@ -127,7 +127,7 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
     `;
 
     setActiveRound(playConnectionsRound({
-        container: document.getElementById('cx-round-mount'),
+        container: watchFirstMove(document.getElementById('cx-round-mount'), 'connections'),
         groups: challenge.groups,
         maxMistakes: MAX_MISTAKES,
         revealAnswersOnLoss: false,
@@ -221,7 +221,7 @@ async function playClassicRound(mount, uid, profile, difficulty, setActiveRound,
     `;
 
     setActiveRound(playConnectionsRound({
-        container: document.getElementById('cx-round-mount'),
+        container: watchFirstMove(document.getElementById('cx-round-mount'), 'connections-classic'),
         groups: puzzle.groups,
         maxMistakes: MAX_MISTAKES,
         onComplete: async ({ won, mistakes, guessHistory, timeTakenSeconds }) => {
@@ -388,7 +388,7 @@ async function playTournamentRound(mount, uid, profile, tournament, setActiveRou
     `;
 
     setActiveRound(playConnectionsRound({
-        container: document.getElementById('cx-round-mount'),
+        container: watchFirstMove(document.getElementById('cx-round-mount'), 'connections-tournament'),
         groups: tournament.puzzles[puzzleIndex].groups,
         maxMistakes: MAX_MISTAKES,
         timeLimitSeconds: tournament.timePerPuzzleSeconds,

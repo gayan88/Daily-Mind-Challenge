@@ -7,7 +7,7 @@ import { checkPlayedToday, checkPlayedTodayAll, markSharedToFacebook, markShared
 import { awardDailyCompletionXp } from '../../progression/xp-service.js';
 import { summarizeDailyDay } from '../../progression/progression-service.js';
 import { advanceStreakForDailyCompletion } from '../../progression/streak-service.js';
-import { trackGameCompleted } from '../../utils/meta-pixel.js';
+import { trackGameCompleted, watchFirstMove } from '../../utils/game-events.js';
 import { playPounceRound, staticBoardHtml } from './pounce-engine.js';
 import { getTodayChallenge, recordDailyResult } from './pounce-daily-data.js';
 import { getClassicPuzzle, recordClassicResult } from './pounce-classic-data.js';
@@ -121,7 +121,7 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
     `;
 
     setActiveRound(playPounceRound({
-        container: document.getElementById('pounce-round-mount'),
+        container: watchFirstMove(document.getElementById('pounce-round-mount'), 'pounce'),
         puzzle: challenge.puzzle,
         mode: 'daily',
         seed: today,
@@ -238,7 +238,7 @@ async function playClassicRound(mount, uid, profile, difficulty, setActiveRound,
     const playAgain = () => playClassicRound(mount, uid, profile, difficulty, setActiveRound, puzzleId);
 
     setActiveRound(playPounceRound({
-        container: document.getElementById('pounce-round-mount'),
+        container: watchFirstMove(document.getElementById('pounce-round-mount'), 'pounce-classic'),
         puzzle,
         mode: 'classic',
         seed: puzzleId,
@@ -460,7 +460,7 @@ async function playRunBoard(mount, uid, profile, tournament, settings, setActive
     `;
 
     setActiveRound(playPounceRound({
-        container: document.getElementById('pounce-round-mount'),
+        container: watchFirstMove(document.getElementById('pounce-round-mount'), 'pounce-tournament'),
         puzzle,
         mode: 'run',
         lives: livesAtStart,

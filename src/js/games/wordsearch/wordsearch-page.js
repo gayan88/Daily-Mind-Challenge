@@ -18,7 +18,7 @@ import {
     markSharedWithFriends as markTournamentSharedWithFriends,
 } from './wordsearch-tournament-data.js';
 import { showWordSearchSummaryModal } from './wordsearch-summary-modal.js';
-import { trackGameCompleted } from '../../utils/meta-pixel.js';
+import { trackGameCompleted, watchFirstMove } from '../../utils/game-events.js';
 
 const DIFFICULTY_LABELS = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
 const DIFFICULTY_POINTS = { easy: 10, medium: 15, hard: 25 };
@@ -93,7 +93,7 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
     const roundMount = document.getElementById('wordsearch-round-mount');
 
     setActiveRound(playWordSearchRound({
-        container: roundMount,
+        container: watchFirstMove(roundMount, 'wordsearch'),
         words: challenge.words,
         seed: stringToSeed(getTodayDateString()),
         gridSize: DAILY_MODE.gridSize,
@@ -173,7 +173,7 @@ async function playClassicRound(mount, uid, profile, difficulty, setActiveRound)
     const modeConfig = CLASSIC_MODES[difficulty];
 
     setActiveRound(playWordSearchRound({
-        container: roundMount,
+        container: watchFirstMove(roundMount, 'wordsearch-classic'),
         words: puzzleData.words,
         // Fresh random layout every round -- unlike Daily/Tournament, Classic allows unlimited
         // replays of the same word list, so a puzzleId-derived (deterministic) seed would make
@@ -357,7 +357,7 @@ async function playWordsearchTournamentRound(mount, uid, profile, tournament, se
     const roundMount = document.getElementById('wordsearch-round-mount');
 
     setActiveRound(playWordSearchRound({
-        container: roundMount,
+        container: watchFirstMove(roundMount, 'wordsearch-tournament'),
         words: puzzleData.words,
         seed: stringToSeed(`${tournament.id}_${puzzleIndex}`),
         gridSize: TOURNAMENT_MODE.gridSize,
