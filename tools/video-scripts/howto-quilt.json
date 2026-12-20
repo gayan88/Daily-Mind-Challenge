@@ -1,0 +1,48 @@
+{
+  "game": "quilt",
+  "title": "Quilt",
+  "path": "/quilt",
+  "theme": ["#7F77DD", "#3C3489"],
+  "voice": ["Ava (Premium)", "Ava (Enhanced)", "Samantha"],
+  "rate": 172,
+  "coverText": "How to play <em>Quilt</em>: find the hidden picture 🧵",
+  "data": {
+    "w": 6, "h": 6, "pictureName": "A tree! 🌳", "endPill": "A new picture every day 🧵",
+    "clues": [[0, 2, 5], [5, 1, 5], [3, 0, 4], [2, 2, 8], [3, 4, 4], [1, 4, 2], [4, 3, 2], [2, 5, 6]],
+    "rects": [
+      { "rect": [0, 0, 1, 5], "color": "#A8D8F0" }, { "rect": [5, 0, 1, 5], "color": "#A8D8F0" },
+      { "rect": [1, 0, 4, 1], "color": "#BFE3F5" }, { "rect": [1, 1, 4, 2], "color": "#3F9A4A" },
+      { "rect": [2, 3, 2, 2], "color": "#8B5A2B" }, { "rect": [1, 3, 1, 2], "color": "#BFE3F5" },
+      { "rect": [4, 3, 1, 2], "color": "#BFE3F5" }, { "rect": [0, 5, 6, 1], "color": "#7BC86C" }
+    ]
+  },
+  "segments": [
+    { "say": "Hi, I'm Penny! Let me show you how to play Quilt.",
+      "text": "Hi, I'm Penny! 👋 Here's how to play <em>Quilt</em>.", "pose": "wave" },
+    { "say": "Split the whole grid into rectangles.",
+      "text": "Split the whole grid into <em>rectangles</em>.", "pose": "point" },
+    { "say": "Each rectangle holds one number, and that number is its size. This six fills the bottom row.",
+      "text": "Each rectangle has <em>one number</em>: its size. This 6 fills the bottom row.", "pose": "point",
+      "show": { "ring": [[2, 5]], "draw": [{ "rect": [0, 5, 6, 1], "at": 0.78 }] } },
+    { "say": "Drag from one corner to the other to draw. Four by two makes eight.",
+      "text": "Drag corner to corner to draw. 4 × 2 = <em>8</em>!", "pose": "hold",
+      "show": { "ring": [[2, 2]], "draw": [{ "rect": [1, 1, 4, 2], "at": 0.2 }] } },
+    { "say": "A rectangle that breaks the rules turns red. This one is too big for its two.",
+      "text": "Break a rule and it turns <em style=\"color:#C0392B\">red</em>. Too big for a 2!", "expr": "puzzled", "pose": "hold",
+      "show": { "err": { "rect": [1, 3, 2, 2], "at": 0.2, "goneAt": 1.0, "sound": "buzz" } } },
+    { "say": "Keep going until every square is covered.",
+      "text": "Keep going until every square is covered…", "pose": "hold",
+      "show": { "draw": [{ "rect": [1, 3, 1, 2], "at": 0.05 }, { "rect": [2, 3, 2, 2], "at": 0.25 }, { "rect": [4, 3, 1, 2], "at": 0.45 }, { "rect": [1, 0, 4, 1], "at": 0.65 }, { "rect": [0, 0, 1, 5], "at": 0.85 }, { "rect": [5, 0, 1, 5], "at": 1.05 }] } },
+    { "say": "Then the hidden picture appears. It's a tree!",
+      "text": "…then the hidden picture appears! 🌳", "expr": "aha", "pose": "point", "cover": true,
+      "show": { "reveal": { "at": 0.0, "sound": "chime" } } },
+    { "say": "Play a new Daily picture, Classic boards from easy to hard, or a Patchwork Run.",
+      "text": "Three ways to play!", "pose": "point",
+      "modes": { "title": "Ways to play", "items": [
+        { "icon": "☀️", "name": "Daily Challenge", "desc": "A new picture every day", "at": 0.0 },
+        { "icon": "🎯", "name": "Classic", "desc": "Easy 7×7 up to Hard 14×14", "at": 0.3 },
+        { "icon": "🧵", "name": "Patchwork Run", "desc": "Timed tiles that make one big picture", "at": 0.62 } ] } },
+    { "say": "Play free at Daily Mind Challenge dot com. See you there!",
+      "text": "Play free at<br><em style=\"font-size:42px\">dailymindchallenge.com</em> ☕", "pose": "wave", "endCard": true, "hold": 1.6 }
+  ]
+}

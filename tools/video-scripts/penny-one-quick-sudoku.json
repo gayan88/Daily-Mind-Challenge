@@ -1,0 +1,22 @@
+{
+  "title": "Just ONE quick Sudoku",
+  "voice": ["Ava (Premium)", "Ava (Enhanced)", "Samantha"],
+  "rate": 170,
+  "scenes": [
+    { "say": "Just one quick Sudoku with my morning coffee.",
+      "caption": "7:00 am: “Just ONE quick Sudoku ☕”",
+      "expr": "happy", "clock": "7:00", "zoom": 1, "cover": true },
+    { "say": "Hmm. Now where does this seven go?",
+      "caption": "{time} am…",
+      "expr": "puzzled", "clock": ["7:00", "8:15"], "zoom": 1.12, "lead": 1.0 },
+    { "say": "Oh my goodness! Is that the time?",
+      "caption": "{time} am 😱",
+      "expr": "shock", "pose": "cheeks", "clock": ["8:15", "9:30"], "steam": false, "zoom": 1.28, "lead": 1.0 },
+    { "say": "Oh, there it is! Right. Just one more.",
+      "caption": "“OK… just ONE more.” 😅",
+      "expr": "aha", "clock": "9:30", "steam": false, "zoom": 1.1, "sound": "ding" },
+    { "say": "Your daily puzzle is waiting. Play free at Daily Mind Challenge dot com.",
+      "caption": "Today's puzzle is waiting ☕<br><span style=\"font-size:66px\">dailymindchallenge.com</span>",
+      "expr": "happy", "pose": "wave", "clock": "9:30", "steam": false, "zoom": 1, "hold": 1.6 }
+  ]
+}

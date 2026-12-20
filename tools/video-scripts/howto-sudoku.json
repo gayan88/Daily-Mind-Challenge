@@ -1,0 +1,42 @@
+{
+  "game": "sudoku",
+  "title": "Sudoku",
+  "path": "/sudoku",
+  "theme": ["#1D9E75", "#0F6E56"],
+  "voice": ["Ava (Premium)", "Ava (Enhanced)", "Samantha"],
+  "rate": 172,
+  "coverText": "How to play <em>Sudoku</em> in one minute 🧩",
+  "data": {
+    "puzzle": "020508439040070518008009006000080190872195064000000080000620807580941020000057900",
+    "solution": "726518439349276518158439276634782195872195364915364782491623857587941623263857941"
+  },
+  "segments": [
+    { "say": "Hi, I'm Penny! Let me show you how to play Sudoku. It only takes a minute.",
+      "text": "Hi, I'm Penny! 👋 Here's how to play <em>Sudoku</em>.", "expr": "happy", "pose": "wave" },
+    { "say": "Fill the grid with the numbers one to nine.",
+      "text": "Fill the grid with the numbers <em>1 to 9</em>.", "pose": "point" },
+    { "say": "Every row has each number once,",
+      "text": "Every <em>row</em> has each number once…", "pose": "point", "show": { "hl": { "rows": [0] } } },
+    { "say": "every column too,",
+      "text": "…every <em>column</em> too…", "pose": "point", "show": { "hl": { "cols": [4] } } },
+    { "say": "and every three by three box. No repeats!",
+      "text": "…and every <em>3×3 box</em>. No repeats!", "pose": "point", "show": { "hl": { "boxes": [8] } } },
+    { "say": "Start where it's nearly full. This row has eight numbers, so the missing three goes right here!",
+      "text": "Start where it's nearly full: this row only needs a <em>3</em>!", "expr": "aha", "pose": "point", "cover": true,
+      "show": { "hl": { "rows": [4] }, "fills": [{ "cell": [4, 6], "at": 0.86 }] } },
+    { "say": "To play, tap a square, then tap a number.",
+      "text": "Tap a square, then tap a number.", "pose": "hold",
+      "show": { "select": [7, 8], "pad": true, "key": { "d": 3, "at": 0.8, "sound": "none" }, "fills": [{ "cell": [7, 8], "at": 0.82 }] } },
+    { "say": "A wrong number turns red. Don't worry, just fix it and keep going.",
+      "text": "A wrong number turns <em style=\"color:#C0392B\">red</em>. Just fix it and keep going!", "expr": "smug", "pose": "hold",
+      "show": { "select": [2, 7], "pad": true, "key": { "d": 4, "at": 0.08, "sound": "none" }, "wrong": { "cell": [2, 7], "d": 4, "at": 0.1, "sound": "buzz", "fixAt": 0.82 }, "fills": [{ "cell": [2, 7], "at": 0.84 }] } },
+    { "say": "Play the Daily puzzle, a new one every day. Classic, at easy, medium or hard. Or race through a Tournament.",
+      "text": "Three ways to play!", "pose": "point",
+      "modes": { "title": "Ways to play", "items": [
+        { "icon": "☀️", "name": "Daily Challenge", "desc": "A new puzzle every day", "at": 0.0 },
+        { "icon": "🎯", "name": "Classic", "desc": "Easy, Medium or Hard, any time", "at": 0.33 },
+        { "icon": "🏆", "name": "Tournament", "desc": "Puzzles back to back, against the clock", "at": 0.7 } ] } },
+    { "say": "Play free at Daily Mind Challenge dot com. See you there!",
+      "text": "Play free at<br><em style=\"font-size:42px\">dailymindchallenge.com</em> ☕", "pose": "wave", "endCard": true, "hold": 1.6 }
+  ]
+}

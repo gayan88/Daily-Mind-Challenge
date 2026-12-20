@@ -1,0 +1,47 @@
+{
+  "game": "connections",
+  "title": "Connections",
+  "path": "/connections",
+  "theme": ["#7F77DD", "#3C3489"],
+  "voice": ["Ava (Premium)", "Ava (Enhanced)", "Samantha"],
+  "rate": 172,
+  "coverText": "How to play <em>Connections</em> 🟨🟩🟦🟪",
+  "data": {
+    "groups": [
+      { "name": "FISH", "color": 0, "words": ["PIKE", "PERCH", "CARP", "TROUT"] },
+      { "name": "MUSIC WORDS", "color": 1, "words": ["FLAT", "SHARP", "NOTE", "BASS"] },
+      { "name": "COOKING POTS", "color": 2, "words": ["PAN", "POT", "WOK", "KETTLE"] },
+      { "name": "___ BALL", "color": 3, "words": ["SNOW", "FOOT", "BASKET", "EYE"] }
+    ],
+    "order": ["PIKE", "SNOW", "FLAT", "WOK", "BASS", "PERCH", "EYE", "KETTLE", "NOTE", "CARP", "PAN", "FOOT", "SHARP", "BASKET", "TROUT", "POT"]
+  },
+  "segments": [
+    { "say": "Hi, I'm Penny! Let me show you how to play Connections.",
+      "text": "Hi, I'm Penny! 👋 Here's how to play <em>Connections</em>.", "pose": "wave" },
+    { "say": "These sixteen words hide four groups of four. Find what links them.",
+      "text": "16 words hide <em>4 groups of 4</em>. What links them?", "pose": "point" },
+    { "say": "Tap four words that belong together. Pike, perch, carp, bass. All fish! Then press Submit.",
+      "text": "Tap 4 words that go together, then press <em>Submit</em>.", "pose": "hold",
+      "show": { "select": { "words": ["PIKE", "PERCH", "CARP", "BASS"], "at": 0.18, "sound": "none" }, "submit": { "at": 0.95, "result": "one", "sound": "buzz" } } },
+    { "say": "Oops. One away! Bass is also a music word. That's the trap!",
+      "text": "“One away!” <em>Bass</em> is also a music word. That's the trap!", "expr": "shock", "pose": "cheeks",
+      "show": { "select": { "words": ["PIKE", "PERCH", "CARP", "BASS"], "at": 0, "sound": "none" } } },
+    { "say": "Stuck? Press Shuffle to see the words in a new order.",
+      "text": "Stuck? Press <em>Shuffle</em> to mix the words up.", "pose": "point",
+      "show": { "shuffle": { "at": 0.55, "sound": "flip", "order": ["NOTE", "TROUT", "KETTLE", "PIKE", "FOOT", "PAN", "SHARP", "CARP", "EYE", "BASS", "WOK", "SNOW", "PERCH", "BASKET", "POT", "FLAT"] } } },
+    { "say": "Swap bass for trout, and the fish are found!",
+      "text": "Swap Bass for Trout… the fish are found! 🐟", "expr": "aha", "pose": "hold", "cover": true,
+      "show": { "select": { "words": ["PIKE", "PERCH", "CARP", "TROUT"], "at": 0.0, "sound": "none" }, "submit": { "at": 0.8, "result": "ok", "group": 0, "sound": "ding" } } },
+    { "say": "Groups go from yellow, the easiest, to purple, the trickiest. Find all four before you run out of mistakes.",
+      "text": "<em style=\"color:#C9A800\">Yellow</em> is easiest, <em style=\"color:#9A5AA8\">purple</em> is trickiest. Find all four!", "pose": "point",
+      "show": { "solve": [{ "group": 1, "at": 0.15 }, { "group": 2, "at": 0.45 }, { "group": 3, "at": 0.75, "sound": "ding" }] } },
+    { "say": "Play the Daily puzzle, Classic at easy, medium or hard, or race through a Tournament.",
+      "text": "Three ways to play!", "pose": "point",
+      "modes": { "title": "Ways to play", "items": [
+        { "icon": "☀️", "name": "Daily Challenge", "desc": "A new puzzle every day", "at": 0.0 },
+        { "icon": "🎯", "name": "Classic", "desc": "Easy, Medium or Hard, any time", "at": 0.25 },
+        { "icon": "🏆", "name": "Tournament", "desc": "Timed puzzles in a row", "at": 0.65 } ] } },
+    { "say": "Play free at Daily Mind Challenge dot com. See you there!",
+      "text": "Play free at<br><em style=\"font-size:42px\">dailymindchallenge.com</em> ☕", "pose": "wave", "endCard": true, "hold": 1.6 }
+  ]
+}

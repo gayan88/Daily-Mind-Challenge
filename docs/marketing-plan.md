@@ -34,13 +34,14 @@
 | # | Channel | Who | Cost | Status |
 |---|---|---|---|---|
 | 1 | **Friends and family:** personal WhatsApp or Messenger messages to 20 to 30 people (text in section 8) | Owner | Free | To do |
-| 2 | **Facebook test ad:** Sudoku and Quilt ads, $5 a day | Claude builds, owner publishes | $35 | Running 6 to 13 Dec 2026 |
+| 2 | **Facebook test ad:** Sudoku and Quilt ads, $5 a day | Claude builds, owner publishes | $35 | Done 6–13 Dec 2026: passed section 7. DMC test 2 ($10 a day, Sudoku ad) waits for the owner's go-ahead |
 | 3 | **Share results in every game:** emoji results with a tagged link, so each player brings in more. Sudoku, Word Search and Pounce don't have this yet. | Claude | Free | To build |
 | 4 | **Facebook page:** one post a day (Claude writes them two weeks at a time); use "Invite friends" once | Owner posts | Free | To do |
 | 5 | **Hacker News "Show HN":** one post for the whole site | Owner posts, Claude writes | Free | After channel 3 |
 | 6 | **Facebook puzzle groups:** join 3 or 4, and share a game only where the group's rules allow it | Owner | Free | Ongoing |
 | 7 | **Reddit:** only if the ban appeal succeeds, and only after weeks of normal use of the account | Owner | Free | On hold (account banned 2026-12-05, appeal sent) |
 | 8 | **Search (Google, Bing):** Search Console "Request indexing" for every game page; daily puzzle pages later | Owner and Claude | Free | Slow, months |
+| 9 | **Short videos (Reels):** Penny, our cartoon presenter, in 1-minute vertical videos on the Facebook Page and Instagram (YouTube Shorts once the channel exists). Series and schedule in [marketing-campaigns/videos.md](marketing-campaigns/videos.md#video-plan) | Claude makes and schedules, owner replies to comments | Free | How to play series scheduled 21–31 Dec 2026 |
 
 ## 4. Weekly routine (every Saturday, about 30 minutes)
 
@@ -49,6 +50,8 @@
 2. **Google Analytics:** Reports → Acquisition → Traffic acquisition, last 7 days. Note the
    visitors and engaged sessions for each source.
 3. **Ads (while one is running):** Ads Manager → landing page views and cost for each ad.
+   **Videos (while a series runs):** views and comments per reel (Business Suite → Content), and the
+   `utm_campaign=howto` rows in Google Analytics.
 4. **Send the numbers to Claude** and add a line to the log (section 9).
 5. **Do the week's channel actions** from section 3. Don't add new channels.
 
@@ -61,6 +64,9 @@ Add the label to the end of the page address. Google Analytics reads it automati
 | WhatsApp or Messenger to friends | `?utm_source=whatsapp&utm_medium=friends` |
 | Facebook page post | `?utm_source=facebook&utm_medium=page` |
 | Facebook group post | `?utm_source=facebook&utm_medium=group` |
+| Facebook Page video (reel) | `?utm_source=facebook&utm_medium=page&utm_campaign=<series, e.g. howto>` |
+| Instagram bio link (captions can't hold links) | `?utm_source=instagram&utm_medium=social&utm_campaign=bio` |
+| YouTube video description | `?utm_source=youtube&utm_medium=video&utm_campaign=<series>` |
 | Facebook or Instagram ad | `?utm_source=facebook&utm_medium=paid&utm_campaign=<test name>` |
 | Players' shared results (built into the games) | `?utm_source=share` |
 | Hacker News | `?utm_source=hackernews` |
@@ -130,5 +136,7 @@ For a fuller description of every game, aimed at an agency, see
 | 2026-12-08 | First ad results check (Ads Manager, lifetime, mid-day): $10.84 spent, 786 impressions, 113 link clicks (CTR 14.4%), **95 landing page views at $0.11 each**. Sudoku ad 71 views at $0.10 (CTR 18%); Quilt 24 at $0.14 (CTR 8%). 81% of views from ages 65+; US gives 56% of views. Only Sudoku + Quilt on; 12 copies off, $0 spent. Cost passes the $0.50 rule; still need GA "facebook / paid" + Admin guest count to see if visitors play. |
 | 2026-12-08 | Players (Firestore gameScores, finished games, UTC days, owner excluded): 36 new guests 6–8 Dec (9 / 20 / 7 so far) vs 95 ad visitors, so about 38% finished a game. Returned on a later day: 4 of 9 from 6 Dec, 4 of 20 from 7 Dec (8 Dec still in progress). One guest has played all 3 days. Sudoku is 2/3 of games played. |
 | 2026-12-08 | Google Analytics, 1–8 Dec: 172 users, 205 sessions. **facebook / paid (test1): 124 users, 146 sessions, 37% engaged, 47 s average**; plus 14 m.facebook.com referral sessions with 0 engagement. Bing organic 11 users (4 m 36 s average). 7 of the paid users came back. Pages: /sudoku 88 users, /quilt 55. **GA records no game events** (only page_view etc.), so plays can only be counted from the database. With 124 paid users and at most ~36 finishing a game, about 1 in 4 to 1 in 3 played: borderline on the section 7 rule. |
-| 2026-12-13 | *Due:* ad test ends; apply the decision rules in section 7. |
-| 2027-01-02 | *Due:* first monthly review. |
+| 2026-12-13 | **Section 7 check on DMC test 1: PASS.** $34.97 spent, 284 landing page views at $0.12 (Sudoku 214 at $0.12, Quilt 70 at $0.14); 84% of views from 65+. GA facebook / paid, 10–12 Dec: 92 users, **50 started a game (54%), 31 finished (34%)**. Database: 77 players since 1 Dec, 29 on 2+ days, **12 on 3+ days in 7–13 Dec**. Next per the rule: DMC test 2, $10 a day for the Sudoku ad (55+, US/UK/CA, 7 days), draft by Claude, owner publishes. |
+| 2026-12-19 | **Owner decision: short videos added as channel 9** (outside the monthly review, at the owner's request). Six "How to play" reels, one per game, presented by Penny, scheduled on the Facebook Page and Instagram for 21, 23, 25, 27, 29 and 31 Dec at 8:30 am US Eastern ([how-to-play-reels.md](marketing-campaigns/how-to-play-reels.md)). Next series: daily playing videos (not started). Not boosted; ads stay in Ads Manager. |
+| 2026-12-20 | Players, the 24 newest accounts (13–20 Dec, owner excluded): 13 never finished a game, 7 played once and left, 2 played several games in one visit, 2 regulars (Linda, Daily Sudoku 7 of 7 days; Snappy Panda 322, 6 days, mostly Quilt). Biggest leak: visitors who never finish a first game. Regulars play 14:00–16:00 UTC. |
+| 2027-01-02 | *Due:* first monthly review. Judge the How to play reels (views, `utm_campaign=howto` visits, new players those days) and decide whether the video channel and the daily playing series continue. |

@@ -1,0 +1,43 @@
+{
+  "game": "pounce",
+  "title": "Pounce",
+  "path": "/pounce",
+  "theme": ["#F28C38", "#C9651A"],
+  "voice": ["Ava (Premium)", "Ava (Enhanced)", "Samantha"],
+  "rate": 172,
+  "coverText": "How to play <em>Pounce</em>: every cat needs a nap spot 🐱",
+  "data": {
+    "regions": ["AAABB", "ADDBC", "EDDCC", "EEDDC", "EEDCC"],
+    "endPill": "A new board every day 🐾"
+  },
+  "segments": [
+    { "say": "Hi, I'm Penny! Let me show you how to play Pounce, where every cat needs its own nap spot.",
+      "text": "Hi, I'm Penny! 👋 Here's how to play <em>Pounce</em>.", "pose": "wave" },
+    { "say": "Put exactly one cat in every row,",
+      "text": "One cat in every <em>row</em>…", "pose": "point", "show": { "hl": { "rows": [2] } } },
+    { "say": "every column,",
+      "text": "…every <em>column</em>…", "pose": "point", "show": { "hl": { "cols": [2] } } },
+    { "say": "and every colour region.",
+      "text": "…and every <em>colour region</em>.", "pose": "point", "show": { "hl": { "region": "B" } } },
+    { "say": "Tap a square once for an X, and twice for a cat.",
+      "text": "Tap once for ✕, twice for a cat 🐱", "pose": "hold",
+      "show": { "x": [{ "cells": [[0, 3]], "at": 0.3, "sound": "tap" }], "cats": [{ "cell": [1, 3], "coat": "ginger", "at": 0.85 }] } },
+    { "say": "Cats don't share. No two cats can touch, not even diagonally. So cross out everything around it.",
+      "text": "Cats can't touch, not even <em>diagonally</em>!", "pose": "point", "cover": true,
+      "show": { "touch": { "cell": [1, 3] }, "x": [{ "cells": [[0, 2], [0, 4], [1, 2], [1, 4], [2, 2], [2, 3], [2, 4], [1, 0], [1, 1], [3, 3], [4, 3]], "at": 0.72, "step": 0.07, "sound": "tap" }] } },
+    { "say": "Put a cat in the wrong spot, and it hisses and hops off!",
+      "text": "A wrong cat <em>hisses</em> and hops off! 😾", "expr": "shock", "pose": "cheeks",
+      "show": { "hiss": { "cell": [0, 0], "coat": "black", "at": 0.35, "sound": "buzz" } } },
+    { "say": "Every board can be solved by logic. Find all the cats to win!",
+      "text": "Solve it by logic: no guessing needed! 🐾", "expr": "aha", "pose": "hold",
+      "show": { "cats": [{ "cell": [0, 1], "coat": "tabby", "at": 0.15 }, { "cell": [2, 0], "coat": "white", "at": 0.4 }, { "cell": [3, 2], "coat": "grey", "at": 0.65 }, { "cell": [4, 4], "coat": "calico", "at": 0.9, "sound": "ding" }] } },
+    { "say": "Play a new Daily board, Classic from easy to hard, or a Nine Lives Run.",
+      "text": "Three ways to play!", "pose": "point",
+      "modes": { "title": "Ways to play", "items": [
+        { "icon": "☀️", "name": "Daily Challenge", "desc": "A new board, and a new café cat, every day", "at": 0.0 },
+        { "icon": "🎯", "name": "Classic", "desc": "Easy, Medium or Hard, any time", "at": 0.3 },
+        { "icon": "😺", "name": "Nine Lives Run", "desc": "Five timed boards, nine lives", "at": 0.62 } ] } },
+    { "say": "Play free at Daily Mind Challenge dot com. See you there!",
+      "text": "Play free at<br><em style=\"font-size:42px\">dailymindchallenge.com</em> ☕", "pose": "wave", "endCard": true, "hold": 1.6 }
+  ]
+}

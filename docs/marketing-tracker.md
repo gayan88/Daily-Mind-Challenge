@@ -58,6 +58,8 @@ Only the plan's existing channels (marketing-plan.md section 3). ✅ = done.
 |---|---|---|---|
 | 2026-12-08 | **1** of 10 | 8 | 37 |
 | 2026-12-09 | **2** of 10 | 10 | 45 |
+| 2026-12-13 (read 10:30 UTC) | **12** of 10 ✅ (7–13 Dec) | 29 | 77 |
+| 2026-12-19 (read 03:20 UTC) | **3** of 10 (12–18 Dec) | 31 | 88 |
 
 ## Players per day (database, finished games, UTC days)
 
@@ -67,7 +69,20 @@ Only the plan's existing channels (marketing-plan.md section 3). ✅ = done.
 | 2026-12-06 | 9 | 9 | 0 | 10 | sudoku 9, quilt 1 |
 | 2026-12-07 | 22 | 20 | 2 | 33 | sudoku 16, quilt 12, wordle 2 |
 | 2026-12-08 | 18 | 11 | 7 | 27 | sudoku 18, quilt 5, connections 1 |
-| 2026-12-09 *(partial, read 10:50 UTC)* | 7 | 4 | 3 | 9 | sudoku 8, quilt 1 |
+| 2026-12-09 | 23 | 11 | 12 | 32 | sudoku 20, wordle 5, quilt 4 |
+| 2026-12-10 | 17 | 7 | 10 | 34 | sudoku 21, pounce 7, quilt 2 |
+| 2026-12-11 | 15 | 6 | 9 | 60 | sudoku 46, quilt 10, wordle 2 |
+| 2026-12-12 | 17 | 8 | 9 | 24 | sudoku 19, quilt 4, connections 1 |
+| 2026-12-13 | 15 | 9 | 6 | 21 | sudoku 13, quilt 7, wordle 1 |
+| 2026-12-14 | 3 | 1 | 2 | 14 | pounce 5, sudoku 3, quilt 2 |
+| 2026-12-15 | 4 | 1 | 3 | 9 | quilt 3, sudoku 2, wordle 2 |
+| 2026-12-16 | 4 | 1 | 3 | 8 | pounce 4, sudoku 2, wordle 1 |
+| 2026-12-17 | 6 | 3 | 3 | 14 | quilt 5, wordle 3, sudoku 2 |
+| 2026-12-18 | 3 | 0 | 3 | 12 | quilt 6, sudoku 2, connections 1 |
+
+After the ad stopped (13 Dec, 19:34 account time), 8 people played on 14–18 Dec. **3 played every day:**
+2 who came from the ad (first played 7 and 8 Dec; one has since made an account) and 1 who started on 14 Dec.
+The other 5 played once. So of about 80 people the ad brought, 2 still play daily a week later.
 
 ## Facebook ad test "DMC test 1" (6–13 Dec, $5 a day)
 
@@ -77,9 +92,13 @@ Totals since the start, as read on each date:
 |---|---|---|---|---|---|---|---|---|
 | 2026-12-08 | $10.84 | 786 | 113 | 14.4% | 95 | $0.11 | 71 ($0.10) | 24 ($0.14) |
 | 2026-12-09 (evening) | $15.36 | 1,116 | 156 | 14.0% | 134 | $0.11 | 103 ($0.11) | 31 ($0.15) |
+| 2026-12-13 (10:30 UTC, last day) | $34.97 | 2,459 | 327 | 13.3% | 284 | $0.12 | 214 ($0.12) | 70 ($0.14) |
+| **2026-12-19 (final, Completed)** | **$35.65** | 2,502 | 336 | 13.4% | **293** | **$0.12** | 218 ($0.12) | 75 ($0.13) |
 
-By day (Ads Manager, read 9 Dec): 6 Dec $0.13 / 1 view; 7 Dec $6.58 / 54; 8 Dec $5.31 / 50; 9 Dec (partial) $3.34 / 29.
-Audience on 8 Dec: 81% of views from ages 65+; US 56% of views.
+19 Dec: no campaign active, in review or scheduled; $0 spent anywhere since 14 Dec. No DMC test 2 yet. "Review and publish (4)" unchanged; 3 unrelated drafts (The Football Vault - Boosting, New Engagement campaign, Tailored leads campaign 04/10/2025) still unpublished.
+
+By day (Ads Manager, read 13 Dec): 6 Dec $0.13 / 1 view; 7 Dec $6.58 / 54; 8 Dec $5.31 / 50; 9 Dec $4.89 / 40; 10 Dec $4.58 / 38; 11 Dec $4.67 / 34; 12 Dec $4.88 / 36; 13 Dec (partial) $3.93 / 31. Reach 1,180.
+Audience: 65+ gave 238 of 284 views (84%) and 79% of spend; 55–64 gave 27 views; under 55 only 19. (8 Dec: US 56% of views.)
 
 ## Visitors (Google Analytics)
 
@@ -87,6 +106,14 @@ Audience on 8 Dec: 81% of views from ages 65+; US 56% of views.
 |---|---|---|---|---|---|---|---|
 | 1–8 Dec (read 8 Dec) | 172 | 124 | 37% | 11 | 12 | *not tracked yet* | *not tracked yet* |
 | 1–9 Dec (read 9 Dec) | 218 | 162 (Paid Social) | 40.5% | 16 sessions | 26 sessions | 16 starts* | 9 finishes* |
+| **10–12 Dec** (read 13 Dec) | 107 | 92 (143 sessions) | 58% | 7 | 4 | **50 users** (92 events) | **31 users** (60 events) |
+| 6–12 Dec (read 13 Dec) | 250 | 186 (319 sessions) | 52% | – | – | 65 users (129 events) | 42 users (85 events) |
+| 13 Dec (read 19 Dec) | 40 | 39 sessions | 79% | 2 sessions | 3 sessions | 26 users all sources (35 events) | 16 users all sources (23 events) |
+| **14–18 Dec, no ad** (read 19 Dec) | **16** (5–8 a day) | 11 sessions (2 starters) | 64% | 11 sessions (3 starters) | 17 sessions (2 starters) | 9 users all sources (70 events) | 7 users all sources (53 events) |
+
+14–18 Dec sessions by source: direct 17, Bing 11, facebook / paid 11 (returning ad visitors), **Google organic 11 (new)**, chatgpt.com 3, facebook / page 0. game_start by game: quilt 4 users, wordle 5, pounce 3, sudoku 3, connections 2, wordsearch 2.
+
+GA notes (13 Dec read): one facebook / page user made 36 starts and 36 finishes in a single 3 h 46 m session on 10–12 Dec (probably the owner testing); it is not in the ad row. By game, all sources, 10–12 Dec: sudoku 44 users started, quilt 15, wordle 7, connections 3, pounce 2, wordsearch 2. GA has no Users column in Traffic acquisition here: user figures are "Total users" from the Events report by session source / medium.
 
 \* Event counts, 8–9 Dec only, and events only began at the deploy (~15:45 UTC on 8 Dec). Same window, all sources: game_start 33 events by 15 users, game_complete 15 events by 10 users; Bing 11 starts from 7 sessions, 0 finishes.
 
@@ -96,6 +123,7 @@ Audience on 8 Dec: 81% of views from ages 65+; US 56% of views.
 |---|---|---|---|---|
 | 2026-12-08 | $0.11 ✅ | ~25–30% (≈30 of 124, database estimate) ⚠️ | 8 people on 2+ days ✅ | Borderline on plays; decide 13 Dec with `game_start` figures |
 | 2026-12-09 | $0.11 ✅ | too early: GA events cover only ~1 day (16 starts / 72 ad sessions) | 10 people on 2+ days, 2 on 3+ ✅ | Wait for full days 10–12 Dec |
+| **2026-12-13** | **$0.12 ✅** | **50 of 92 ad users started a game (54%), 31 finished one (34%) ✅** | **29 on 2+ days, 12 on 3+ days in the last 7 ✅** | **PASS: "the ads work". Next: DMC test 2, $10 a day for the Sudoku ad** |
 
 ## Facebook Page (@playdailymindchallenge)
 

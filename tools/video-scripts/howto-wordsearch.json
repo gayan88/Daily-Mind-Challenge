@@ -1,0 +1,38 @@
+{
+  "game": "wordsearch",
+  "title": "Word Search",
+  "path": "/wordsearch",
+  "theme": ["#D85A30", "#993C1D"],
+  "voice": ["Ava (Premium)", "Ava (Enhanced)", "Samantha"],
+  "rate": 172,
+  "coverText": "How to play <em>Word Search</em> 🔎",
+  "data": {
+    "grid": ["PQWQNREF", "JROSEPPW", "QVHGJWPT", "DXVJGCPU", "KAGCWTJL", "ZXIBVNMI", "PXZSVIXP", "GVBQYMWC"],
+    "words": [{ "word": "ROSE", "r": 1, "c": 1, "dr": 0, "dc": 1 }, { "word": "TULIP", "r": 2, "c": 7, "dr": 1, "dc": 0 }, { "word": "DAISY", "r": 3, "c": 0, "dr": 1, "dc": 1 }, { "word": "FERN", "r": 0, "c": 7, "dr": 0, "dc": -1 }, { "word": "MINT", "r": 7, "c": 5, "dr": -1, "dc": 0 }]
+  },
+  "segments": [
+    { "say": "Hi, I'm Penny! Let me show you how to play Word Search.",
+      "text": "Hi, I'm Penny! 👋 Here's how to play <em>Word Search</em>.", "pose": "wave" },
+    { "say": "Find every word from the list, hidden in the grid. Today's theme is the garden.",
+      "text": "Find every word from the list in the grid. 🌷", "pose": "point" },
+    { "say": "Press on the first letter, and drag to the last one. Rose!",
+      "text": "Press the first letter, drag to the last one. <em>ROSE!</em>", "pose": "hold",
+      "show": { "find": [{ "word": "ROSE", "at": 0.6 }] } },
+    { "say": "Words go across, down, or even diagonally.",
+      "text": "Words go across, down… or <em>diagonally</em>!", "pose": "point", "cover": true,
+      "show": { "find": [{ "word": "TULIP", "at": 0.35 }, { "word": "DAISY", "at": 0.8 }] } },
+    { "say": "And they can run backwards, or upwards, too!",
+      "text": "They can run <em>backwards</em> or <em>upwards</em> too!", "expr": "aha", "pose": "point",
+      "show": { "find": [{ "word": "FERN", "at": 0.25 }, { "word": "MINT", "at": 0.7, "sound": "ding" }] } },
+    { "say": "Tip! Scan the grid row by row, so you never skip a word.",
+      "text": "Tip: scan row by row, so you never skip a word.", "expr": "smug", "pose": "hold" },
+    { "say": "Play the Daily grid, Classic at easy, medium or hard, or race the clock in a Tournament.",
+      "text": "Three ways to play!", "pose": "point",
+      "modes": { "title": "Ways to play", "items": [
+        { "icon": "☀️", "name": "Daily Challenge", "desc": "A new themed grid every day", "at": 0.0 },
+        { "icon": "🎯", "name": "Classic", "desc": "Easy, Medium or Hard, any time", "at": 0.25 },
+        { "icon": "🏆", "name": "Tournament", "desc": "Race the clock, puzzle after puzzle", "at": 0.62 } ] } },
+    { "say": "Play free at Daily Mind Challenge dot com. See you there!",
+      "text": "Play free at<br><em style=\"font-size:42px\">dailymindchallenge.com</em> ☕", "pose": "wave", "endCard": true, "hold": 1.6 }
+  ]
+}
