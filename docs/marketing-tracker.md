@@ -48,7 +48,9 @@ Only the plan's existing channels (marketing-plan.md section 3). ✅ = done.
 | 14 Dec | Claude, then owner | **If ≥ 1 in 3 played:** draft "DMC test 2" ($10 a day, Sudoku ad, 55+, US/UK/CA, 7 days), owner publishes. **If not:** improve the Sudoku page's first screen for older visitors first, no new spend | 2 |
 | ~15 Dec (after share results are live) | Claude writes, owner posts | Hacker News "Show HN" | 5 |
 | Week of 14 Dec | Owner | Join 3–4 Facebook puzzle groups; share only where the rules allow | 6 |
-| Week of 14 Dec | Owner | Search Console "Request indexing" for the 6 game pages | 8 |
+| ✅ 20 Dec | Claude (owner approved) | Search Console checked: 9 of 12 sitemap pages indexed (all 6 games + home), no errors, no manual actions. "Request indexing" done for /leaderboard, /about (never crawled) and /wordle (last crawled 19 Nov) | 8 |
+| ✅ 20 Dec | Claude | Bing Webmaster Tools checked: all 12 pages indexed, 0 crawl errors; Dec 1–18 43 clicks / 3,813 impressions, mostly /wordle ("daily wordle" 1.9K impressions, 16 clicks, position 6.7). Bing flags: no H1 on any page, 5 meta descriptions over 160 chars, sitemap last read 26 Sep (10 URLs), IndexNow history empty, 2 backlinks (thedailies.net, megadle.org) | 8 |
+| ✅ 21 Dec | Claude (owner approved) | Search fixes deployed (main a2dbcb6, hosting only): H1 on all 12 pages, new titles for Home/Sudoku/Word Search/Quilt/Pounce/Leaderboard (Wordle and Connections kept), 5 descriptions cut under 160 chars. All 12 URLs sent via IndexNow (Bing shows them), Bing sitemap re-submitted. Check Bing clicks/CTR at the 2 Jan review | 8 |
 | Sat 19 Dec | Both | Weekly routine | – |
 | Sun 20 – Wed 23 Dec | Both | Keep posting; DMC test 2 results (if running) | 2, 4 |
 
@@ -79,6 +81,8 @@ Only the plan's existing channels (marketing-plan.md section 3). ✅ = done.
 | 2026-12-16 | 4 | 1 | 3 | 8 | pounce 4, sudoku 2, wordle 1 |
 | 2026-12-17 | 6 | 3 | 3 | 14 | quilt 5, wordle 3, sudoku 2 |
 | 2026-12-18 | 3 | 0 | 3 | 12 | quilt 6, sudoku 2, connections 1 |
+| 2026-12-19 | 3 | 0 | 3 | 6 | quilt 2, sudoku 2, pounce 1 |
+| 2026-12-20 (to 12:20 UTC) | 1 | 1 | 0 | 6 | pounce 3, quilt 3 |
 
 After the ad stopped (13 Dec, 19:34 account time), 8 people played on 14–18 Dec. **3 played every day:**
 2 who came from the ad (first played 7 and 8 Dec; one has since made an account) and 1 who started on 14 Dec.
@@ -110,6 +114,9 @@ Audience: 65+ gave 238 of 284 views (84%) and 79% of spend; 55–64 gave 27 view
 | 6–12 Dec (read 13 Dec) | 250 | 186 (319 sessions) | 52% | – | – | 65 users (129 events) | 42 users (85 events) |
 | 13 Dec (read 19 Dec) | 40 | 39 sessions | 79% | 2 sessions | 3 sessions | 26 users all sources (35 events) | 16 users all sources (23 events) |
 | **14–18 Dec, no ad** (read 19 Dec) | **16** (5–8 a day) | 11 sessions (2 starters) | 64% | 11 sessions (3 starters) | 17 sessions (2 starters) | 9 users all sources (70 events) | 7 users all sources (53 events) |
+| **14–20 Dec, no ad** (read 20 Dec 12:30 UTC) | 67 sessions (38 engaged) | 13 sessions (2 starters) | 69% | 13 sessions (4 starters, 38 starts) | 17 sessions (2 starters) | 10 users all sources (90 events) | 8 users all sources (66 events) |
+
+14–20 Dec sessions: direct 17 (29% engaged), Google organic 14 (79%, 1 starter), Bing 13, facebook / paid 13, facebook / page 5 (all on 19–20 Dec, 1 engaged, 0 s), (not set) 4, chatgpt.com 3, pinterest 1.
 
 14–18 Dec sessions by source: direct 17, Bing 11, facebook / paid 11 (returning ad visitors), **Google organic 11 (new)**, chatgpt.com 3, facebook / page 0. game_start by game: quilt 4 users, wordle 5, pounce 3, sudoku 3, connections 2, wordsearch 2.
 

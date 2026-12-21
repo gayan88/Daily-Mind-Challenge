@@ -34,7 +34,7 @@
 | # | Channel | Who | Cost | Status |
 |---|---|---|---|---|
 | 1 | **Friends and family:** personal WhatsApp or Messenger messages to 20 to 30 people (text in section 8) | Owner | Free | To do |
-| 2 | **Facebook test ad:** Sudoku and Quilt ads, $5 a day | Claude builds, owner publishes | $35 | Done 6–13 Dec 2026: passed section 7. DMC test 2 ($10 a day, Sudoku ad) waits for the owner's go-ahead |
+| 2 | **Facebook test ad:** Sudoku and Quilt ads, $5 a day | Claude builds, owner publishes | $35 | Done 6–13 Dec 2026: passed section 7. DMC test 2 ($10 a day, Sudoku ad) on hold (owner, 21 Dec: free channels first) |
 | 3 | **Share results in every game:** emoji results with a tagged link, so each player brings in more. Sudoku, Word Search and Pounce don't have this yet. | Claude | Free | To build |
 | 4 | **Facebook page:** one post a day (Claude writes them two weeks at a time); use "Invite friends" once | Owner posts | Free | To do |
 | 5 | **Hacker News "Show HN":** one post for the whole site | Owner posts, Claude writes | Free | After channel 3 |
@@ -139,4 +139,6 @@ For a fuller description of every game, aimed at an agency, see
 | 2026-12-13 | **Section 7 check on DMC test 1: PASS.** $34.97 spent, 284 landing page views at $0.12 (Sudoku 214 at $0.12, Quilt 70 at $0.14); 84% of views from 65+. GA facebook / paid, 10–12 Dec: 92 users, **50 started a game (54%), 31 finished (34%)**. Database: 77 players since 1 Dec, 29 on 2+ days, **12 on 3+ days in 7–13 Dec**. Next per the rule: DMC test 2, $10 a day for the Sudoku ad (55+, US/UK/CA, 7 days), draft by Claude, owner publishes. |
 | 2026-12-19 | **Owner decision: short videos added as channel 9** (outside the monthly review, at the owner's request). Six "How to play" reels, one per game, presented by Penny, scheduled on the Facebook Page and Instagram for 21, 23, 25, 27, 29 and 31 Dec at 8:30 am US Eastern ([how-to-play-reels.md](marketing-campaigns/how-to-play-reels.md)). Next series: daily playing videos (not started). Not boosted; ads stay in Ads Manager. |
 | 2026-12-20 | Players, the 24 newest accounts (13–20 Dec, owner excluded): 13 never finished a game, 7 played once and left, 2 played several games in one visit, 2 regulars (Linda, Daily Sudoku 7 of 7 days; Snappy Panda 322, 6 days, mostly Quilt). Biggest leak: visitors who never finish a first game. Regulars play 14:00–16:00 UTC. |
+| 2026-12-21 | **Owner decision: DMC test 2 on hold; free channels first.** Find sites where the owner can post daily for free traffic (plus game directories, a blog on the site, Medium copies). Judge at the 2 Jan review using tagged links. |
+| 2026-12-21 | **Pinterest started** as a free channel: business account, site claimed, 7 boards, 1 pin a day for 21–27 Dec ([pinterest.md](marketing-campaigns/pinterest.md)). Claude posts without a review step (owner). Judge at the 2 Jan review: `utm_source=pinterest` visits and pin clicks. |
 | 2027-01-02 | *Due:* first monthly review. Judge the How to play reels (views, `utm_campaign=howto` visits, new players those days) and decide whether the video channel and the daily playing series continue. |
