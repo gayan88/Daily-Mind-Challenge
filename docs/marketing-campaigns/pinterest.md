@@ -31,3 +31,21 @@ Pinterest schedules up to 29 days ahead and shows no timezone (the browser is on
 https://www.pinterest.com/playdailymindchallenge/scheduled-pins/. **AI label:** the logos were made with AI, so "Mark as AI-Modified" is ON for all 7 pins (21 Dec) and must be on
 for every new pin that shows a logo. It puts an "AI modified" badge at the bottom left of the picture, so keep that
 corner free. Leave "AI-generated person or voice" off unless a pin shows one (for example Penny).
+
+## Week 2: How to play videos (campaign `howto`), 28 Dec 2026 – 2 Jan 2027, 7:30 pm Sri Lanka
+
+Video pins; same videos as TikTok (OneDrive `marketing/videos/how-to-play/`). Both AI labels on
+(AI-made logo, computer-made voice).
+
+| Day | Video | Board | Link path | Title | Description | Status |
+|---|---|---|---|---|---|---|
+| 28 Dec | how-to-play-sudoku | Daily Sudoku | /sudoku | How to Play Sudoku in Under a Minute | New to Sudoku? Penny explains the rules in under a minute. Then try a new free Sudoku puzzle online every day, with no download and no sign-up. | scheduled |
+| 29 Dec | how-to-play-quilt | Quilt Picture Puzzles | /quilt | How to Play Quilt: Solve the Puzzle, Reveal the Picture | Watch Penny solve a Quilt puzzle and reveal the hidden picture. A relaxing logic puzzle with a new picture every day, free to play online. | scheduled |
+| 30 Dec | how-to-play-pounce | Pounce Cat Puzzles | /pounce | How to Play Pounce, the Cat Logic Puzzle | One cat in every row, column and colour, and no two cats touching. Penny shows you how it works. Play a new cat logic puzzle free every day. | scheduled |
+| 31 Dec | how-to-play-wordsearch | Word Search Puzzles | /wordsearch | How to Play Word Search: Spot the Hidden Words | Can you spot the hidden words before Penny does? Learn how to play in under a minute, then try a new free word search online every day. | scheduled |
+| 1 Jan | how-to-play-wordle | Word Puzzles | /wordle | Green, Yellow, Gray: How to Guess the Five-Letter Word | What do the green, yellow and gray tiles mean? Penny explains the daily word guessing game in under a minute. Play free online, no sign-up. | scheduled |
+| 2 Jan | how-to-play-connections | Word Puzzles | /connections | 16 Words, 4 Hidden Groups: How to Play | Sort 16 words into four hidden groups, and watch out for the trap. Penny shows you how. Play a new word grouping puzzle free every day. | scheduled |
+
+Scheduled by Claude on 21 Dec 2026; the list then held 12 pins, one a day from 22 Dec to 2 Jan. Pinterest does not allow
+uploading a cover for video pins, only picking a frame, so the default frame is used. A scheduled pin's video and date
+cannot be changed afterwards. Next batch is due for 3 Jan.
