@@ -1,0 +1,38 @@
+# src/js/games/tally
+
+**Tally, the 8th game, built hidden since 2026-12-22.** A numbers puzzle with the **Neighbours** twist
+(owner's choice, TA-02): number tiles on a 3×3 grid (4×4 on Hard), a gold target; join a tile with a
+**neighbour** (the first tile straight up, down, left or right -- empty cells don't block) using
++ − × ÷; the answer lands on the second tile and the first cell empties; the first join that makes
+the target solves the board. − and ÷ always take the bigger number first; no 0, ÷ must be exact.
+Plan: `docs/next-three-games-plan.md` (sessions TA-01 … TA-14); tickets and decisions:
+`docs/tally-backlog.md`. Names (proposed): hints = **Nudge**, no-hints bonus = **Bullseye**,
+tournament = **Number Run**. Code id `tally`. Never describe it as Digits, Nerdle or Countdown.
+
+## Files so far
+
+- **`tally-solver.js`** (T-102, TA-03) — pure, no DOM/Firebase. Board `{ size, tiles, target }`,
+  `tiles` row-major with `null` for an empty cell; a join `{ from, to, op, value }` (lands on `to`).
+  Rules: `joinValue()`, `joinProblem()` (player sentence), `neighbourInDirection()`, `neighboursOf()`,
+  `isNeighbour()`, `legalJoins()` (fixed order, answers over `VALUE_CAP` 9999 skipped), `applyJoin()`,
+  `checkJoin()` → `{ ok, value, error }` (the engine's check), `replay(board, joins)` →
+  `{ ok, tiles, solvedAt, error }`, `boardProblem()` (tiles 1–100, target not a tile),
+  `cellLabel()`, `joinText()`. `solve(board, { maxDepth, maxSteps, countWays, waysCap, tiles })` →
+  `{ moves, solution, ways, steps, exhausted }`: iterative deepening with a table of boards proven to
+  fail; after each join only the pairs that join touched can newly win (`winAfter`), which cuts the
+  work 10–50×. Effort counted in steps (boards looked at), never time. `ways` = shortest join
+  sequences (both landings of a winning pair count). `bruteForceMoves()` = the test reference.
+  Tested by `tools/tally-solver-test.mjs [boards] [seed]`: rules cases + agrees with brute force
+  (moves and ways) on 300 random 2×2/3×3 boards.
+
+- **`tally-generator.js`** (T-101, TA-03) — pure, seeded (`mulberry32(stringToSeed('tally|difficulty|seed'))`).
+  Tiles (3×3: seven 1–9, one of 10–25, one of 25–100; 4×4: twelve, two, two), a random chain of
+  joins mostly building on the last answer (no ×1/÷1, ≤ 999), its last answer = target, then the
+  solver must agree the board sits in the band: `DIFFICULTIES` easy 3×3 targets 20–100 in 2–3
+  joins; medium 3×3 101–500 in 3–4 needing × or ÷; daily 3×3 100–999 in 3–4, ≤ 24 ways; hard 4×4
+  200–999 in exactly 3, ≤ 8 ways (4-join 4×4 proofs cost up to 1.4 s, so Hard is "few ways among 16
+  tiles"). `RUN_BOARDS` easy, medium, daily, hard, hard. `generatePuzzle({ difficulty, seed })` →
+  `{ difficulty, size, tiles, target, solution, grade: { moves, ways, nodes } }`; `buildRun({ seed })`;
+  `gradePuzzle(board)`; `needsTimesOrDivide()`. `GEN_STEPS` 1.5M per candidate.
+  Tested by `tools/tally-generator-test.mjs [per=100]`: 100 boards per level valid, shortest,
+  in band, seed-stable, all different; worst ~120 ms on a Mac (Hard), Daily median 1 ms.

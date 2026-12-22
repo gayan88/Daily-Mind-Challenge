@@ -102,7 +102,7 @@ URL `/tally`. Collections: `tallyDailyPuzzles` (+ `_meta`), `tallyClassicPuzzles
 
 | Epic | Tickets | Claude days (approx.) | Status |
 |---|---|---|---|
-| E1 Puzzle core | T-101 – T-105 | 5 | ⬜ |
+| E1 Puzzle core | T-101 – T-105 | 5 | 🔄 |
 | E2 Engine | T-201 – T-206 | 4.5 | ⬜ |
 | E3 Daily end-to-end | T-301 – T-305 | 3.5 | ⬜ |
 | E4 Classic | T-401 | 1 | ⬜ |
@@ -117,7 +117,7 @@ URL `/tally`. Collections: `tallyDailyPuzzles` (+ `_meta`), `tallyClassicPuzzles
 
 ## E1 — Puzzle core (no UI) · sessions TA-03, TA-04
 
-**T-101 · Board generator** · M · 🤖 · ⬜
+**T-101 · Board generator** · M · 🤖 · ✅ 2026-12-22 (TA-03: 100 boards per level valid, shortest and in band; worst ~120 ms on a Mac. Hard is exactly 3 joins with ≤ 8 ways among 16 tiles, since 4-join 4×4 proofs cost up to 1.4 s)
 `src/js/games/tally/tally-generator.js`, seeded (`mulberry32(stringToSeed('tally|difficulty|seed'))`).
 - Tiles: 3×3 = seven small (1–9), one middle (10, 12, 15, 20, 25), one large (25, 50, 75, 100),
   shuffled; 4×4 = twelve small, two middle, two large.
@@ -127,7 +127,7 @@ URL `/tally`. Collections: `tallyDailyPuzzles` (+ `_meta`), `tallyClassicPuzzles
   floor, or needs no × / ÷ on Medium.
 - **Done when:** 100 boards per difficulty generate, all solvable and graded, seed-stable.
 
-**T-102 · Solver** · L · 🤖 · ⬜
+**T-102 · Solver** · L · 🤖 · ✅ 2026-12-22 (TA-03: agrees with brute force on 300 boards, moves and ways; a 4×4 Hard grades in ≤ 70 ms)
 `tally-solver.js`: pure. `legalJoins(board)`, `applyJoin()`, `neighbourOf()` (the first tile straight
 each way), `solve(board, { maxDepth, maxSteps, countWays })` → shortest solution + how many different
 shortest solutions, by iterative deepening with a table of boards already proven to fail at that depth.
