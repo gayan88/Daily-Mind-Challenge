@@ -104,7 +104,7 @@ URL `/tally`. Collections: `tallyDailyPuzzles` (+ `_meta`), `tallyClassicPuzzles
 |---|---|---|---|
 | E1 Puzzle core | T-101 – T-105 | 5 | ✅ |
 | E2 Engine | T-201 – T-206 | 4.5 | ✅ |
-| E3 Daily end-to-end | T-301 – T-305 | 3.5 | ⬜ |
+| E3 Daily end-to-end | T-301 – T-305 | 3.5 | 🔄 |
 | E4 Classic | T-401 | 1 | ⬜ |
 | E5 Number Run | T-501 – T-502 | 2.5 | ⬜ |
 | E6 Admin | T-601 – T-603 | 3 | ⬜ |
@@ -187,12 +187,12 @@ logo (coloured tiles, gold target). 4×4 readable on a 360 px phone. **Chrome + 
 
 ## E3 — Daily end-to-end · sessions TA-07, TA-08
 
-**T-301 · Page + routing** · M · 🤖 · ⬜
+**T-301 · Page + routing** · M · 🤖 · ✅ 2026-12-22 (TA-07: `noindex`, no sitemap entry while hidden)
 `src/html/tally.html` (`noindex` while hidden, no sitemap entry; 3 tabs Daily / Classic / Number Run,
 ad slots, How to Play with a worked example, Tips & Strategy, ~20-question FAQ, meta/og tags),
 `tally-page.js` (`trySessionOrGuest()`, one `activeRound`, `?tab=`), `firebase.json` rewrite.
 
-**T-302 · Daily data + scoring** · M · 🤖 · ⬜ · *D5, D10*
+**T-302 · Daily data + scoring** · M · 🤖 · ✅ 2026-12-22 (TA-07; XP/streak in TA-08) · *D5, D10*
 `tally-daily-data.js` + `tally-scoring.js`. `gameDate` **and** `scoreDate`; both share flags `false`.
 
 **T-303 · Summary + share** · S · 🤖 · ⬜

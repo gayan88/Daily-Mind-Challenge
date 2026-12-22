@@ -32,6 +32,7 @@ The home page and the three game pages each have `<div class="ad-space" data-ad-
 | `quilt.html` | `/js/games/quilt/quilt-page.js` | `/quilt` |
 | `pounce.html` | `/js/games/pounce/pounce-page.js` | `/pounce` |
 | `waypoint.html` | `/js/games/waypoint/waypoint-page.js` -- **hidden until launch** (`noindex`, not in the sitemap or menus) | `/waypoint` |
+| `tally.html` | `/js/games/tally/tally-page.js` -- **hidden until launch** (`noindex`, not in the sitemap or menus) | `/tally` |
 | `leaderboard.html` | `/js/leaderboard/leaderboard-page.js` (`trySession()`, public -- renders for anonymous visitors/crawlers) | `/leaderboard` |
 | `profile.html` | `/js/pages/profile.js` | `/profile` |
 | `settings.html` | `/js/pages/settings.js` (registered users only) | `/settings` |

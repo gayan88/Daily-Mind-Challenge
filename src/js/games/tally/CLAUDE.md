@@ -89,3 +89,32 @@ tournament = **Number Run**. Code id `tally`. Never describe it as Digits, Nerdl
   `onComplete({ won, timedOut, timeTakenSeconds, joins, nudges, restarts, bullseye })` once, 1.8 s
   after a solve (1.2 s after a timeout). **Bullseye** = solved with no Nudge and no Restart (Undo is
   fine). Play-test sample for the owner (O-07): `tools/tally-preview.html`.
+
+- **`tally-scoring.js`** (T-302, TA-07) — Daily `dailyPoints({ timeTakenSeconds, nudges, bullseye })`
+  = 10 + `timeBonus` (≤60 s 10 / ≤120 8 / ≤240 6 / else 5) − 3 per Nudge (min 5) + 5 Bullseye; max
+  25, rules cap `tally` 30. `penaltyPoints` is the deduction actually applied. Classic
+  `classicPoints({ ..., difficulty })` = the Daily parts × {easy .8, medium 1, hard 1.3}, rounded per
+  line (best 20 / 25 / 33). Number Run: board 30 solved / 10 timed out; `runBonusFor(tournament,
+  attempt)` = completion bonus once all five are played + 25 `CLEAN_RUN_BONUS` if all five were
+  solved. Tested by `tools/tally-scoring-test.mjs`.
+
+- **`tally-daily-data.js`** (T-302, TA-07) — `tallyDailyPuzzles/{YYYY-MM-DD}` + `_meta` (Waypoint's
+  scheme) holding `{ challengeNumber, ...puzzle }`; `getTodayChallenge()` → `{ challengeId, puzzle:
+  { difficulty, size, tiles, target, solution, grade } }`; `recordDailyResult()` writes gameScores
+  `{uid}_tally_{date}` (one solve per day, `won: true`, `joins`, `nudges`, `restarts`, `bullseye`,
+  `timeTakenSeconds`, the points breakdown incl. `bullseyePoints`, both share flags `false`). Returns
+  null if already recorded; **throws** if the write is refused.
+
+- **`tally-page.js`** (T-301, TA-07) — `trySessionOrGuest()` page glue like waypoint-page.js: tabs
+  Daily / Classic / Number Run (`data-mode` daily / classic / tournament, `?tab=`), one `activeRound`
+  destroyed on every switch, Daily flow (record → `trackGameCompleted('tally')` → result panel; the
+  popup, shares and XP come in TA-08), already-played view (the board as the stored solution leaves
+  it, target tile gold), How to Play example (a fixed Easy board, before → after: 6 + 3 = 9, then
+  9 × 9 = 81; `.htp-visual` is hidden on phones site-wide). Page: `src/html/tally.html` (`noindex`, no
+  sitemap entry while hidden, 21-question FAQ, Tips & Strategy). Classic and Number Run tabs say
+  "coming soon" until TA-09 / TA-10.
+
+- **Site e2e** — `tools/tally-emulator-seed.mjs` (today's Daily on the emulator) +
+  `tools/tally-e2e-test.mjs <shot-dir> [chrome|webkit|both] [hostingPort=5002]`: signed-out page
+  (noindex, example, FAQ, tabs), Play now, a Daily with one Nudge then solved by mouse, the result
+  panel, the gameScores doc and its score, already-played view, tabs, `?tab=`. 27 checks per engine.

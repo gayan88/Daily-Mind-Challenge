@@ -451,6 +451,156 @@
     font-size: calc(min(260px, 80vw) / var(--ta-n) * 0.3);
 }
 
+/* ==================== Page (TA-07) ==================== */
+
+.tally-mode-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    max-width: 520px;
+    margin: 0 auto 20px;
+}
+
+.tally-mode-tab {
+    flex: 1;
+    min-width: 140px;
+    padding: 10px 14px;
+    border: 0.5px solid var(--color-border);
+    background: var(--color-surface);
+    border-radius: var(--radius-sm);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.tally-mode-tab.active {
+    background: var(--color-primary);
+    color: white;
+    border-color: var(--color-primary);
+}
+
+.tally-mode-tab:not(.active):hover {
+    background: var(--color-bg);
+    border-color: var(--color-border-strong);
+}
+
+/* A real width (not shrink-to-fit), so the grid's width: 100% + aspect-ratio has something to size
+   against (the Waypoint lesson). */
+.tally-game-container {
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+}
+
+.tally-title {
+    text-align: center;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--color-text);
+    margin-bottom: 4px;
+}
+
+.tally-subtitle {
+    text-align: center;
+    color: var(--color-text-secondary);
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+.tally-played-board {
+    margin-top: 16px;
+}
+
+/* Plain result panel after a Daily solve (the summary popup replaces it in TA-08). */
+.tally-result {
+    max-width: 400px;
+    margin: 18px auto 0;
+    padding: 18px 22px;
+    background: var(--color-surface);
+    border: 1px solid #D9C9FB;
+    border-radius: var(--radius-lg);
+}
+
+.tally-result-title {
+    text-align: center;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--color-tally-dark);
+}
+
+.tally-result-sub {
+    text-align: center;
+    font-size: 14px;
+    color: var(--color-text-secondary);
+    margin-bottom: 12px;
+}
+
+.tally-result-line {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    font-size: 15px;
+    border-top: 0.5px solid var(--color-border);
+}
+
+.tally-result-total {
+    font-weight: 800;
+    color: var(--color-tally-dark);
+}
+
+/* How to Play example: before and after (the shared .htp-* layout is in components.css). */
+.htp-tally-pair {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* Two minis + the arrow fit the 200 px .htp-visual column. */
+.htp-mini-tally {
+    width: 86px;
+    max-width: 86px;
+    gap: 6px;
+    margin: 0;
+}
+
+.htp-mini-tally .ta-target-label {
+    display: none;
+}
+
+.htp-mini-tally .ta-target-value {
+    font-size: 16px;
+    padding: 3px 8px 5px;
+    border-radius: 8px;
+    box-shadow: inset 0 -3px 0 var(--color-tally-gold-dark);
+}
+
+.htp-mini-tally .ta-grid {
+    padding: 4px;
+    gap: 3px;
+    border-radius: 10px;
+}
+
+.htp-mini-tally .ta-tile,
+.htp-mini-tally .ta-tile.ta-mid {
+    font-size: 11px;
+    box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.22);
+}
+
+.htp-tally-arrow {
+    font-size: 16px;
+    color: var(--color-text-secondary);
+}
+
+.htp-tally-caption {
+    margin: 6px 0 0;
+    font-size: 13px;
+    text-align: center;
+    color: var(--color-text-secondary);
+}
+
 @media (prefers-reduced-motion: reduce) {
     .ta-tile {
         transition: none;

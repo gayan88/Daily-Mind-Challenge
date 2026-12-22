@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="/assets/images/logo-header.png">
+    <title>Tally - Daily Mind Challenge</title>
+    <!-- Hidden until launch (docs/next-three-games-plan.md section 2): remove noindex at launch (SH-4). -->
+    <meta name="robots" content="noindex">
+    <meta name="description" content="Play Tally free online — a daily numbers puzzle. Join neighbouring number tiles with + − × ÷ to hit the target. New board every day, plus Classic and the Number Run.">
+    <link rel="canonical" href="https://dailymindchallenge.com/tally">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://dailymindchallenge.com/tally">
+    <meta property="og:title" content="Tally - Daily Mind Challenge">
+    <meta property="og:description" content="Play Tally free online — a daily numbers puzzle. Join neighbouring number tiles with + − × ÷ to hit the target.">
+    <!-- fb-share-tally.png is made in TA-12 (tools/make-share-image.py). -->
+    <meta property="og:image" content="https://dailymindchallenge.com/assets/images/fb-share-tally.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Tally - Daily Mind Challenge">
+    <meta name="twitter:description" content="Play Tally free online — a daily numbers puzzle. Join neighbouring number tiles with + − × ÷ to hit the target.">
+    <meta name="twitter:image" content="https://dailymindchallenge.com/assets/images/fb-share-tally.png">
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/components.css">
+    <link rel="stylesheet" href="/css/pages/tally.css">
+</head>
+<body>
+    <div id="site-header"></div>
+
+    <div class="content">
+        <div class="ad-space" data-ad-slot="tally-top">Google AdSense - Ad Space (300x250)</div>
+
+        <div class="section">
+            <div class="section-title">Tally</div>
+            <div class="tally-mode-tabs" role="tablist" aria-label="Game mode">
+                <button class="tally-mode-tab active" data-mode="daily" role="tab" aria-selected="true" type="button">Daily Challenge</button>
+                <button class="tally-mode-tab" data-mode="classic" role="tab" aria-selected="false" type="button">Classic</button>
+                <button class="tally-mode-tab" data-mode="tournament" role="tab" aria-selected="false" type="button">Number Run</button>
+            </div>
+            <div class="game-container tally-game-container">
+                <div id="game-mount">
+                    <div class="loading-text">Loading&hellip;</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="ad-space" data-ad-slot="tally-bottom">Google AdSense - Ad Space (300x250)</div>
+
+        <div class="section">
+            <div class="card htp-card">
+                <div class="htp-banner">
+                    <img src="/assets/images/tile-tally.png" alt="Tally" class="htp-logo">
+                    <h2>How to Play</h2>
+                </div>
+
+                <div class="htp-row">
+                    <span class="htp-icon-badge">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3"/><path d="m9 14 2 2 4-4"/></svg>
+                    </span>
+                    <div class="htp-row-body">
+                        <div class="htp-row-title">Rules</div>
+                        <p>Make the <strong>gold target</strong>. Join two number tiles with <strong>+ &minus; &times; &divide;</strong> to make a new number, again and again. The twist: a tile can only join a <strong>neighbour</strong> &mdash; the next tile straight up, down, left or right (empty cells don't block). The answer lands <strong>where the second tile was</strong> and the first tile's cell empties, so where you build matters. &minus; and &divide; always use the bigger number first; a join can't make 0 and &divide; must divide exactly. The first join that makes the target wins.</p>
+                    </div>
+                    <div class="htp-visual" aria-hidden="true">
+                        <div id="htp-tally-example"></div>
+                    </div>
+                </div>
+
+                <div class="htp-divider"></div>
+
+                <div class="htp-row">
+                    <span class="htp-icon-badge">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51z"/></svg>
+                    </span>
+                    <div class="htp-row-body">
+                        <div class="htp-row-title">Controls</div>
+                        <p><strong>Tap a tile</strong> (it lifts), <strong>tap an operator</strong> (its neighbours glow), then <strong>tap a glowing tile</strong>. Tap the lifted tile again to put it down. Your working shows under the board. <strong>Undo</strong> (or Ctrl+Z / &#8984;Z) steps back; <strong>Restart</strong> goes back to the start. On a keyboard: the arrow keys move between tiles, Enter picks one, + &minus; * / pick the operator, Backspace undoes.</p>
+                    </div>
+                </div>
+
+                <div class="htp-divider"></div>
+
+                <div class="htp-row">
+                    <span class="htp-icon-badge">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+                    </span>
+                    <div class="htp-row-body">
+                        <div class="htp-row-title">Nudges &amp; Bullseye</div>
+                        <p>Stuck? A <strong>Nudge</strong> looks at your board as it is now, marks the next two tiles and the operator of a way that still reaches the target, and explains it in one sentence. If your board can't reach the target any more, it takes you back to the last board that can. Nudges are unlimited but cost 3 points each in scored modes. Solve with no Nudges and no Restart for the <strong>Bullseye</strong> bonus.</p>
+                    </div>
+                </div>
+
+                <div class="htp-divider"></div>
+
+                <div class="htp-row">
+                    <span class="htp-icon-badge">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M17 4h3a2 2 0 0 1 2 2v1a4 4 0 0 1-4 4"/><path d="M7 4H4a2 2 0 0 0-2 2v1a4 4 0 0 0 4 4"/></svg>
+                    </span>
+                    <div class="htp-row-body">
+                        <div class="htp-row-title">Game Modes</div>
+                        <div class="htp-modes">
+                            <div class="htp-mode-item">
+                                <span class="htp-mode-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                                </span>
+                                <div>
+                                    <div class="htp-mode-name">Daily Challenge</div>
+                                    <p>One new 3&times;3 board and target every day, the same for everyone.</p>
+                                </div>
+                            </div>
+                            <div class="htp-mode-item">
+                                <span class="htp-mode-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                                </span>
+                                <div>
+                                    <div class="htp-mode-name">Classic</div>
+                                    <p>Play any time: Easy and Medium 3&times;3, or Hard 4&times;4.</p>
+                                </div>
+                            </div>
+                            <div class="htp-mode-item">
+                                <span class="htp-mode-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                                </span>
+                                <div>
+                                    <div class="htp-mode-name">Number Run</div>
+                                    <p>Five timed boards in a row, from 3&times;3 to 4&times;4, three minutes each.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="htp-divider"></div>
+
+                <div class="htp-row">
+                    <span class="htp-icon-badge">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5.73.73 1.28 1.5 1.5 2.5"/></svg>
+                    </span>
+                    <div class="htp-row-body">
+                        <div class="htp-row-title">Tips &amp; Strategy</div>
+                        <ul class="htp-tips-list">
+                            <li>Work backwards from the target. 742 is 7 &times; 106: is there a 7, and can you build 106 next to it?</li>
+                            <li>Big targets need &times;. Look for the large tile (25, 50, 75 or 100) and a small number to multiply it by, then fix the last few with + or &minus;.</li>
+                            <li>Think about where answers land. Tap the tile you want to keep building on <em>second</em>, so the answer stays beside the tiles you'll need next.</li>
+                            <li>Use the gaps. When a tile is used up, the tiles on either side of its cell become neighbours &mdash; a join can bring two far-apart numbers together.</li>
+                            <li>Corners have the fewest neighbours. Use a corner tile early, while its neighbours are still useful.</li>
+                            <li>Don't waste the numbers you need. Before a join, check the target is still reachable with what's left; Undo is free.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="card faq-card">
+                <div class="faq-title">Tally FAQ</div>
+
+                <details class="faq-item">
+                    <summary class="faq-question">What is Tally?</summary>
+                    <p class="faq-answer">Tally is a daily numbers puzzle. Number tiles sit on a grid with a gold target above it, and you join neighbouring tiles with + &minus; &times; &divide; until you make the target exactly.</p>
+                </details>
+
+                <details class="faq-item">
+                    <summary class="faq-question">Is there a new Tally every day?</summary>
+                    <p class="faq-answer">Yes &mdash; one Daily Challenge board unlocks for everyone each calendar day, at your local midnight.</p>
+                </details>
+
+                <details class="faq-item">
+                    <summary class="faq-question">What counts as a neighbour?</summary>
+                    <p class="faq-answer">The next tile straight up, down, left or right of a tile. Diagonals don't count. Empty cells don't block: if the cell next to a tile is empty, its neighbour is the first tile beyond it in that direction.</p>
+                </details>
+
+                <details class="faq-item">
+                    <summary class="faq-question">Where does the answer go?</summary>
+                    <p class="faq-answer">It lands on the second tile you tapped, and the first tile's cell becomes empty. So tap the tile you want to keep building on second.</p>
+                </details>
+
+                <details class="faq-item">
+                    <summary class="faq-question">How do subtraction and division work?</summary>
+                    <p class="faq-answer">They always use the bigger number first, so 3 &minus; 8 gives 5 and 4 &divide; 12 gives 3. A join that would make 0 isn't allowed, and division must come out exactly.</p>
+                </details>
+
+                <details class="faq-item">
+                    <summary class="faq-question">Do I have to use every tile?</summary>
+                    <p class="faq-answer">No. You win the moment a join makes the target. Most boards take three or four joins.</p>
+                </details>
+
+                <details class="faq-item">
+                    <summary class="faq-question">How do I make a join?</summary>
+                    <p class="faq-answer">Tap a tile, tap an operator, then tap one of the glowing neighbours. On a keyboard, use the arrow keys to move, Enter to pick a tile and + &minus; * / for the operator.</p>
+                </details>
+
+                <details class="faq-item">
+                    <summary class="faq-question">Why won't a join work?</summary>
+                    <p class="faq-answer">It breaks a rule &mdash; the tile isn't a neighbour, the division isn't exact, or the subtraction would make 0. The tile gives a little shake and a short message tells you which rule it was.</p>
+                </details>
+
+                <details class="faq-item">
+                    <summary class="faq-question">Can every board be solved?</summary>
+                    <p class="faq-answer">Yes. Every board is checked by a solver before it's published, and the solver knows the fewest joins needed.</p>
+                </details>
+
+                <details class="faq-item">
+                    <summary class="faq-question">How do Nudges work?</summary>
+                    <p class="faq-answer">A Nudge looks at your board as it is right now and marks the next two tiles and the operator of a way that still reaches the target, with one sentence explaining it. If your board can no longer reach the target, the Nudge takes you back to the last board that could. Nudges are unlimited and cost 3 points each in scored modes.</p>
+                </details>
+
+                <details class="faq-item">
+                    <summary class="faq-question">What is a Bullseye?</summary>
+                    <p class="faq-answer">Solving a board without any Nudges and without pressing Restart. It earns a 5-point bonus. Undo doesn't count against it.</p>
+                </details>
+
+                <details class="faq-item">
+                    <summary class="faq-question">How is Daily Challenge scoring calculated?</summary>
+                    <p class="faq-answer">10 points for making the target, a speed bonus (10 within 1 minute, 8 within 2, 6 within 4, otherwise 5), minus 3 per Nudge (never below 5), plus 5 for a Bullseye.</p>
+                </details>
+
+                <details class="faq-item">
+                    <summary class="faq-question">Can I replay the Daily Challenge?</summary>
+                    <p class="faq-answer">The Daily Challenge scores once per day. After you solve it, the page shows a solved board until the next one unlocks. Classic has unlimited boards.</p>
+                </details>
+
+                <details class="faq-item">
+                    <summary class="faq-question">Does the timer start as soon as the board loads?</summary>
+                    <p class="faq-answer">No &mdash; in the Daily Challenge and Classic the timer starts with your first tap, so you can study the board first. In a Number Run the clock starts as soon as each board appears.</p>
+                </details>
+
+                <details class="faq-item">
+                    <summary class="faq-question">What's the difference between Daily, Classic and the Number Run?</summary>
+                    <p class="faq-answer">Daily is one shared 3&times;3 board per day. Classic lets you play as often as you like at Easy, Medium or Hard (4&times;4). The Number Run is five timed boards in a row.</p>
+                </details>
+
+                <details class="faq-item">
+                    <summary class="faq-question">How does the Number Run work?</summary>
+                    <p class="faq-answer">You play five boards, each with three minutes on the clock. A solved board banks 30 points and a board that runs out of time banks 10. Finishing the run earns its bonus, with 25 more if you solved all five.</p>
+                </details>
+
+                <details class="faq-item">
+                    <summary class="faq-question">How are Classic points worked out?</summary>
+                    <p class="faq-answer">The same way as the Daily Challenge, scaled by level: Easy &times;0.8, Medium &times;1 and Hard &times;1.3.</p>
+                </details>
+
+                <details class="faq-item">
+                    <summary class="faq-question">Do I need an account to play?</summary>
+                    <p class="faq-answer">No &mdash; guests can play and earn points too. A free account also unlocks streaks, XP, Rank and Achievements.</p>
+                </details>
+
+                <details class="faq-item">
+                    <summary class="faq-question">Can I share my result without spoiling the board?</summary>
+                    <p class="faq-answer">Yes &mdash; the share text shows your time, joins and score, never your working.</p>
+                </details>
+
+                <details class="faq-item">
+                    <summary class="faq-question">Does Tally work on mobile?</summary>
+                    <p class="faq-answer">Yes &mdash; it's built for touch, and even the 4&times;4 boards have big tiles on a small phone.</p>
+                </details>
+
+                <details class="faq-item">
+                    <summary class="faq-question">Can I play with a keyboard or screen reader?</summary>
+                    <p class="faq-answer">Yes. Each tile is a button: the arrow keys move between neighbouring tiles, Enter picks one, + &minus; * / pick the operator, and every join is announced.</p>
+                </details>
+            </div>
+        </div>
+    </div>
+
+    <div id="site-footer"></div>
+
+    <script type="module" src="/js/games/tally/tally-page.js"></script>
+</body>
+</html>

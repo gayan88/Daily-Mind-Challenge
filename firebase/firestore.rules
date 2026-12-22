@@ -281,6 +281,9 @@ service cloud.firestore {
                 : gameType == 'waypoint-classic' ? 40
                 : gameType == 'waypoint-tournament' ? 30
                 : gameType == 'waypoint-tournament-bonus' ? 2000
+                // Tally (tally-scoring.js, hidden until launch): Daily max 25. Classic and the Number
+                // Run are added with their modes (TA-08 / TA-09).
+                : gameType == 'tally' ? 30
                 // Bygone (bygone-scoring.js): Daily max 25, Classic max 33 (Hard ×1.3), 30 per Odyssey
                 // set; the Odyssey's bonus doc carries the admin-set completion bonus + 25 when all
                 // five sets are solved.
@@ -430,6 +433,16 @@ service cloud.firestore {
                 && request.resource.data.livesLeft >= 0
                 && request.resource.data.livesLeft <= resource.data.livesLeft;
             allow delete: if isAdmin();
+        }
+
+        // ---------- Tally (see src/js/games/tally/; hidden until launch) ----------
+        // Admin-managed Daily puzzles, keyed by the "YYYY-MM-DD" date they play on, with a `_meta`
+        // doc ({ totalCount, firstDate, lastDate }) -- same scheme as waypointDailyPuzzles. Puzzles
+        // hold their `solution` (Nudges start from it). The Classic, Number Run and attempt
+        // collections, share lists and achievement ids follow in TA-08 (T-304).
+        match /tallyDailyPuzzles/{id} {
+            allow read: if true;
+            allow write: if isAdmin();
         }
 
         // ---------- Waypoint (see src/js/games/waypoint/; hidden until launch) ----------
