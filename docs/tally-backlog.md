@@ -103,7 +103,7 @@ URL `/tally`. Collections: `tallyDailyPuzzles` (+ `_meta`), `tallyClassicPuzzles
 | Epic | Tickets | Claude days (approx.) | Status |
 |---|---|---|---|
 | E1 Puzzle core | T-101 – T-105 | 5 | ✅ |
-| E2 Engine | T-201 – T-206 | 4.5 | ⬜ |
+| E2 Engine | T-201 – T-206 | 4.5 | 🔄 |
 | E3 Daily end-to-end | T-301 – T-305 | 3.5 | ⬜ |
 | E4 Classic | T-401 | 1 | ⬜ |
 | E5 Number Run | T-501 – T-502 | 2.5 | ⬜ |
@@ -155,11 +155,11 @@ Nudges alone solve every board), 10 Number Runs.
 
 ## E2 — Engine · sessions TA-05, TA-06
 
-**T-201 · Board render** · M · 🤖 · ⬜
+**T-201 · Board render** · M · 🤖 · ✅ 2026-12-22 (TA-05: 4×4 tiles 73 px on a 360 px phone)
 `tally-engine.js` `mountTallyBoard()`: the grid of tiles (fixed equal tracks, `minmax(0, 1fr)`, the
 Pounce Safari lesson), empty cells as outlines, the gold target, the four operator keys.
 
-**T-202 · Input** · M · 🤖 · ⬜
+**T-202 · Input** · M · 🤖 · ✅ 2026-12-22 (TA-05: mouse, touch, keyboard checked in Chrome and WebKit by `tools/tally-browser-test.mjs`)
 Tap a tile → it lifts; tap an operator → the tile's neighbours glow and the rest dim; tap a
 neighbour → the join. Tapping the lifted tile again drops it; tapping another tile before an operator
 moves the selection. Keyboard: arrows move a focus ring, Enter/Space picks, + − * / (and x) pick the

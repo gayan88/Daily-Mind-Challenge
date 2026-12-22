@@ -56,3 +56,24 @@ tournament = **Number Run**. Code id `tally`. Never describe it as Digits, Nerdl
   timing), Nudges alone solve every board in its shortest number of joins, a Nudge from a random
   part-played board is legal, keeps the target one join closer, and "can't" is only said when true;
   10 Number Runs. ~50 s on a Mac; a Nudge takes ≤ 255 ms (4×4), median 0–1 ms.
+
+- **`tally-engine.js`** (T-201, T-202, TA-05) — `mountTallyBoard({ container, puzzle, label, onChange,
+  onNudge, onSelect, onSolved })` → `{ element, getJoins, getTiles, join, setJoins, undo, restart,
+  canUndo, getSelection, highlight, lock, isSolved, destroy }`. Markup: gold target, a grid of tile
+  buttons with `minmax(0, 1fr)` tracks (empty cells = outlined spans), four operator keys, the
+  working (`<ol>`, one "25 × 4 = 100" per join), a polite live region. Input: tap a tile (lifts; tap
+  again drops; another tile moves the lift), an operator (neighbours `.ta-near`, the rest `.ta-far`),
+  a neighbour (join). Keyboard: roving tab stop; arrows move to the neighbouring tile that way
+  (`neighbourInDirection`, so gaps are skipped), Enter/Space taps, + − * x / (and the signs) pick
+  the operator, Backspace or Ctrl/⌘+Z undo, Escape drops. Every join goes through `checkJoin`; a
+  refusal calls `onNudge(sentence, cell)` and shakes the tile, keeping the selection. **Safari
+  doesn't focus a clicked button**, so the click handlers focus the tile/key themselves (else the
+  keys stop reaching the board after a tap). An answer keeps the colour of the tile it lands on
+  (`TILE_COLOURS` by starting cell); the winning tile turns gold (`.ta-hit`) and the board locks.
+  `setJoins()` (a Nudge going back) replays from the start as one undo step; Restart is undoable.
+  `staticBoardHtml(puzzle, { tiles, hit })` draws a board that can't be played.
+  Styles: `src/css/pages/tally.css` (`ta-` prefix), tokens `--color-tally-*` in base.css. Dev page
+  `tools/tally-preview.html?difficulty=hard&seed=x` (`&board=1` = the bare board; serve the repo
+  root on 8123). `node tools/tally-browser-test.mjs <shot-dir> [chrome|webkit|both]`: 36 checks per
+  engine (render, select, refusals, joins across gaps, undo, solve by mouse, keyboard, touch on a
+  360 px phone with 4×4 tiles at 73 px).
