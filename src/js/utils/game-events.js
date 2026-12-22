@@ -12,7 +12,7 @@ import { trackGameCompleted as trackPixelGameCompleted } from './meta-pixel.js';
  *   game_complete  -- after the result is saved (the same moment as the Meta Pixel's GameCompleted,
  *                     which this module also fires, so every page calls just one function).
  *
- * Parameters: `game` (wordle, sudoku, wordsearch, connections, quilt, pounce, waypoint, bygone) and `mode` (daily,
+ * Parameters: `game` (wordle, sudoku, wordsearch, connections, quilt, pounce, waypoint, tally, bygone) and `mode` (daily,
  * classic, tournament, challenge). They are register-able as custom dimensions in GA (Admin ->
  * Custom definitions) to split the reports by game. A null `analytics` (unsupported browser) makes
  * both a no-op; consent is handled by cookie-consent.js's setConsent(), as for page views.

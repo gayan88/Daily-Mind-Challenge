@@ -104,11 +104,11 @@ URL `/tally`. Collections: `tallyDailyPuzzles` (+ `_meta`), `tallyClassicPuzzles
 |---|---|---|---|
 | E1 Puzzle core | T-101 – T-105 | 5 | ✅ |
 | E2 Engine | T-201 – T-206 | 4.5 | ✅ |
-| E3 Daily end-to-end | T-301 – T-305 | 3.5 | 🔄 |
+| E3 Daily end-to-end | T-301 – T-305 | 3.5 | ✅ |
 | E4 Classic | T-401 | 1 | ⬜ |
 | E5 Number Run | T-501 – T-502 | 2.5 | ⬜ |
 | E6 Admin | T-601 – T-603 | 3 | ⬜ |
-| E7 Progression, SEO, docs | T-701 – T-705 | 2 | ⬜ |
+| E7 Progression, SEO, docs | T-701 – T-705 | 2 | 🔄 |
 | E8 Test & release | T-801 – T-802 | 1.5 | ⬜ |
 | **Total** | **28 tickets** | **~23 working days** | |
 | Owner (you) | O-01 – O-11 | — | 4 of 11 done |
@@ -195,15 +195,15 @@ ad slots, How to Play with a worked example, Tips & Strategy, ~20-question FAQ, 
 **T-302 · Daily data + scoring** · M · 🤖 · ✅ 2026-12-22 (TA-07; XP/streak in TA-08) · *D5, D10*
 `tally-daily-data.js` + `tally-scoring.js`. `gameDate` **and** `scoreDate`; both share flags `false`.
 
-**T-303 · Summary + share** · S · 🤖 · ⬜
+**T-303 · Summary + share** · S · 🤖 · ✅ 2026-12-22 (TA-08: share link tagged `?utm_source=share`)
 Summary popup (adapted from Waypoint's), share text without the working, e.g.
 `🎯 Daily Tally #12 — Bullseye! · 1:42 · 4 joins`, link tagged `?utm_source=share`, +20 / +10 bonuses.
 
-**T-304 · Firestore rules** · M · 🤖 · ⬜
+**T-304 · Firestore rules** · M · 🤖 · ✅ 2026-12-22 (TA-08)
 The four collections + attempts; caps for all four gameTypes; share lists; all 18 achievement ids and
 both championship `gameId` lists, at the same time as `tally` goes into `GAMES`.
 
-**T-305 · Site wiring** · S · 🤖 · ⬜
+**T-305 · Site wiring** · S · 🤖 · ✅ 2026-12-22 (TA-08; hidden: the home tile goes into index.html at launch, SH-3)
 `GAMES` (`launched: false`), `GAME_LABELS`, `AD_SLOTS` + Admin ad forms, Daily Activity rows, guest
 clean-up, tiles from the logo (`tile-tally.png`, `home-tile-tally.png`; the home tile goes in at
 launch, SH-3). **Done when:** the e2e test shows a Daily solve saved, scored and shared.
@@ -249,7 +249,7 @@ One or many runs, Active / Inactive, completion bonus ≤ 1975; `tallyTournament
 **T-701 · Badges** · S · 🤖 · ⬜ (art ✅ 2026-12-22, in OneDrive `badges/tally/`)
 18 badges → `tools/process-badges.py` → 240 px → `CUSTOM_IMAGES`; checked on dark and light.
 
-**T-702 · Tiles** · S · 🤖 · ⬜
+**T-702 · Tiles** · S · 🤖 · ✅ 2026-12-22 (TA-08; copies in OneDrive `logos/tiles/`)
 `tile-tally.png` and `home-tile-tally.png` from `logos/tally.png` (done in TA-08 with T-305).
 
 **T-703 · SEO + share image** · S · 🤖 · ⬜ · needs O-05
@@ -280,7 +280,7 @@ site smoke.
 |---|---|---|---|
 | O-01 | Choose the twist and accept or change D3–D10 | before E1 | ✅ 2026-12-22 — Neighbours, D3–D10 as proposed |
 | O-02 | Name | — | ✅ 2026-12-22 — **Tally** kept |
-| O-03 | Logo | T-702 | ✅ `logos/tally.png` in OneDrive |
+| O-03 | Logo | T-702 | ✅ `logos/tally.png` in OneDrive (tiles cut from it in TA-08) |
 | O-04 | 18 achievement badges | T-701 | ✅ 2026-12-22 — made in the ChatGPT chat, in OneDrive `badges/tally/` |
 | O-05 | A share-image tagline (Claude makes the image from the logo) | T-703 | ⬜ |
 | O-06 | Feature names: Nudge, Bullseye, Number Run (accept or change) | before TA-08 | ⬜ (proposed) |

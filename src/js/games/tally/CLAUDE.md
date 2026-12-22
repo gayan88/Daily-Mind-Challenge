@@ -5,6 +5,10 @@
 **neighbour** (the first tile straight up, down, left or right -- empty cells don't block) using
 + − × ÷; the answer lands on the second tile and the first cell empties; the first join that makes
 the target solves the board. − and ÷ always take the bigger number first; no 0, ÷ must be exact.
+In `GAMES` since TA-08 with **`launched: false`**: its page, rules and Admin ad forms work, but
+players don't see it anywhere (home, leaderboard picker -- only `/leaderboard?game=tally` --
+achievements, championships, missions, "any 5 Dailies"). Firestore rules for every Tally collection,
+gameType, share list, the 18 achievement ids and both championship lists are in place (T-304).
 Plan: `docs/next-three-games-plan.md` (sessions TA-01 … TA-14); tickets and decisions:
 `docs/tally-backlog.md`. Names (proposed): hints = **Nudge**, no-hints bonus = **Bullseye**,
 tournament = **Number Run**. Code id `tally`. Never describe it as Digits, Nerdle or Countdown.
@@ -107,14 +111,27 @@ tournament = **Number Run**. Code id `tally`. Never describe it as Digits, Nerdl
 
 - **`tally-page.js`** (T-301, TA-07) — `trySessionOrGuest()` page glue like waypoint-page.js: tabs
   Daily / Classic / Number Run (`data-mode` daily / classic / tournament, `?tab=`), one `activeRound`
-  destroyed on every switch, Daily flow (record → `trackGameCompleted('tally')` → result panel; the
-  popup, shares and XP come in TA-08), already-played view (the board as the stored solution leaves
+  destroyed on every switch, Daily flow (record → `trackGameCompleted('tally')` → XP + streak for
+  registered players → summary popup with both share bonuses, TA-08; share text "Made 289 in 3
+  joins · 1:02 · 0 Nudges", never the working; link tagged `?utm_source=share`), already-played view (the board as the stored solution leaves
   it, target tile gold), How to Play example (a fixed Easy board, before → after: 6 + 3 = 9, then
   9 × 9 = 81; `.htp-visual` is hidden on phones site-wide). Page: `src/html/tally.html` (`noindex`, no
   sitemap entry while hidden, 21-question FAQ, Tips & Strategy). Classic and Number Run tabs say
   "coming soon" until TA-09 / TA-10.
 
+- **`tally-summary-modal.js`** (T-303, TA-08) — `showTallySummaryModal()`, copied from Waypoint's:
+  breakdown (negative lines "−n"), optional trophy header, Bullseye badge, the two independent share
+  options (+20 community, +10 friends). Styles `tally-summary-*` / `tally-share-*` (+ `.modal-*`) in
+  tally.css.
+
+- **Wiring (T-305, TA-08)** — `tally` in `GAMES` (between Waypoint and Bygone), profile labels (Tally /
+  Tally Classic / Number Run Board / Number Run Bonus), ad slots `tally-top` / `tally-bottom` + Admin
+  forms ("Tally (hidden until launch)"), Daily Activity rows, guest clean-up (`tallyTournamentAttempts`).
+  Tiles: `tile-tally.png` (How to Play banner, profile) and `home-tile-tally.png` (home grid at launch).
+
 - **Site e2e** — `tools/tally-emulator-seed.mjs` (today's Daily on the emulator) +
   `tools/tally-e2e-test.mjs <shot-dir> [chrome|webkit|both] [hostingPort=5002]`: signed-out page
-  (noindex, example, FAQ, tabs), Play now, a Daily with one Nudge then solved by mouse, the result
-  panel, the gameScores doc and its score, already-played view, tabs, `?tab=`. 27 checks per engine.
+  (noindex, logo, example, FAQ, tabs), Play now, a Daily with one Nudge then solved by mouse, the
+  popup, the gameScores doc and its score, both share updates through the rules, the tagged link,
+  already-played view, tabs, `?tab=`, and the hidden-game checks (leaderboard picker, `?game=tally`,
+  profile label, no home tile). 40 checks per engine.

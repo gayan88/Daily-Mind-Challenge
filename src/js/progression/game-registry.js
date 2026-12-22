@@ -110,6 +110,17 @@ export const GAMES = {
         },
     },
     // Hidden until the joint launch (docs/next-three-games-plan.md, SH-4).
+    tally: {
+        label: 'Tally',
+        launched: false,
+        logo: '/assets/images/tile-tally.png',
+        scoreTypes: ['tally', 'tally-classic', 'tally-tournament', 'tally-tournament-bonus'],
+        modes: {
+            daily: ['tally'],
+            classic: ['tally-classic'],
+            tournament: ['tally-tournament', 'tally-tournament-bonus'],
+        },
+    },
     bygone: {
         label: 'Bygone',
         launched: false,

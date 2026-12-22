@@ -24,6 +24,8 @@ export const AD_SLOTS = [
     { id: 'pounce-bottom', label: 'Pounce — Bottom', group: 'pounce' },
     { id: 'waypoint-top', label: 'Waypoint — Top', group: 'waypoint' },
     { id: 'waypoint-bottom', label: 'Waypoint — Bottom', group: 'waypoint' },
+    { id: 'tally-top', label: 'Tally — Top', group: 'tally' },
+    { id: 'tally-bottom', label: 'Tally — Bottom', group: 'tally' },
     { id: 'bygone-top', label: 'Bygone — Top', group: 'bygone' },
     { id: 'bygone-bottom', label: 'Bygone — Bottom', group: 'bygone' },
 ];

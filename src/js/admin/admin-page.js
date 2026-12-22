@@ -384,6 +384,7 @@ async function renderAdSlotForms() {
     renderGroup('ad-slot-forms-quilt', 'quilt');
     renderGroup('ad-slot-forms-pounce', 'pounce');
     renderGroup('ad-slot-forms-waypoint', 'waypoint');
+    renderGroup('ad-slot-forms-tally', 'tally');
     renderGroup('ad-slot-forms-bygone', 'bygone');
 }
 
