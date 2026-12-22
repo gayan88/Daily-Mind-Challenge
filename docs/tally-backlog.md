@@ -106,8 +106,8 @@ URL `/tally`. Collections: `tallyDailyPuzzles` (+ `_meta`), `tallyClassicPuzzles
 | E2 Engine | T-201 – T-206 | 4.5 | ✅ |
 | E3 Daily end-to-end | T-301 – T-305 | 3.5 | ✅ |
 | E4 Classic | T-401 | 1 | ✅ |
-| E5 Number Run | T-501 – T-502 | 2.5 | 🔄 |
-| E6 Admin | T-601 – T-603 | 3 | ⬜ |
+| E5 Number Run | T-501 – T-502 | 2.5 | ✅ |
+| E6 Admin | T-601 – T-603 | 3 | 🔄 |
 | E7 Progression, SEO, docs | T-701 – T-705 | 2 | 🔄 |
 | E8 Test & release | T-801 – T-802 | 1.5 | ⬜ |
 | **Total** | **28 tickets** | **~23 working days** | |
@@ -224,14 +224,14 @@ launch, SH-3). **Done when:** the e2e test shows a Daily solve saved, scored and
 countdown (`config/tallyTournamentSettings`, default 180 s), 30 / 10 banked per board in one
 transaction, completion bonus + 25 for a clean run, retry-safe finish.
 
-**T-502 · Number Run UI** · S · 🤖 · ⬜
+**T-502 · Number Run UI** · S · 🤖 · ✅ 2026-12-22 (TA-10)
 Progress as five target badges (✓ / ✕ / current), summary popup.
 
 ---
 
 ## E6 — Admin · sessions TA-10, TA-11
 
-**T-601 · Admin section** · M · 🤖 · ⬜
+**T-601 · Admin section** · M · 🤖 · ✅ 2026-12-22 (TA-10; the Generate flow, builder and settings form are T-602 / T-603)
 `tally-admin.js` + `tally-admin-page.js` (the two-module pattern): Daily (year → month) and Classic (by
 level) tables with View / Regenerate (+ Delete for Classic), JSON import/export.
 

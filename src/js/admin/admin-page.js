@@ -21,6 +21,7 @@ import { initConnectionsAdmin } from './connections-admin-page.js';
 import { initQuiltAdmin } from './quilt-admin-page.js';
 import { initPounceAdmin } from './pounce-admin-page.js';
 import { initWaypointAdmin } from './waypoint-admin-page.js';
+import { initTallyAdmin } from './tally-admin-page.js';
 import { initBygoneAdmin } from './bygone-admin-page.js';
 import { getDailyActivitySummary } from './activity-summary-data.js';
 import { escapeHtml, showToast, getTodayDateString } from '../utils/helpers.js';
@@ -1880,6 +1881,8 @@ async function init() {
     await renderConfigForms('pounce-tournament-settings-form', ['pounceTournamentSettings']);
     await initWaypointAdmin();
     await renderConfigForms('waypoint-tournament-settings-form', ['waypointTournamentSettings']);
+    // Tally: same pattern (its settings form joins it in TA-11).
+    await initTallyAdmin();
     await initBygoneAdmin();
     await renderConfigForms('bygone-tournament-settings-form', ['bygoneTournamentSettings']);
 }

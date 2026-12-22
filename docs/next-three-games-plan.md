@@ -25,9 +25,9 @@ overall % weights each part by its size.
 |---|---|---|---|---|
 | Shared work (hidden launch switch, achievements, home page, launch) | 7% | about 6 | 45% | 🔄 |
 | Waypoint (7th, path puzzle) | 32% | about 26 | 84% | 🔄 |
-| Tally (8th, numbers puzzle) | 27% | about 22 | 61.5% | 🔄 |
+| Tally (8th, numbers puzzle) | 27% | about 22 | 71.5% | 🔄 |
 | Bygone (9th, history puzzle) | 34% | about 28 | 79.5% | 🔄 |
-| **Overall** | **100%** | **about 82** | **73.7%** | 🔄 |
+| **Overall** | **100%** | **about 82** | **76.4%** | 🔄 |
 
 Overall % = 0.07 × Shared + 0.32 × Waypoint + 0.27 × Tally + 0.34 × Bygone.
 Claude updates this table at the end of every work session.
@@ -102,14 +102,14 @@ Six numbers and a target; combine them with + − × ÷ to hit the target. Code 
 | TA-3 | Engine | Number tiles and operator buttons, step-by-step working shown, undo, keyboard support, stats, styles; Safari check | 🤖 | 15 | ✅ |
 | TA-4 | Daily end-to-end | Page + routing, Daily data + scoring, summary + share (tagged link), rules, site wiring | 🤖 | 15 | ✅ |
 | TA-5 | Classic | Easy / Medium / Hard pools, unsolved first | 🤖 | 7 | ✅ |
-| TA-6 | Tournament | Timed run of puzzles, rules, completion bonus | 🤖 | 10 | 🔄 |
-| TA-7 | Admin + generator | Admin section (grouped tables), Generate button, tournament builder | 🤖 | 10 | ⬜ |
+| TA-6 | Tournament | Timed run of puzzles, rules, completion bonus | 🤖 | 10 | ✅ |
+| TA-7 | Admin + generator | Admin section (grouped tables), Generate button, tournament builder | 🤖 | 10 | 🔄 |
 | TA-8 | Progression + badges | 18 badges 👤 (list in game-pipeline.md), processed and wired 🤖, rules allow-list, Pixel | 👤 + 🤖 | 5 | ⬜ |
 | TA-9 | Page content | Tiles, How to Play, tips, FAQ, share image | 🤖 | 5 | 🔄 |
-| TA-10 | Docs | Game CLAUDE.md, content guide, game lists in other docs | 🤖 | 3 | ⬜ |
+| TA-10 | Docs | Game CLAUDE.md, content guide, game lists in other docs | 🤖 | 3 | ✅ 2026-12-22 |
 | TA-11 | Tests | Test pass in `tools/`; owner play-tests | 🤖 + 👤 | 8 | ⬜ |
 | TA-12 | Content loaded | Hidden deploy, generate a year of Dailies + Classic pools + tournaments, checked live | 🤖 + 👤 | 5 | ⬜ |
-| | **Total** | | | **100** | **61.5%** |
+| | **Total** | | | **100** | **71.5%** |
 
 ## 6. Bygone (34% of the whole)
 
@@ -295,3 +295,4 @@ Waypoint and Tally instead of waiting for them.
 | 2026-12-22 | **TA-07 done** (run without the O-07 play-test notes, as for WP-07; O-07 stays open). `src/html/tally.html` (`noindex` while hidden; Daily / Classic / Number Run tabs, ad slots, How to Play with a before → after example (6 + 3 = 9, then 9 × 9 = 81), Tips & Strategy, 21-question FAQ, meta/og tags), `tally-page.js` (`trySessionOrGuest()`, one `activeRound`, `?tab=`, Daily flow with a plain result panel; Classic and Number Run "coming soon"), `tally-daily-data.js` + `tally-scoring.js` (D5: 10 + speed − 3 per Nudge, min 5, + 5 Bullseye, max 25; Classic × 0.8 / 1 / 1.3; Number Run 30 / 10 + bonus + 25 clean), `/tally` rewrite, rules: `tallyDailyPuzzles` read + `tally` score cap 30. Tests: `tools/tally-scoring-test.mjs`; `tools/tally-e2e-test.mjs` + `tally-emulator-seed.mjs` on the emulators, 27 checks each in Chrome **and WebKit**, all pass. Next: TA-08 (summary + share, rules, site wiring, tiles). | 67.7% |
 | 2026-12-22 | **TA-08 done — Tally Daily end to end (TA-4) complete.** `tally-summary-modal.js` (Bullseye badge, "Copy Result & Share with Community" +20 and "Share with Friends" +10); Daily now saves → XP + streak (registered) → popup; share text "Made 289 in 3 joins", never the working, link tagged `?utm_source=share`. Rules (T-304): `tallyClassicPuzzles`, `tallyTournaments`, `tallyTournamentAttempts`, caps for all four gameTypes, both share lists, the 18 achievement ids, both championship `gameId` lists. Wiring (T-305): `tally` in `GAMES` with `launched: false` (between Waypoint and Bygone), profile labels, ad slots + Admin ad forms, Daily Activity rows, guest clean-up. Tiles (T-702): `tile-tally.png` and `home-tile-tally.png` from the OneDrive logo, sized like the other games' (copies in OneDrive `logos/tiles/`). Tests: `tally-e2e-test.mjs` now 40 checks per engine (popup, both share updates through the rules, tagged link, hidden from the leaderboard picker but listed at `?game=tally`, profile label, no home tile), all pass in Chrome and WebKit; launch-switch (Tally checked as hidden), daily-day, site smoke 9/9 and Waypoint Daily e2e pass. Next: TA-09 (Classic + Number Run data). | 70.4% |
 | 2026-12-22 | **TA-09 done — Classic (TA-5) complete, Number Run data done.** Classic (T-401): `tally-classic-data.js` (unsolved boards first, unique `gameDate` token + real `scoreDate`), the Classic tab (level picker with best scores Easy 20 / Medium 25 / Hard 33 → round → popup + shares tagged `?tab=classic&utm_source=share` → "Next … Board" / "Choose another level"). Number Run data (T-501): `tally-tournament-data.js` on Waypoint's Expedition shape (start / resume, 30 / 10 banked per board in one transaction, retry-safe board and finish, bonus doc = completion bonus + 25 clean run, share bonuses on it), `config/tallyTournamentSettings` default 180 s per board. Tests: new `tools/tally-e2e-modes-test.mjs` (Classic played in the browser; the Number Run data layer driven inside the signed-in page so the real rules apply, incl. a refused board skip): 32 checks each in Chrome and WebKit, all pass; Daily e2e 40 + 40 and scoring pass. Next: TA-10 (Number Run screens + Admin section). | 73.7% |
+| 2026-12-22 | **TA-10 done — Number Run (TA-6) complete; Admin section started.** Number Run screens (T-502) in `tally-page.js`: list of active runs (boards, time each, bonus, Start / Continue / Finish / Completed, the progress row once started) → each board on the countdown with the **progress row** (five tile badges ✓ / ✕ / current / ahead with their sizes, a finish flag that turns gold) → inline result + Next Board → final popup (each board, completion bonus, +25 all five solved) with shares tagged `?tab=tournament&utm_source=share`; retry-safe finish. Admin (T-601): `tally-admin.js` (Firestore layer incl. generate/regenerate, all-or-nothing adds with duplicate refusal, Daily must be the 3×3 `daily` level, JSON import checked by the solver — a missing or non-shortest solution is replaced by the solver's, the grade always worked out — Number Run create/activate/delete) + `tally-admin-page.js` (Admin → "Tally (hidden until launch)": Daily year → month and Classic by level tables with View (SVG thumbnail: target over the coloured tiles) / Regenerate (+ Delete), JSON import → preview → Add, Download, Number Runs table with View / Activate / Delete). Tests: `tally-e2e-modes-test.mjs` now also plays Number Run A through the screens (board 2 left to time out; total 230, +20 share), all pass in Chrome and WebKit; new `tools/tally-e2e-admin-test.mjs` 23 checks pass (wipes the local emulator DB, re-seed after). Next: TA-11 (Generate in Admin, Number Run builder, settings form). | 76.4% |

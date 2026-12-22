@@ -119,7 +119,13 @@ tournament = **Number Run**. Code id `tally`. Never describe it as Digits, Nerdl
   sitemap entry while hidden, 21-question FAQ, Tips & Strategy). Classic (TA-09): level picker with
   each level's best score → round → popup (shares tagged `?tab=classic&utm_source=share`) →
   "Next … Board" / "Choose another level" (redraws only if that round's mount is still on the
-  page). The Number Run tab says "coming soon" until TA-10.
+  page). Number Run (TA-10): list of active runs (boards, time each, bonus, Start / Continue /
+  Finish / Completed, the progress row once started) → `playRunBoard()` (countdown from
+  `config/tallyTournamentSettings`, `progressHtml()`: a tile badge per board ✓ / ✕ / current /
+  ahead with its size, then a finish flag that turns gold; labels for screen readers) → inline
+  result + Next Board → `finishRun()` (retry-safe, popup with each board + completion bonus + "All
+  five solved", shares on the bonus doc, `?tab=tournament&utm_source=share`). Leaving mid-board drops
+  that round; the board restarts on return.
 
 - **`tally-classic-data.js`** (T-401, TA-09) — `tallyClassicPuzzles/{id}` (`{ difficulty, ...puzzle }`,
   easy / medium / hard). `getClassicPuzzle(uid, difficulty, excludeId)` serves boards the player
@@ -153,8 +159,12 @@ tournament = **Number Run**. Code id `tally`. Never describe it as Digits, Nerdl
 - **Modes e2e** — `tools/tally-e2e-modes-test.mjs <shot-dir> [chrome|webkit|both]`: Classic played in the
   browser (picker, Easy board with a Bullseye, popup, doc, +10 share, next board not solved yet);
   the Number Run data layer driven inside the signed-in page so the real rules apply (start,
-  resume, 30 / 10 banked, a retry not scored twice, a skip refused, bonus once, clean +25, shares).
-  32 checks per engine.
+  resume, 30 / 10 banked, a retry not scored twice, a skip refused, bonus once, clean +25, shares);
+  Number Run A played through the screens as a second guest (board 2 left to time out; total 230,
+  +20 share).
+
+- **Admin** — `src/js/admin/tally-admin.js` + `tally-admin-page.js` (see `src/js/admin/CLAUDE.md`);
+  end-to-end test `tools/tally-e2e-admin-test.mjs` (wipes the local emulator DB, re-seed after).
 
 - **Site e2e** — `tools/tally-emulator-seed.mjs` (today's Daily, 9 Classic boards, Number Runs A and B,
   20 s per board on the emulator) +

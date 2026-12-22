@@ -8,6 +8,9 @@
 //     signed-in page, so the real rules apply -- start, five boards banked 30 / 10 in transactions, a
 //     retried board not scored twice, a skip refused by the rules, the one-shot bonus (100, or 125
 //     for a clean run) and both share bonuses on it.
+//   Number Run screens (TA-10), as a second guest: the list, Number Run A played through the
+//     progress row -- boards 1, 3, 4, 5 solved, board 2 left to run out of time (the seed sets
+//     20 s) -- the final popup (4 × 30 + 10 + 100 bonus = 230), the +20 share, and the list afterwards.
 // Setup and emulators as in tally-e2e-test.mjs; seed with `node tools/tally-emulator-seed.mjs`
 // (Number Runs and the 20 s settings come from there). Run from the repo root:
 //   node tools/tally-e2e-modes-test.mjs <screenshot-dir> [chrome|webkit|both=both] [hostingPort=5002]
@@ -86,11 +89,11 @@ async function run(browserType, name, launchOptions) {
     const boardOnScreen = async () => {
         const tiles = await page.$$eval('#tally-round-mount .ta-tile', (els) => els.map((e) => Number(e.textContent)));
         const target = Number(await page.textContent('#tally-round-mount [data-ta-target]'));
-        for (const i of [1, 2, 3]) {
-            const doc = fieldsOf(await fsGet(`tallyClassicPuzzles/easy-${i}`));
-            if (doc.target === target && JSON.stringify(doc.tiles) === JSON.stringify(tiles)) return { id: `easy-${i}`, ...doc };
-        }
-        return null;
+        // Every Easy board in the pool (the seed's easy-1..3, plus any an Admin test left behind).
+        const pool = ((await fsGet('tallyClassicPuzzles?pageSize=500'))?.documents || [])
+            .map((d) => ({ id: d.name.split('/').pop(), ...fieldsOf(d) }))
+            .filter((d) => d.difficulty === 'easy');
+        return pool.find((doc) => doc.target === target && JSON.stringify(doc.tiles) === JSON.stringify(tiles)) || null;
     };
 
     await page.click('.tally-difficulty-btn[data-difficulty="easy"]');
@@ -201,6 +204,80 @@ async function run(browserType, name, launchOptions) {
     check(bonusB.score === 125 && bonusB.cleanRun === true && bonusB.cleanBonus === 25, `firestore: B bonus doc 100 + 25 clean = 125 (${bonusB.score})`);
     const attemptA = fieldsOf(await fsGet(`tallyTournamentAttempts/${exp.aId}_${uid}`));
     check(attemptA.completed === true && attemptA.puzzlesPassed === 4 && attemptA.puzzlesFailed === 1 && attemptA.currentPuzzleIndex === 5, 'firestore: attempt A completed, 4 solved, 1 timed out');
+
+    // ---------- Number Run screens, as a new guest ----------
+    const context2 = await browser.newContext({ viewport: { width: 400, height: 860 }, deviceScaleFactor: 2 });
+    const p2 = await context2.newPage();
+    p2.on('pageerror', (e) => { if (!emulatorChannel.test(e.message)) errors.push(`pageerror: ${e.message}`); });
+    p2.on('console', (m) => {
+        if (m.type() === 'error' && !emulatorChannel.test(m.text()) && !/Could not reach Cloud Firestore backend|favicon|fb-share|googlesyndication|adsbygoogle|google-analytics|googletagmanager|facebook|fbevents|ERR_BLOCKED|net::ERR|Failed to load resource/.test(m.text())) errors.push(m.text());
+    });
+    await p2.goto(`${site}/tally?tab=tournament`, { waitUntil: 'domcontentloaded' });
+    await p2.waitForSelector('#game-mount .play-gate', { timeout: 60000 });
+    await p2.locator('#cookie-banner-decline').click({ timeout: 10000 }).catch(() => {});
+    await p2.click('#game-mount [data-play-gate-start]');
+    await p2.waitForSelector('.tally-run-card', { timeout: 60000 });
+    const cards = await p2.$$eval('.tally-run-card', (els) => els.map((e) => e.innerText.replace(/\s+/g, ' ')));
+    check(cards.length === 2 && cards.every((t) => /5 Boards.*20 sec each.*\+100 Bonus.*Start/.test(t)), `list: two Number Runs, 5 boards, 20 sec each, +100, Start (${cards[0]})`);
+    await p2.screenshot({ path: `${out}/tally-${name}-x1-list.png`, fullPage: true });
+
+    const runA = fieldsOf(await fsGet('tallyTournaments/number-run-a'));
+    const playOn = async (pg, solution) => {
+        for (const j of solution) {
+            await pg.click(`#tally-round-mount .ta-tile[data-idx="${j.from}"]`);
+            await pg.click(`#tally-round-mount .ta-op[data-op="${j.op}"]`);
+            await pg.click(`#tally-round-mount .ta-tile[data-idx="${j.to}"]`);
+        }
+    };
+    const rowStates = (pg) => pg.$$eval('#game-mount .tally-run-stop', (els) => els.map((e) => (e.className.match(/tally-run-(passed|failed|current|ahead|flag)/) || [])[1]).join(','));
+
+    await p2.click('[data-play-tally-run="number-run-a"]');
+    for (let i = 0; i < 5; i++) {
+        await p2.waitForSelector('#tally-round-mount .ta-tile', { timeout: 60000 });
+        if (i === 0) {
+            check((await p2.textContent('.tally-subtitle')).includes('Board 1 of 5') && await rowStates(p2) === 'current,ahead,ahead,ahead,ahead,flag', 'number run: board 1, progress shows board 1 current and the finish');
+            check(await p2.$eval('[data-ta-time]', (el) => /^0:(19|20)$/.test(el.textContent)), 'number run: countdown starts from 0:20');
+            await p2.screenshot({ path: `${out}/tally-${name}-x2-board1.png`, fullPage: true });
+        }
+        if (i === 3) {
+            check(await p2.$$eval('#tally-round-mount .ta-tile', (els) => els.length) === 16, 'number run: board 4 is a 4×4');
+        }
+        if (i === 1) {
+            await p2.waitForSelector('#tally-run-next-btn', { timeout: 40000 }); // board 2 runs out of time
+        } else {
+            await wait(400);
+            await playOn(p2, runA.boards[i].solution);
+            if (i < 4) await p2.waitForSelector('#tally-run-next-btn', { timeout: 30000 });
+        }
+        if (i === 1) {
+            check((await p2.textContent('#game-mount')).includes('Board 2 ran out of time (+10 points)') && await rowStates(p2) === 'passed,failed,current,ahead,ahead,flag',
+                `number run: board 2 timed out, +10, progress ✓ ✕ then board 3 current (${await rowStates(p2)})`);
+            await p2.screenshot({ path: `${out}/tally-${name}-x3-timed-out.png`, fullPage: true });
+        }
+        if (i < 4) await p2.click('#tally-run-next-btn');
+    }
+    await p2.waitForSelector('#tally-summary-modal', { timeout: 30000 }).catch(() => {});
+    await wait(500);
+    const finalModal = await p2.textContent('#tally-summary-modal').catch(() => '');
+    check(/Number Run complete!/.test(finalModal) && /Total Score\s*\+230/.test(finalModal), `number run: final popup, total +230 (4 × 30 + 10 + 100)`);
+    check(finalModal.includes('Board 2: out of time') && finalModal.includes('Completion bonus') && !finalModal.includes('All five solved'), 'number run: breakdown lists each board and the bonus, no clean bonus');
+    await p2.screenshot({ path: `${out}/tally-${name}-x4-summary.png` });
+    const popupPage = context2.waitForEvent('page', { timeout: 10000 }).catch(() => null);
+    await p2.click('#tally-share-community-btn');
+    (await popupPage)?.close().catch(() => {});
+    await p2.waitForFunction(() => /Total Score\s*\+250/.test(document.querySelector('#tally-summary-modal')?.innerText || ''), null, { timeout: 30000 }).catch(() => {});
+    check(/Total Score\s*\+250/.test(await p2.textContent('#tally-summary-modal')), 'number run: +20 community share, total +250');
+    await p2.click('#tally-summary-close');
+    check(await rowStates(p2) === 'passed,failed,passed,passed,passed,flag' && await p2.$('.tally-run-finished'), 'number run: finished row ✓ ✕ ✓ ✓ ✓ with the finish reached');
+    await p2.click('#tally-run-back-btn');
+    await p2.waitForSelector('.tally-run-card', { timeout: 30000 });
+    const doneBtn = await p2.$eval('[data-play-tally-run="number-run-a"]', (el) => ({ text: el.textContent.trim(), disabled: el.disabled }));
+    check(doneBtn.text === 'Completed' && doneBtn.disabled, 'list: Number Run A shows Completed (disabled)');
+    check(await p2.$$eval('.tally-run-card .tally-run-progress', (els) => els.length) === 1, 'list: the played run shows its progress');
+    const uid2 = await p2.evaluate(async () => (await import('/js/api/firebase-init.js')).auth.currentUser?.uid);
+    const bonus2 = (await scoresOf(uid2)).find((d) => d.gameType === 'tally-tournament-bonus');
+    check(bonus2?.score === 120 && bonus2?.cleanRun === false, `firestore: bonus doc 100 + 20 share = 120 (${bonus2?.score})`);
+    await p2.screenshot({ path: `${out}/tally-${name}-x5-list-after.png`, fullPage: true });
 
     check(errors.length === 0, `no console errors${errors.length ? `: ${errors.join(' | ')}` : ''}`);
     await browser.close();

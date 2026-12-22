@@ -576,6 +576,186 @@
     margin-top: 16px;
 }
 
+/* ---- Number Run (TA-10): the list of runs and the progress row ---- */
+
+.tally-run-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.tally-run-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 20px 24px;
+    border: 0.5px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+}
+
+.tally-run-info {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+}
+
+.tally-run-name {
+    font-weight: 800;
+    font-size: 22px;
+    color: var(--color-text);
+}
+
+.tally-run-meta-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 15px;
+    color: var(--color-text-secondary);
+}
+
+.tally-run-meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+.tally-run-meta-icon {
+    width: 20px;
+    height: 20px;
+    color: var(--color-tally);
+    flex-shrink: 0;
+}
+
+.tally-run-sep {
+    color: var(--color-border-strong);
+}
+
+.tally-run-card .btn {
+    flex: 0 0 auto;
+    padding: 14px 32px;
+    font-size: 15px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+    .tally-run-card {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .tally-run-card .btn {
+        width: 100%;
+    }
+}
+
+/* The progress row: tile badges joined by a line (each stop draws the line to its left), then a flag. */
+.tally-run-progress {
+    display: flex;
+    justify-content: space-between;
+    max-width: 420px;
+    margin: 4px auto 16px;
+    padding: 0;
+    list-style: none;
+}
+
+.tally-run-info .tally-run-progress {
+    margin: 2px 0 0;
+    width: 100%;
+    max-width: 320px;
+}
+
+.tally-run-stop {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.tally-run-stop + .tally-run-stop::before {
+    content: '';
+    position: absolute;
+    top: 15px;
+    right: calc(50% + 17px);
+    left: calc(-50% + 17px);
+    border-top: 3px dashed var(--color-tally-slot);
+}
+
+.tally-run-passed + .tally-run-stop::before,
+.tally-run-failed + .tally-run-stop::before {
+    border-top-style: solid;
+    border-color: var(--color-tally-gold);
+}
+
+/* A small number tile. */
+.tally-run-badge {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: var(--color-tally-tint);
+    color: var(--color-text-secondary);
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1;
+    box-shadow: inset 0 -3px 0 var(--color-tally-slot);
+}
+
+.tally-run-badge svg {
+    width: 16px;
+    height: 16px;
+}
+
+.tally-run-passed .tally-run-badge {
+    background: #1FA34A;
+    color: #FFFFFF;
+    box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.22);
+}
+
+.tally-run-failed .tally-run-badge {
+    background: #9A93A8;
+    color: #FFFFFF;
+    box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.22);
+}
+
+.tally-run-current .tally-run-badge {
+    background: var(--color-tally);
+    color: #FFFFFF;
+    box-shadow: 0 0 0 4px var(--color-tally-tint), inset 0 -3px 0 rgba(0, 0, 0, 0.22);
+}
+
+.tally-run-flag .tally-run-badge {
+    background: var(--color-surface);
+    color: var(--color-tally-dark);
+    box-shadow: inset 0 0 0 2px var(--color-tally-slot);
+}
+
+.tally-run-finished .tally-run-flag .tally-run-badge {
+    background: var(--color-tally-gold);
+    color: #3B2600;
+    box-shadow: inset 0 -3px 0 var(--color-tally-gold-dark);
+}
+
+.tally-run-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    white-space: nowrap;
+}
+
+.tally-run-current .tally-run-label {
+    color: var(--color-tally-dark);
+}
+
 /* How to Play example: before and after (the shared .htp-* layout is in components.css). */
 .htp-tally-pair {
     display: flex;
