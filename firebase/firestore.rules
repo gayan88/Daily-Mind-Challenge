@@ -281,6 +281,9 @@ service cloud.firestore {
                 : gameType == 'waypoint-classic' ? 40
                 : gameType == 'waypoint-tournament' ? 30
                 : gameType == 'waypoint-tournament-bonus' ? 2000
+                // Bygone (bygone-scoring.js, hidden until launch): Daily max 25. Classic and Odyssey
+                // follow with their modes (BY-11 / BY-12).
+                : gameType == 'bygone' ? 30
                 : 10;
         }
 
@@ -430,6 +433,16 @@ service cloud.firestore {
         // doc ({ totalCount, firstDate, lastDate }) -- same scheme as pounceDailyPuzzles. Puzzles
         // hold their `solution` (Route Tips draw from it).
         match /waypointDailyPuzzles/{id} {
+            allow read: if true;
+            allow write: if isAdmin();
+        }
+
+        // ---------- Bygone (see src/js/games/bygone/; hidden until launch) ----------
+        // Admin-managed Daily sets, keyed by the "YYYY-MM-DD" date they play on, with a `_meta` doc
+        // ({ totalCount, firstDate, lastDate }). Each set holds snapshots of its six events (title,
+        // detail, year, category) so a later fix in the event bank never changes a past Daily. The
+        // other Bygone collections, share lists and achievement ids follow in BY-11.
+        match /bygoneDailyPuzzles/{id} {
             allow read: if true;
             allow write: if isAdmin();
         }

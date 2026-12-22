@@ -127,7 +127,7 @@ lost Wordle Daily, so it counts towards "any 5 Dailies" but not towards a flawle
 |---|---|---|---|
 | E1 Event bank + builder | T-101 – T-104 | 9 (5 of them the bank batches) | 🔄 |
 | E2 Engine | T-201 – T-205 | 4 | ✅ |
-| E3 Daily end-to-end | T-301 – T-305 | 3.5 | ⬜ |
+| E3 Daily end-to-end | T-301 – T-305 | 3.5 | 🔄 |
 | E4 Classic | T-401 | 1 | ⬜ |
 | E5 Odyssey | T-501 – T-502 | 2 | ⬜ |
 | E6 Admin | T-601 – T-603 | 3.5 | ⬜ |
@@ -199,11 +199,11 @@ Stats bar (time, checks left, clues), stopwatch from the first move (countdown i
 
 ## E3 — Daily end-to-end
 
-**T-301 · Page + routing** · M · 🤖 · ⬜ · BY-10
+**T-301 · Page + routing** · M · 🤖 · ✅ 2026-12-22 · BY-10
 `src/html/bygone.html` (hidden: `noindex`, no sitemap entry), tabs Daily / Classic / Odyssey, How to
 Play with an example set, Tips & Strategy, ~20-question FAQ; `bygone-page.js`; `/bygone` rewrite.
 
-**T-302 · Daily data + scoring** · M · 🤖 · ⬜ · BY-10 · *D6, D10*
+**T-302 · Daily data + scoring** · M · 🤖 · ✅ 2026-12-22 · BY-10 · *D6, D10* (XP/streak and the summary popup come with BY-11)
 `bygoneDailyPuzzles/{date}` + `_meta`; `bygone-scoring.js`; one scored attempt per day; `gameDate` +
 `scoreDate`; both share flags `false`; `won: false` for an unsolved set.
 

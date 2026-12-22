@@ -42,6 +42,25 @@ function startOrder(events, slots, seed) {
 }
 
 /**
+ * A non-interactive, solved timeline as an HTML string (BY-10): the How to Play example and the
+ * already-played Daily. Every event sits on its own date, locked, with its detail line.
+ */
+export function staticSetHtml(set, { label = 'A solved Bygone set', className = '' } = {}) {
+    const events = [...set.events].sort((a, b) => a.year - b.year);
+    return `
+        <div class="bg-board bg-static bg-finished ${escapeHtml(className)}" role="img" aria-label="${escapeHtml(label)}">
+            <ol class="bg-slots">
+                ${events.map((ev) => `
+                    <li class="bg-slot bg-slot-locked">
+                        <span class="bg-year">${escapeHtml(formatYear(ev.year))}</span>
+                        <span class="bg-pin" aria-hidden="true"></span>
+                        <span class="bg-card bg-locked"><span class="bg-card-title">${escapeHtml(ev.title)}</span>${ev.detail ? `<span class="bg-card-detail">${escapeHtml(ev.detail)}</span>` : ''}</span>
+                    </li>`).join('')}
+            </ol>
+        </div>`;
+}
+
+/**
  * Mounts a board into `container`. `set` is `{ events: [{ id, title, detail, year }, ... 6] }`.
  * Callbacks: `onChange({ order, action })` after every swap ('swap' | 'pick' | 'drop');
  * `onCheck({ correct, newlyLocked, checksLeft, solved })` after each check;

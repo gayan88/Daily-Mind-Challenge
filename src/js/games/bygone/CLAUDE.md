@@ -53,6 +53,19 @@ yet (BY-11 adds it with `launched: false`).
   (fame mix, shared century) relax before a hard rule fails. Test: `node tools/bygone-builder-test.mjs`
   (18 checks; synthetic 800-event bank + a report on the real bank).
 
+- **`bygone-scoring.js`** (T-302, BY-10) — `dailyPoints({ won, checksUsed, clues, correct, spotOn })`: solved =
+  10 + `CHECK_BONUS` (1st 10 / 2nd 6 / 3rd 3) − 3 per clue (min 5) + 5 Spot On (max 25); unsolved = 2
+  per event on its right date (max 8). Rules cap `bygone` 30.
+- **`bygone-daily-data.js`** (T-302, BY-10) — `bygoneDailyPuzzles/{YYYY-MM-DD}` + `_meta` holding
+  `{ challengeNumber, events (snapshots), grade }`; `getTodayChallenge()` → `{ challengeId, set }`;
+  `recordDailyResult()` writes `{uid}_bygone_{date}` **solved or not** (one attempt a day) with `won`,
+  `checksUsed`, `correct`, `clues`, `spotOn` and the breakdown; throws if the rules refuse it.
+- **`bygone-page.js`** (T-301, BY-10) — page glue like waypoint-page.js; the Daily shows a plain result
+  panel until BY-11 adds the popup, shares and XP. `staticSetHtml(set)` (engine) draws a solved
+  timeline for How to Play and the already-played view. Page: `src/html/bygone.html` (`noindex`).
+- **Site e2e** — `tools/bygone-emulator-seed.mjs` + `tools/bygone-e2e-test.mjs <shot-dir>
+  [chrome|webkit|both]` (20 checks per engine; emulators as in waypoint's notes).
+
 ## Content
 
 The event bank is text in `content/bygone/*.json` (repo root, not deployed: Hosting serves `src/`).
