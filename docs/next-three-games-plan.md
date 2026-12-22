@@ -26,8 +26,8 @@ overall % weights each part by its size.
 | Shared work (hidden launch switch, achievements, home page, launch) | 7% | about 6 | 45% | 🔄 |
 | Waypoint (7th, path puzzle) | 32% | about 26 | 77.5% | 🔄 |
 | Tally (8th, numbers puzzle) | 27% | about 22 | 2.5% | 🔄 |
-| Bygone (9th, history puzzle) | 34% | about 28 | 0% | ⬜ |
-| **Overall** | **100%** | **about 82** | **28.6%** | 🔄 |
+| Bygone (9th, history puzzle) | 34% | about 28 | 3% | 🔄 |
+| **Overall** | **100%** | **about 82** | **29.6%** | 🔄 |
 
 Overall % = 0.07 × Shared + 0.32 × Waypoint + 0.27 × Tally + 0.34 × Bygone.
 Claude updates this table at the end of every work session.
@@ -119,7 +119,7 @@ collected and checked. That is why it's the biggest part.
 
 | ID | Phase | Tasks | Who | Weight | Status |
 |---|---|---|---|---|---|
-| B-1 | Decisions | Events per puzzle, guesses allowed, scoring, hints, the three modes, themes (e.g. science, sport, inventions); how it must differ from the Timeline card game | 👤 + 🤖 | 3 | ⬜ |
+| B-1 | Decisions | Events per puzzle, guesses allowed, scoring, hints, the three modes, themes (e.g. science, sport, inventions); how it must differ from the Timeline card game | 👤 + 🤖 | 3 | ✅ |
 | B-2 | **Event bank** | About 800 events with exact dates, category, a short description and a source each; Claude drafts and cross-checks them, the owner spot-checks a sample; duplicate and ambiguous-date checks | 🤖 + 👤 | 20 | ⬜ |
 | B-3 | Puzzle builder | Builds each day's set from the bank (spread of eras, no two events too close in date, difficulty grading), with no event repeated within a set period | 🤖 | 8 | ⬜ |
 | B-4 | Engine | Drag-to-order cards, reveal animation, stats, styles; works on phone; Safari check | 🤖 | 12 | ⬜ |
@@ -131,7 +131,7 @@ collected and checked. That is why it's the biggest part.
 | B-10 | Page content | Tiles, How to Play, tips, FAQ, share image | 🤖 | 4 | ⬜ |
 | B-11 | Docs | Game CLAUDE.md, content guide (event-bank format), game lists | 🤖 | 2 | ⬜ |
 | B-12 | Tests + content loaded | Test pass in `tools/`; owner play-tests; hidden deploy; event bank imported and a year of Dailies built and checked live | 🤖 + 👤 | 9 | ⬜ |
-| | **Total** | | | **100** | **0%** |
+| | **Total** | | | **100** | **3%** |
 
 ## 7. Launch checklist (all three together)
 
@@ -223,7 +223,7 @@ Sessions in one table don't need to run back to back: the recommended order is a
 
 | Session | Covers | Work | Needs from owner first | Ends with | Status |
 |---|---|---|---|---|---|
-| BY-01 | B-1 | Proposals: events per puzzle, guesses, scoring, hints, modes, themes, and how it differs from the Timeline card game; then `docs/bygone-backlog.md` from the answers | — (owner answers in the session) | Decisions + backlog written | ⬜ |
+| BY-01 | B-1 | Proposals: events per puzzle, guesses, scoring, hints, modes, themes, and how it differs from the Timeline card game; then `docs/bygone-backlog.md` from the answers | — (owner answers in the session) | Decisions + backlog written | ✅ 2026-12-22 |
 | BY-02 | B-2 | Event-bank format (date, precision, category, description, source), checker tool (duplicates, ambiguous dates, missing sources), **pilot batch of ~100 events** | BY-01 | Checker green; pilot ready for owner spot-check | ⬜ |
 | BY-03 | B-2 | Batch 2: ~175 events (e.g. ancient and medieval) with sources, cross-checked | Pilot spot-check OK | Checker green; 20-event sample for the owner | ⬜ |
 | BY-04 | B-2 | Batch 3: ~175 events (e.g. science and inventions) | — | Same | ⬜ |
@@ -274,3 +274,4 @@ Waypoint and Tally instead of waiting for them.
 | 2026-12-22 | **WP-10 done — Expedition (W-6) complete; Admin section started.** Expedition screens (T-502) in `waypoint-page.js`: list of active Expeditions (boards, time each, bonus, Start / Continue / Finish / Completed, the route once started) → each board on the countdown with the **map route** (five pins: ✓ solved, ✕ out of time, current highlighted, sizes underneath, a flag at the end that turns red when reached) → inline result + Next Board → final popup (each board, completion bonus, +25 all five solved) with shares tagged `?tab=tournament&utm_source=share`; retry-safe finish screen. Admin (T-601): `waypoint-admin.js` (Firestore layer incl. generate/regenerate, all-or-nothing adds with duplicate refusal, Daily must be 7×7 `daily`, Classic easy/medium/hard, JSON import with grade worked out, Expedition create/activate/delete) + `waypoint-admin-page.js` (Admin → "Waypoint (hidden until launch)": Daily year → month and Classic by level tables with View (SVG thumbnail) / Regenerate (+ Delete), JSON import → preview → Add, Download, Expeditions table with View / Activate / Delete). Tests: `waypoint-e2e-modes-test.mjs` now also plays Expedition A through the screens (one board left to time out; total 230, +20 share) — 44 checks per engine, Chrome + WebKit pass; new `tools/waypoint-e2e-admin-test.mjs` 22 checks pass (wipes the local emulator DB, re-seed after); Daily e2e 37 + 37, Pounce Admin 23, site smoke 9, launch-switch and scoring pass. Next: WP-11 (Generate in Admin, Expedition builder, settings form). | 26.4% |
 | 2026-12-22 | **WP-11 done — Admin + generator (W-7) complete.** Admin → Waypoint now generates content in the browser (T-602): count + level → Generate with progress → preview (pin spread, warnings, 12 sample boards) → all-or-nothing Add, duplicates refused; 365 Dailies take ~6 s on a Mac. Expedition builder (T-603): one (Generate & Preview → Create, active) or many ("<name> 1…N", Active or Inactive, kept in order), completion bonus capped at 1975 so the bonus doc stays under the rules cap; `waypointTournamentSettings` form (seconds per board, default 180) in the section's Global Configs. Activity-summary rows were added in WP-08. Tests: `waypoint-e2e-admin-test.mjs` 38 checks pass (generate 365 → 368 Dailies to 2028-01-03, 20 Hard Classic boards with walls, builder one + three, a too-big bonus refused, settings saved); Pounce Admin 23, Waypoint modes 44 + 44 and Daily 37 + 37 (Chrome + WebKit), site smoke 9, launch-switch pass. Next: WP-12 (badges, SEO, share image, Pixel) — needs the 18 badges (O-04) and a share tagline. | 28.0% |
 | 2026-12-22 | **TA-01 done — options ready for the owner** ([tally-options.md](tally-options.md)). **Name: "Tally" is blocked** — Google Play's "Tally: Daily Number Puzzle" (updated Nov 2026) has the same name and mechanic; screened alternatives: Sumrise and Totup clean, Reckon / Cairn out, Tote / Abacus weak. Three twists built as a playable page (https://claude.ai/artifact/Mfw4JvahxN8eTa158JdELd): A Neighbours (3×3 grid, only neighbouring tiles combine), B Relay (three targets in a row from one pool), C Full hand (use every number and every operator card); Claude recommends A. Proposals D3–D10 (sizes, exact hits only, scoring as the other games, live-solver hints, Expedition-shaped tournament, generated content). Owner to choose the twist and name; the logo needs new lettering. Next: TA-02 once the owner answers. | 28.6% |
+| 2026-12-22 | **BY-01 done — Bygone decisions made, backlog written** ([bygone-backlog.md](bygone-backlog.md)). Genre check: plain "sort events with 3 tries" already exists (Almanac's Timeline Daily, History Timeline Game, Historic Firsts, Order It, Timdle), so the owner chose **Date match**: six dates shown as pins, drag each event onto its date; **6 events, 3 checks**; mixed Daily, Classic by theme or level; hint = reveal one event's century (−3); partial credit when unsolved (2 per right event, max 8; solved max 25 incl. Spot On); tournament = 5 timed sets (Expedition shape); no Daily repeat of an event within 120 days (fits the ~800 bank). Names proposed: Era Clue, Spot On, Odyssey (O-05). "Bygone" re-screened: still clean. Next: BY-02 (bank format, checker, pilot of ~100 events). | 29.6% |
