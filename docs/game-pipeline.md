@@ -56,6 +56,9 @@ Each game follows [adding-a-new-game.md](adding-a-new-game.md) and reuses Pounce
   Number Puzzle" app (a different, sum-filling mechanic) and a small "Tally NOW" game-jam entry.
   The risk looks low to medium. Run a full screen (app stores, trademarks) when the game is
   picked up.
+- **Full screen (2026-12-22, TA-01): "Tally" is blocked.** Google Play's "Tally: Daily Number
+  Puzzle" has the same name and the same mechanic. Alternatives, twist options and proposals:
+  [tally-options.md](tally-options.md). The logo needs new lettering once a name is chosen.
 - **To decide later:** the twist, scoring (exact only, or partial credit for "close"), the modes,
   and how content is generated and checked as solvable.
 

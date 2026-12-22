@@ -25,9 +25,9 @@ overall % weights each part by its size.
 |---|---|---|---|---|
 | Shared work (hidden launch switch, achievements, home page, launch) | 7% | about 6 | 45% | 🔄 |
 | Waypoint (7th, path puzzle) | 32% | about 26 | 77.5% | 🔄 |
-| Tally (8th, numbers puzzle) | 27% | about 22 | 0% | ⬜ |
+| Tally (8th, numbers puzzle) | 27% | about 22 | 2.5% | 🔄 |
 | Bygone (9th, history puzzle) | 34% | about 28 | 0% | ⬜ |
-| **Overall** | **100%** | **about 82** | **28.0%** | 🔄 |
+| **Overall** | **100%** | **about 82** | **28.6%** | 🔄 |
 
 Overall % = 0.07 × Shared + 0.32 × Waypoint + 0.27 × Tally + 0.34 × Bygone.
 Claude updates this table at the end of every work session.
@@ -97,7 +97,7 @@ Six numbers and a target; combine them with + − × ÷ to hit the target. Code 
 
 | ID | Phase | Tasks | Who | Weight | Status |
 |---|---|---|---|---|---|
-| TA-1 | Decisions | Full name screen (🤖); the **twist** that makes it ours (not NYT Digits or Nerdle's Targets); exact hits only or partial credit; hints; the three modes; scoring; launch content amounts | 👤 + 🤖 | 5 | ⬜ |
+| TA-1 | Decisions | Full name screen (🤖); the **twist** that makes it ours (not NYT Digits or Nerdle's Targets); exact hits only or partial credit; hints; the three modes; scoring; launch content amounts | 👤 + 🤖 | 5 | 🔄 |
 | TA-2 | Puzzle core | Puzzle generator; solver that proves every target is reachable (and grades difficulty by how hard); hint engine; soak test | 🤖 | 12 | ⬜ |
 | TA-3 | Engine | Number tiles and operator buttons, step-by-step working shown, undo, keyboard support, stats, styles; Safari check | 🤖 | 15 | ⬜ |
 | TA-4 | Daily end-to-end | Page + routing, Daily data + scoring, summary + share (tagged link), rules, site wiring | 🤖 | 15 | ⬜ |
@@ -109,7 +109,7 @@ Six numbers and a target; combine them with + − × ÷ to hit the target. Code 
 | TA-10 | Docs | Game CLAUDE.md, content guide, game lists in other docs | 🤖 | 3 | ⬜ |
 | TA-11 | Tests | Test pass in `tools/`; owner play-tests | 🤖 + 👤 | 8 | ⬜ |
 | TA-12 | Content loaded | Hidden deploy, generate a year of Dailies + Classic pools + tournaments, checked live | 🤖 + 👤 | 5 | ⬜ |
-| | **Total** | | | **100** | **0%** |
+| | **Total** | | | **100** | **2.5%** |
 
 ## 6. Bygone (34% of the whole)
 
@@ -204,7 +204,7 @@ Sessions in one table don't need to run back to back: the recommended order is a
 
 | Session | Covers | Work | Needs from owner first | Ends with | Status |
 |---|---|---|---|---|---|
-| TA-01 | TA-1 | Full name screen (stores, trademarks); 2–3 twist options with a playable sample each; proposals for scoring, hints, modes, content amounts | — | Options ready for the owner to choose | ⬜ |
+| TA-01 | TA-1 | Full name screen (stores, trademarks); 2–3 twist options with a playable sample each; proposals for scoring, hints, modes, content amounts | — | Options ready for the owner to choose | ✅ 2026-12-22 |
 | TA-02 | TA-1 | Write `docs/tally-backlog.md` from the owner's choices (tickets in the Waypoint style) | Owner's choices from TA-01 | Backlog committed-ready; sessions below adjusted if needed | ⬜ |
 | TA-03 | TA-2 | Seeded puzzle generator + exhaustive solver (proves the target is reachable, counts solutions, grades difficulty) | — | Every generated puzzle solvable and graded | ⬜ |
 | TA-04 | TA-2 | Hint engine, validator, soak test | — | Soak test green | ⬜ |
@@ -273,3 +273,4 @@ Waypoint and Tally instead of waiting for them.
 | 2026-12-22 | **WP-09 done — Classic (W-5) complete, Expedition data done.** Classic (T-401): `waypoint-classic-data.js` (unsolved boards first, unique `gameDate` token + real `scoreDate`), `classicPoints()` (D5: Daily parts × 0.8 / 1 / 1.3, best 20 / 25 / 33), the Classic tab (level picker with best scores → round → popup + shares tagged `?tab=classic&utm_source=share` → "Next … Board" / "Choose another level"). Expedition data (T-501): `waypoint-tournament-data.js` on Quilt's Patchwork Run shape (start / resume, 30 / 10 banked per board in one transaction, retry-safe board and finish, bonus doc = completion bonus + 25 clean expedition, share bonuses on it), `expeditionBonusFor()`, `config/waypointTournamentSettings` default 180 s per board. Tests: scoring test 14 checks; new `tools/waypoint-e2e-modes-test.mjs` (Classic played in the browser; the Expedition data layer driven inside the signed-in page so the real rules apply, incl. a refused board skip): 27 checks each in Chrome and WebKit, all pass; Daily e2e 37 + 37, site smoke 9/9, launch-switch and daily-day pass. Next: WP-10 (Expedition screens + Admin section). | 23.2% |
 | 2026-12-22 | **WP-10 done — Expedition (W-6) complete; Admin section started.** Expedition screens (T-502) in `waypoint-page.js`: list of active Expeditions (boards, time each, bonus, Start / Continue / Finish / Completed, the route once started) → each board on the countdown with the **map route** (five pins: ✓ solved, ✕ out of time, current highlighted, sizes underneath, a flag at the end that turns red when reached) → inline result + Next Board → final popup (each board, completion bonus, +25 all five solved) with shares tagged `?tab=tournament&utm_source=share`; retry-safe finish screen. Admin (T-601): `waypoint-admin.js` (Firestore layer incl. generate/regenerate, all-or-nothing adds with duplicate refusal, Daily must be 7×7 `daily`, Classic easy/medium/hard, JSON import with grade worked out, Expedition create/activate/delete) + `waypoint-admin-page.js` (Admin → "Waypoint (hidden until launch)": Daily year → month and Classic by level tables with View (SVG thumbnail) / Regenerate (+ Delete), JSON import → preview → Add, Download, Expeditions table with View / Activate / Delete). Tests: `waypoint-e2e-modes-test.mjs` now also plays Expedition A through the screens (one board left to time out; total 230, +20 share) — 44 checks per engine, Chrome + WebKit pass; new `tools/waypoint-e2e-admin-test.mjs` 22 checks pass (wipes the local emulator DB, re-seed after); Daily e2e 37 + 37, Pounce Admin 23, site smoke 9, launch-switch and scoring pass. Next: WP-11 (Generate in Admin, Expedition builder, settings form). | 26.4% |
 | 2026-12-22 | **WP-11 done — Admin + generator (W-7) complete.** Admin → Waypoint now generates content in the browser (T-602): count + level → Generate with progress → preview (pin spread, warnings, 12 sample boards) → all-or-nothing Add, duplicates refused; 365 Dailies take ~6 s on a Mac. Expedition builder (T-603): one (Generate & Preview → Create, active) or many ("<name> 1…N", Active or Inactive, kept in order), completion bonus capped at 1975 so the bonus doc stays under the rules cap; `waypointTournamentSettings` form (seconds per board, default 180) in the section's Global Configs. Activity-summary rows were added in WP-08. Tests: `waypoint-e2e-admin-test.mjs` 38 checks pass (generate 365 → 368 Dailies to 2028-01-03, 20 Hard Classic boards with walls, builder one + three, a too-big bonus refused, settings saved); Pounce Admin 23, Waypoint modes 44 + 44 and Daily 37 + 37 (Chrome + WebKit), site smoke 9, launch-switch pass. Next: WP-12 (badges, SEO, share image, Pixel) — needs the 18 badges (O-04) and a share tagline. | 28.0% |
+| 2026-12-22 | **TA-01 done — options ready for the owner** ([tally-options.md](tally-options.md)). **Name: "Tally" is blocked** — Google Play's "Tally: Daily Number Puzzle" (updated Nov 2026) has the same name and mechanic; screened alternatives: Sumrise and Totup clean, Reckon / Cairn out, Tote / Abacus weak. Three twists built as a playable page (https://claude.ai/artifact/Mfw4JvahxN8eTa158JdELd): A Neighbours (3×3 grid, only neighbouring tiles combine), B Relay (three targets in a row from one pool), C Full hand (use every number and every operator card); Claude recommends A. Proposals D3–D10 (sizes, exact hits only, scoring as the other games, live-solver hints, Expedition-shaped tournament, generated content). Owner to choose the twist and name; the logo needs new lettering. Next: TA-02 once the owner answers. | 28.6% |
