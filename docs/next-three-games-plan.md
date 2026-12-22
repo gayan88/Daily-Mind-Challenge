@@ -26,8 +26,8 @@ overall % weights each part by its size.
 | Shared work (hidden launch switch, achievements, home page, launch) | 7% | about 6 | 45% | 🔄 |
 | Waypoint (7th, path puzzle) | 32% | about 26 | 77.5% | 🔄 |
 | Tally (8th, numbers puzzle) | 27% | about 22 | 2.5% | 🔄 |
-| Bygone (9th, history puzzle) | 34% | about 28 | 25% | 🔄 |
-| **Overall** | **100%** | **about 82** | **37.1%** | 🔄 |
+| Bygone (9th, history puzzle) | 34% | about 28 | 33% | 🔄 |
+| **Overall** | **100%** | **about 82** | **39.8%** | 🔄 |
 
 Overall % = 0.07 × Shared + 0.32 × Waypoint + 0.27 × Tally + 0.34 × Bygone.
 Claude updates this table at the end of every work session.
@@ -121,7 +121,7 @@ collected and checked. That is why it's the biggest part.
 |---|---|---|---|---|---|
 | B-1 | Decisions | Events per puzzle, guesses allowed, scoring, hints, the three modes, themes (e.g. science, sport, inventions); how it must differ from the Timeline card game | 👤 + 🤖 | 3 | ✅ |
 | B-2 | **Event bank** | About 800 events with exact dates, category, a short description and a source each; Claude drafts and cross-checks them, the owner spot-checks a sample; duplicate and ambiguous-date checks | 🤖 + 👤 | 20 | 🔄 |
-| B-3 | Puzzle builder | Builds each day's set from the bank (spread of eras, no two events too close in date, difficulty grading), with no event repeated within a set period | 🤖 | 8 | ⬜ |
+| B-3 | Puzzle builder | Builds each day's set from the bank (spread of eras, no two events too close in date, difficulty grading), with no event repeated within a set period | 🤖 | 8 | ✅ |
 | B-4 | Engine | Drag-to-order cards, reveal animation, stats, styles; works on phone; Safari check | 🤖 | 12 | ✅ |
 | B-5 | Daily end-to-end | Page + routing, Daily data + scoring, summary + share (tagged link), rules, site wiring | 🤖 | 15 | ⬜ |
 | B-6 | Classic | Pools by difficulty or theme | 🤖 | 7 | ⬜ |
@@ -131,7 +131,7 @@ collected and checked. That is why it's the biggest part.
 | B-10 | Page content | Tiles, How to Play, tips, FAQ, share image | 🤖 | 4 | ⬜ |
 | B-11 | Docs | Game CLAUDE.md, content guide (event-bank format), game lists | 🤖 | 2 | ⬜ |
 | B-12 | Tests + content loaded | Test pass in `tools/`; owner play-tests; hidden deploy; event bank imported and a year of Dailies built and checked live | 🤖 + 👤 | 9 | ⬜ |
-| | **Total** | | | **100** | **25%** |
+| | **Total** | | | **100** | **33%** |
 
 ## 7. Launch checklist (all three together)
 
@@ -229,7 +229,7 @@ Sessions in one table don't need to run back to back: the recommended order is a
 | BY-04 | B-2 | Batch 3: ~175 events (e.g. science and inventions) | — | Same | ⬜ |
 | BY-05 | B-2 | Batch 4: ~175 events (e.g. exploration, space, politics) | — | Same | ⬜ |
 | BY-06 | B-2 | Batch 5: ~175 events (e.g. sport, arts, culture); final bank-wide check | Owner samples of batches 2–5 | **~800 checked events** | ⬜ |
-| BY-07 | B-3 | Puzzle builder (spread of eras, minimum date gap, difficulty grading, no repeats within the set period), soak test | BY-02 bank format | A year of sets builds from the bank | ⬜ |
+| BY-07 | B-3 | Puzzle builder (spread of eras, minimum date gap, difficulty grading, no repeats within the set period), soak test | BY-02 bank format | A year of sets builds from the bank | ✅ 2026-12-22 |
 | BY-08 | B-4 | Engine: drag-to-order cards (touch + mouse + keyboard), reveal animation | — | Playable set in a test page | ✅ 2026-12-22 |
 | BY-09 | B-4 | Stats and lifecycle, `bygone.css`, phone layout; Chrome + WebKit check | — | Engine sample for the owner to play-test | ✅ 2026-12-22 |
 | BY-10 | B-5 | Page + routing, Daily data + scoring | Play-test notes | Daily playable on the emulators | ⬜ |
@@ -279,3 +279,4 @@ Waypoint and Tally instead of waiting for them.
 | 2026-12-22 | **Owner decision: the names stay Waypoint, Tally and Bygone** (all checked when chosen, logos made). Tally is kept despite the TA-01 screen; it will ship with one of the TA-01 twists so it isn't the same game as the Google Play "Tally" app. Still needed for TA-02: the twist (A, B or C) and D3–D10. | 33.0% |
 | 2026-12-22 | **BY-08 done — Bygone board (T-201, T-202).** `src/js/games/bygone/bygone-engine.js` `mountBygoneBoard()`: the six dates as pins on a timeline running down the screen (gold rail, years on the left, in order not to scale), the six cards start shuffled across the dates (at most one already right) and are **swapped** by drag (mouse/touch/pen), tap-then-tap or keyboard (Enter picks up, arrows move, Enter puts down; moves announced); Check locks the cards on their right dates (green stamp) and shakes the rest; after the 3rd check without a solve the answer is shown with the wrong cards marked; detail lines at the end. `src/css/pages/bygone.css` + `--color-bygone-*` tokens (from the logo). Dev page `tools/bygone-preview.html` (6 events from the pilot bank); `tools/bygone-browser-test.mjs`: 30 checks each in Chrome **and WebKit**, all pass (incl. touch drag and the 360 px phone layout). Next: BY-09 (round: stats, Era Clue, motion, timer) — no owner input needed. | 35.1% |
 | 2026-12-22 | **BY-09 done — Bygone engine (B-4) complete.** `playBygoneRound()` in `bygone-engine.js`: stats bar (time, checks, clues, optional set label), message line, **Era Clue** (tap the button, then a card: its century appears on the card and moves with it; −3 each in scored modes later; a card isn't charged twice; locked cards refused; Escape or the button again cancels), stopwatch from the first move or an Odyssey countdown from mount (time up reveals the answer and stops input), solve reveal (pins light up earliest to latest; off under reduced motion), one `onComplete({ won, timedOut, checksUsed, correct, clues, timeTakenSeconds, spotOn })` after the reveal. The board gained `askForCard()` / `setClue()`. `tools/bygone-preview.html` now plays the whole round (`?mode=odyssey&time=60`, `?board=1` for the bare board). Tests: new `tools/bygone-round-test.mjs` 27 checks + board test 30 checks, each in Chrome **and WebKit**, all pass. **Owner: O-06 play-test ready.** Next unblocked: BY-07 (builder) or WP-13. | 37.1% |
+| 2026-12-22 | **BY-07 done — Bygone puzzle builder (B-3).** `src/js/games/bygone/bygone-builder.js` (pure, seeded): `buildDailySets()` (6 events, years ≥ 10 apart, ≥ 3 categories and eras, fame mix 1-1-2-2-2-3, two pins in one century where possible, no event within 120 days; continues from existing Dailies via `history`; soft rules relaxed before failing; readable error when the bank is too small), `buildClassicSets()` by level (Easy ≥ 40 yrs apart / Medium ≥ 10 / Hard ≥ 2, fame per level, never the same six twice) or theme, `buildOdyssey()` (5 sets Easy → Hard, no repeats), `gradeSet()`, `setProblems()`, `availableThemes()`. `tools/bygone-builder-test.mjs` (18 checks pass): a synthetic 800-event bank builds a year of Dailies in < 0.1 s keeping every rule, 100 Classic sets per level, theme sets for all 11 themes, 10 Odysseys. Finding: the bank needs **at least a third fame-1 events** (two per Daily → ~240 in 120 days); recorded in T-102. Real bank today (113): ~15 Dailies under the 120-day rule. Next: WP-13. | 39.8% |

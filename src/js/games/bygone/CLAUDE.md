@@ -44,6 +44,15 @@ yet (BY-11 adds it with `launched: false`).
   (O-06): `tools/bygone-preview.html?mode=daily|odyssey&time=60&seed=x`. Test:
   `node tools/bygone-round-test.mjs <shot-dir> [chrome|webkit|both]` (27 checks per engine).
 
+- **`bygone-builder.js`** (T-103, BY-07) — pure, seeded puzzle builder. `buildDailySets(bank, { count,
+  seed, repeatDays = 120, history })` → `{ sets: [{ events (snapshots), grade, relaxed }], warnings }`;
+  `buildClassicSets(bank, { level | theme, count, seed })`; `buildOdyssey(bank, { seed })` (5 sets,
+  `ODYSSEY_LEVELS` Easy → Hard); `gradeSet()` (minGap, fame, eras, categories, sharedCentury, span),
+  `setProblems(events, { level, theme })` (hard rules, readable), `snapshot()` (the copy stored in a
+  set), `availableThemes(bank, min = 12)`, `LEVELS` (min gaps 10 / 40 / 10 / 2 / theme 5). Soft rules
+  (fame mix, shared century) relax before a hard rule fails. Test: `node tools/bygone-builder-test.mjs`
+  (18 checks; synthetic 800-event bank + a report on the real bank).
+
 ## Content
 
 The event bank is text in `content/bygone/*.json` (repo root, not deployed: Hosting serves `src/`).
@@ -53,6 +62,9 @@ API at ~1 request a second; a first run takes about two minutes, then a day's ca
 folder). Unit tests: `node tools/bygone-bank-test.mjs`.
 
 ## Lessons so far
+
+- The fame mix sets the bank's shape: two fame-1 events a Daily for 120 days is ~240 well-known
+  events, so at least a third of the bank must be fame 1 (the soak test's synthetic bank uses 34%).
 
 - A tap on a locked card is refused, but the next tap then picks up a card: tests (and players) can
   be left holding a card. The browser test puts it down explicitly; the round (BY-09) should show

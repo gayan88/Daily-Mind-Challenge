@@ -152,16 +152,18 @@ same day that are the same happening). Bank files as JSON in `content/bygone/` (
 Pilot ~100 (BY-02, mixed), then ~175 each: ancient + medieval (BY-03), science + inventions (BY-04),
 exploration + space + politics (BY-05), sport + arts + culture (BY-06). Each event's year checked in
 two sources while drafting; each batch passes the checker; the owner spot-checks a 20-event sample
-(O-02). Target ~800 events, world-wide spread, at least 15% from before 1500.
+(O-02). Target ~800 events, world-wide spread, at least 15% from before 1500, and **at least a third
+fame 1** (found in BY-07: each Daily uses two well-known events, so a 120-day window needs about 240
+of them; the pilot is at 26%, so the next batches lean towards well-known events).
 
-**T-103 · Puzzle builder** · L · 🤖 · ⬜ · BY-07 · *D3, D4, D9*
+**T-103 · Puzzle builder** · L · 🤖 · ✅ 2026-12-22 · BY-07 · *D3, D4, D9*
 `bygone-builder.js` (pure, seeded): Daily sets of 6 from at least 3 categories and 3 eras, all
 years different and at least 10 years apart, a fame mix (two fame-1, three fame-2, one fame-3),
 at least one century holding two pins in most sets, no event within 120 days of its last Daily use.
 Classic sets by theme (one category) or level (Easy: ≥ 40 years apart, mostly fame 1; Medium:
 ≥ 10; Hard: ≥ 2 years apart, fame 2–3). `gradeSet()` (min gap, fame, era spread).
 
-**T-104 · Soak test** · S · 🤖 · ⬜ · BY-07
+**T-104 · Soak test** · S · 🤖 · ✅ 2026-12-22 · BY-07
 `tools/bygone-builder-test.mjs`: a year of Dailies builds from the bank with no repeat inside 120
 days; 100 Classic sets per level and per theme (where the theme has enough events); 10 Odysseys;
 seed-stable; reports which categories or eras run short.
