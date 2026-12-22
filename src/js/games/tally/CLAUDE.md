@@ -1,6 +1,6 @@
 # src/js/games/tally
 
-**Tally, the 8th game, built hidden since 2026-12-22.** A numbers puzzle with the **Neighbours** twist
+**Tally, the 8th game, built hidden since 2026-12-22 -- all three modes and Admin done (TA-11), badges wired (TA-12), release-tested in TA-13 (`docs/tally-release-notes.md`); the share image waits for the owner's tagline, TA-14 is the hidden deploy.** A numbers puzzle with the **Neighbours** twist
 (owner's choice, TA-02): number tiles on a 3×3 grid (4×4 on Hard), a gold target; join a tile with a
 **neighbour** (the first tile straight up, down, left or right -- empty cells don't block) using
 + − × ÷; the answer lands on the second tile and the first cell empties; the first join that makes
@@ -161,12 +161,12 @@ tournament = **Number Run**. Code id `tally`. Never describe it as Digits, Nerdl
   the Number Run data layer driven inside the signed-in page so the real rules apply (start,
   resume, 30 / 10 banked, a retry not scored twice, a skip refused, bonus once, clean +25, shares);
   Number Run A played through the screens as a second guest (board 2 left to time out; total 230,
-  +20 share).
+  +20 share). 44 checks per engine.
 
 - **Admin** — `src/js/admin/tally-admin.js` + `tally-admin-page.js` (see `src/js/admin/CLAUDE.md`);
   Generate in the browser (365 Dailies ≈ 4 s), the Number Run builder and the
   `tallyTournamentSettings` form since TA-11. End-to-end test `tools/tally-e2e-admin-test.mjs`
-  (40 checks; wipes the local emulator DB, re-seed after).
+  (39 checks; wipes the local emulator DB, re-seed after).
 
 - **Site e2e** — `tools/tally-emulator-seed.mjs` (today's Daily, 9 Classic boards, Number Runs A and B,
   20 s per board on the emulator) +
@@ -174,7 +174,7 @@ tournament = **Number Run**. Code id `tally`. Never describe it as Digits, Nerdl
   (noindex, logo, example, FAQ, tabs), Play now, a Daily with one Nudge then solved by mouse, the
   popup, the gameScores doc and its score, both share updates through the rules, the tagged link,
   already-played view, tabs, `?tab=`, and the hidden-game checks (leaderboard picker, `?game=tally`,
-  profile label, no home tile). 40 checks per engine.
+  profile label, no home tile). 39 checks per engine.
 
 - **Badges + Pixel (T-701, T-705, TA-12)** — the 18 `tally-*` badges are in
   `src/assets/images/achievements/` and `CUSTOM_IMAGES` (achievement-registry.js); they show once
@@ -182,3 +182,18 @@ tournament = **Number Run**. Code id `tally`. Never describe it as Digits, Nerdl
   Tally code: every save calls `utils/game-events.js#trackGameCompleted('tally' | 'tally-classic' |
   'tally-tournament')`, which fires it. Still open: `fb-share-tally.png` (needs the owner's tagline;
   made with `tools/make-share-image.py`), referenced by the page's og/twitter tags.
+
+## Lessons
+
+- **Safari doesn't focus a clicked button** (TA-05): the board focuses the tapped tile / operator key
+  itself, or Escape and the operator keys stop working after a mouse or touch tap in WebKit.
+- **"Can't" must be proven** (TA-04): a Nudge only says the board can't make the target any more
+  when every possible number of joins was searched; after a depth- or step-capped search it says
+  "There's no short way from here". The full soak test found two 6-join boards the 5-deep search
+  had called impossible.
+- **Grade by what is cheap to prove** (TA-03): a 4-join minimum on a 4×4 cost up to 1.4 s a board to
+  prove, so Hard is "exactly 3 joins, ≤ 8 ways among 16 tiles" (≤ 120 ms a board).
+- After a join only pairs touching the two changed cells can newly make the target (`winAfter`),
+  which cuts the solver's work 10–50×; the brute-force comparison in the tests covers both moves and
+  ways, so keep it when changing the search.
+- The admin thumbnails reuse admin.css's `.wa-thumb` / `.wa-expedition-boards` (game-neutral sizing).

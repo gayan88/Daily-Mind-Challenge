@@ -25,9 +25,9 @@ overall % weights each part by its size.
 |---|---|---|---|---|
 | Shared work (hidden launch switch, achievements, home page, launch) | 7% | about 6 | 45% | 🔄 |
 | Waypoint (7th, path puzzle) | 32% | about 26 | 84% | 🔄 |
-| Tally (8th, numbers puzzle) | 27% | about 22 | 81.5% | 🔄 |
+| Tally (8th, numbers puzzle) | 27% | about 22 | 88.5% | 🔄 |
 | Bygone (9th, history puzzle) | 34% | about 28 | 79.5% | 🔄 |
-| **Overall** | **100%** | **about 82** | **79.1%** | 🔄 |
+| **Overall** | **100%** | **about 82** | **81.0%** | 🔄 |
 
 Overall % = 0.07 × Shared + 0.32 × Waypoint + 0.27 × Tally + 0.34 × Bygone.
 Claude updates this table at the end of every work session.
@@ -109,7 +109,7 @@ Six numbers and a target; combine them with + − × ÷ to hit the target. Code 
 | TA-10 | Docs | Game CLAUDE.md, content guide, game lists in other docs | 🤖 | 3 | ✅ 2026-12-22 |
 | TA-11 | Tests | Test pass in `tools/`; owner play-tests | 🤖 + 👤 | 8 | ✅ 2026-12-22 |
 | TA-12 | Content loaded | Hidden deploy, generate a year of Dailies + Classic pools + tournaments, checked live | 🤖 + 👤 | 5 | 🔄 badges + Pixel done; share image waits for the tagline |
-| | **Total** | | | **100** | **81.5%** |
+| | **Total** | | | **100** | **88.5%** |
 
 ## 6. Bygone (34% of the whole)
 
@@ -216,7 +216,7 @@ Sessions in one table don't need to run back to back: the recommended order is a
 | TA-10 | TA-6, TA-7 | Tournament UI; Admin section | — | Tournament playable; Admin lists content | ⬜ |
 | TA-11 | TA-7 | Generate in the browser, tournament builder | — | All content can be made from Admin | ⬜ |
 | TA-12 | TA-8, TA-9 | Badges, Pixel, SEO page content, share image | 18 badges + tagline | Page content done | ⬜ |
-| TA-13 | TA-10, TA-11 | Docs, full test pass, release notes | — | Tests green; owner play-test | ⬜ |
+| TA-13 | TA-10, TA-11 | Docs, full test pass, release notes | — | Tests green; owner play-test | ✅ 2026-12-22 |
 | TA-14 | TA-12 | Hidden deploy, content generated and checked live | Deploy approval; content generation | **Tally at 100%**, hidden | ⬜ |
 
 ### Bygone (17 sessions)
@@ -298,3 +298,4 @@ Waypoint and Tally instead of waiting for them.
 | 2026-12-22 | **TA-10 done — Number Run (TA-6) complete; Admin section started.** Number Run screens (T-502) in `tally-page.js`: list of active runs (boards, time each, bonus, Start / Continue / Finish / Completed, the progress row once started) → each board on the countdown with the **progress row** (five tile badges ✓ / ✕ / current / ahead with their sizes, a finish flag that turns gold) → inline result + Next Board → final popup (each board, completion bonus, +25 all five solved) with shares tagged `?tab=tournament&utm_source=share`; retry-safe finish. Admin (T-601): `tally-admin.js` (Firestore layer incl. generate/regenerate, all-or-nothing adds with duplicate refusal, Daily must be the 3×3 `daily` level, JSON import checked by the solver — a missing or non-shortest solution is replaced by the solver's, the grade always worked out — Number Run create/activate/delete) + `tally-admin-page.js` (Admin → "Tally (hidden until launch)": Daily year → month and Classic by level tables with View (SVG thumbnail: target over the coloured tiles) / Regenerate (+ Delete), JSON import → preview → Add, Download, Number Runs table with View / Activate / Delete). Tests: `tally-e2e-modes-test.mjs` now also plays Number Run A through the screens (board 2 left to time out; total 230, +20 share), all pass in Chrome and WebKit; new `tools/tally-e2e-admin-test.mjs` 23 checks pass (wipes the local emulator DB, re-seed after). Next: TA-11 (Generate in Admin, Number Run builder, settings form). | 76.4% |
 | 2026-12-22 | **TA-11 done — Tally Admin + generator (TA-7) complete.** Admin → Tally now generates content in the browser (T-602): count + level → Generate with progress → preview (joins spread, ways and target ranges, warnings, 12 sample boards) → all-or-nothing Add, duplicates refused; 365 Dailies take ~4 s on a Mac. Number Run builder (T-603): one (Generate & Preview → Create, active) or many ("<name> 1…N", Active or Inactive, kept in order), completion bonus capped at 1975; `tallyTournamentSettings` form (seconds per board, default 180) in the section's Global Configs. Tests: `tally-e2e-admin-test.mjs` 40 checks pass (generate 365 → 368 Dailies to 2028-01-03, 20 Hard 4×4 Classic boards in 3 joins with ≤ 8 ways, builder one + three, a too-big bonus refused, settings saved); Waypoint Admin regression passes. Next: TA-12 (badges, Pixel, SEO, share image) — the 18 badges are made; still needs a share-image tagline. | 77.7% |
 | 2026-12-22 | **TA-12 mostly done — Tally progression + badges (TA-8) complete.** The 18 badges (made in the owner's ChatGPT chat) processed with `tools/process-badges.py` (white backgrounds removed, 240 px, originals in OneDrive left as they are), checked on dark and light, wired in `CUSTOM_IMAGES`; they show once Tally launches. Meta Pixel: nothing new needed (`trackGameCompleted()` already fires `GameCompleted` for all three Tally gameTypes). Page content (How to Play, Tips & Strategy, FAQ, og tags) was done in TA-07. **Still open: the share image `fb-share-tally.png` — needs the owner's tagline** (TA-9 stays 🔄). Next: TA-13 (docs, full test pass, release notes). | 79.1% |
+| 2026-12-22 | **TA-13 done — Tally docs, full test pass, release notes.** Test pass (13 suites, **592 checks, all pass**): solver 18, generator 14, scoring 14, soak 27 (1,000 boards per level, 52 s), engine 132 (Chrome + WebKit), Daily e2e 78, modes e2e 88, Admin e2e 39, launch-switch 55, daily-day 15, Waypoint Daily regression 74, Bygone Daily regression 29, site smoke 9. (Corrects earlier per-engine counts in this log: the Daily e2e is 39 per engine and the Admin e2e 39, not 40 — the count had included the "ALL PASS" line.) Docs: content guide → Tally (Generate, Number Runs, the JSON format), game CLAUDE.md status + Lessons, `src/js/CLAUDE.md` layout, `adding-a-new-game.md` lessons; `docs/tally-release-notes.md` (what's in, results, hidden deploy TA-14, launch, rollback). TA-11 stays 🔄 until the owner's play-tests (O-07 / O-09). **Tally now waits only on the owner:** a share-image tagline (TA-12), the play-tests, and deploy approval (TA-14). | 81.0% |

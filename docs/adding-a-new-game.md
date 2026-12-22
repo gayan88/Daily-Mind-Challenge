@@ -44,6 +44,14 @@
 > - Copy a test's page state into fresh contexts for each guest; an Admin e2e test that wipes the local
 >   database must say so in its header (re-seed afterwards).
 
+> Tally (the eighth, built hidden in December 2026 from Waypoint's session commits as templates) added:
+> - **Safari doesn't focus a button on click.** If a game takes keys after a tap (operators, Escape,
+>   undo), focus the tapped element yourself, or the keys stop reaching the board in Safari.
+> - Hints that say a position is hopeless must only say so when the search was exhaustive; after a
+>   capped search say "no short way" instead (Tally's soak test caught this).
+> - Grade by what is cheap to prove: Tally's Hard 4×4 is "few ways in 3 joins", because proving a
+>   4-join minimum on 16 tiles cost up to 1.4 s a board.
+
 > **Hidden launch (since 2026-12-06, for Waypoint, Tally and Bygone):** add the game to `GAMES` with
 > `launched: false` from the start. Its page and Admin section then work, but players don't see it
 > anywhere (achievements, missions, championships, Perfect Day, leaderboard, home badges all read

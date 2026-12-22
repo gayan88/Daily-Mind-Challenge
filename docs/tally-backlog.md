@@ -109,7 +109,7 @@ URL `/tally`. Collections: `tallyDailyPuzzles` (+ `_meta`), `tallyClassicPuzzles
 | E5 Number Run | T-501 – T-502 | 2.5 | ✅ |
 | E6 Admin | T-601 – T-603 | 3 | ✅ |
 | E7 Progression, SEO, docs | T-701 – T-705 | 2 | 🔄 |
-| E8 Test & release | T-801 – T-802 | 1.5 | ⬜ |
+| E8 Test & release | T-801 – T-802 | 1.5 | ✅ |
 | **Total** | **28 tickets** | **~23 working days** | |
 | Owner (you) | O-01 – O-11 | — | 4 of 11 done |
 
@@ -255,7 +255,7 @@ One or many runs, Active / Inactive, completion bonus ≤ 1975; `tallyTournament
 **T-703 · SEO + share image** · S · 🤖 · 🔄 (TA-07 / TA-12: How to Play, Tips & Strategy, 21-question FAQ and og/twitter tags done; the share image waits for the tagline) · needs O-05
 Tips & Strategy, FAQ, og/twitter tags, `fb-share-tally.png` from the logo (needs a tagline).
 
-**T-704 · Docs** · S · 🤖 · ⬜
+**T-704 · Docs** · S · 🤖 · ✅ 2026-12-22 (TA-13: game CLAUDE.md with Lessons, content guide → Tally, `src/js/CLAUDE.md` layout, `adding-a-new-game.md` lessons; the docs that list the live games change at the joint launch, SH-3)
 `src/js/games/tally/CLAUDE.md`, content guide section, `src/js/CLAUDE.md` layout, admin CLAUDE.md.
 
 **T-705 · Meta Pixel** · S · 🤖 · ✅ 2026-12-22 (TA-12: already covered — every save calls `trackGameCompleted()`, which fires `GameCompleted` with the gameType)
@@ -265,11 +265,11 @@ Tips & Strategy, FAQ, og/twitter tags, `fb-share-tally.png` from the logo (needs
 
 ## E8 — Test & release · session TA-13
 
-**T-801 · Test pass** · M · 🤖 · ⬜
+**T-801 · Test pass** · M · 🤖 · ✅ 2026-12-22 (TA-13: 13 suites, 592 checks, all pass — see `docs/tally-release-notes.md`)
 Soak 1000, engine browser test (**Chrome + WebKit**), e2e Daily / modes / admin on the emulators,
 site smoke.
 
-**T-802 · Release notes** · S · 🤖 · ⬜
+**T-802 · Release notes** · S · 🤖 · ✅ 2026-12-22 (`docs/tally-release-notes.md`)
 `docs/tally-release-notes.md`: deploy order (deploy → Admin Generate + Add), rollback.
 
 ---
@@ -286,6 +286,6 @@ site smoke.
 | O-06 | Feature names: Nudge, Bullseye, Number Run (accept or change) | before TA-08 | ⬜ (proposed) |
 | O-07 | Play-test the engine sample on your phone and in Safari | after E2 | ⬜ **ready 2026-12-22:** `tools/tally-preview.html` (see the TA-06 notes in `src/js/games/tally/CLAUDE.md`) |
 | O-08 | Generate content in Admin → Tally (365 Daily, 100 per Classic level, 10 Number Runs) | after deploy | ⬜ |
-| O-09 | Final play-test (phone, desktop, Safari) | after T-801 | ⬜ |
+| O-09 | Final play-test (phone, desktop, Safari) | after T-801 | ⬜ ready: `tools/tally-preview.html` now, or the hidden live page after TA-14 |
 | O-10 | Approve the hidden deploy | after T-802 | ⬜ |
 | O-11 | Launch: Google indexing for `/tally`, launch post | launch | ⬜ |
