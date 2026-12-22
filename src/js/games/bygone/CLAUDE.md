@@ -17,6 +17,21 @@ yet (BY-11 adds it with `launched: false`).
   titles, same-day pairs, near-identical titles); `bankSpread()`; `formatYear()` ("1903", "AD 79",
   "44 BC"); `centuryLabel()` for the Era Clue ("1800s", "AD 400s", "1st century BC"); `eraOf()`.
 
+- **`bygone-engine.js`** (T-201, T-202, BY-08) — `mountBygoneBoard({ container, set, seed, maxChecks = 3,
+  label, onChange, onCheck, onFinished })` → `{ element, check, getOrder, isRight, checksLeft,
+  isFinished, lock, highlight, reveal, destroy }`. `set` = `{ events: [{ id, title, detail, year }] }`.
+  Dates (sorted years) are pins down a timeline; cards start shuffled (seeded, at most one right) and
+  are **swapped**: pointer drag onto another card (targets found from the fixed date rows -- the
+  dragged card moves, so it can't be used), tap one then another, or keyboard (Enter/Space picks up,
+  Up/Down moves past unlocked cards, Enter/Space/Escape puts down; announced in a live region).
+  `check()` locks the cards on their right dates, shakes the rest; solved = all locked; out of checks
+  → the answer is shown (`bg-missed` marks the cards that were wrong). `onFinished({ won, correct,
+  checksUsed })` once (`correct` = cards locked, for partial credit). `lock()` for a timer,
+  `highlight(id)` for the Era Clue, `reveal()` to end a timed-out set. Styles: `src/css/pages/bygone.css`
+  (`bg-` prefix), tokens `--color-bygone-*` in base.css. Dev page `tools/bygone-preview.html?seed=x`
+  (serve the repo root on 8123); `node tools/bygone-browser-test.mjs <shot-dir> [chrome|webkit|both]`
+  (30 checks per engine).
+
 ## Content
 
 The event bank is text in `content/bygone/*.json` (repo root, not deployed: Hosting serves `src/`).
@@ -26,6 +41,10 @@ API at ~1 request a second; a first run takes about two minutes, then a day's ca
 folder). Unit tests: `node tools/bygone-bank-test.mjs`.
 
 ## Lessons so far
+
+- A tap on a locked card is refused, but the next tap then picks up a card: tests (and players) can
+  be left holding a card. The browser test puts it down explicitly; the round (BY-09) should show
+  clearly which card is picked up.
 
 - Britannica answers automated requests with 403; Wikipedia's API works with a generic client name,
   and rate-limits (429) bursts -- the checker paces itself and retries.

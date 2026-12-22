@@ -126,7 +126,7 @@ lost Wordle Daily, so it counts towards "any 5 Dailies" but not towards a flawle
 | Epic | Tickets | Claude days (approx.) | Status |
 |---|---|---|---|
 | E1 Event bank + builder | T-101 – T-104 | 9 (5 of them the bank batches) | 🔄 |
-| E2 Engine | T-201 – T-205 | 4 | ⬜ |
+| E2 Engine | T-201 – T-205 | 4 | 🔄 |
 | E3 Daily end-to-end | T-301 – T-305 | 3.5 | ⬜ |
 | E4 Classic | T-401 | 1 | ⬜ |
 | E5 Odyssey | T-501 – T-502 | 2 | ⬜ |
@@ -170,14 +170,14 @@ seed-stable; reports which categories or eras run short.
 
 ## E2 — Engine
 
-**T-201 · Board** · M · 🤖 · ⬜ · BY-08 · *D2*
+**T-201 · Board** · M · 🤖 · ✅ 2026-12-22 · BY-08 · *D2* — built with the cards **starting shuffled across the six dates** (never more than one already right) and the player **swapping** them (drag onto another card, or tap one then the other); no separate tray, so a phone shows six rows, not twelve. The timeline runs down the screen (gold rail, pins, years on the left).
 `bygone-engine.js` `mountBygoneBoard()`: the six date pins on a timeline (spaced in order, not to
 scale, so ancient and modern dates both fit a phone), six event cards; drag a card onto a pin
 (touch, mouse, pen), swap by dropping on a taken pin, tap-a-card-then-tap-a-pin as an alternative,
 keyboard (Tab to a card, Enter to pick up, arrows to choose a pin, Enter to drop). Fits a 360 px phone
 without sideways scroll.
 
-**T-202 · Checks + feedback** · S · 🤖 · ⬜ · BY-08
+**T-202 · Checks + feedback** · S · 🤖 · ✅ 2026-12-22 · BY-08
 Check button (enabled when every pin has a card), right matches lock in place with a stamp, wrong
 ones shake and stay movable, checks left shown; after the 3rd check or a solve, every card shows its
 year and `detail`.

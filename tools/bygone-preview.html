@@ -1,0 +1,62 @@
+<!doctype html>
+<!--
+    Dev-only preview of the Bygone board (not deployed -- hosting serves src/ only), session BY-08.
+    Serve the repo root, e.g. `python3 -m http.server 8123 --bind 127.0.0.1`, then open
+    http://127.0.0.1:8123/tools/bygone-preview.html?seed=demo
+    It picks 6 events from content/bygone/pilot.json (all years at least 10 apart, at least 3 eras) --
+    a stand-in for the real puzzle builder (BY-07).
+-->
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bygone preview</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/src/css/base.css">
+    <link rel="stylesheet" href="/src/css/components.css">
+    <link rel="stylesheet" href="/src/css/pages/bygone.css">
+    <style>
+        main { width: 100%; max-width: 640px; margin: 20px auto; padding: 0 12px; box-sizing: border-box; }
+        h1 { font-size: 22px; margin: 0 0 4px; }
+        .info { margin: 0 0 14px; color: var(--color-text-secondary); font-size: 14px; }
+        .links { font-size: 14px; margin: 16px 0; }
+        pre { font-size: 12px; background: #fff; padding: 8px; border-radius: 6px; white-space: pre-wrap; }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Bygone preview</h1>
+        <p class="info" data-info>Put each event on the date it happened. Drag a card onto another to swap them, or tap one then the other.</p>
+        <div id="board"></div>
+        <pre data-result></pre>
+        <nav class="links"><a data-new href="#">New set</a></nav>
+    </main>
+    <script type="module">
+        import { mountBygoneBoard } from '/src/js/games/bygone/bygone-engine.js';
+        import { eraOf } from '/src/js/games/bygone/bygone-bank.js';
+        import { mulberry32, stringToSeed } from '/src/js/utils/helpers.js';
+
+        const q = new URLSearchParams(location.search);
+        const seed = q.get('seed') || String(Math.floor(Math.random() * 1e6));
+        const bank = await (await fetch('/content/bygone/pilot.json')).json();
+        const rand = mulberry32(stringToSeed(`preview|${seed}`));
+        let events;
+        for (let t = 0; t < 500; t++) {
+            const pool = [...bank].sort(() => rand() - 0.5).slice(0, 6);
+            const years = pool.map((e) => e.year).sort((a, b) => a - b);
+            const gapsOk = years.every((y, i) => i === 0 || y - years[i - 1] >= 10);
+            if (gapsOk && new Set(pool.map((e) => eraOf(e.year))).size >= 3) { events = pool; break; }
+        }
+        window.__set = { events };
+        document.querySelector('[data-new]').onclick = (e) => { e.preventDefault(); q.set('seed', String(Math.floor(Math.random() * 1e6))); location.search = q.toString(); };
+        const log = [];
+        window.__board = mountBygoneBoard({
+            container: document.getElementById('board'),
+            set: { events },
+            seed,
+            onCheck: (r) => { log.push({ check: r }); window.__checks = log; },
+            onFinished: (r) => { window.__finished = r; document.querySelector('[data-result]').textContent = JSON.stringify(r); },
+        });
+    </script>
+</body>
+</html>

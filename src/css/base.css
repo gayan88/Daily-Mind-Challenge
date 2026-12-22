@@ -32,6 +32,14 @@
     --color-waypoint-ink: #1C1B3A;
     --color-waypoint-tile: #F4EFE6;
     --color-waypoint-grout: #DDD3C2;
+    --color-bygone: #761DDD;
+    --color-bygone-dark: #5413A8;
+    --color-bygone-tint: #F3EAFE;
+    --color-bygone-ink: #0D115C;
+    --color-bygone-gold: #FFC22E;
+    --color-bygone-gold-dark: #D99A00;
+    --color-bygone-card: #FFFDF7;
+    --color-bygone-right: #1FA34A;
 
     --color-success: #1D9E75;
     --color-danger: #C0392B;
