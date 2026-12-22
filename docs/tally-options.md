@@ -6,7 +6,13 @@ for the owner to decide; TA-02 then writes `docs/<game>-backlog.md` from the ans
 **Playable samples of the three twists:** https://claude.ai/artifact/Mfw4JvahxN8eTa158JdELd
 (private to the owner; tap a tile, an operator, then a second tile).
 
-## 1. Name: "Tally" can't be used
+## 1. Name
+
+> **Owner decision (2026-12-22): keep "Tally".** The names Waypoint, Tally and Bygone were checked
+> when they were chosen and their logos are made, so they stay. The screen below is kept as a record.
+> To keep clear of the Google Play "Tally: Daily Number Puzzle" app (the plain six-numbers game),
+> Tally ships with one of the twists in section 2, so it isn't the same game.
+
 
 Basic screen per the name rule (games and apps with the same or a similar name, trademark filings in
 game classes 9 / 28 / 41). Preliminary, not legal clearance.
@@ -21,9 +27,8 @@ game classes 9 / 28 / 41). Preliminary, not legal clearance.
 | **Sumrise** | Nothing found (no game, app or mark). "Sum" + "sunrise": a new puzzle every morning. | ✅ clean in this screen |
 | **Totup** | No game or app found ("TallyUp!" is a different name). British "tot up" = add up. | ✅ clean in this screen |
 
-**Proposal:** pick the twist first, then the name, as with Waypoint (a name that fits the twist, e.g.
-a grid name for option A). Sumrise and Totup are screened and free if you'd rather decide now. **The
-owner's Tally logo needs new lettering** whichever name is chosen (the tiles + gold target can stay).
+~~Proposal: pick the twist first, then the name.~~ Not needed: the owner kept "Tally" (above), so
+the existing logo stays as it is.
 
 Also seen in the screen: the plain "six numbers and a target" genre is crowded (NYT Digits, Nerdle
 Targets, Numbly, Digit Quest Daily, Falanji, Addle, the Tally app above). The twist matters more than usual.
@@ -48,7 +53,7 @@ B's three-stop idea can still return as the tournament's shape (below) if you li
 
 | # | Decision | Proposal |
 |---|---|---|
-| D1 | Name | Chosen after the twist (section 1); Sumrise / Totup screened and free |
+| D1 | Name | ✅ **Tally** (owner, 2026-12-22: names and logos already done) |
 | D2 | Twist | **A · Neighbours** |
 | D3 | Sizes | Daily 3×3; Classic Easy 3×3 (targets up to ~100), Medium 3×3 (up to ~500, needs × and ÷), Hard 4×4; tournament boards 3×3 → 4×4 |
 | D4 | Exact hits only? | **Yes.** Unlimited undo and no fail state, like Pounce and Waypoint; partial credit isn't needed |
@@ -62,9 +67,8 @@ B's three-stop idea can still return as the tournament's shape (below) if you li
 ## 4. What the owner needs to answer
 
 1. The twist (A, B or C), or a mix.
-2. The name: one of the screened ones, or ask for more candidates that fit the twist.
+2. ~~The name~~ -- decided: **Tally**.
 3. D3–D10: accept as proposed, or change any.
-4. New logo lettering for the chosen name (not needed until the page work, TA-08/TA-12).
 
 ## Sources (name screen)
 
