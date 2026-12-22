@@ -84,8 +84,31 @@ achievement ids and both championship lists are in place (T-304).
 
 - **`waypoint-scoring.js`** (T-302, WP-07) — Daily `dailyPoints({ timeTakenSeconds, tips, trueNorth })`
   = 10 + `timeBonus` (≤60 s 10 / ≤120 8 / ≤240 6 / else 5) − 3 per Route Tip (min 5) + 5 True North;
-  max 25, rules cap `waypoint` 30. `penaltyPoints` is the deduction actually applied. Classic and the
-  Expedition are added in WP-09. Tested by `tools/waypoint-scoring-test.mjs`.
+  max 25, rules cap `waypoint` 30. `penaltyPoints` is the deduction actually applied. Classic
+  `classicPoints({ ..., difficulty })` = the Daily parts × {easy .8, medium 1, hard 1.3}, rounded per
+  line (best 20 / 25 / 33; cap `waypoint-classic` 40). Expedition: board 30 solved / 10 timed out
+  (cap 30); `expeditionBonusFor(tournament, attempt)` = the admin-set completion bonus once all five
+  boards are played, + 25 `CLEAN_EXPEDITION_BONUS` if all five were solved (cap
+  `waypoint-tournament-bonus` 2000). Tested by `tools/waypoint-scoring-test.mjs`.
+
+- **`waypoint-classic-data.js`** (T-401, WP-09) — `waypointClassicPuzzles/{id}` (`{ difficulty, ...puzzle }`,
+  difficulty easy / medium / hard). `getClassicPuzzle(uid, difficulty, excludeId)` serves boards the
+  player hasn't solved first (their `waypoint-classic` `puzzleId`s), else any but the one just played.
+  `recordClassicResult()` — unique `gameDate` token + real `scoreDate`, both share flags `false`;
+  returns null (logged) if refused.
+
+- **`waypoint-tournament-data.js`** (T-501, WP-09) — Expedition, on Quilt's Patchwork Run shape:
+  `waypointTournaments/{id}` (`{ name, active, completionBonus, boards: [5 puzzles from
+  buildExpedition()] }`), `waypointTournamentAttempts/{tid}_{uid}` (`currentPuzzleIndex`,
+  `puzzlesPassed`, `puzzlesFailed`, `puzzleResults [{ passed, timeTakenSeconds, tips, trueNorth }]`,
+  `completed`, `bonusAwarded`; rules allow advancing by one at most). `listActiveWaypointTournaments()`,
+  `getAttempt()`, `getOrStartAttempt()` (also resume), `recordBoardResult()` (banks
+  `waypoint-tournament` 30 / 10 and advances in one transaction; a retried board is returned as-is),
+  `expeditionIsOver()`, `completeTournamentIfNeeded()` (retry-safe; the `waypoint-tournament-bonus`
+  doc holds `completionBonus`, `cleanExpedition`, `cleanBonus` and takes the share bonuses),
+  `markSharedToFacebook` / `markSharedWithFriends(uid, tournamentId)`. Time per board:
+  `config/waypointTournamentSettings` (default 180 s; no Admin form until WP-11). Leaving mid-board
+  doesn't advance; the board restarts on return.
 
 - **`waypoint-daily-data.js`** (T-302, WP-07) — `waypointDailyPuzzles/{YYYY-MM-DD}` + `_meta` (Pounce's
   scheme) holding `{ challengeNumber, ...puzzle }`; `getTodayChallenge()`; `recordDailyResult()` writes
@@ -99,10 +122,12 @@ achievement ids and both championship lists are in place (T-304).
   destroyed on every switch (a slow Daily load can't mount after a tab switch), Daily flow (record →
   `trackGameCompleted('waypoint')` → XP + streak for registered players → summary popup with both
   share bonuses, WP-08), already-played view (the solved route), How to Play example (a fixed
-  generated 5×5). Rounds are wrapped in `watchFirstMove()`. **Shared links carry
+  generated 5×5). Classic (WP-09): level picker with each level's best score → round → popup →
+  "Next … Board" / "Choose another level" (redraws only if that round's mount is still on the page).
+  Rounds are wrapped in `watchFirstMove()`. **Shared links carry
   `?utm_source=share`** (docs/marketing-plan.md §5 -- Waypoint is the first game to tag them);
-  the share text never shows the route. Classic and Expedition tabs show "coming soon" until
-  WP-09 / WP-10. Page: `src/html/waypoint.html` (`noindex`, no sitemap entry while hidden;
+  the share text never shows the route (Classic: `?tab=classic&utm_source=share`). The Expedition
+  tab shows "coming soon" until WP-10. Page: `src/html/waypoint.html` (`noindex`, no sitemap entry while hidden;
   `fb-share-waypoint.png` is made in WP-12). Ad slots `waypoint-top` / `waypoint-bottom` are in
   `AD_SLOTS` with their Admin forms.
 
@@ -115,8 +140,12 @@ achievement ids and both championship lists are in place (T-304).
   `tools/waypoint-e2e-test.mjs <shot-dir> [chrome|webkit|both] [hostingPort=5002]`: signed-out page,
   Play now, a Daily with one tip drawn to the end by mouse, the popup, the gameScores doc, both share
   updates through the rules, the tagged link, already-played view, tabs, and the hidden-game checks
-  (not in the leaderboard picker but listed at `?game=waypoint`, profile label, no home tile); 41
-  checks per engine. Java: Homebrew openjdk is installed but not on the PATH -- start the
+  (not in the leaderboard picker but listed at `?game=waypoint`, profile label, no home tile); 37
+  checks per engine. `tools/waypoint-e2e-modes-test.mjs` (WP-09): Classic played in the browser
+  (picker, True North, ×0.8 score, +10 share, next board unsolved) and the Expedition data layer
+  driven inside the signed-in page, so the real rules apply (banking, retries, a refused skip,
+  bonus 100 / 125 clean, shares); 27 checks per engine. The seed adds 3 Classic boards per level,
+  "Expedition A" / "B" and 20 s per board. Java: Homebrew openjdk is installed but not on the PATH -- start the
   emulators with `PATH="/opt/homebrew/opt/openjdk/bin:$PATH" firebase emulators:start --only
   firestore,auth,hosting --project playdailymindchallenge` (hosting comes up on 5002).
 

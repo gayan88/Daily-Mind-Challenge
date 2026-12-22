@@ -163,8 +163,8 @@ async function run(browserType, name, launchOptions) {
     await page.screenshot({ path: `${out}/${name}-e4-already-played.png`, fullPage: true });
 
     await page.click('.waypoint-mode-tab[data-mode="classic"]');
-    await page.waitForSelector('.waypoint-title:text("Classic Waypoint")');
-    check(true, 'Classic tab: placeholder');
+    await page.waitForSelector('.waypoint-difficulty-btn', { timeout: 30000 }).catch(() => {});
+    check((await page.$$('.waypoint-difficulty-btn')).length === 3, 'Classic tab: level picker');
     await page.click('.waypoint-mode-tab[data-mode="tournament"]');
     await page.waitForSelector('.waypoint-title:text("Expedition")');
     check(await page.$eval('.waypoint-mode-tab[data-mode="tournament"]', (el) => el.getAttribute('aria-selected')) === 'true', 'Expedition tab selected');

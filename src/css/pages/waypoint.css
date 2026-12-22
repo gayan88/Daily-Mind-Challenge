@@ -428,6 +428,68 @@
     margin-top: 16px;
 }
 
+/* Classic level picker (WP-09): name + size, a short blurb, the best possible score. */
+.waypoint-difficulty-picker {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 460px;
+    margin: 0 auto;
+}
+
+.waypoint-difficulty-btn {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 16px 20px;
+    border: 0.5px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.waypoint-difficulty-btn:hover {
+    border-color: var(--color-waypoint);
+    background: var(--color-waypoint-tint);
+}
+
+.waypoint-difficulty-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.waypoint-difficulty-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--color-text);
+}
+
+.waypoint-difficulty-blurb {
+    font-size: 13px;
+    color: var(--color-text-secondary);
+}
+
+.waypoint-difficulty-points {
+    flex: 0 0 auto;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-waypoint-dark);
+}
+
+.waypoint-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 16px;
+}
+
 /* How to Play example (the shared .htp-* layout is in components.css). */
 .htp-mini-waypoint {
     width: 160px;

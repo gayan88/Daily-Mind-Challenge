@@ -93,8 +93,8 @@ gameTypes: `waypoint` · `waypoint-classic` · `waypoint-tournament` · `waypoin
 | E1 Puzzle core | T-101 – T-105 | 6 | ✅ |
 | E2 Engine | T-201 – T-206 | 5 | ✅ |
 | E3 Daily end-to-end | T-301 – T-305 | 3.5 | ✅ |
-| E4 Classic | T-401 | 1 | ⬜ |
-| E5 Expedition | T-501 – T-502 | 2.5 | ⬜ |
+| E4 Classic | T-401 | 1 | ✅ |
+| E5 Expedition | T-501 – T-502 | 2.5 | 🔄 |
 | E6 Admin | T-601 – T-603 | 3.5 | ⬜ |
 | E7 Progression, SEO, docs | T-701 – T-706 | 3 | ⬜ |
 | E8 Test & release | T-801 – T-802 | 1.5 | ⬜ |
@@ -199,14 +199,14 @@ Daily solve on the leaderboard, profile and home tile.
 
 ## E4 — Classic
 
-**T-401 · Classic** · M · 🤖 · ⬜ · *D2, D5*
+**T-401 · Classic** · M · 🤖 · ✅ 2026-12-22 (WP-09) · *D2, D5*
 `waypoint-classic-data.js`: Easy / Medium / Hard picker, unsolved boards first, scoring × 0.8 / 1 / 1.3.
 
 ---
 
 ## E5 — Expedition
 
-**T-501 · Expedition data** · L · 🤖 · ⬜ · *D6*
+**T-501 · Expedition data** · L · 🤖 · ✅ 2026-12-22 (WP-09; per-board time `config/waypointTournamentSettings`, default 180 s) · *D6*
 `waypoint-tournament-data.js` on Quilt's Patchwork Run shape: list / start / continue, per-board
 countdown, 30 / 10 banked per board in one transaction, completion bonus + 25 for a clean expedition,
 retry-safe finish.

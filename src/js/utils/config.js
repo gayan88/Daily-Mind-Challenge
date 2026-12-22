@@ -48,6 +48,10 @@ export const CONFIG_DEFAULTS = {
         lives: 9,
         description: 'Global rules applied to every Pounce Nine Lives Run: seconds allowed per board and lives for the whole run (1-9). Board points (30 solved / 10 out of time) and +5 per life left are fixed in code; the completion bonus is set per run when it\'s created.',
     },
+    waypointTournamentSettings: {
+        timeLimitSeconds: 180,
+        description: 'Global rules applied to every Waypoint Expedition: seconds allowed per board. Board points (30 solved / 10 out of time) and the +25 clean-expedition bonus (all five solved) are fixed in code; the completion bonus is set per Expedition when it\'s created.',
+    },
     wordsearchTournamentSettings: {
         puzzleCount: 10,
         timeLimitSeconds: 300,
