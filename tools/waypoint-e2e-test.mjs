@@ -1,8 +1,10 @@
-// End-to-end Daily Waypoint check (session WP-07) against the local Firebase emulators, in the system
-// Google Chrome and/or WebKit: the signed-out page (noindex, How to Play example, FAQ), one-tap guest
-// Play now, the Daily with one Route Tip then drawn by mouse to the end, the result panel, the
-// gameScores doc, the already-played view and the three tabs.
-// WP-08 adds the summary popup, shares, leaderboard, profile and home tile checks.
+// End-to-end Daily Waypoint check (sessions WP-07, WP-08) against the local Firebase emulators, in the
+// system Google Chrome and/or WebKit: the signed-out page (noindex, How to Play logo + example, FAQ),
+// one-tap guest Play now, the Daily with one Route Tip then drawn by mouse to the end, the summary
+// popup, the gameScores doc, both share bonuses through firestore.rules (+20, +10), the
+// already-played view and the tabs; then, as a hidden game (launched: false): not in the leaderboard
+// picker but listed at /leaderboard?game=waypoint, "Waypoint" in the profile's recent activity, and
+// no home tile.
 // Setup: tools/node_modules as for waypoint-browser-test.mjs (playwright), and Java for the Firestore
 // emulator (Homebrew's openjdk works: PATH="/opt/homebrew/opt/openjdk/bin:$PATH"). From the repo root:
 //   firebase emulators:start --only firestore,auth,hosting --project playdailymindchallenge
@@ -107,11 +109,14 @@ async function run(browserType, name, launchOptions) {
     }
     await page.mouse.up();
 
-    // 4. Saved: the result panel and the gameScores doc.
-    await page.waitForSelector('[data-waypoint-result]', { timeout: 30000 }).catch(() => {});
-    const panel = await page.textContent('[data-waypoint-result]').catch(() => '');
-    check(/Route complete!/.test(panel), 'daily: result panel shown');
-    await page.screenshot({ path: `${out}/${name}-e3-daily-result.png`, fullPage: true });
+    // 4. Saved: the summary popup and the gameScores doc.
+    await page.waitForSelector('#waypoint-summary-modal', { timeout: 30000 }).catch(() => {});
+    await wait(600);
+    const modal = await page.textContent('#waypoint-summary-modal').catch(() => '');
+    check(/Route complete!/.test(modal), 'summary: title');
+    check(modal.includes('\u22123') && modal.includes('Route Tips (1)'), 'summary: Route Tips line shows −3');
+    check(!modal.includes('True North \u{1F9ED}'), 'summary: no True North badge (a tip was used)');
+    await page.screenshot({ path: `${out}/${name}-e3-summary.png` });
 
     const scores = await fsGet('gameScores?pageSize=300');
     const mine = (scores?.documents || []).map((d) => ({ id: d.name.split('/').pop(), ...fieldsOf(d) }))
@@ -124,9 +129,33 @@ async function run(browserType, name, launchOptions) {
     const expected = 10 + s.timeBonusPoints - 3;
     check(s.score === expected && s.penaltyPoints === -3 && s.trueNorthPoints === 0, `score ${s.score} = 10 + ${s.timeBonusPoints} speed − 3 tip`);
     check(s.sharedToFacebook === false && s.sharedWithFriends === false, 'both share flags created false');
-    check(panel.includes(`${s.score} points`), 'result panel shows the saved total');
+    check(new RegExp(`Total Score\\s*\\+${expected}`).test(modal), `summary: total +${expected}`);
 
-    // 5. Already played: the finished route, then the other tabs.
+    // 5. Both share bonuses, through firestore.rules. Community copies the text (clipboard may be
+    //    refused headless -- the bonus still applies) and opens the group in a new tab; Friends
+    //    uses the share sheet, stubbed here so it "succeeds" and records the text and link.
+    await page.evaluate(() => {
+        navigator.share = async (data) => { window.__shared = data; };
+        navigator.canShare = () => true;
+    });
+    const popup = context.waitForEvent('page', { timeout: 10000 }).catch(() => null);
+    await page.click('#waypoint-share-community-btn');
+    (await popup)?.close().catch(() => {});
+    await page.waitForFunction((t) => new RegExp(`Total Score\\s*\\+${t}`).test(document.querySelector('#waypoint-summary-modal')?.innerText || ''), expected + 20, { timeout: 30000 }).catch(() => {});
+    check(new RegExp(`Total Score\\s*\\+${expected + 20}`).test(await page.textContent('#waypoint-summary-modal')), `share: community bonus applied, total +${expected + 20}`);
+    await page.click('#waypoint-share-friends-btn');
+    await page.waitForFunction((t) => new RegExp(`Total Score\\s*\\+${t}`).test(document.querySelector('#waypoint-summary-modal')?.innerText || ''), expected + 30, { timeout: 30000 }).catch(() => {});
+    check(new RegExp(`Total Score\\s*\\+${expected + 30}`).test(await page.textContent('#waypoint-summary-modal')), `share: friends bonus applied, total +${expected + 30}`);
+    const shared = await page.evaluate(() => window.__shared || null);
+    const sharedText = `${shared?.text || ''} ${shared?.url || ''}`;
+    check(sharedText.includes('/waypoint?utm_source=share'), 'share: link tagged ?utm_source=share');
+    check(/Daily Waypoint #1/.test(sharedText) && !/\[\d/.test(sharedText), 'share: text names the Daily, no route');
+    const after = fieldsOf(await fsGet(`gameScores/${s.id}`));
+    check(after.score === expected + 30 && after.sharedToFacebook === true && after.sharedWithFriends === true,
+        `firestore: both share updates allowed by the rules (score ${after.score})`);
+    await page.click('#waypoint-summary-close');
+
+    // 6. Already played: the finished route, then the other tabs.
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#waypoint-played-board .wp-static', { timeout: 60000 }).catch(() => {});
     check((await page.textContent('#game-mount')).includes('You already solved today'), 'reload: already-played message');
@@ -142,6 +171,29 @@ async function run(browserType, name, launchOptions) {
     await page.goto(`${site}/waypoint?tab=classic`, { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('.waypoint-title:text("Classic Waypoint")', { timeout: 60000 }).catch(() => {});
     check(await page.$eval('.waypoint-mode-tab.active', (el) => el.dataset.mode).catch(() => '') === 'classic', '?tab=classic opens Classic');
+
+    // 7. Hidden game: not in the leaderboard picker, but its own leaderboard lists the guest.
+    await page.goto(`${site}/leaderboard`, { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#lb-game-select option[value="pounce"]', { timeout: 60000 }).catch(() => {});
+    check(!(await page.$('#lb-game-select option[value="waypoint"]')), 'leaderboard: Waypoint not in the picker (hidden)');
+    await page.goto(`${site}/leaderboard?game=waypoint`, { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction((n) => document.querySelector('.content')?.innerText.includes(n), guestName, { timeout: 60000 }).catch(() => {});
+    const lbText = await page.textContent('.content');
+    check(lbText.includes(guestName) && lbText.includes(String(expected + 30)), `leaderboard ?game=waypoint: guest listed with ${expected + 30} points`);
+    await page.screenshot({ path: `${out}/${name}-e5-leaderboard.png`, fullPage: true });
+
+    // 8. Profile: the recent activity row reads "Waypoint" (no raw gameType / undefined).
+    await page.goto(`${site}/profile`, { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => /Waypoint/.test(document.querySelector('.content')?.innerText || ''), null, { timeout: 60000 }).catch(() => {});
+    await wait(2000);
+    const profText = await page.textContent('.content');
+    check(/Waypoint/.test(profText) && !/waypoint-|undefined/.test(profText), 'profile: recent activity shows "Waypoint"');
+    await page.screenshot({ path: `${out}/${name}-e6-profile.png`, fullPage: true });
+
+    // 9. Home: no Waypoint tile while hidden.
+    await page.goto(`${site}/`, { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#tile-pounce', { timeout: 60000 }).catch(() => {});
+    check(!(await page.$('#tile-waypoint, a[href="/waypoint"]')), 'home: no Waypoint tile or link (hidden)');
 
     check(errors.length === 0, `no console errors${errors.length ? `: ${errors.join(' | ')}` : ''}`);
     await browser.close();

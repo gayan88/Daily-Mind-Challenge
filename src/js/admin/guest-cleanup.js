@@ -37,6 +37,7 @@ const OWNED_COLLECTIONS = [
     ['wordsearchTournamentAttempts', 'uid'],
     ['quiltTournamentAttempts', 'uid'],
     ['pounceTournamentAttempts', 'uid'],
+    ['waypointTournamentAttempts', 'uid'],
 ];
 
 function cutoffFor(days) {

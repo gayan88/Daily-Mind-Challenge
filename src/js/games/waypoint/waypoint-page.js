@@ -5,22 +5,35 @@
  * no session), three mode tabs with one `activeRound` handle that is destroyed on every switch,
  * `?tab=daily|classic|tournament` picks the first tab.
  *
- * Still to come (docs/next-three-games-plan.md section 9):
- *   - WP-08: summary popup + share bonuses, XP/streak, firestore.rules for every collection, the
- *     game in GAMES (with `launched: false`), tiles. Until then a Daily solve is saved to
- *     gameScores and shown in a plain result panel here.
- *   - WP-09 / WP-10: Classic and the Expedition (their tabs show a "coming" note for now).
+ * Daily (WP-08): save → XP + streak for registered players → summary popup with the two share
+ * bonuses. Shared links carry `?utm_source=share` (docs/marketing-plan.md section 5), so Google
+ * Analytics shows the players that shared results bring in. Share text never shows the route.
+ *
+ * Still to come: Classic and the Expedition (WP-09 / WP-10; their tabs say "coming soon").
  */
 import { trySessionOrGuest, showLoggedOutHeader } from '../../app.js';
 import { renderPlayGate } from '../../utils/guest-start.js';
 import { icon } from '../../utils/icons.js';
 import { getQueryParam, showToast } from '../../utils/helpers.js';
-import { checkPlayedToday } from '../../utils/points.js';
+import { checkPlayedToday, checkPlayedTodayAll, markSharedToFacebook, markSharedWithFriends } from '../../utils/points.js';
+import { awardDailyCompletionXp } from '../../progression/xp-service.js';
+import { summarizeDailyDay } from '../../progression/progression-service.js';
+import { advanceStreakForDailyCompletion } from '../../progression/streak-service.js';
 import { trackGameCompleted, watchFirstMove } from '../../utils/game-events.js';
 import { playWaypointRound, staticBoardHtml } from './waypoint-engine.js';
 import { getTodayChallenge, recordDailyResult } from './waypoint-daily-data.js';
+import { showWaypointSummaryModal } from './waypoint-summary-modal.js';
 
+const FACEBOOK_GROUP_URL = 'https://www.facebook.com/groups/playdailymindchallenge';
 const MODES = ['daily', 'classic', 'tournament'];
+/** Links in shared results, tagged so Analytics counts the visitors they bring (marketing plan §5). */
+const DAILY_SHARE_URL = `${window.location.origin}/waypoint?utm_source=share`;
+
+// Outlined line icons for the points breakdown (same set as pounce-page.js).
+const ICON_GRID = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>`;
+const ICON_STOPWATCH = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="1" x2="12" y2="4"/><line x1="9" y1="2.5" x2="15" y2="2.5"/></svg>`;
+const ICON_MINUS = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="8" y1="12" x2="16" y2="12"/></svg>`;
+const ICON_COMPASS = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>`;
 
 const HOW_TO = 'Draw one line from 1 through every cell, passing the numbered pins in order. Drag from 1 (or the end of your line); drag back to undo a step.';
 
@@ -63,21 +76,10 @@ async function renderAlreadyPlayedDaily(mount, played) {
     });
 }
 
-/** Plain result panel after a Daily solve (the summary popup with shares replaces it in WP-08). */
-function resultPanelHtml(result) {
-    const line = (label, points) => `
-        <div class="waypoint-result-line"><span>${label}</span><span>${points < 0 ? '&minus;' : '+'}${Math.abs(points)}</span></div>`;
-    return `
-        <div class="waypoint-result" data-waypoint-result>
-            <div class="waypoint-result-title">${result.trueNorth ? 'True North! 🧭' : 'Route complete!'}</div>
-            <div class="waypoint-result-sub">Daily Waypoint #${result.challengeId} · ${result.timeTaken}</div>
-            ${line('Solving the board', result.completionPoints)}
-            ${line('Speed bonus', result.timeBonusPoints)}
-            ${result.penaltyPoints ? line(`Route Tips (${result.tips})`, result.penaltyPoints) : ''}
-            ${result.trueNorthPoints ? line('True North', result.trueNorthPoints) : ''}
-            <div class="waypoint-result-line waypoint-result-total"><span>Total</span><span>${result.score} points</span></div>
-        </div>
-    `;
+/** Daily share text: stats only, never the route -- it would spoil the puzzle for friends. */
+function shareTextForDaily({ challengeId, size, timeTaken, tips, trueNorth, score }) {
+    const tipText = `${tips} tip${tips === 1 ? '' : 's'}`;
+    return `📍 Daily Mind Challenge\n\nDaily Waypoint #${challengeId}${trueNorth ? ' — True North! 🧭' : ''}\n🗺️ ${size}×${size} · ${timeTaken} · ${tipText}\n⭐ Score: ${score.toLocaleString()} points\n\nCan you find the one route? 👀\n\nPlay today's challenge:\n${DAILY_SHARE_URL}`;
 }
 
 async function renderDailyMode(mount, uid, profile, setActiveRound) {
@@ -97,8 +99,8 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
         <h2 class="waypoint-title">Daily Waypoint #${challenge.challengeId}</h2>
         <p class="waypoint-subtitle">${HOW_TO}</p>
         <div id="waypoint-round-mount"></div>
-        <div id="waypoint-result-mount"></div>
     `;
+
 
     setActiveRound(playWaypointRound({
         container: watchFirstMove(document.getElementById('waypoint-round-mount'), 'waypoint'),
@@ -117,8 +119,38 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
             }
             if (!result) return; // already recorded (another tab)
             trackGameCompleted('waypoint');
-            const holder = document.getElementById('waypoint-result-mount');
-            if (holder) holder.innerHTML = resultPanelHtml(result);
+
+            // Progression XP + streak for registered players, checked after the write so it
+            // includes this completion (same as pounce-page.js). While Waypoint is hidden,
+            // checkPlayedTodayAll() leaves it out of the "any 5 Dailies" count.
+            if (profile.kind === 'registered') {
+                const playedToday = await checkPlayedTodayAll(uid);
+                const { fullDay, flawlessDay } = summarizeDailyDay(playedToday);
+                await awardDailyCompletionXp(uid, fullDay, flawlessDay);
+                await advanceStreakForDailyCompletion(uid);
+            }
+
+            showWaypointSummaryModal({
+                title: 'Route complete!',
+                subtitle: `Daily Waypoint #${challenge.challengeId} · ${result.timeTaken}`,
+                celebrate: true,
+                trueNorth,
+                breakdown: [
+                    { label: 'Solving the board', points: result.completionPoints, icon: ICON_GRID },
+                    { label: 'Speed bonus', points: result.timeBonusPoints, icon: ICON_STOPWATCH },
+                    { label: `Route Tips (${tips})`, points: result.penaltyPoints, icon: ICON_MINUS },
+                    { label: 'True North', points: result.trueNorthPoints, icon: ICON_COMPASS },
+                ],
+                totalPoints: result.score,
+                shareText: shareTextForDaily({
+                    challengeId: challenge.challengeId, size: challenge.puzzle.size, timeTaken: result.timeTaken,
+                    tips, trueNorth, score: result.score,
+                }),
+                communityUrl: FACEBOOK_GROUP_URL,
+                shareLink: DAILY_SHARE_URL,
+                onShareCommunity: () => markSharedToFacebook(uid, 'waypoint', result.gameDate),
+                onShareFriends: () => markSharedWithFriends(uid, 'waypoint', result.gameDate),
+            });
             showToast(`+${result.score.toLocaleString()} points!`);
         },
     }));

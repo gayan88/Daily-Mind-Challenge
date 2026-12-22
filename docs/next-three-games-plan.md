@@ -24,10 +24,10 @@ overall % weights each part by its size.
 | Part | Share of the whole | Size (Claude days) | Progress | Status |
 |---|---|---|---|---|
 | Shared work (hidden launch switch, achievements, home page, launch) | 7% | about 6 | 45% | 🔄 |
-| Waypoint (7th, path puzzle) | 32% | about 26 | 43% | 🔄 |
+| Waypoint (7th, path puzzle) | 32% | about 26 | 50.5% | 🔄 |
 | Tally (8th, numbers puzzle) | 27% | about 22 | 0% | ⬜ |
 | Bygone (9th, history puzzle) | 34% | about 28 | 0% | ⬜ |
-| **Overall** | **100%** | **about 82** | **16.9%** | 🔄 |
+| **Overall** | **100%** | **about 82** | **19.3%** | 🔄 |
 
 Overall % = 0.07 × Shared + 0.32 × Waypoint + 0.27 × Tally + 0.34 × Bygone.
 Claude updates this table at the end of every work session.
@@ -80,7 +80,7 @@ numbers T-xxx are the detailed tickets in [waypoint-backlog.md](waypoint-backlog
 | W-1 | Decisions | D2–D10 accepted or changed (D1 name = Waypoint ✅); renamed: Route Tips, True North, Expedition | 👤 | 3 | ✅ |
 | W-2 | Puzzle core | T-101 path generator, T-102 uniqueness solver, T-103 tips, T-104 grader, T-105 soak test | 🤖 | 15 | ✅ |
 | W-3 | Engine | T-201 to T-206: board, drawing, feedback, tips panel, stats, styles; Safari/WebKit check | 🤖 | 15 | ✅ |
-| W-4 | Daily end-to-end | T-301 page, T-302 data + scoring, T-303 summary + share (with tagged link), T-304 rules, T-305 wiring | 🤖 | 15 | 🔄 |
+| W-4 | Daily end-to-end | T-301 page, T-302 data + scoring, T-303 summary + share (with tagged link), T-304 rules, T-305 wiring | 🤖 | 15 | ✅ |
 | W-5 | Classic | T-401 | 🤖 | 7 | ⬜ |
 | W-6 | Tournament | T-501, T-502 | 🤖 | 10 | ⬜ |
 | W-7 | Admin + generator | T-601, T-602, T-603 | 🤖 | 10 | ⬜ |
@@ -89,7 +89,7 @@ numbers T-xxx are the detailed tickets in [waypoint-backlog.md](waypoint-backlog
 | W-10 | Docs | T-704: game CLAUDE.md, content guide, every doc listing the games | 🤖 | 3 | ⬜ |
 | W-11 | Tests | T-801 test pass in `tools/`; owner play-tests on phone, desktop and Safari (O-07, O-09) | 🤖 + 👤 | 7 | ⬜ |
 | W-12 | Content loaded | Hidden deploy, then Admin → Generate: 365 Daily, 100 per Classic level, 10 tournaments (O-08), checked live | 🤖 + 👤 | 5 | ⬜ |
-| | **Total** | | | **100** | **43%** |
+| | **Total** | | | **100** | **50.5%** |
 
 ## 5. Tally (27% of the whole)
 
@@ -192,7 +192,7 @@ Sessions in one table don't need to run back to back: the recommended order is a
 | WP-05 | T-201, T-202 | Board render (SVG line, pins, walls), drawing input (touch, mouse, keyboard), undo/clear | — | Playable board in a test page | ✅ 2026-12-06 |
 | WP-06 | T-203 – T-206 | Feedback and motion, tips panel, stats and lifecycle, `waypoint.css`; Chrome + WebKit check | — | Engine sample the owner can play-test (O-07) | ✅ 2026-12-07 |
 | WP-07 | T-301, T-302 | Page with 3 tabs + routing, Daily data + scoring | O-07 play-test notes | Daily playable on the emulators (not yet scored to the site) | ✅ 2026-12-22 |
-| WP-08 | T-303, T-304, T-305, T-702 | Summary + share (tagged link), Firestore rules, site wiring (hidden by SH-1), tiles from the logo | Logo file from OneDrive | **Daily works end to end** (e2e: leaderboard, profile, XP) | ⬜ |
+| WP-08 | T-303, T-304, T-305, T-702 | Summary + share (tagged link), Firestore rules, site wiring (hidden by SH-1), tiles from the logo | Logo file from OneDrive | **Daily works end to end** (e2e: leaderboard, profile, XP) | ✅ 2026-12-22 |
 | WP-09 | T-401, T-501 | Classic (3 levels, unsolved first), tournament data (per-board countdown, banked points, bonus) | — | Classic and tournament logic pass tests | ⬜ |
 | WP-10 | T-502, T-601 | Tournament UI; Admin section (Daily/Classic tables, View/Regenerate/Delete, JSON import/export) | — | Tournament playable; Admin lists content | ⬜ |
 | WP-11 | T-602, T-603 | Generate in the browser (progress, preview, all-or-nothing Add), tournament builder, settings form | — | All content can be made from Admin on the emulators | ⬜ |
@@ -269,3 +269,4 @@ Waypoint and Tally instead of waiting for them.
 | 2026-12-06 | **WP-05 done:** `waypoint-engine.js` `mountWaypointBoard()` — cream tiles on a fixed equal grid, one SVG layer for walls, the golden line and numbered map pins (1 green, last red); pointer drawing (mouse, touch, pen: drag from 1 or the line's end, drag back to retract, tap the line to cut back, fast straight drags fill skipped cells), keyboard (Enter, arrows, Backspace, ⌘/Ctrl+Z, moves announced), undo + Clear, every move checked by `checkLine` with its player messages; `waypoint.css` (board part) and `--color-waypoint-*` tokens. Dev page `tools/waypoint-preview.html`; `tools/waypoint-browser-test.mjs`: 36 checks in Chrome (desktop + phone touch, 5×5–10×10) all pass. W-3 in progress. Next: WP-06 (feedback, tips panel, stats, Safari check). | 11.3% |
 | 2026-12-07 | **WP-06 done — engine (W-3) complete.** `playWaypointRound()` in `waypoint-engine.js`: stats bar (time, cells, tips, round label), stopwatch from the first touch / Expedition countdown, rule nudges, Route Tip panel (cuts back an off-route line, draws the next stretch, highlights it and the reason cell, shows the sentence), Undo / Clear line / Route Tip, True North tracking, one `onComplete`; pins pop when reached, the route draws itself and the last pin drops in on a solve, all off under reduced motion. `waypoint.css` round styles; 8×8 tiles 39 px on a 360 px phone. `tools/waypoint-browser-test.mjs` moved to Playwright: 53 checks each in Chrome **and WebKit**, all pass. **Owner: O-07 play-test is ready** (`tools/waypoint-preview.html`). Next: WP-07 (page + Daily data/scoring). | 13.7% |
 | 2026-12-22 | Owner resumed the build after the marketing hold (8 Dec) and chose to run WP-07 without the O-07 play-test notes (O-07 stays open; fixes come later). **WP-07 done:** `src/html/waypoint.html` (`noindex` while hidden; Daily / Classic / Expedition tabs, ad slots, How to Play with a solved 5×5 example, Tips & Strategy, 20-question FAQ, meta/og tags), `waypoint-page.js` (`trySessionOrGuest()`, one `activeRound`, `?tab=`, Daily flow with a plain result panel; Classic and Expedition tabs say "coming soon"), `waypoint-daily-data.js` + `waypoint-scoring.js` (D4: 10 + speed − 3/tip, min 5, + 5 True North, max 25; `gameDate` + `scoreDate`, both share flags `false`), `staticBoardHtml()` in the engine, `/waypoint` rewrite, rules: `waypointDailyPuzzles` read + `waypoint` score cap 30 (the rest in WP-08). No sitemap entry (hidden). Tests: `tools/waypoint-scoring-test.mjs`; `tools/waypoint-e2e-test.mjs` + `waypoint-emulator-seed.mjs` on the emulators, 26 checks each in Chrome **and WebKit**, all pass; engine browser test still 53 + 53. Java was on the Mac all along (Homebrew openjdk 27, just not on the PATH). Next: WP-08 (summary + share, rules, site wiring, tiles). | 16.9% |
+| 2026-12-22 | **WP-08 done — Daily end to end (W-4) complete.** `waypoint-summary-modal.js` (adapted from Pounce's: breakdown, True North badge, "Copy Result & Share with Community" +20 and "Share with Friends" +10); Daily now saves → XP + streak (registered) → popup; share text without the route, link tagged `?utm_source=share` (marketing plan §5; Waypoint is the first game with it). Rules (T-304): `waypointClassicPuzzles`, `waypointTournaments`, `waypointTournamentAttempts` (Quilt's shape), caps for all four gameTypes, both share lists, the 18 achievement ids, both championship `gameId` lists. Wiring (T-305): `waypoint` in `GAMES` with `launched: false`, profile labels, ad slots + Admin ad forms, Daily Activity rows, guest clean-up. Tiles (T-702): `tile-waypoint.png` (How to Play banner) and `home-tile-waypoint.png` from the OneDrive logo (copies in OneDrive `logos/tiles/`); the home tile goes into index.html at launch (SH-3), not while hidden. Tests: `waypoint-e2e-test.mjs` now 41 checks per engine (popup, both share updates through the rules, tagged link, hidden from the leaderboard picker but listed at `?game=waypoint`, profile label, no home tile), all pass in Chrome and WebKit; site smoke test 9/9, Pounce e2e 26/26, launch-switch, daily-day, scoring and engine tests pass. Next: WP-09 (Classic + Expedition data). | 19.3% |

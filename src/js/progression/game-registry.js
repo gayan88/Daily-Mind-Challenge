@@ -97,6 +97,18 @@ export const GAMES = {
             tournament: ['pounce-tournament', 'pounce-tournament-bonus'],
         },
     },
+    // Hidden until the joint launch with Tally and Bygone (docs/next-three-games-plan.md, SH-4).
+    waypoint: {
+        label: 'Waypoint',
+        launched: false,
+        logo: '/assets/images/tile-waypoint.png',
+        scoreTypes: ['waypoint', 'waypoint-classic', 'waypoint-tournament', 'waypoint-tournament-bonus'],
+        modes: {
+            daily: ['waypoint'],
+            classic: ['waypoint-classic'],
+            tournament: ['waypoint-tournament', 'waypoint-tournament-bonus'],
+        },
+    },
 };
 
 /** Only the launched games -- what every player-facing list, count and "all games" check uses. */

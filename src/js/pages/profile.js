@@ -42,6 +42,10 @@ const GAME_LABELS = {
     'pounce-classic': 'Pounce Classic',
     'pounce-tournament': 'Nine Lives Run Board',
     'pounce-tournament-bonus': 'Nine Lives Run Bonus',
+    waypoint: 'Waypoint',
+    'waypoint-classic': 'Waypoint Classic',
+    'waypoint-tournament': 'Expedition Board',
+    'waypoint-tournament-bonus': 'Expedition Bonus',
 };
 
 /** Avatar (a Rank badge image -- see progression/rank-service.js), name, current-rank tagline and

@@ -92,7 +92,7 @@ gameTypes: `waypoint` · `waypoint-classic` · `waypoint-tournament` · `waypoin
 |---|---|---|---|
 | E1 Puzzle core | T-101 – T-105 | 6 | ✅ |
 | E2 Engine | T-201 – T-206 | 5 | ✅ |
-| E3 Daily end-to-end | T-301 – T-305 | 3.5 | 🔄 |
+| E3 Daily end-to-end | T-301 – T-305 | 3.5 | ✅ |
 | E4 Classic | T-401 | 1 | ⬜ |
 | E5 Expedition | T-501 – T-502 | 2.5 | ⬜ |
 | E6 Admin | T-601 – T-603 | 3.5 | ⬜ |
@@ -180,16 +180,16 @@ example board, Tips & Strategy, ~20-question FAQ, meta/og tags), `waypoint-page.
 `waypoint-daily-data.js` + `waypoint-scoring.js`. `gameDate` **and** `scoreDate`; both share flags
 created `false`.
 
-**T-303 · Summary + share** · S · 🤖 · ⬜
+**T-303 · Summary + share** · S · 🤖 · ✅ 2026-12-22 (WP-08: share link tagged `?utm_source=share`)
 Summary popup (adapted from Pounce's), share text without spoilers, e.g.
 `📍 Daily Waypoint #12 — True North! · 1:42 · 0 tips`, +20 / +10 share bonuses.
 
-**T-304 · Firestore rules** · M · 🤖 · ⬜
+**T-304 · Firestore rules** · M · 🤖 · ✅ 2026-12-22 (WP-08)
 `waypointDailyPuzzles` / `waypointClassicPuzzles` / `waypointTournaments` / attempts; caps for all four
 gameTypes; share lists; **all 18 achievement ids and both championship `gameId` lists** at the
 same time as `waypoint` goes into `GAMES`.
 
-**T-305 · Site wiring** · S · 🤖 · ⬜
+**T-305 · Site wiring** · S · 🤖 · ✅ 2026-12-22 (WP-08; hidden: the home tile goes into index.html at launch, SH-3, and the site text listing the games is SH-3 too)
 `GAMES`, `checkPlayedTodayAll()`, `GAME_LABELS`, `AD_SLOTS` + admin ad forms, leaderboard
 picker (automatic), home tile using a matching `home-tile-waypoint.png` (7 tiles: the 7th sits in the
 middle column of a third row), every page listing the games. **Done when:** the e2e test shows a
@@ -236,7 +236,7 @@ One or many Expeditions, Active / Inactive; `waypointTournamentSettings` form; a
 **T-701 · Badges** · S · 🤖 · ⬜ · needs O-04
 18 badges → `tools/process-badges.py` → 240 px → `CUSTOM_IMAGES`; checked on dark and light.
 
-**T-702 · Tiles** · S · 🤖 · ⬜ · needs O-03
+**T-702 · Tiles** · S · 🤖 · ✅ 2026-12-22 (WP-08; copies in OneDrive `logos/tiles/`) · needs O-03
 `tile-waypoint.png` (square, profile + How to Play) and `home-tile-waypoint.png` (400×320, same sizing
 as the other six).
 

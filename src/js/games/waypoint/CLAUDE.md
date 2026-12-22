@@ -4,8 +4,11 @@
 one line through every cell, passing the numbered pins in order. Plan: `docs/next-three-games-plan.md`
 (sessions WP-01 … WP-14); tickets and accepted decisions: `docs/waypoint-backlog.md`. Never call it
 "Zip" anywhere in the product. Names: hints = **Route Tips**, no-tips bonus = **True North**,
-tournament = **Expedition**. Code id `waypoint`. Not in `GAMES` yet; when it is (WP-08), it goes in with
-`launched: false` (see `progression/CLAUDE.md`).
+tournament = **Expedition**. Code id `waypoint`. In `GAMES` since WP-08 with **`launched: false`** (see
+`progression/CLAUDE.md`): its page, rules and Admin ad forms work, but players don't see it anywhere
+(home, leaderboard picker -- only `/leaderboard?game=waypoint` -- achievements, championships, missions,
+"any 5 Dailies"). Firestore rules for every Waypoint collection, gameType, share list, the 18
+achievement ids and both championship lists are in place (T-304).
 
 ## Files so far
 
@@ -94,18 +97,26 @@ tournament = **Expedition**. Code id `waypoint`. Not in `GAMES` yet; when it is 
 - **`waypoint-page.js`** (T-301, WP-07) — `trySessionOrGuest()` page glue like pounce-page.js: tabs
   Daily / Classic / Expedition (`data-mode` daily / classic / tournament, `?tab=`), one `activeRound`
   destroyed on every switch (a slow Daily load can't mount after a tab switch), Daily flow (record →
-  `trackGameCompleted('waypoint')` → a plain result panel), already-played view (the solved route),
-  How to Play example (a fixed generated 5×5). Rounds are wrapped in `watchFirstMove()`.
-  **WP-08 replaces** the result panel with the summary popup + shares and adds XP/streak (only once
-  Waypoint is in `GAMES`, with `launched: false`). Classic and Expedition tabs show "coming soon"
-  until WP-09 / WP-10. Page: `src/html/waypoint.html` (`noindex`, no sitemap entry while hidden;
-  the logo tile in the How to Play banner and `fb-share-waypoint.png` don't exist yet -- WP-08 /
-  WP-12). Ad slots `waypoint-top` / `waypoint-bottom` go into `AD_SLOTS` in WP-08.
+  `trackGameCompleted('waypoint')` → XP + streak for registered players → summary popup with both
+  share bonuses, WP-08), already-played view (the solved route), How to Play example (a fixed
+  generated 5×5). Rounds are wrapped in `watchFirstMove()`. **Shared links carry
+  `?utm_source=share`** (docs/marketing-plan.md §5 -- Waypoint is the first game to tag them);
+  the share text never shows the route. Classic and Expedition tabs show "coming soon" until
+  WP-09 / WP-10. Page: `src/html/waypoint.html` (`noindex`, no sitemap entry while hidden;
+  `fb-share-waypoint.png` is made in WP-12). Ad slots `waypoint-top` / `waypoint-bottom` are in
+  `AD_SLOTS` with their Admin forms.
+
+- **`waypoint-summary-modal.js`** (T-303, WP-08) — `showWaypointSummaryModal()`, adapted from Pounce's:
+  breakdown (negative lines show "−n"), optional trophy header, True North badge, the two
+  independent share options (+20 community, +10 friends). Styles `waypoint-summary-*` /
+  `waypoint-share-*` (+ `.modal-*`) in waypoint.css.
 
 - **Site e2e** — `tools/waypoint-emulator-seed.mjs` (today's Daily on the emulator) +
   `tools/waypoint-e2e-test.mjs <shot-dir> [chrome|webkit|both] [hostingPort=5002]`: signed-out page,
-  Play now, a Daily with one tip drawn to the end by mouse, the gameScores doc, already-played view,
-  tabs; 26 checks per engine. Java: Homebrew openjdk is installed but not on the PATH -- start the
+  Play now, a Daily with one tip drawn to the end by mouse, the popup, the gameScores doc, both share
+  updates through the rules, the tagged link, already-played view, tabs, and the hidden-game checks
+  (not in the leaderboard picker but listed at `?game=waypoint`, profile label, no home tile); 41
+  checks per engine. Java: Homebrew openjdk is installed but not on the PATH -- start the
   emulators with `PATH="/opt/homebrew/opt/openjdk/bin:$PATH" firebase emulators:start --only
   firestore,auth,hosting --project playdailymindchallenge` (hosting comes up on 5002).
 

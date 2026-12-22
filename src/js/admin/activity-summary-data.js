@@ -35,6 +35,9 @@ const ACTIVITY_ROWS = [
     { game: 'Pounce', label: 'Daily Challenge Completed', gameType: 'pounce' },
     { game: 'Pounce', label: 'Classic Pounce Completed', gameType: 'pounce-classic' },
     { game: 'Pounce', label: 'Nine Lives Run Completed', gameType: 'pounce-tournament-bonus' },
+    { game: 'Waypoint', label: 'Daily Challenge Completed', gameType: 'waypoint' },
+    { game: 'Waypoint', label: 'Classic Waypoint Completed', gameType: 'waypoint-classic' },
+    { game: 'Waypoint', label: 'Expedition Completed', gameType: 'waypoint-tournament-bonus' },
 ];
 
 /**

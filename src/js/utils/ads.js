@@ -22,6 +22,8 @@ export const AD_SLOTS = [
     { id: 'quilt-bottom', label: 'Quilt — Bottom', group: 'quilt' },
     { id: 'pounce-top', label: 'Pounce — Top', group: 'pounce' },
     { id: 'pounce-bottom', label: 'Pounce — Bottom', group: 'pounce' },
+    { id: 'waypoint-top', label: 'Waypoint — Top', group: 'waypoint' },
+    { id: 'waypoint-bottom', label: 'Waypoint — Bottom', group: 'waypoint' },
 ];
 
 function defaultSlotSettings() {
