@@ -21,6 +21,7 @@ import { initConnectionsAdmin } from './connections-admin-page.js';
 import { initQuiltAdmin } from './quilt-admin-page.js';
 import { initPounceAdmin } from './pounce-admin-page.js';
 import { initWaypointAdmin } from './waypoint-admin-page.js';
+import { initBygoneAdmin } from './bygone-admin-page.js';
 import { getDailyActivitySummary } from './activity-summary-data.js';
 import { escapeHtml, showToast, getTodayDateString } from '../utils/helpers.js';
 import { GAMES, LAUNCHED_GAMES } from '../progression/game-registry.js';
@@ -1871,6 +1872,7 @@ async function init() {
     await renderConfigForms('pounce-tournament-settings-form', ['pounceTournamentSettings']);
     await initWaypointAdmin();
     await renderConfigForms('waypoint-tournament-settings-form', ['waypointTournamentSettings']);
+    await initBygoneAdmin();
 }
 
 init();
