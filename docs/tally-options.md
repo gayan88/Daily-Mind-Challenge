@@ -54,7 +54,7 @@ B's three-stop idea can still return as the tournament's shape (below) if you li
 | # | Decision | Proposal |
 |---|---|---|
 | D1 | Name | ✅ **Tally** (owner, 2026-12-22: names and logos already done) |
-| D2 | Twist | **A · Neighbours** |
+| D2 | Twist | ✅ **A · Neighbours** (owner, 2026-12-22; D3–D10 accepted as proposed — see [tally-backlog.md](tally-backlog.md)) |
 | D3 | Sizes | Daily 3×3; Classic Easy 3×3 (targets up to ~100), Medium 3×3 (up to ~500, needs × and ÷), Hard 4×4; tournament boards 3×3 → 4×4 |
 | D4 | Exact hits only? | **Yes.** Unlimited undo and no fail state, like Pounce and Waypoint; partial credit isn't needed |
 | D5 | Daily scoring | 10 for solving + time bonus (≤1 min 10 / ≤2 min 8 / ≤4 min 6 / else 5) − 3 per hint (never below 5) + 5 for a clean solve (no hints, no Restart); max 25 (same shape as the other games) |

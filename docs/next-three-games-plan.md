@@ -25,9 +25,9 @@ overall % weights each part by its size.
 |---|---|---|---|---|
 | Shared work (hidden launch switch, achievements, home page, launch) | 7% | about 6 | 45% | 🔄 |
 | Waypoint (7th, path puzzle) | 32% | about 26 | 84% | 🔄 |
-| Tally (8th, numbers puzzle) | 27% | about 22 | 2.5% | 🔄 |
+| Tally (8th, numbers puzzle) | 27% | about 22 | 5% | 🔄 |
 | Bygone (9th, history puzzle) | 34% | about 28 | 79.5% | 🔄 |
-| **Overall** | **100%** | **about 82** | **57.7%** | 🔄 |
+| **Overall** | **100%** | **about 82** | **58.4%** | 🔄 |
 
 Overall % = 0.07 × Shared + 0.32 × Waypoint + 0.27 × Tally + 0.34 × Bygone.
 Claude updates this table at the end of every work session.
@@ -97,7 +97,7 @@ Six numbers and a target; combine them with + − × ÷ to hit the target. Code 
 
 | ID | Phase | Tasks | Who | Weight | Status |
 |---|---|---|---|---|---|
-| TA-1 | Decisions | Full name screen (🤖); the **twist** that makes it ours (not NYT Digits or Nerdle's Targets); exact hits only or partial credit; hints; the three modes; scoring; launch content amounts | 👤 + 🤖 | 5 | 🔄 |
+| TA-1 | Decisions | Full name screen (🤖); the **twist** that makes it ours (not NYT Digits or Nerdle's Targets); exact hits only or partial credit; hints; the three modes; scoring; launch content amounts | 👤 + 🤖 | 5 | ✅ |
 | TA-2 | Puzzle core | Puzzle generator; solver that proves every target is reachable (and grades difficulty by how hard); hint engine; soak test | 🤖 | 12 | ⬜ |
 | TA-3 | Engine | Number tiles and operator buttons, step-by-step working shown, undo, keyboard support, stats, styles; Safari check | 🤖 | 15 | ⬜ |
 | TA-4 | Daily end-to-end | Page + routing, Daily data + scoring, summary + share (tagged link), rules, site wiring | 🤖 | 15 | ⬜ |
@@ -109,7 +109,7 @@ Six numbers and a target; combine them with + − × ÷ to hit the target. Code 
 | TA-10 | Docs | Game CLAUDE.md, content guide, game lists in other docs | 🤖 | 3 | ⬜ |
 | TA-11 | Tests | Test pass in `tools/`; owner play-tests | 🤖 + 👤 | 8 | ⬜ |
 | TA-12 | Content loaded | Hidden deploy, generate a year of Dailies + Classic pools + tournaments, checked live | 🤖 + 👤 | 5 | ⬜ |
-| | **Total** | | | **100** | **2.5%** |
+| | **Total** | | | **100** | **5%** |
 
 ## 6. Bygone (34% of the whole)
 
@@ -205,7 +205,7 @@ Sessions in one table don't need to run back to back: the recommended order is a
 | Session | Covers | Work | Needs from owner first | Ends with | Status |
 |---|---|---|---|---|---|
 | TA-01 | TA-1 | Full name screen (stores, trademarks); 2–3 twist options with a playable sample each; proposals for scoring, hints, modes, content amounts | — | Options ready for the owner to choose | ✅ 2026-12-22 |
-| TA-02 | TA-1 | Write `docs/tally-backlog.md` from the owner's choices (tickets in the Waypoint style) | Owner's choices from TA-01 | Backlog committed-ready; sessions below adjusted if needed | ⬜ |
+| TA-02 | TA-1 | Write `docs/tally-backlog.md` from the owner's choices (tickets in the Waypoint style) | Owner's choices from TA-01 | Backlog committed-ready; sessions below adjusted if needed | ✅ 2026-12-22 |
 | TA-03 | TA-2 | Seeded puzzle generator + exhaustive solver (proves the target is reachable, counts solutions, grades difficulty) | — | Every generated puzzle solvable and graded | ⬜ |
 | TA-04 | TA-2 | Hint engine, validator, soak test | — | Soak test green | ⬜ |
 | TA-05 | TA-3 | Engine: number tiles, operator buttons, step-by-step working, undo, keyboard | — | Playable puzzle in a test page | ⬜ |
@@ -287,3 +287,4 @@ Waypoint and Tally instead of waiting for them.
 | 2026-12-22 | **BY-13 done — Admin → Bygone: the event bank.** `src/js/admin/bygone-admin.js` (`listBygoneEvents`, `saveBygoneEvent` through `validateEvent` with duplicate id/title refusal, `deleteBygoneEvent`, `previewImport` + all-or-nothing `importBygoneEvents`, `eventsToJson`, `dailyUsage`) + `bygone-admin-page.js` (Admin → "Bygone (hidden until launch)": spread summary incl. the fame-1 share, search + category filter, table by category with each event's Daily use, Edit / Delete, an Add form showing the checker's errors, JSON import with a preview, Download in the `content/bygone/` format). New `tools/bygone-e2e-admin-test.mjs` 18 checks pass (pilot import of 113, a broken batch refused whole, duplicates refused, search/filter, edit + add errors, delete, Daily use, Download); Waypoint and Pounce Admin tests still pass. Next: BY-14 (Generate sets, Odyssey builder, settings). | 54.2% |
 | 2026-12-22 | **BY-14 done — Admin → Bygone makes all content (B-8 complete).** Daily sets: start date for #1, Generate (bygone-builder.js with the 120-day rule carried across the scheduled Dailies) → preview (count, dates, shared-century share, 3 sample sets) → all-or-nothing Add, year → month table with View / Regenerate (keeps date and number, no event within 120 days either side). Classic sets by level or theme (none the same six as an existing set), View / Regenerate / Delete. `bygoneTournamentSettings` form (seconds per set, default 120). Odysseys: one (preview, active) or many (Active / Inactive), View / Activate / Delete; completion bonus 0–1975. With today's 113-event bank a 365-day batch is refused with the builder's message ("not enough events…"); a year waits for the full bank (BY-03 – BY-06). `tools/bygone-e2e-admin-test.mjs` now 37 checks pass; Waypoint + Pounce Admin, Bygone Daily + modes e2e (Chrome + WebKit) and site smoke still pass. Bygone's remaining sessions: BY-03 – BY-06 (event batches, after the owner's pilot spot-check), BY-15 (badges + tagline), BY-16 (docs + test pass), BY-17 (hidden deploy). | 55.5% |
 | 2026-12-22 | **BY-16 done — Bygone docs, full test pass, release notes.** Test pass (13 suites, **425 checks, all pass**): bank checker + 20 unit, builder 18, scoring 12, board 60 and round 55 (Chrome + WebKit), Daily e2e 58, modes e2e 36, Admin e2e 37, launch-switch 50, daily-day 15, Waypoint Daily regression 74, site smoke 9. WebKit's "@firebase/analytics: Load failed" (no network to Google in the test browser) is now ignored like the other analytics noise. Docs: content guide → Bygone (the event format, adding a batch, making sets), game CLAUDE.md status; `docs/bygone-release-notes.md` (what's in, results, hidden deploy BY-17, launch, rollback; **content today = 113 pilot events, about two weeks of Dailies**). B-12 stays 🔄 until the owner's play-tests and the live content check (BY-17). **Every session that needs nothing from the owner is now done**: next steps wait on the Bygone pilot spot-check (BY-03 – BY-06), Tally's twist (TA-02 →), badges + taglines (WP-12, BY-15) and deploy approval (WP-14, BY-17). | 57.7% |
+| 2026-12-22 | **Owner chose twist A · Neighbours for Tally; D3–D10 as proposed. TA-02 done:** `docs/tally-backlog.md` (28 tickets T-101 … T-802 in the Waypoint style, mapped to TA-03 … TA-14; owner list O-01 … O-11). Design detail settled in the backlog: − and ÷ always take the bigger number first (no order errors; the tap order only decides where the answer lands), a join can't make 0, ÷ must be exact. Feature names proposed: **Nudge** (hint), **Bullseye** (no-hints bonus), **Number Run** (tournament). TA-1 ✅. Next: TA-03 (generator + solver). | 58.4% |
