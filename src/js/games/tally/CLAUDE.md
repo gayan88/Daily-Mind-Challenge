@@ -175,3 +175,10 @@ tournament = **Number Run**. Code id `tally`. Never describe it as Digits, Nerdl
   popup, the gameScores doc and its score, both share updates through the rules, the tagged link,
   already-played view, tabs, `?tab=`, and the hidden-game checks (leaderboard picker, `?game=tally`,
   profile label, no home tile). 40 checks per engine.
+
+- **Badges + Pixel (T-701, T-705, TA-12)** — the 18 `tally-*` badges are in
+  `src/assets/images/achievements/` and `CUSTOM_IMAGES` (achievement-registry.js); they show once
+  Tally launches (hidden games get no achievements). The Meta Pixel's `GameCompleted` needs no
+  Tally code: every save calls `utils/game-events.js#trackGameCompleted('tally' | 'tally-classic' |
+  'tally-tournament')`, which fires it. Still open: `fb-share-tally.png` (needs the owner's tagline;
+  made with `tools/make-share-image.py`), referenced by the page's og/twitter tags.

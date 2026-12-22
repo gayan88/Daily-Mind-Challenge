@@ -246,19 +246,19 @@ One or many runs, Active / Inactive, completion bonus ≤ 1975; `tallyTournament
 
 ## E7 — Progression, SEO, docs · sessions TA-12, TA-13
 
-**T-701 · Badges** · S · 🤖 · ⬜ (art ✅ 2026-12-22, in OneDrive `badges/tally/`)
+**T-701 · Badges** · S · 🤖 · ✅ 2026-12-22 (TA-12: art from OneDrive `badges/tally/`, backgrounds removed, 240 px, `CUSTOM_IMAGES`; checked on dark and light)
 18 badges → `tools/process-badges.py` → 240 px → `CUSTOM_IMAGES`; checked on dark and light.
 
 **T-702 · Tiles** · S · 🤖 · ✅ 2026-12-22 (TA-08; copies in OneDrive `logos/tiles/`)
 `tile-tally.png` and `home-tile-tally.png` from `logos/tally.png` (done in TA-08 with T-305).
 
-**T-703 · SEO + share image** · S · 🤖 · ⬜ · needs O-05
+**T-703 · SEO + share image** · S · 🤖 · 🔄 (TA-07 / TA-12: How to Play, Tips & Strategy, 21-question FAQ and og/twitter tags done; the share image waits for the tagline) · needs O-05
 Tips & Strategy, FAQ, og/twitter tags, `fb-share-tally.png` from the logo (needs a tagline).
 
 **T-704 · Docs** · S · 🤖 · ⬜
 `src/js/games/tally/CLAUDE.md`, content guide section, `src/js/CLAUDE.md` layout, admin CLAUDE.md.
 
-**T-705 · Meta Pixel** · S · 🤖 · ⬜
+**T-705 · Meta Pixel** · S · 🤖 · ✅ 2026-12-22 (TA-12: already covered — every save calls `trackGameCompleted()`, which fires `GameCompleted` with the gameType)
 `GameCompleted` for `tally` / `tally-classic` / `tally-tournament`.
 
 ---
