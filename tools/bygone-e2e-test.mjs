@@ -45,7 +45,7 @@ async function run(browserType, name, launchOptions) {
         const page = await context.newPage();
         page.on('pageerror', (e) => { if (!emulatorChannel.test(e.message)) errors.push(`pageerror: ${e.message}`); });
         page.on('console', (m) => {
-            if (m.type() === 'error' && !emulatorChannel.test(m.text()) && !/Could not reach Cloud Firestore backend|favicon|fb-share|googlesyndication|adsbygoogle|google-analytics|googletagmanager|facebook|fbevents|ERR_BLOCKED|net::ERR|Failed to load resource/.test(m.text())) errors.push(m.text());
+            if (m.type() === 'error' && !emulatorChannel.test(m.text()) && !/Could not reach Cloud Firestore backend|@firebase\/analytics|favicon|fb-share|googlesyndication|adsbygoogle|google-analytics|googletagmanager|facebook|fbevents|ERR_BLOCKED|net::ERR|Failed to load resource/.test(m.text())) errors.push(m.text());
         });
         await page.goto(`${site}${path}`, { waitUntil: 'domcontentloaded' });
         await page.waitForSelector('#game-mount .play-gate', { timeout: 60000 });

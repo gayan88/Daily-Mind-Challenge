@@ -26,8 +26,8 @@ overall % weights each part by its size.
 | Shared work (hidden launch switch, achievements, home page, launch) | 7% | about 6 | 45% | 🔄 |
 | Waypoint (7th, path puzzle) | 32% | about 26 | 84% | 🔄 |
 | Tally (8th, numbers puzzle) | 27% | about 22 | 2.5% | 🔄 |
-| Bygone (9th, history puzzle) | 34% | about 28 | 73% | 🔄 |
-| **Overall** | **100%** | **about 82** | **55.5%** | 🔄 |
+| Bygone (9th, history puzzle) | 34% | about 28 | 79.5% | 🔄 |
+| **Overall** | **100%** | **about 82** | **57.7%** | 🔄 |
 
 Overall % = 0.07 × Shared + 0.32 × Waypoint + 0.27 × Tally + 0.34 × Bygone.
 Claude updates this table at the end of every work session.
@@ -129,9 +129,9 @@ collected and checked. That is why it's the biggest part.
 | B-8 | Admin | Admin section: event bank editor (add/edit/import), Generate sets, tournament builder | 🤖 | 8 | ✅ |
 | B-9 | Progression + badges | 18 badges 👤, processed and wired 🤖, rules allow-list, Pixel | 👤 + 🤖 | 4 | ⬜ |
 | B-10 | Page content | Tiles, How to Play, tips, FAQ, share image | 🤖 | 4 | 🔄 |
-| B-11 | Docs | Game CLAUDE.md, content guide (event-bank format), game lists | 🤖 | 2 | ⬜ |
-| B-12 | Tests + content loaded | Test pass in `tools/`; owner play-tests; hidden deploy; event bank imported and a year of Dailies built and checked live | 🤖 + 👤 | 9 | ⬜ |
-| | **Total** | | | **100** | **73%** |
+| B-11 | Docs | Game CLAUDE.md, content guide (event-bank format), game lists | 🤖 | 2 | ✅ |
+| B-12 | Tests + content loaded | Test pass in `tools/`; owner play-tests; hidden deploy; event bank imported and a year of Dailies built and checked live | 🤖 + 👤 | 9 | 🔄 |
+| | **Total** | | | **100** | **79.5%** |
 
 ## 7. Launch checklist (all three together)
 
@@ -238,7 +238,7 @@ Sessions in one table don't need to run back to back: the recommended order is a
 | BY-13 | B-8 | Admin: event-bank editor (add, edit, import) | — | Bank editable from Admin | ✅ 2026-12-22 |
 | BY-14 | B-8 | Admin: Generate sets, tournament builder | — | All content can be made from Admin | ✅ 2026-12-22 |
 | BY-15 | B-9, B-10 | Badges, Pixel, SEO page content, share image | 18 badges + tagline | Page content done | ⬜ |
-| BY-16 | B-11, B-12 (tests) | Docs (incl. event-bank format), full test pass, release notes | — | Tests green; owner play-test | ⬜ |
+| BY-16 | B-11, B-12 (tests) | Docs (incl. event-bank format), full test pass, release notes | — | Tests green; owner play-test | ✅ 2026-12-22 |
 | BY-17 | B-12 (content) | Hidden deploy, bank imported, a year of Dailies built and checked live | Deploy approval | **Bygone at 100%**, hidden | ⬜ |
 
 ### Recommended order
@@ -286,3 +286,4 @@ Waypoint and Tally instead of waiting for them.
 | 2026-12-22 | **BY-12 done — Bygone Classic + Odyssey (B-6, B-7).** Classic: `bygone-classic-data.js` (by level or theme, sets not played first, unique `gameDate` token), `classicPoints()` (Daily parts × 0.8 / 1 / 1.3, themes × 1, partial credit scaled; best 20 / 25 / 33), the picker (3 levels with best scores + 11 themes) → set → popup + tagged shares → Next / Choose another. Odyssey: `bygone-tournament-data.js` (Waypoint's Expedition shape: 30 / 10 per set in one transaction, retry-safe finish, completion bonus + 25 all solved), `odysseyBonusFor()`, `config/bygoneTournamentSettings` 120 s, the list → sets on the clock with a five-step progress strip → final popup + shares. Found and fixed: the seed wrote a missing theme as the text "null", which made an Easy set score as a theme set; Classic now treats a set as a theme set only when its level says so. Tests: `bygone-scoring-test.mjs` 12, new `bygone-e2e-modes-test.mjs` 18 each in Chrome and WebKit (Spot On 20, share, next unplayed, Science theme, Hard unsolved × 1.3, Odyssey 230 + 20, skip refused), Daily e2e 29 + 29, builder, launch-switch, site smoke 9/9. Next: BY-13 (Admin event-bank editor). | 52.8% |
 | 2026-12-22 | **BY-13 done — Admin → Bygone: the event bank.** `src/js/admin/bygone-admin.js` (`listBygoneEvents`, `saveBygoneEvent` through `validateEvent` with duplicate id/title refusal, `deleteBygoneEvent`, `previewImport` + all-or-nothing `importBygoneEvents`, `eventsToJson`, `dailyUsage`) + `bygone-admin-page.js` (Admin → "Bygone (hidden until launch)": spread summary incl. the fame-1 share, search + category filter, table by category with each event's Daily use, Edit / Delete, an Add form showing the checker's errors, JSON import with a preview, Download in the `content/bygone/` format). New `tools/bygone-e2e-admin-test.mjs` 18 checks pass (pilot import of 113, a broken batch refused whole, duplicates refused, search/filter, edit + add errors, delete, Daily use, Download); Waypoint and Pounce Admin tests still pass. Next: BY-14 (Generate sets, Odyssey builder, settings). | 54.2% |
 | 2026-12-22 | **BY-14 done — Admin → Bygone makes all content (B-8 complete).** Daily sets: start date for #1, Generate (bygone-builder.js with the 120-day rule carried across the scheduled Dailies) → preview (count, dates, shared-century share, 3 sample sets) → all-or-nothing Add, year → month table with View / Regenerate (keeps date and number, no event within 120 days either side). Classic sets by level or theme (none the same six as an existing set), View / Regenerate / Delete. `bygoneTournamentSettings` form (seconds per set, default 120). Odysseys: one (preview, active) or many (Active / Inactive), View / Activate / Delete; completion bonus 0–1975. With today's 113-event bank a 365-day batch is refused with the builder's message ("not enough events…"); a year waits for the full bank (BY-03 – BY-06). `tools/bygone-e2e-admin-test.mjs` now 37 checks pass; Waypoint + Pounce Admin, Bygone Daily + modes e2e (Chrome + WebKit) and site smoke still pass. Bygone's remaining sessions: BY-03 – BY-06 (event batches, after the owner's pilot spot-check), BY-15 (badges + tagline), BY-16 (docs + test pass), BY-17 (hidden deploy). | 55.5% |
+| 2026-12-22 | **BY-16 done — Bygone docs, full test pass, release notes.** Test pass (13 suites, **425 checks, all pass**): bank checker + 20 unit, builder 18, scoring 12, board 60 and round 55 (Chrome + WebKit), Daily e2e 58, modes e2e 36, Admin e2e 37, launch-switch 50, daily-day 15, Waypoint Daily regression 74, site smoke 9. WebKit's "@firebase/analytics: Load failed" (no network to Google in the test browser) is now ignored like the other analytics noise. Docs: content guide → Bygone (the event format, adding a batch, making sets), game CLAUDE.md status; `docs/bygone-release-notes.md` (what's in, results, hidden deploy BY-17, launch, rollback; **content today = 113 pilot events, about two weeks of Dailies**). B-12 stays 🔄 until the owner's play-tests and the live content check (BY-17). **Every session that needs nothing from the owner is now done**: next steps wait on the Bygone pilot spot-check (BY-03 – BY-06), Tally's twist (TA-02 →), badges + taglines (WP-12, BY-15) and deploy approval (WP-14, BY-17). | 57.7% |

@@ -131,8 +131,8 @@ lost Wordle Daily, so it counts towards "any 5 Dailies" but not towards a flawle
 | E4 Classic | T-401 | 1 | ✅ |
 | E5 Odyssey | T-501 – T-502 | 2 | ✅ |
 | E6 Admin | T-601 – T-603 | 3.5 | ✅ |
-| E7 Progression, SEO, docs | T-701 – T-704 | 2.5 | ⬜ |
-| E8 Test & release | T-801 – T-802 | 1.5 | ⬜ |
+| E7 Progression, SEO, docs | T-701 – T-704 | 2.5 | 🔄 |
+| E8 Test & release | T-801 – T-802 | 1.5 | 🔄 |
 | **Total** | **25 tickets** | **~27 working days** | |
 | Owner (you) | O-01 – O-11 | — | 1 of 11 done |
 
@@ -261,21 +261,21 @@ The 18 badges processed (240 px) and wired in `CUSTOM_IMAGES`.
 **T-702 · SEO + share image + Pixel** · S · 🤖 · ⬜ · BY-15 · needs O-04
 How to Play, tips, FAQ, `fb-share-bygone.png` from the logo, Meta Pixel events.
 
-**T-703 · Docs** · M · 🤖 · ⬜ · BY-16
+**T-703 · Docs** · M · 🤖 · ✅ 2026-12-22 · BY-16 (content guide → Bygone incl. the event format; the docs that list the *live* games change at launch, SH-3)
 `src/js/games/bygone/CLAUDE.md`, the **event-bank format and content rules** in
 `docs/content-creation-guide.md` (so any AI can draft more events the same way), game lists.
 
-**T-704 · Content guide for future batches** · S · 🤖 · ⬜ · BY-16
+**T-704 · Content guide for future batches** · S · 🤖 · ✅ 2026-12-22 · BY-16 (content guide → Bygone → Adding a batch)
 How to add more events later (draft → checker → owner sample → import), so the bank can grow past 800
 and the repeat window can lengthen.
 
 ## E8 — Test & release
 
-**T-801 · Test pass** · M · 🤖 · ⬜ · BY-16
+**T-801 · Test pass** · M · 🤖 · ✅ 2026-12-22 · BY-16 (13 suites, 425 checks, all pass — `docs/bygone-release-notes.md`)
 Bank checker, builder soak, engine browser test (Chrome + WebKit), e2e Daily / modes / admin on the
 emulators, site smoke over all games.
 
-**T-802 · Release notes + content check** · S · 🤖 · ⬜ · BY-17
+**T-802 · Release notes + content check** · S · 🤖 · 🔄 release notes done 2026-12-22 (BY-16); the live content check is BY-17
 `docs/bygone-release-notes.md`; hidden deploy; bank imported; a year of Dailies built and checked live.
 
 ---
