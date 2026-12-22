@@ -130,7 +130,7 @@ lost Wordle Daily, so it counts towards "any 5 Dailies" but not towards a flawle
 | E3 Daily end-to-end | T-301 – T-305 | 3.5 | ✅ |
 | E4 Classic | T-401 | 1 | ✅ |
 | E5 Odyssey | T-501 – T-502 | 2 | ✅ |
-| E6 Admin | T-601 – T-603 | 3.5 | 🔄 |
+| E6 Admin | T-601 – T-603 | 3.5 | ✅ |
 | E7 Progression, SEO, docs | T-701 – T-704 | 2.5 | ⬜ |
 | E8 Test & release | T-801 – T-802 | 1.5 | ⬜ |
 | **Total** | **25 tickets** | **~27 working days** | |
@@ -246,11 +246,11 @@ List → sets on the countdown with progress shown along a strip of five eras �
 Admin → Bygone: events table (by category, search), add / edit with the checker's errors, import a
 batch (JSON from `content/bygone/`), export, "used in Dailies" column.
 
-**T-602 · Generate sets** · M · 🤖 · ⬜ · BY-14
+**T-602 · Generate sets** · M · 🤖 · ✅ 2026-12-22 · BY-14
 Daily (start date for #1, 365 at a time, the 120-day rule across existing Dailies), Classic by level
 or theme, preview → all-or-nothing Add; View / Regenerate.
 
-**T-603 · Odyssey builder + settings** · S · 🤖 · ⬜ · BY-14
+**T-603 · Odyssey builder + settings** · S · 🤖 · ✅ 2026-12-22 · BY-14
 One or many Odysseys (Active / Inactive), `bygoneTournamentSettings` form.
 
 ## E7 — Progression, SEO, docs

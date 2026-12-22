@@ -107,6 +107,13 @@ const CONFIG_FORMS = [
         ],
     },
     {
+        id: 'bygoneTournamentSettings',
+        title: 'Bygone Odyssey Settings',
+        fields: [
+            { key: 'timeLimitSeconds', type: 'number', label: 'Seconds allowed per set' },
+        ],
+    },
+    {
         id: 'wordsearchTournamentSettings',
         title: 'Word Search Tournament Settings',
         fields: [
@@ -1830,7 +1837,7 @@ async function init() {
     populateTop10ScopeSelect();
     wireTop10PeriodTypeToggle();
     wireTop10Run();
-    const gameSectionConfigIds = ['challengeExpiration', 'sudokuTournamentSettings', 'wordsearchTournamentSettings', 'quiltTournamentSettings', 'pounceTournamentSettings', 'waypointTournamentSettings'];
+    const gameSectionConfigIds = ['challengeExpiration', 'sudokuTournamentSettings', 'wordsearchTournamentSettings', 'quiltTournamentSettings', 'pounceTournamentSettings', 'waypointTournamentSettings', 'bygoneTournamentSettings'];
     const generalConfigIds = CONFIG_FORMS
         .map((form) => form.id)
         .filter((id) => !gameSectionConfigIds.includes(id));
@@ -1873,6 +1880,7 @@ async function init() {
     await initWaypointAdmin();
     await renderConfigForms('waypoint-tournament-settings-form', ['waypointTournamentSettings']);
     await initBygoneAdmin();
+    await renderConfigForms('bygone-tournament-settings-form', ['bygoneTournamentSettings']);
 }
 
 init();

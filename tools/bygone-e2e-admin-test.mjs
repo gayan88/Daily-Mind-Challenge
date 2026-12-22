@@ -2,7 +2,10 @@
 // system Google Chrome. BY-13, the event bank: the pilot batch (content/bygone/pilot.json) imported
 // through the preview (all-or-nothing; a batch with one broken event refused whole; a duplicate
 // refused), the table by category with search and filter, an edit and an add that show the checker's
-// errors, delete, the "used in Dailies" column, and a Download round trip.
+// errors, delete, the "used in Dailies" column, and a Download round trip. BY-14, sets: Daily (10 from a
+// start date, 5 more continuing the calendar, no event within 120 days, a 365 batch the pilot bank can't
+// fill refused with a readable error, Regenerate), Classic (Easy and a theme, Regenerate, Delete), the
+// Odyssey settings form, and Odysseys (one, many, Activate).
 // Setup as in waypoint-e2e-test.mjs. It WIPES the local emulator database first (local data only), so
 // re-run `node tools/bygone-emulator-seed.mjs` (and the other seeds) afterwards:
 //   node tools/bygone-e2e-admin-test.mjs <screenshot-dir> [hostingPort=5002]
@@ -169,6 +172,7 @@ await wait(300);
 await page.click('[data-ba-delete="first-telephone-exchange"]');
 await wait(1500);
 check(!(await fsGet('bygoneEvents/first-telephone-exchange')), 'delete removes the event');
+await fetch(`${fsBase}/bygoneDailyPuzzles/2027-01-05`, { method: 'DELETE', headers: OWNER }); // the stand-in Daily, before BY-14 makes real ones
 await page.screenshot({ path: `${out}/ba1-bank.png`, fullPage: true });
 
 // ---- Download round trip ----
@@ -176,6 +180,107 @@ await page.fill('#ba-search', '');
 const [download] = await Promise.all([page.waitForEvent('download'), page.click('#ba-export')]);
 const exported = JSON.parse(readFileSync(await download.path(), 'utf8'));
 check(download.suggestedFilename() === 'bygone-events.json' && exported.length === pilot.length && exported.every((e) => !('updatedAt' in e) && !('createdAt' in e)), `download: ${exported.length} events in the bank format`);
+
+// ================= BY-14: sets =================
+await page.reload({ waitUntil: 'domcontentloaded' });
+await page.waitForSelector('#bygone-admin-root #ba-daily-generate', { state: 'attached', timeout: 90000 });
+await page.waitForFunction(() => !document.querySelector('#ba-daily-table .loading-text') && !document.querySelector('#ba-table .loading-text'), null, { timeout: 90000 });
+await page.evaluate(() => [...document.querySelectorAll('.admin-section-header')].find((b) => b.textContent.trim().startsWith('Bygone'))?.click());
+check(await page.$eval('#ba-daily-start-field', (el) => !el.hidden), 'daily: start-date field shown while there are no Daily sets');
+
+const generateDaily = async (count) => {
+    await page.fill('#ba-daily-count', String(count));
+    await page.click('#ba-daily-generate');
+    await page.waitForFunction(() => document.querySelector('#ba-daily-add') || document.querySelector('#ba-daily-preview .qa-preview-error'), null, { timeout: 120000 });
+    return page.textContent('#ba-daily-preview');
+};
+await page.fill('#ba-daily-start', '2027-01-01');
+let prev = await generateDaily(10);
+check(/10 Daily sets ready from 2027-01-01/.test(prev) && (await page.$$('#ba-daily-preview .ba-set')).length === 3, 'daily: 10 sets ready from 2027-01-01, three samples shown');
+await page.click('#ba-daily-add');
+await page.waitForFunction(() => /10 Daily sets/.test(document.querySelector('#ba-daily-table')?.innerText || ''), null, { timeout: 60000 }).catch(() => {});
+let meta = await fsGet('bygoneDailyPuzzles/_meta');
+check(meta?.totalCount === 10 && meta.firstDate === '2027-01-01' && meta.lastDate === '2027-01-10', `daily: _meta 10 sets, 2027-01-01 → 2027-01-10 (${JSON.stringify(meta)})`);
+const d1 = await fsGet('bygoneDailyPuzzles/2027-01-01');
+check(d1?.challengeNumber === 1 && d1.events.length === 6 && new Set(d1.events.map((e) => e.year)).size === 6 && d1.grade?.minGap >= 10, 'daily: #1 has six events, all years different and ≥ 10 apart');
+prev = await generateDaily(5);
+await page.click('#ba-daily-add');
+await page.waitForFunction(() => /15 Daily sets/.test(document.querySelector('#ba-daily-table')?.innerText || ''), null, { timeout: 60000 }).catch(() => {});
+meta = await fsGet('bygoneDailyPuzzles/_meta');
+const dailies = (await fsList('bygoneDailyPuzzles')).filter((d) => d.id !== '_meta');
+const ids = dailies.flatMap((d) => d.events.map((e) => e.id));
+check(meta?.totalCount === 15 && meta.lastDate === '2027-01-15' && new Set(ids).size === ids.length, 'daily: 5 more continue to 2027-01-15, and no event appears twice in the 15 sets');
+prev = await generateDaily(365);
+check(/not enough events/.test(prev) && !(await page.$('#ba-daily-add')), `daily: a year can't be made from the pilot bank -- readable error ("${prev.trim().slice(0, 60)}…")`);
+const before3 = await fsGet('bygoneDailyPuzzles/2027-01-03');
+await page.evaluate(() => document.querySelectorAll('#ba-daily-table [data-collapsible]').forEach((el) => el.classList.add('open')));
+await page.click('[data-ba-dregen="2027-01-03"]');
+await page.waitForFunction(() => /regenerated/.test(document.querySelector('.toast')?.textContent || ''), null, { timeout: 60000 }).catch(() => {});
+const after3 = await fsGet('bygoneDailyPuzzles/2027-01-03');
+const others = (await fsList('bygoneDailyPuzzles')).filter((d) => d.id !== '_meta' && d.id !== '2027-01-03').flatMap((d) => d.events.map((e) => e.id));
+check(after3?.challengeNumber === 3 && after3.events.map((e) => e.id).join() !== before3.events.map((e) => e.id).join() && after3.events.every((e) => !others.includes(e.id)),
+    'daily: Regenerate swaps the set, keeps #3, and uses no event from the other Dailies');
+await page.evaluate(() => document.querySelectorAll('#ba-daily-table [data-collapsible]').forEach((el) => el.classList.add('open'))); // the table redraws closed after Regenerate
+await page.click('[data-ba-dview="2027-01-01"]');
+check((await page.$$('#ba-daily-table .cx-admin-editor:not([hidden]) .ba-set li')).length === 6, 'daily: View lists the six events');
+
+// Classic
+const generateClassic = async (kind, count) => {
+    await page.selectOption('#ba-classic-kind', kind);
+    await page.fill('#ba-classic-count', String(count));
+    await page.click('#ba-classic-generate');
+    await page.waitForFunction(() => document.querySelector('#ba-classic-add') || document.querySelector('#ba-classic-preview .qa-preview-error'), null, { timeout: 120000 });
+    return page.textContent('#ba-classic-preview');
+};
+check(/5 Easy sets ready/.test(await generateClassic('level:easy', 5)), 'classic: 5 Easy sets ready');
+await page.click('#ba-classic-add');
+await page.waitForFunction(() => /Easy \(5\)/.test(document.querySelector('#ba-classic-table')?.innerText || ''), null, { timeout: 60000 }).catch(() => {});
+check(/3 Science sets ready/.test(await generateClassic('theme:science', 3)), 'classic: 3 Science theme sets ready');
+await page.click('#ba-classic-add');
+await page.waitForFunction(() => /Theme: Science \(3\)/.test(document.querySelector('#ba-classic-table')?.innerText || ''), null, { timeout: 60000 }).catch(() => {});
+const classic = (await fsList('bygoneClassicSets')).filter((d) => d.id !== '_meta');
+check(classic.length === 8 && classic.filter((d) => d.level === 'easy').every((d) => d.grade.minGap >= 40) && classic.filter((d) => d.level === 'theme').every((d) => d.theme === 'science' && d.events.every((e) => e.category === 'science')),
+    'classic: 5 Easy (≥ 40 years apart) + 3 Science (all science) saved with ids 1–8');
+const c2 = await fsGet('bygoneClassicSets/2');
+await page.click('[data-ba-cregen="2"]');
+await page.waitForFunction(() => /regenerated/.test(document.querySelector('.toast')?.textContent || ''), null, { timeout: 60000 }).catch(() => {});
+const c2b = await fsGet('bygoneClassicSets/2');
+check(c2b.level === 'easy' && c2b.events.map((e) => e.id).join() !== c2.events.map((e) => e.id).join(), 'classic: Regenerate makes a new Easy set under the same id');
+await page.click('[data-ba-cdelete="8"]');
+await wait(1500);
+check(!(await fsGet('bygoneClassicSets/8')), 'classic: Delete removes set 8');
+
+// Settings
+await page.waitForSelector('#bygone-tournament-settings-form input', { timeout: 60000 });
+check(await page.$eval('#cfg-bygoneTournamentSettings-timeLimitSeconds', (el) => el.value) === '120', 'settings: default 120 seconds per set');
+await page.fill('#cfg-bygoneTournamentSettings-timeLimitSeconds', '90');
+await page.click('#bygone-tournament-settings-form [data-save-config="bygoneTournamentSettings"]');
+await wait(2000);
+check((await fsGet('config/bygoneTournamentSettings'))?.timeLimitSeconds === 90, 'settings: 90 seconds saved');
+
+// Odysseys
+await page.fill('#ba-od-name', 'Through the Ages');
+await page.fill('#ba-od-bonus', '150');
+await page.click('#ba-od-preview-btn');
+await page.waitForFunction(() => !document.querySelector('#ba-od-create')?.disabled, null, { timeout: 60000 }).catch(() => {});
+check((await page.$$('#ba-od-preview .ba-set')).length === 5, 'odyssey: preview of five sets');
+await page.click('#ba-od-create');
+await page.waitForFunction(() => /Through the Ages/.test(document.querySelector('#ba-odyssey-table')?.innerText || ''), null, { timeout: 60000 }).catch(() => {});
+const od = (await fsList('bygoneTournaments')).find((t) => t.name === 'Through the Ages');
+const odIds = od?.sets.flatMap((x) => x.events.map((e) => e.id)) || [];
+check(od?.active === true && od.completionBonus === 150 && od.sets.map((x) => x.level).join() === 'easy,medium,medium,hard,hard' && new Set(odIds).size === 30, 'odyssey: created active, bonus 150, Easy → Hard, 30 different events');
+await page.fill('#ba-odb-count', '2');
+await page.fill('#ba-odb-name', 'Voyage');
+await page.click('#ba-odb-generate');
+await page.waitForSelector('#ba-odb-create', { timeout: 60000 });
+await page.click('#ba-odb-create');
+await page.waitForFunction(() => /Voyage 2/.test(document.querySelector('#ba-odyssey-table')?.innerText || ''), null, { timeout: 60000 }).catch(() => {});
+const voyages = (await fsList('bygoneTournaments')).filter((t) => t.name.startsWith('Voyage'));
+check(voyages.length === 2 && voyages.every((t) => t.active === false), 'odyssey: 2 created Inactive');
+await page.click(`[data-ba-otoggle="${voyages[0].id}"]`);
+await wait(1500);
+check((await fsGet(`bygoneTournaments/${voyages[0].id}`))?.active === true, 'odyssey: Activate saved');
+await page.screenshot({ path: `${out}/ba2-sets.png`, fullPage: true });
 
 check(errors.length === 0, `no console errors${errors.length ? `: ${errors.join(' | ')}` : ''}`);
 await browser.close();
