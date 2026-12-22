@@ -36,3 +36,23 @@ tournament = **Number Run**. Code id `tally`. Never describe it as Digits, Nerdl
   `gradePuzzle(board)`; `needsTimesOrDivide()`. `GEN_STEPS` 1.5M per candidate.
   Tested by `tools/tally-generator-test.mjs [per=100]`: 100 boards per level valid, shortest,
   in band, seed-stable, all different; worst ~120 ms on a Mac (Hard), Daily median 1 ms.
+  **Grader + validator** (T-104, TA-04), for Admin: `validatePuzzle(puzzle, { checkSolve })` →
+  readable errors (empty = valid: difficulty and size, `boardProblem`, the stored solution replays
+  with legal joins and makes the target on its last join, the grade's numbers, then the solver
+  agrees it's a shortest one and the ways match, up to `VALIDATE_STEPS` 20M); `puzzleWarnings()` →
+  soft warnings (joins, ways or target outside the level's band, + and − alone enough, hard to check).
+
+- **`tally-hints.js`** (T-103, TA-04) — Nudges (D7). `nudge(board, joins)` works from the player's
+  **current** board: `{ kind: 'next', keep, from, to, op, value, remaining, sentence }` (the next join
+  of a shortest solution, `from` = the tile to tap first), or `{ kind: 'back', keep, …, proven }` when
+  the current board can't reach the target (`proven`: every possible number of joins was searched)
+  or has no way within `NUDGE_DEPTH` 5 joins / `NUDGE_STEPS` 1.5M steps ("There's no short way…"):
+  undo to the board after `keep` joins, then make that join; or `{ kind: 'done' }`. From the start it
+  uses the stored solution. Sentences: "4 × 25 = 100: that's the target! (tap the 4, then ×, then the
+  25)", "399 is 57 × 7: make 7 first with 8 − 1 (…)", "742 is 7 × 106. Start with … (…)".
+
+- **`tools/tally-soak-test.mjs [per=1000]`** (T-105) — solver vs brute force (500 boards), 11
+  broken-board validator cases, 1,000 boards per level (validator clean, no warnings, seed-stable,
+  timing), Nudges alone solve every board in its shortest number of joins, a Nudge from a random
+  part-played board is legal, keeps the target one join closer, and "can't" is only said when true;
+  10 Number Runs. ~50 s on a Mac; a Nudge takes ≤ 255 ms (4×4), median 0–1 ms.

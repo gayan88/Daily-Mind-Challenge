@@ -102,7 +102,7 @@ URL `/tally`. Collections: `tallyDailyPuzzles` (+ `_meta`), `tallyClassicPuzzles
 
 | Epic | Tickets | Claude days (approx.) | Status |
 |---|---|---|---|
-| E1 Puzzle core | T-101 – T-105 | 5 | 🔄 |
+| E1 Puzzle core | T-101 – T-105 | 5 | ✅ |
 | E2 Engine | T-201 – T-206 | 4.5 | ⬜ |
 | E3 Daily end-to-end | T-301 – T-305 | 3.5 | ⬜ |
 | E4 Classic | T-401 | 1 | ⬜ |
@@ -135,18 +135,18 @@ Search effort is capped in **steps**, never seconds, so a seed gives the same bo
 **Done when:** it agrees with a plain brute force on 300 small boards, and a 4×4 Hard board grades in
 < 500 ms on a Mac.
 
-**T-103 · Nudge engine** · M · 🤖 · ⬜
+**T-103 · Nudge engine** · M · 🤖 · ✅ 2026-12-22 (TA-04: Nudges alone solve all 4,000 soak boards in their shortest number of joins; ≤ 255 ms on a 4×4. "Can't make it any more" only when proven; otherwise "There's no short way from here")
 `tally-hints.js`: `nudge(board, history)` → the next join of a shortest solution from the current
 board (`{ from, op, to, value, sentence }`), or, if the target can't be reached any more, the latest
 earlier board that can (`{ undoTo, sentence }`). One sentence, e.g. "4 × 25 makes 100: that's the
 target." / "742 is 7 × 106: build 106 first."
 
-**T-104 · Grader + validator** · S · 🤖 · ⬜
+**T-104 · Grader + validator** · S · 🤖 · ✅ 2026-12-22 (TA-04: 11 broken-board cases caught)
 `validatePuzzle(puzzle)` (size, tile values 1–100, target not a tile, the stored solution replays to
 the target with legal joins, grade matches) with readable errors for Admin; `puzzleWarnings()` for
 grades outside the difficulty band.
 
-**T-105 · Soak test** · S · 🤖 · ⬜
+**T-105 · Soak test** · S · 🤖 · ✅ 2026-12-22 (TA-04: `node tools/tally-soak-test.mjs`, ~50 s, all green)
 `tools/tally-soak-test.mjs`: solver vs brute force, 1000 boards per difficulty (valid, seed-stable,
 timing, grade spread), Nudges from random part-played boards (each Nudge keeps the board solvable;
 Nudges alone solve every board), 10 Number Runs.

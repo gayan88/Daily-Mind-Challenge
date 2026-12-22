@@ -126,4 +126,55 @@ export function gradePuzzle(board, { maxDepth = 5, maxSteps = 20_000_000 } = {})
     return { moves: res.moves, ways: res.ways, nodes: res.steps };
 }
 
+/** Solver budget when Admin checks a stored board (an imported board may be harder than ours). */
+export const VALIDATE_STEPS = 20_000_000;
+
+const isJoin = (j) => j && Number.isInteger(j.from) && Number.isInteger(j.to) && typeof j.op === 'string';
+
+/**
+ * Readable errors for a stored or imported board (empty = valid): difficulty, structure, the stored
+ * solution replays with legal joins and makes the target on its last join, the grade's numbers, and
+ * (unless `checkSolve: false`) the solver agrees that solution is a shortest one.
+ */
+export function validatePuzzle(puzzle, { checkSolve = true } = {}) {
+    const errors = [];
+    if (!puzzle || typeof puzzle !== 'object') return ['The board is missing.'];
+    const d = DIFFICULTIES[puzzle.difficulty];
+    if (!d) errors.push(`Unknown difficulty "${puzzle.difficulty}" (easy, medium, daily or hard).`);
+    const problem = boardProblem(puzzle);
+    if (problem) return [...errors, problem];
+    if (d && puzzle.size !== d.size) errors.push(`${d.label} boards are ${d.size}×${d.size}, this one is ${puzzle.size}×${puzzle.size}.`);
+    const sol = puzzle.solution;
+    if (!Array.isArray(sol) || !sol.length || !sol.every(isJoin)) {
+        errors.push('The solution must be a list of joins { from, to, op, value }.');
+        return errors;
+    }
+    const r = replay(puzzle, sol);
+    if (!r.ok) errors.push(`The solution doesn’t work: ${r.error}`);
+    else if (r.solvedAt !== sol.length - 1) errors.push(r.solvedAt === -1 ? 'The solution doesn’t make the target.' : `The solution makes the target on join ${r.solvedAt + 1}, before its end.`);
+    const g = puzzle.grade;
+    if (!g || !Number.isInteger(g.moves) || !Number.isInteger(g.ways)) errors.push('The grade must have whole numbers for moves and ways.');
+    else if (g.moves !== sol.length) errors.push(`The grade says ${g.moves} joins but the solution has ${sol.length}.`);
+    if (errors.length || !checkSolve) return errors;
+    const res = solve(puzzle, { maxDepth: sol.length, maxSteps: VALIDATE_STEPS, countWays: true, waysCap: 50 });
+    if (res.exhausted) errors.push('The board is too big to check (the solver ran out of steps).');
+    else if (res.moves !== sol.length) errors.push(`The target can be made in ${res.moves} joins, fewer than the solution’s ${sol.length}.`);
+    else if (res.ways !== g.ways) errors.push(`The grade says ${g.ways} ways but there are ${res.ways}.`);
+    return errors;
+}
+
+/** Soft warnings (the board works but is outside its level's band). */
+export function puzzleWarnings(puzzle) {
+    const d = DIFFICULTIES[puzzle?.difficulty];
+    if (!d || !puzzle.grade) return [];
+    const w = [];
+    const { moves, ways, nodes } = puzzle.grade;
+    if (moves < d.moves[0] || moves > d.moves[1]) w.push(`${moves} joins (${d.label} is ${d.moves[0]}–${d.moves[1]}).`);
+    if (ways > d.maxWays) w.push(`${ways} ways (${d.label} allows up to ${d.maxWays}).`);
+    if (puzzle.target < d.target[0] || puzzle.target > d.target[1]) w.push(`Target ${puzzle.target} (${d.label} is ${d.target[0]}–${d.target[1]}).`);
+    if (d.needsTimes && !needsTimesOrDivide(puzzle.tiles, puzzle.target)) w.push('The target can be made with + and − alone.');
+    if (nodes > GEN_STEPS) w.push(`Hard to check (${nodes.toLocaleString('en-GB')} solver steps).`);
+    return w;
+}
+
 export { replay };
