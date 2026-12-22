@@ -7,6 +7,9 @@
 //     signed-in page, so the real rules apply -- start, five boards banked 30 / 10 in transactions, a
 //     retried board not scored twice, a skip refused by the rules, the one-shot bonus (100, or 125
 //     for a clean expedition) and both share bonuses on it.
+//   Expedition screens (WP-10), as a second guest: the list, Expedition A played through the map
+//     route -- boards 1, 3, 4, 5 drawn, board 2 left to run out of time (the seed sets 20 s) --
+//     the final popup (4 × 30 + 10 + 100 bonus = 230), the +20 share, and the list afterwards.
 // Setup and emulators as in waypoint-e2e-test.mjs; seed with `node tools/waypoint-emulator-seed.mjs`
 // (Expeditions and the 20 s settings come from there). Run from the repo root:
 //   node tools/waypoint-e2e-modes-test.mjs <screenshot-dir> [chrome|webkit|both=both] [hostingPort=5002]
@@ -90,13 +93,13 @@ async function run(browserType, name, launchOptions) {
         await page.mouse.up();
     };
     const boardOnScreen = async () => {
+        // Every Easy board in the pool (the seed's easy-1..3, plus any an Admin test left behind).
         const pins = await page.$$eval('#waypoint-round-mount .wp-pin', (els) => els.map((g) => Number(g.dataset.idx)));
-        for (const i of [1, 2, 3]) {
-            const doc = fieldsOf(await fsGet(`waypointClassicPuzzles/easy-${i}`));
-            const docPins = doc.checkpoints.map((c) => c.y * doc.size + c.x).sort((a, b) => a - b);
-            if (JSON.stringify(docPins) === JSON.stringify([...pins].sort((a, b) => a - b))) return { id: `easy-${i}`, ...doc };
-        }
-        return null;
+        const pool = ((await fsGet('waypointClassicPuzzles?pageSize=500'))?.documents || [])
+            .map((d) => ({ id: d.name.split('/').pop(), ...fieldsOf(d) }))
+            .filter((d) => d.difficulty === 'easy');
+        const key = (list) => JSON.stringify([...list].sort((a, b) => a - b));
+        return pool.find((doc) => key(doc.checkpoints.map((c) => c.y * doc.size + c.x)) === key(pins)) || null;
     };
 
     await page.click('.waypoint-difficulty-btn[data-difficulty="easy"]');
@@ -207,6 +210,84 @@ async function run(browserType, name, launchOptions) {
     check(bonusB.score === 125 && bonusB.cleanExpedition === true && bonusB.cleanBonus === 25, `firestore: B bonus doc 100 + 25 clean = 125 (${bonusB.score})`);
     const attemptA = fieldsOf(await fsGet(`waypointTournamentAttempts/${exp.aId}_${uid}`));
     check(attemptA.completed === true && attemptA.puzzlesPassed === 4 && attemptA.puzzlesFailed === 1 && attemptA.currentPuzzleIndex === 5, 'firestore: attempt A completed, 4 solved, 1 timed out');
+
+    // ---------- Expedition screens, as a new guest ----------
+    const context2 = await browser.newContext({ viewport: { width: 400, height: 860 }, deviceScaleFactor: 2 });
+    const p2 = await context2.newPage();
+    p2.on('pageerror', (e) => { if (!emulatorChannel.test(e.message)) errors.push(`pageerror: ${e.message}`); });
+    p2.on('console', (m) => {
+        if (m.type() === 'error' && !emulatorChannel.test(m.text()) && !/Could not reach Cloud Firestore backend|favicon|fb-share|googlesyndication|adsbygoogle|google-analytics|googletagmanager|facebook|fbevents|ERR_BLOCKED|net::ERR|Failed to load resource/.test(m.text())) errors.push(m.text());
+    });
+    await p2.goto(`${site}/waypoint?tab=tournament`, { waitUntil: 'domcontentloaded' });
+    await p2.waitForSelector('#game-mount .play-gate', { timeout: 60000 });
+    await p2.locator('#cookie-banner-decline').click({ timeout: 10000 }).catch(() => {});
+    await p2.click('#game-mount [data-play-gate-start]');
+    await p2.waitForSelector('.waypoint-expedition-card', { timeout: 60000 });
+    const cards = await p2.$$eval('.waypoint-expedition-card', (els) => els.map((e) => e.innerText.replace(/\s+/g, ' ')));
+    check(cards.length === 2 && cards.every((t) => /5 Boards.*20 sec each.*\+100 Bonus.*Start/.test(t)), `list: two Expeditions, 5 boards, 20 sec each, +100, Start (${cards[0]})`);
+    await p2.screenshot({ path: `${out}/${name}-x1-list.png`, fullPage: true });
+
+    const expA = fieldsOf(await fsGet('waypointTournaments/expedition-a'));
+    const drawOn = async (pg, solution) => {
+        const center = async (idx) => {
+            const box = await pg.locator(`#waypoint-round-mount .wp-cell[data-idx="${idx}"]`).boundingBox();
+            return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+        };
+        let pt = await center(solution[0]);
+        await pg.mouse.move(pt.x, pt.y);
+        await pg.mouse.down();
+        for (const idx of solution.slice(1)) {
+            pt = await center(idx);
+            await pg.mouse.move(pt.x, pt.y, { steps: 3 });
+        }
+        await pg.mouse.up();
+    };
+    const routeStates = (pg) => pg.$$eval('#game-mount .waypoint-route-stop', (els) => els.map((e) => (e.className.match(/waypoint-route-(passed|failed|current|ahead|flag)/) || [])[1]).join(','));
+
+    await p2.click('[data-play-waypoint-expedition="expedition-a"]');
+    for (let i = 0; i < 5; i++) {
+        await p2.waitForSelector('#waypoint-round-mount .wp-cell', { timeout: 60000 });
+        if (i === 0) {
+            check((await p2.textContent('.waypoint-subtitle')).includes('Board 1 of 5') && await routeStates(p2) === 'current,ahead,ahead,ahead,ahead,flag', 'expedition: board 1, route shows pin 1 current and a flag');
+            check(await p2.$eval('[data-wp-time]', (el) => /^0:(19|20)$/.test(el.textContent)), 'expedition: countdown starts from 0:20');
+            await p2.screenshot({ path: `${out}/${name}-x2-board1.png`, fullPage: true });
+        }
+        if (i === 1) {
+            await p2.waitForSelector('#waypoint-expedition-next-btn', { timeout: 40000 }); // board 2 runs out of time
+        } else {
+            await wait(400);
+            await drawOn(p2, expA.boards[i].solution);
+            if (i < 4) await p2.waitForSelector('#waypoint-expedition-next-btn', { timeout: 30000 });
+        }
+        if (i === 1) {
+            check((await p2.textContent('#game-mount')).includes('Board 2 ran out of time (+10 points)') && await routeStates(p2) === 'passed,failed,current,ahead,ahead,flag',
+                `expedition: board 2 timed out, +10, route ✓ ✕ then pin 3 current (${await routeStates(p2)})`);
+            await p2.screenshot({ path: `${out}/${name}-x3-timed-out.png`, fullPage: true });
+        }
+        if (i < 4) await p2.click('#waypoint-expedition-next-btn');
+    }
+    await p2.waitForSelector('#waypoint-summary-modal', { timeout: 30000 }).catch(() => {});
+    await wait(500);
+    const finalModal = await p2.textContent('#waypoint-summary-modal').catch(() => '');
+    check(/Expedition complete!/.test(finalModal) && /Total Score\s*\+230/.test(finalModal), `expedition: final popup, total +230 (4 × 30 + 10 + 100)`);
+    check(finalModal.includes('Board 2: out of time') && finalModal.includes('Completion bonus') && !finalModal.includes('All five solved'), 'expedition: breakdown lists each board and the bonus, no clean bonus');
+    await p2.screenshot({ path: `${out}/${name}-x4-summary.png` });
+    const popupPage = context2.waitForEvent('page', { timeout: 10000 }).catch(() => null);
+    await p2.click('#waypoint-share-community-btn');
+    (await popupPage)?.close().catch(() => {});
+    await p2.waitForFunction(() => /Total Score\s*\+250/.test(document.querySelector('#waypoint-summary-modal')?.innerText || ''), null, { timeout: 30000 }).catch(() => {});
+    check(/Total Score\s*\+250/.test(await p2.textContent('#waypoint-summary-modal')), 'expedition: +20 community share, total +250');
+    await p2.click('#waypoint-summary-close');
+    check(await routeStates(p2) === 'passed,failed,passed,passed,passed,flag' && await p2.$('.waypoint-route-finished'), 'expedition: finished route ✓ ✕ ✓ ✓ ✓ with the flag reached');
+    await p2.click('#waypoint-expedition-back-btn');
+    await p2.waitForSelector('.waypoint-expedition-card', { timeout: 30000 });
+    const doneBtn = await p2.$eval('[data-play-waypoint-expedition="expedition-a"]', (el) => ({ text: el.textContent.trim(), disabled: el.disabled }));
+    check(doneBtn.text === 'Completed' && doneBtn.disabled, 'list: Expedition A shows Completed (disabled)');
+    check(await p2.$$eval('.waypoint-expedition-card .waypoint-route', (els) => els.length) === 1, 'list: the played Expedition shows its route');
+    const uid2 = await p2.evaluate(async () => (await import('/js/api/firebase-init.js')).auth.currentUser?.uid);
+    const bonus2 = (await scoresOf(uid2)).find((d) => d.gameType === 'waypoint-tournament-bonus');
+    check(bonus2?.score === 120 && bonus2?.cleanExpedition === false, `firestore: bonus doc 100 + 20 share = 120 (${bonus2?.score})`);
+    await p2.screenshot({ path: `${out}/${name}-x5-list-after.png`, fullPage: true });
 
     check(errors.length === 0, `no console errors${errors.length ? `: ${errors.join(' | ')}` : ''}`);
     await browser.close();

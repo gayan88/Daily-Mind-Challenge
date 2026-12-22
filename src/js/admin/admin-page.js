@@ -20,6 +20,7 @@ import {
 import { initConnectionsAdmin } from './connections-admin-page.js';
 import { initQuiltAdmin } from './quilt-admin-page.js';
 import { initPounceAdmin } from './pounce-admin-page.js';
+import { initWaypointAdmin } from './waypoint-admin-page.js';
 import { getDailyActivitySummary } from './activity-summary-data.js';
 import { escapeHtml, showToast, getTodayDateString } from '../utils/helpers.js';
 import { GAMES, LAUNCHED_GAMES } from '../progression/game-registry.js';
@@ -1860,6 +1861,7 @@ async function init() {
     // Pounce: same pattern as Quilt (own module + its settings form rendered inside its section).
     await initPounceAdmin();
     await renderConfigForms('pounce-tournament-settings-form', ['pounceTournamentSettings']);
+    await initWaypointAdmin();
 }
 
 init();

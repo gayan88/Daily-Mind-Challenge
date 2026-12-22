@@ -94,8 +94,8 @@ gameTypes: `waypoint` · `waypoint-classic` · `waypoint-tournament` · `waypoin
 | E2 Engine | T-201 – T-206 | 5 | ✅ |
 | E3 Daily end-to-end | T-301 – T-305 | 3.5 | ✅ |
 | E4 Classic | T-401 | 1 | ✅ |
-| E5 Expedition | T-501 – T-502 | 2.5 | 🔄 |
-| E6 Admin | T-601 – T-603 | 3.5 | ⬜ |
+| E5 Expedition | T-501 – T-502 | 2.5 | ✅ |
+| E6 Admin | T-601 – T-603 | 3.5 | 🔄 |
 | E7 Progression, SEO, docs | T-701 – T-706 | 3 | ⬜ |
 | E8 Test & release | T-801 – T-802 | 1.5 | ⬜ |
 | **Total** | **30 tickets** | **~26 working days** by ticket size (less than Pounce's ~30: the admin, page and test patterns are reused) | |
@@ -211,14 +211,14 @@ Daily solve on the leaderboard, profile and home tile.
 countdown, 30 / 10 banked per board in one transaction, completion bonus + 25 for a clean expedition,
 retry-safe finish.
 
-**T-502 · Expedition UI** · S · 🤖 · ⬜
+**T-502 · Expedition UI** · S · 🤖 · ✅ 2026-12-22 (WP-10)
 Progress as a map route with 5 pins (✓ / ✕ / current), a destination flag at the end, summary.
 
 ---
 
 ## E6 — Admin
 
-**T-601 · Admin section** · M · 🤖 · ⬜
+**T-601 · Admin section** · M · 🤖 · ✅ 2026-12-22 (WP-10; the Generate flow, Expedition builder and settings form are T-602 / T-603)
 `waypoint-admin.js` + `waypoint-admin-page.js` (Pounce's two-module pattern): Daily (year → month) and
 Classic (by difficulty) tables with View / Regenerate (+ Delete for Classic), JSON import/export.
 

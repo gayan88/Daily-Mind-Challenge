@@ -124,10 +124,16 @@ achievement ids and both championship lists are in place (T-304).
   share bonuses, WP-08), already-played view (the solved route), How to Play example (a fixed
   generated 5×5). Classic (WP-09): level picker with each level's best score → round → popup →
   "Next … Board" / "Choose another level" (redraws only if that round's mount is still on the page).
+  Expedition (WP-10): list (Start / Continue / Finish / Completed, the route once started) →
+  `playExpeditionBoard()` (countdown from `config/waypointTournamentSettings`, `routeHtml()` map
+  route: a pin per board ✓ / ✕ / current / ahead with its size, a flag that turns red when reached;
+  labels for screen readers) → inline result + Next Board → `finishExpedition()` (retry-safe, popup
+  with each board + completion bonus + "All five solved", shares on the bonus doc). Leaving
+  mid-board (tab switch) drops that round; the board restarts on return.
   Rounds are wrapped in `watchFirstMove()`. **Shared links carry
   `?utm_source=share`** (docs/marketing-plan.md §5 -- Waypoint is the first game to tag them);
-  the share text never shows the route (Classic: `?tab=classic&utm_source=share`). The Expedition
-  tab shows "coming soon" until WP-10. Page: `src/html/waypoint.html` (`noindex`, no sitemap entry while hidden;
+  the share text never shows the route (Classic `?tab=classic&utm_source=share`, Expedition
+  `?tab=tournament&utm_source=share`). Page: `src/html/waypoint.html` (`noindex`, no sitemap entry while hidden;
   `fb-share-waypoint.png` is made in WP-12). Ad slots `waypoint-top` / `waypoint-bottom` are in
   `AD_SLOTS` with their Admin forms.
 
@@ -144,8 +150,11 @@ achievement ids and both championship lists are in place (T-304).
   checks per engine. `tools/waypoint-e2e-modes-test.mjs` (WP-09): Classic played in the browser
   (picker, True North, ×0.8 score, +10 share, next board unsolved) and the Expedition data layer
   driven inside the signed-in page, so the real rules apply (banking, retries, a refused skip,
-  bonus 100 / 125 clean, shares); 27 checks per engine. The seed adds 3 Classic boards per level,
-  "Expedition A" / "B" and 20 s per board. Java: Homebrew openjdk is installed but not on the PATH -- start the
+  bonus 100 / 125 clean, shares), then (WP-10) a second guest plays Expedition A through the
+  screens with board 2 left to time out (230 + 20 share); 44 checks per engine. The seed adds 3
+  Classic boards per level, "Expedition A" / "B" and 20 s per board.
+  `tools/waypoint-e2e-admin-test.mjs` (WP-10): Admin → Waypoint, 23 checks (Chrome); it WIPES the
+  local emulator DB, so re-run the seed afterwards. Java: Homebrew openjdk is installed but not on the PATH -- start the
   emulators with `PATH="/opt/homebrew/opt/openjdk/bin:$PATH" firebase emulators:start --only
   firestore,auth,hosting --project playdailymindchallenge` (hosting comes up on 5002).
 

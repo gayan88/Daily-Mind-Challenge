@@ -490,6 +490,190 @@
     margin-top: 16px;
 }
 
+/* ---- Expedition (WP-10): the list of Expeditions and the map route ---- */
+
+.waypoint-expedition-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.waypoint-expedition-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 20px 24px;
+    border: 0.5px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+}
+
+.waypoint-expedition-info {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+}
+
+.waypoint-expedition-name {
+    font-weight: 800;
+    font-size: 22px;
+    color: var(--color-text);
+}
+
+.waypoint-expedition-meta-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 15px;
+    color: var(--color-text-secondary);
+}
+
+.waypoint-expedition-meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+.waypoint-expedition-meta-icon {
+    width: 20px;
+    height: 20px;
+    color: var(--color-waypoint);
+    flex-shrink: 0;
+}
+
+.waypoint-expedition-sep {
+    color: var(--color-border-strong);
+}
+
+.waypoint-expedition-card .btn {
+    flex: 0 0 auto;
+    padding: 14px 32px;
+    font-size: 15px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+    .waypoint-expedition-card {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .waypoint-expedition-card .btn {
+        width: 100%;
+    }
+}
+
+/* The route: pins joined by a dashed trail (each stop draws the trail to its left), then a flag. */
+.waypoint-route {
+    display: flex;
+    justify-content: space-between;
+    max-width: 460px;
+    margin: 4px auto 16px;
+    padding: 0;
+    list-style: none;
+}
+
+.waypoint-expedition-info .waypoint-route {
+    margin: 2px 0 0;
+    width: 100%;
+    max-width: 320px;
+}
+
+.waypoint-route-stop {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.waypoint-route-stop + .waypoint-route-stop::before {
+    content: '';
+    position: absolute;
+    top: 15px;
+    right: calc(50% + 17px);
+    left: calc(-50% + 17px);
+    border-top: 3px dashed var(--color-waypoint-grout);
+}
+
+.waypoint-route-passed + .waypoint-route-stop::before,
+.waypoint-route-failed + .waypoint-route-stop::before {
+    border-top-style: solid;
+    border-color: var(--color-waypoint-gold);
+}
+
+/* A map pin: a rounded square turned 45° with one sharp corner pointing down. */
+.waypoint-route-pin {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg);
+    background: #EDE7DE;
+    color: var(--color-text-secondary);
+    border: 2px solid #FFFFFF;
+    box-shadow: 0 1px 3px rgba(28, 27, 58, 0.25);
+}
+
+.waypoint-route-pin > * {
+    transform: rotate(45deg);
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.waypoint-route-pin svg {
+    width: 16px;
+    height: 16px;
+}
+
+.waypoint-route-passed .waypoint-route-pin {
+    background: #1FA34A;
+    color: #FFFFFF;
+}
+
+.waypoint-route-failed .waypoint-route-pin {
+    background: #9A93A8;
+    color: #FFFFFF;
+}
+
+.waypoint-route-current .waypoint-route-pin {
+    background: var(--color-waypoint);
+    color: #FFFFFF;
+    box-shadow: 0 0 0 4px var(--color-waypoint-tint), 0 1px 3px rgba(28, 27, 58, 0.25);
+}
+
+.waypoint-route-flag .waypoint-route-pin {
+    background: var(--color-surface);
+    color: var(--color-waypoint-dark);
+    border-color: var(--color-waypoint-grout);
+}
+
+.waypoint-route-finished .waypoint-route-flag .waypoint-route-pin {
+    background: #E03131;
+    color: #FFFFFF;
+    border-color: #FFFFFF;
+}
+
+.waypoint-route-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    white-space: nowrap;
+}
+
+.waypoint-route-current .waypoint-route-label {
+    color: var(--color-waypoint-dark);
+}
+
 /* How to Play example (the shared .htp-* layout is in components.css). */
 .htp-mini-waypoint {
     width: 160px;

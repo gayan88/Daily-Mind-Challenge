@@ -845,3 +845,33 @@
 .pa-import {
     margin: 12px 0;
 }
+
+/* ---------- Waypoint admin (waypoint-admin-page.js) ----------
+   Board thumbnails are one self-contained SVG each (waypoint.css isn't loaded on this page). */
+.wa-thumb {
+    display: block;
+    width: 100%;
+    max-width: 140px;
+    height: auto;
+}
+
+.cx-admin-editor .wa-thumb {
+    width: 200px;
+    max-width: 200px;
+    margin: 8px 0;
+}
+
+.wa-expedition-boards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 8px 0 12px;
+}
+
+.wa-expedition-boards .wa-thumb {
+    width: 96px;
+}
+
+.wa-import {
+    margin: 12px 0;
+}
