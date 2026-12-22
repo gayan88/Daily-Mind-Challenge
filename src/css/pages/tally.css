@@ -237,6 +237,199 @@
     white-space: nowrap;
 }
 
+/* ---- Motion: an answer pops in on its tile; on a solve the target badge pulses. All off under
+   prefers-reduced-motion (bottom of the file). ---- */
+
+.ta-tile.ta-pop {
+    animation: ta-pop 0.32s ease-out;
+}
+
+@keyframes ta-pop {
+    0% { transform: scale(0.6); }
+    70% { transform: scale(1.08); }
+    100% { transform: scale(1); }
+}
+
+.ta-celebrate .ta-target-value {
+    animation: ta-pulse 0.9s ease-in-out 2;
+}
+
+.ta-celebrate .ta-tile.ta-hit {
+    animation: ta-pop 0.45s ease-out;
+}
+
+@keyframes ta-pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.12); }
+}
+
+.ta-timed-out .ta-grid {
+    opacity: 0.55;
+}
+
+/* ---- The round: stats, message, Nudge panel, controls ---- */
+
+.ta-round {
+    width: 100%;
+}
+
+.ta-stats {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    max-width: 460px;
+    margin: 0 auto 14px;
+    padding: 12px 18px;
+    background: var(--color-surface);
+    border: 0.5px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-sizing: border-box;
+}
+
+.ta-stat {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.ta-stat-icon {
+    display: inline-flex;
+    font-size: 18px;
+    line-height: 1;
+    color: var(--color-tally);
+}
+
+.ta-stat-icon svg {
+    width: 18px;
+    height: 18px;
+}
+
+.ta-stat-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-tally-dark);
+}
+
+.ta-stat-value {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--color-text);
+    font-variant-numeric: tabular-nums;
+}
+
+.ta-stat-value.ta-warn {
+    color: var(--color-danger);
+}
+
+.ta-round-label {
+    font-weight: 700;
+    color: var(--color-tally-ink);
+}
+
+.ta-message {
+    min-height: 1.6em;
+    max-width: 460px;
+    margin: 12px auto 4px;
+    text-align: center;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+}
+
+.ta-message[data-kind="end"] {
+    color: var(--color-tally-dark);
+}
+
+.ta-nudge {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    max-width: 460px;
+    margin: 6px auto 12px;
+    padding: 12px 16px;
+    background: var(--color-tally-tint);
+    border: 1px solid #D9C9FB;
+    border-radius: var(--radius-md);
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--color-text);
+    box-sizing: border-box;
+}
+
+.ta-nudge[hidden] {
+    display: none;
+}
+
+.ta-nudge-icon {
+    font-size: 18px;
+    line-height: 1.3;
+}
+
+.ta-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 6px;
+}
+
+.ta-control-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 10px 18px;
+    border: 0.5px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-text);
+    cursor: pointer;
+    transition: border-color 0.15s, background-color 0.15s;
+}
+
+.ta-control-btn svg {
+    width: 16px;
+    height: 16px;
+}
+
+.ta-control-btn:not(:disabled):hover {
+    border-color: var(--color-tally);
+    background: var(--color-tally-tint);
+}
+
+.ta-control-btn:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.ta-nudge-btn {
+    border-color: #D9C9FB;
+    background: var(--color-tally-tint);
+}
+
+@media (max-width: 400px) {
+    .ta-stats {
+        padding: 10px 12px;
+        gap: 6px 10px;
+    }
+
+    .ta-stat-label {
+        display: none;
+    }
+
+    .ta-controls {
+        gap: 6px;
+    }
+
+    .ta-control-btn {
+        padding: 10px 12px;
+    }
+}
+
 /* ---------- Static boards (already played, How to Play) ---------- */
 
 .ta-static {
@@ -263,7 +456,10 @@
         transition: none;
     }
 
-    .ta-tile.ta-shake {
+    .ta-tile.ta-shake,
+    .ta-tile.ta-pop,
+    .ta-celebrate .ta-target-value,
+    .ta-celebrate .ta-tile.ta-hit {
         animation: none;
     }
 }

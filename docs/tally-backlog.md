@@ -103,7 +103,7 @@ URL `/tally`. Collections: `tallyDailyPuzzles` (+ `_meta`), `tallyClassicPuzzles
 | Epic | Tickets | Claude days (approx.) | Status |
 |---|---|---|---|
 | E1 Puzzle core | T-101 – T-105 | 5 | ✅ |
-| E2 Engine | T-201 – T-206 | 4.5 | 🔄 |
+| E2 Engine | T-201 – T-206 | 4.5 | ✅ |
 | E3 Daily end-to-end | T-301 – T-305 | 3.5 | ⬜ |
 | E4 Classic | T-401 | 1 | ⬜ |
 | E5 Number Run | T-501 – T-502 | 2.5 | ⬜ |
@@ -166,20 +166,20 @@ moves the selection. Keyboard: arrows move a focus ring, Enter/Space picks, + �
 operator, Backspace or ⌘/Ctrl+Z undoes, Escape drops the selection; every join announced for screen
 readers. Undo and Restart.
 
-**T-203 · Feedback + motion** · S · 🤖 · ⬜
+**T-203 · Feedback + motion** · S · 🤖 · ✅ 2026-12-22 (TA-06)
 Gentle nudge text when a join is refused ("Only a neighbour can join…", "That doesn't divide
 exactly.", "That would make 0."); the answer pops in on its tile; on a solve the target tile turns
 gold and the target badge pulses. Respects `prefers-reduced-motion`.
 
-**T-204 · Working + Nudge panel** · S · 🤖 · ⬜
+**T-204 · Working + Nudge panel** · S · 🤖 · ✅ 2026-12-22 (TA-06)
 The player's working, one line per join ("25 × 4 = 100"); Nudge button → highlights the two tiles and
 the operator and shows the sentence; counts Nudges.
 
-**T-205 · Stats + lifecycle** · S · 🤖 · ⬜
+**T-205 · Stats + lifecycle** · S · 🤖 · ✅ 2026-12-22 (TA-06: `onComplete({ won, timedOut, timeTakenSeconds, joins, nudges, restarts, bullseye })`)
 Time (stopwatch from the first tap; countdown for Number Run), joins, Nudges; Bullseye tracking;
 one `onComplete({ won, timedOut, timeTakenSeconds, nudges, restarts, bullseye })` + `destroy()`.
 
-**T-206 · Styles** · S · 🤖 · ⬜
+**T-206 · Styles** · S · 🤖 · ✅ 2026-12-22 (TA-06: browser test 66 checks pass in Chrome and WebKit)
 `src/css/pages/tally.css` (`ta-` prefix) with `--color-tally-*` tokens in `base.css`, colours from the
 logo (coloured tiles, gold target). 4×4 readable on a 360 px phone. **Chrome + WebKit** check.
 
@@ -284,7 +284,7 @@ site smoke.
 | O-04 | 18 achievement badges | T-701 | ✅ 2026-12-22 — made in the ChatGPT chat, in OneDrive `badges/tally/` |
 | O-05 | A share-image tagline (Claude makes the image from the logo) | T-703 | ⬜ |
 | O-06 | Feature names: Nudge, Bullseye, Number Run (accept or change) | before TA-08 | ⬜ (proposed) |
-| O-07 | Play-test the engine sample on your phone and in Safari | after E2 | ⬜ |
+| O-07 | Play-test the engine sample on your phone and in Safari | after E2 | ⬜ **ready 2026-12-22:** `tools/tally-preview.html` (see the TA-06 notes in `src/js/games/tally/CLAUDE.md`) |
 | O-08 | Generate content in Admin → Tally (365 Daily, 100 per Classic level, 10 Number Runs) | after deploy | ⬜ |
 | O-09 | Final play-test (phone, desktop, Safari) | after T-801 | ⬜ |
 | O-10 | Approve the hidden deploy | after T-802 | ⬜ |

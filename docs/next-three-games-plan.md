@@ -25,9 +25,9 @@ overall % weights each part by its size.
 |---|---|---|---|---|
 | Shared work (hidden launch switch, achievements, home page, launch) | 7% | about 6 | 45% | 🔄 |
 | Waypoint (7th, path puzzle) | 32% | about 26 | 84% | 🔄 |
-| Tally (8th, numbers puzzle) | 27% | about 22 | 24.5% | 🔄 |
+| Tally (8th, numbers puzzle) | 27% | about 22 | 32% | 🔄 |
 | Bygone (9th, history puzzle) | 34% | about 28 | 79.5% | 🔄 |
-| **Overall** | **100%** | **about 82** | **63.7%** | 🔄 |
+| **Overall** | **100%** | **about 82** | **65.7%** | 🔄 |
 
 Overall % = 0.07 × Shared + 0.32 × Waypoint + 0.27 × Tally + 0.34 × Bygone.
 Claude updates this table at the end of every work session.
@@ -99,7 +99,7 @@ Six numbers and a target; combine them with + − × ÷ to hit the target. Code 
 |---|---|---|---|---|---|
 | TA-1 | Decisions | Full name screen (🤖); the **twist** that makes it ours (not NYT Digits or Nerdle's Targets); exact hits only or partial credit; hints; the three modes; scoring; launch content amounts | 👤 + 🤖 | 5 | ✅ |
 | TA-2 | Puzzle core | Puzzle generator; solver that proves every target is reachable (and grades difficulty by how hard); hint engine; soak test | 🤖 | 12 | ✅ |
-| TA-3 | Engine | Number tiles and operator buttons, step-by-step working shown, undo, keyboard support, stats, styles; Safari check | 🤖 | 15 | 🔄 |
+| TA-3 | Engine | Number tiles and operator buttons, step-by-step working shown, undo, keyboard support, stats, styles; Safari check | 🤖 | 15 | ✅ |
 | TA-4 | Daily end-to-end | Page + routing, Daily data + scoring, summary + share (tagged link), rules, site wiring | 🤖 | 15 | ⬜ |
 | TA-5 | Classic | Easy / Medium / Hard pools, unsolved first | 🤖 | 7 | ⬜ |
 | TA-6 | Tournament | Timed run of puzzles, rules, completion bonus | 🤖 | 10 | ⬜ |
@@ -109,7 +109,7 @@ Six numbers and a target; combine them with + − × ÷ to hit the target. Code 
 | TA-10 | Docs | Game CLAUDE.md, content guide, game lists in other docs | 🤖 | 3 | ⬜ |
 | TA-11 | Tests | Test pass in `tools/`; owner play-tests | 🤖 + 👤 | 8 | ⬜ |
 | TA-12 | Content loaded | Hidden deploy, generate a year of Dailies + Classic pools + tournaments, checked live | 🤖 + 👤 | 5 | ⬜ |
-| | **Total** | | | **100** | **24.5%** |
+| | **Total** | | | **100** | **32%** |
 
 ## 6. Bygone (34% of the whole)
 
@@ -209,7 +209,7 @@ Sessions in one table don't need to run back to back: the recommended order is a
 | TA-03 | TA-2 | Seeded puzzle generator + exhaustive solver (proves the target is reachable, counts solutions, grades difficulty) | — | Every generated puzzle solvable and graded | ✅ 2026-12-22 |
 | TA-04 | TA-2 | Hint engine, validator, soak test | — | Soak test green | ✅ 2026-12-22 |
 | TA-05 | TA-3 | Engine: number tiles, operator buttons, step-by-step working, undo, keyboard | — | Playable puzzle in a test page | ✅ 2026-12-22 |
-| TA-06 | TA-3 | Feedback, the twist's UI, stats and lifecycle, `tally.css`; Chrome + WebKit check | — | Engine sample for the owner to play-test | ⬜ |
+| TA-06 | TA-3 | Feedback, the twist's UI, stats and lifecycle, `tally.css`; Chrome + WebKit check | — | Engine sample for the owner to play-test | ✅ 2026-12-22 |
 | TA-07 | TA-4 | Page + routing, Daily data + scoring | Play-test notes | Daily playable on the emulators | ⬜ |
 | TA-08 | TA-4, TA-9 (tiles) | Summary + share, Firestore rules, site wiring (hidden), tiles from the logo | — | **Daily works end to end** | ⬜ |
 | TA-09 | TA-5, TA-6 | Classic pools; tournament data | — | Classic and tournament logic pass tests | ⬜ |
@@ -291,3 +291,4 @@ Waypoint and Tally instead of waiting for them.
 | 2026-12-22 | **TA-03 done:** `tally-solver.js` (the Neighbours rules, `checkJoin` with player sentences, `replay`, and `solve()`: iterative deepening + failed-board table + a last-join shortcut that only checks pairs the previous join touched, 10–50× less work; effort in steps, not time) and `tally-generator.js` (seeded tiles, a random chain of joins → target, kept only if the solver puts it in the level's band). Levels: Easy 3×3 targets 20–100 in 2–3 joins; Medium 3×3 101–500 in 3–4 needing × or ÷; Daily 3×3 100–999 in 3–4 with ≤ 24 ways; **Hard 4×4 in exactly 3 joins with ≤ 8 ways** (proving a 4×4 needs 4 joins cost up to 1.4 s a board, so Hard is "few ways among 16 tiles"). Tests: `tools/tally-solver-test.mjs` (17 rule cases; agrees with brute force on 300 boards, fewest joins and number of ways) and `tools/tally-generator-test.mjs` (100 boards per level valid, shortest, in band, seed-stable; worst ~120 ms on a Mac; 10 Number Runs). TA-2 in progress. Next: TA-04 (Nudges, validator, soak test). | 60.0% |
 | 2026-12-22 | **TA-04 done — Tally puzzle core (TA-2) complete.** `tally-hints.js` (Nudges from the player's current board: the next join of a shortest solution in tap order with one sentence, e.g. "399 is 57 × 7: make 7 first with 8 − 1"; if the board is stuck, back to the latest board that can still make the target), `validatePuzzle()` / `puzzleWarnings()` for Admin. `tools/tally-soak-test.mjs`: solver = brute force on 500 boards, 11 broken-board cases, 1,000 boards per level valid with no warnings, Nudges alone solve every board in its shortest number of joins, Nudges from random part-played boards legal and correct; ≤ 255 ms per Nudge. The full run caught one wording bug ("can't make it any more" said after a 5-join search when a 6-join way existed): now said only when proven, else "There's no short way from here". Next: TA-05 (engine). | 61.7% |
 | 2026-12-22 | **TA-05 done:** `tally-engine.js` `mountTallyBoard()` — gold target, coloured tiles on a fixed equal grid (empty cells outlined), white operator keys, the working as chips ("25 × 4 = 100"); tap a tile, an operator (its neighbours glow, the rest dim), a neighbour; refusals use the solver's sentences and shake the tile; keyboard (arrows move to the neighbouring tile, skipping gaps; Enter; + − * x /; Backspace / ⌘Z undo; Escape), joins announced; undo, restart, `setJoins` for Nudges; `staticBoardHtml()`. `tally.css` (board part) + `--color-tally-*` tokens from the logo. Dev page `tools/tally-preview.html`; `tools/tally-browser-test.mjs`: 36 checks each in Chrome **and WebKit**, all pass (WebKit caught that Safari doesn't focus a clicked button, so Escape and the operator keys stopped working after a tap; the board now focuses the tapped tile itself). Next: TA-06 (the round: timer, Nudge panel, motion, Bullseye). | 63.7% |
+| 2026-12-22 | **TA-06 done — Tally engine (TA-3) complete.** `playTallyRound()`: stats bar (time, joins, Nudges, round label), stopwatch from the first tap / Number Run countdown, refusal messages, 💡 Nudge panel (marks the two tiles and the operator, shows the sentence; a stuck board goes back first, and Undo returns to it), Undo / Restart, **Bullseye** (no Nudge, no Restart), answer pop + target pulse (off under reduced motion), one `onComplete`. `tally.css` round styles. `tools/tally-browser-test.mjs` now 66 checks each in Chrome **and WebKit**, all pass. **Owner: the O-07 play-test is ready** (`tools/tally-preview.html`). Next: TA-07 (page + Daily data/scoring). | 65.7% |

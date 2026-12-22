@@ -2,7 +2,7 @@
  * Tally board (tickets T-201 board render + T-202 input, session TA-05).
  *
  * mountTallyBoard() draws a board and lets the player make joins. The round around it (stats, timer,
- * Nudge panel, solve motion) is playTallyRound() further down (TA-06) and uses this board's API.
+ * Nudge panel, Bullseye, solve motion) is playTallyRound() further down (TA-06) and uses this board's API.
  *
  * Render: the gold target, a CSS grid of tiles with fixed equal tracks (`minmax(0, 1fr)`: a plain 1fr
  * track can grow to fit its content, which Safari does -- the Pounce lesson), the four operator keys
@@ -22,6 +22,8 @@
 
 import { checkJoin, applyJoin, neighboursOf, neighbourInDirection, cellLabel, joinText, OPS, boardProblem } from './tally-solver.js';
 import { escapeHtml } from '../../utils/helpers.js';
+import { icon } from '../../utils/icons.js';
+import { nudge as findNudge } from './tally-hints.js';
 
 /** Tile colours from the logo, by starting cell (an answer keeps the colour of the tile it lands on). */
 export const TILE_COLOURS = ['#2B6FE8', '#1FA34A', '#7B3FE4', '#F08A14', '#0E9F9A', '#D6336C', '#E0A800', '#4A23B0', '#E03131'];
@@ -78,6 +80,7 @@ export function mountTallyBoard({
     let solved = false;
     let locked = false;
     let hint = null;
+    let popIdx = -1; // the tile an answer just landed on (pops in once)
 
     container.innerHTML = `
         <div class="ta-board" style="--ta-n:${size}" aria-label="${escapeHtml(label)}">
@@ -112,7 +115,9 @@ export function mountTallyBoard({
             }
             if (solved && tiles[i] === target && joins.length && joins[joins.length - 1].to === i) el.classList.add('ta-hit');
             if (hint && (i === hint.from || i === hint.to)) el.classList.add(i === hint.from ? 'ta-hint-from' : 'ta-hint-to');
+            if (i === popIdx) el.classList.add('ta-pop');
         });
+        popIdx = -1;
         opsEl.querySelectorAll('.ta-op').forEach((el) => {
             const on = el.dataset.op === selOp;
             el.classList.toggle('ta-sel', on);
@@ -158,6 +163,7 @@ export function mountTallyBoard({
         selOp = null;
         hint = null;
         focusIdx = to;
+        popIdx = to;
         if (res.value === target) { solved = true; locked = true; }
         render({ keepFocus: action === 'join' });
         announce(`${joinText(a, b, op, res.value)}, on ${cellLabel(size, to)}.${solved ? ' That’s the target!' : ''}`);
@@ -287,5 +293,215 @@ export function mountTallyBoard({
         lock() { locked = true; selA = null; selOp = null; render(); },
         isSolved: () => solved,
         destroy() { container.innerHTML = ''; },
+    };
+}
+
+// ---------------------------------------------------------------------------------------------
+// The round (T-203 – T-205, session TA-06)
+// ---------------------------------------------------------------------------------------------
+
+const FINISH_DELAY_MS = 1800;
+const TIMEOUT_DELAY_MS = 1200;
+const MESSAGE_MS = 2600;
+const COUNTDOWN_WARN_SECONDS = 30;
+
+export function formatClock(totalSeconds) {
+    const s = Math.max(0, Math.round(totalSeconds));
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
+/**
+ * One playable round: stats bar (time, joins, Nudges, optional round label), message line, Nudge
+ * panel, Undo / Restart / Nudge buttons, around mountTallyBoard().
+ * `mode`: daily / classic (stopwatch from the first tap) or run (Number Run: `timeLimitSeconds`
+ * countdown from mount; reaching 0 ends the round as a loss).
+ * `onComplete({ won, timedOut, timeTakenSeconds, joins, nudges, restarts, bullseye })` fires once,
+ * after the solve motion (or the time-up message). Bullseye = solved with no Nudges and no Restart
+ * (Undo is fine).
+ * → `{ board, destroy }`
+ */
+export function playTallyRound({
+    container, puzzle, mode = 'daily', timeLimitSeconds = null, roundLabel = null, onComplete = () => {},
+}) {
+    const countdown = mode === 'run' && timeLimitSeconds > 0;
+    container.innerHTML = `
+        <div class="ta-round">
+            <div class="ta-stats">
+                ${roundLabel ? `<span class="ta-stat ta-round-label">${escapeHtml(roundLabel)}</span>` : ''}
+                <span class="ta-stat">
+                    <span class="ta-stat-icon">${icon('STOPWATCH')}</span>
+                    <span class="ta-stat-label">${countdown ? 'Left' : 'Time'}</span>
+                    <span class="ta-stat-value" data-ta-time>${countdown ? formatClock(timeLimitSeconds) : '0:00'}</span>
+                </span>
+                <span class="ta-stat">
+                    <span class="ta-stat-icon" aria-hidden="true">🔢</span>
+                    <span class="ta-stat-label">Joins</span>
+                    <span class="ta-stat-value" data-ta-joins>0</span>
+                </span>
+                <span class="ta-stat">
+                    <span class="ta-stat-icon" aria-hidden="true">💡</span>
+                    <span class="ta-stat-label">Nudges</span>
+                    <span class="ta-stat-value" data-ta-nudges>0</span>
+                </span>
+            </div>
+            <div data-ta-board></div>
+            <div class="ta-message" aria-live="polite" data-ta-message></div>
+            <div class="ta-nudge" aria-live="polite" hidden>
+                <span class="ta-nudge-icon" aria-hidden="true">💡</span>
+                <span class="ta-nudge-text" data-ta-nudge-text></span>
+            </div>
+            <div class="ta-controls">
+                <button type="button" class="ta-control-btn" data-ta-undo disabled>${icon('UNDO')} Undo</button>
+                <button type="button" class="ta-control-btn" data-ta-restart disabled>Restart</button>
+                <button type="button" class="ta-control-btn ta-nudge-btn" data-ta-nudge>💡 Nudge</button>
+            </div>
+        </div>`;
+    const $ = (sel) => container.querySelector(sel);
+    const timeEl = $('[data-ta-time]');
+    const joinsEl = $('[data-ta-joins]');
+    const nudgesEl = $('[data-ta-nudges]');
+    const messageEl = $('[data-ta-message]');
+    const nudgeEl = $('.ta-nudge');
+    const nudgeTextEl = $('[data-ta-nudge-text]');
+    const undoBtn = $('[data-ta-undo]');
+    const restartBtn = $('[data-ta-restart]');
+    const nudgeBtn = $('[data-ta-nudge]');
+
+    let nudges = 0;
+    let restarts = 0;
+    let startedAt = countdown ? Date.now() : null;
+    let ticker = null;
+    let messageTimer = null;
+    let finishTimer = null;
+    let finished = false;
+    let destroyed = false;
+
+    const elapsedSeconds = () => (startedAt ? (Date.now() - startedAt) / 1000 : 0);
+
+    function tick() {
+        if (countdown) {
+            const left = timeLimitSeconds - elapsedSeconds();
+            timeEl.textContent = formatClock(Math.ceil(left));
+            timeEl.classList.toggle('ta-warn', left <= COUNTDOWN_WARN_SECONDS);
+            if (left <= 0) timeUp();
+        } else {
+            timeEl.textContent = formatClock(Math.floor(elapsedSeconds()));
+        }
+    }
+
+    function startClock() {
+        if (!startedAt) startedAt = Date.now();
+        if (!ticker) ticker = setInterval(tick, 250);
+    }
+
+    function showMessage(text, kind = 'nudge') {
+        messageEl.textContent = text;
+        messageEl.dataset.kind = kind;
+        clearTimeout(messageTimer);
+        if (kind === 'nudge') messageTimer = setTimeout(() => { messageEl.textContent = ''; }, MESSAGE_MS);
+    }
+
+    function hideNudge() {
+        if (nudgeEl.hidden) return;
+        nudgeEl.hidden = true;
+        board.highlight(null);
+    }
+
+    function refreshControls() {
+        const done = finished || board.isSolved();
+        undoBtn.disabled = done || !board.canUndo();
+        restartBtn.disabled = done || board.getJoins().length === 0;
+        nudgeBtn.disabled = done;
+    }
+
+    function finish(result, delay) {
+        if (finished) return;
+        finished = true;
+        clearInterval(ticker);
+        board.lock();
+        refreshControls();
+        finishTimer = setTimeout(() => {
+            if (!destroyed) onComplete(result);
+        }, delay);
+    }
+
+    function timeUp() {
+        if (finished) return;
+        timeEl.textContent = '0:00';
+        showMessage('Time’s up!', 'end');
+        hideNudge();
+        board.element.classList.add('ta-timed-out');
+        finish({
+            won: false, timedOut: true, timeTakenSeconds: timeLimitSeconds, joins: board.getJoins().length,
+            nudges, restarts, bullseye: false,
+        }, TIMEOUT_DELAY_MS);
+    }
+
+    const board = mountTallyBoard({
+        container: $('[data-ta-board]'),
+        puzzle,
+        label: roundLabel ? `Tally board, ${roundLabel}` : 'Tally board',
+        onChange: ({ action, joins }) => {
+            startClock();
+            joinsEl.textContent = String(joins.length);
+            if (action !== 'set') hideNudge();
+            if (action === 'restart') restarts++;
+            messageEl.textContent = '';
+            refreshControls();
+        },
+        onSelect: () => { startClock(); },
+        onNudge: (message) => {
+            startClock();
+            showMessage(message);
+        },
+        onSolved: ({ joins }) => {
+            const timeTakenSeconds = Math.max(1, Math.round(elapsedSeconds()));
+            clearInterval(ticker);
+            tick();
+            const bullseye = nudges === 0 && restarts === 0;
+            hideNudge();
+            showMessage(bullseye ? `Bullseye! ${puzzle.target} with no Nudges and no restarts.` : `${puzzle.target}! Solved.`, 'end');
+            board.element.classList.add('ta-celebrate');
+            finish({ won: true, timedOut: false, timeTakenSeconds, joins: joins.length, nudges, restarts, bullseye }, FINISH_DELAY_MS);
+        },
+    });
+
+    undoBtn.addEventListener('click', () => { board.undo(); });
+    restartBtn.addEventListener('click', () => { board.restart(); });
+    nudgeBtn.addEventListener('click', () => {
+        if (finished || board.isSolved()) return;
+        let n;
+        try {
+            n = findNudge(puzzle, board.getJoins());
+        } catch (e) {
+            showMessage(e.message);
+            return;
+        }
+        if (n.kind === 'done') return;
+        startClock();
+        nudges++;
+        nudgesEl.textContent = String(nudges);
+        if (n.kind === 'back') board.setJoins(board.getJoins().slice(0, n.keep));
+        board.highlight({ from: n.from, to: n.to, op: n.op });
+        nudgeTextEl.textContent = n.sentence;
+        nudgeEl.hidden = false;
+        refreshControls();
+    });
+
+    if (countdown) startClock();
+    refreshControls();
+
+    return {
+        board,
+        /** Seconds on the clock so far (the page's own timing). */
+        elapsedSeconds,
+        destroy() {
+            destroyed = true;
+            clearInterval(ticker);
+            clearTimeout(messageTimer);
+            clearTimeout(finishTimer);
+            board.destroy();
+            container.innerHTML = '';
+        },
     };
 }

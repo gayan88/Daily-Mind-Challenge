@@ -74,6 +74,18 @@ tournament = **Number Run**. Code id `tally`. Never describe it as Digits, Nerdl
   `staticBoardHtml(puzzle, { tiles, hit })` draws a board that can't be played.
   Styles: `src/css/pages/tally.css` (`ta-` prefix), tokens `--color-tally-*` in base.css. Dev page
   `tools/tally-preview.html?difficulty=hard&seed=x` (`&board=1` = the bare board; serve the repo
-  root on 8123). `node tools/tally-browser-test.mjs <shot-dir> [chrome|webkit|both]`: 36 checks per
+  root on 8123). `node tools/tally-browser-test.mjs <shot-dir> [chrome|webkit|both]`: 66 checks per
   engine (render, select, refusals, joins across gaps, undo, solve by mouse, keyboard, touch on a
-  360 px phone with 4×4 tiles at 73 px).
+  360 px phone with 4×4 tiles at 73 px; the round below).
+  **The round** (T-203 – T-205, TA-06): `playTallyRound({ container, puzzle, mode, timeLimitSeconds,
+  roundLabel, onComplete })` → `{ board, elapsedSeconds, destroy }`. Stats bar (Time / Joins /
+  Nudges, optional round label), message line (refusal sentences fade after 2.6 s; the end message
+  stays), Nudge panel, Undo / Restart / 💡 Nudge buttons. daily/classic: stopwatch from the first tap
+  (a selection counts); `run`: countdown from mount, 0 = loss ("Time's up!"). A Nudge calls
+  `tally-hints.js#nudge` with the board's joins; a "back" Nudge `setJoins()` to `keep` joins (Undo
+  returns to the stuck board); then `highlight({ from, to, op })` (`.ta-hint-from/-to`, `.ta-op.ta-hint`)
+  and the sentence; the next change hides both. Motion: an answer pops in (`.ta-pop`), on a solve the
+  target badge pulses and the winning tile turns gold; all off under `prefers-reduced-motion`.
+  `onComplete({ won, timedOut, timeTakenSeconds, joins, nudges, restarts, bullseye })` once, 1.8 s
+  after a solve (1.2 s after a timeout). **Bullseye** = solved with no Nudge and no Restart (Undo is
+  fine). Play-test sample for the owner (O-07): `tools/tally-preview.html`.

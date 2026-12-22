@@ -8,7 +8,30 @@
 //   node tools/tally-browser-test.mjs <screenshot-dir> [chrome|webkit|both=both]
 // Prints PASS/FAIL per check; exits non-zero on any FAIL.
 import { chromium, webkit } from 'playwright';
-import { neighboursOf, legalJoins, joinValue } from '../src/js/games/tally/tally-solver.js';
+import { neighboursOf, legalJoins, joinValue, applyJoin } from '../src/js/games/tally/tally-solver.js';
+import { generatePuzzle } from '../src/js/games/tally/tally-generator.js';
+import { nudge } from '../src/js/games/tally/tally-hints.js';
+import { mulberry32 } from '../src/js/utils/helpers.js';
+
+// A Medium board and a few joins after which the target can't be made any more (for the "back" Nudge).
+function findStuck() {
+    const rand = mulberry32(5);
+    for (let s = 0; s < 400; s++) {
+        const p = generatePuzzle({ difficulty: 'medium', seed: `stuck-${s}` });
+        let tiles = p.tiles.slice();
+        const played = [];
+        for (let k = 0; k < 3; k++) {
+            const legal = legalJoins(tiles, p.size).filter((j) => j.value !== p.target);
+            const j = legal[Math.floor(rand() * legal.length)];
+            played.push({ from: j.from, to: j.to, op: j.op });
+            tiles = applyJoin(tiles, j);
+            const n = nudge(p, played);
+            if (n.kind === 'back' && n.proven) return { seed: `stuck-${s}`, played, keep: n.keep };
+        }
+    }
+    throw new Error('no stuck board found');
+}
+const STUCK = findStuck();
 
 const out = process.argv[2] ?? '.';
 const which = process.argv[3] ?? 'both';
@@ -179,6 +202,115 @@ async function run(browserType, name, launchOptions) {
         check(r?.won, `solved by touch (${puzzle.solution.length} joins)`);
         await page.screenshot({ path: `${out}/tally-${name}-phone.png` });
         check(errors.length === 0, 'phone: no console errors');
+        await close();
+    }
+
+    // ---------- The round: clock, Nudges, Bullseye, Restart ----------
+    {
+        const { page, errors, puzzle, close } = await open('difficulty=daily&seed=round');
+        check(await page.locator('.ta-stats').count() === 1 && (await page.textContent('[data-ta-time]')).trim() === '0:00', 'round: stats bar, clock waits for the first tap');
+        check(await page.locator('[data-ta-undo]').isDisabled() && await page.locator('[data-ta-restart]').isDisabled(), 'Undo and Restart start disabled');
+        await page.click('[data-ta-nudge]');
+        check((await page.textContent('[data-ta-nudges]')).trim() === '1', 'a Nudge is counted');
+        const first = puzzle.solution[0];
+        check(await page.locator(`.ta-tile.ta-hint-from[data-idx="${first.from}"]`).count() === 1
+            && await page.locator(`.ta-tile.ta-hint-to[data-idx="${first.to}"]`).count() === 1
+            && await page.locator(`.ta-op.ta-hint[data-op="${first.op}"]`).count() === 1, 'the Nudge marks the two tiles and the operator');
+        const text = (await page.textContent('[data-ta-nudge-text]')).trim();
+        check(await page.locator('.ta-nudge').isVisible() && text.includes(`tap the ${puzzle.tiles[first.from]}`), `the Nudge sentence shows ("${text}")`);
+        await doJoin(page, first);
+        check(!(await page.locator('.ta-nudge').isVisible()) && await page.locator('.ta-hint-from').count() === 0, 'the next join hides the Nudge');
+        check((await page.textContent('[data-ta-joins]')).trim() === '1', 'joins counted');
+        await wait(1300);
+        check((await page.textContent('[data-ta-time]')).trim() !== '0:00', 'the clock runs after the first tap');
+        // follow Nudges to the end
+        for (let k = 0; k < 6 && !(await page.evaluate(() => window.__view.isSolved())); k++) {
+            await page.click('[data-ta-nudge]');
+            const from = await page.getAttribute('.ta-hint-from', 'data-idx');
+            const to = await page.getAttribute('.ta-hint-to', 'data-idx');
+            const op = await page.getAttribute('.ta-op.ta-hint', 'data-op');
+            await doJoin(page, { from: Number(from), to: Number(to), op });
+        }
+        await page.waitForFunction(() => window.__result, null, { timeout: 5000 });
+        const r = await page.evaluate(() => window.__result);
+        check(r.won && !r.bullseye && r.nudges === puzzle.solution.length && r.joins === puzzle.solution.length, `Nudges alone solve it (${r.nudges} Nudges); no Bullseye`);
+        check((await page.textContent('[data-ta-message]')).includes('Solved'), 'the end message shows');
+        await page.screenshot({ path: `${out}/tally-${name}-round-nudge.png` });
+        check(errors.length === 0, 'round: no console errors');
+        await close();
+    }
+    {
+        const { page, errors, puzzle, close } = await open('difficulty=hard&seed=bullseye');
+        const legal = legalJoins(puzzle.tiles, puzzle.size).find((j) => j.value !== puzzle.target);
+        await doJoin(page, legal);
+        await page.click('[data-ta-undo]');
+        check((await page.evaluate(() => window.__view.getJoins())).length === 0, 'Undo button undoes');
+        for (const j of puzzle.solution) await doJoin(page, j);
+        await page.waitForFunction(() => window.__result, null, { timeout: 5000 });
+        const r = await page.evaluate(() => window.__result);
+        check(r.won && r.bullseye && r.nudges === 0 && r.restarts === 0, 'solved with an undo but no Nudge or Restart: Bullseye');
+        check(/Bullseye/.test(await page.textContent('[data-ta-message]')), 'the Bullseye message shows');
+        check(await page.locator('.ta-board.ta-celebrate').count() === 1 && await page.locator('[data-ta-nudge]').isDisabled(), 'celebrate, controls locked');
+        await page.screenshot({ path: `${out}/tally-${name}-round-bullseye.png` });
+        check(errors.length === 0, 'bullseye: no console errors');
+        await close();
+    }
+    {
+        const { page, errors, puzzle, close } = await open('difficulty=daily&seed=restart');
+        await doJoin(page, puzzle.solution[0]);
+        await page.click('[data-ta-restart]');
+        check(JSON.stringify(await tiles(page)) === JSON.stringify(puzzle.tiles), 'Restart goes back to the start');
+        for (const j of puzzle.solution) await doJoin(page, j);
+        await page.waitForFunction(() => window.__result, null, { timeout: 5000 });
+        const r = await page.evaluate(() => window.__result);
+        check(r.won && !r.bullseye && r.restarts === 1, 'a Restart loses the Bullseye');
+        check(errors.length === 0, 'restart: no console errors');
+        await close();
+    }
+    // ---------- A Nudge that goes back ----------
+    {
+        const { page, errors, close } = await open(`difficulty=medium&seed=${STUCK.seed}`);
+        for (const j of STUCK.played) await page.evaluate((x) => window.__view.join(x.from, x.to, x.op), j);
+        await page.click('[data-ta-nudge]');
+        const text = (await page.textContent('[data-ta-nudge-text]')).trim();
+        check((await joins(page)).length === STUCK.keep && /can’t make .* any more/.test(text), `a stuck board: the Nudge goes back to ${STUCK.keep} joins ("${text.slice(0, 60)}…")`);
+        await page.click('[data-ta-undo]');
+        check((await joins(page)).length === STUCK.played.length, 'Undo after a back Nudge returns to the stuck board');
+        check(errors.length === 0, 'back Nudge: no console errors');
+        await close();
+    }
+    // ---------- Number Run countdown ----------
+    {
+        const { page, errors, close } = await open('difficulty=daily&seed=run&mode=run&time=3');
+        check((await page.textContent('.ta-round-label')).includes('Board 1 of 5') && (await page.textContent('.ta-stat-label')).includes('Left'), 'Number Run: round label and "Left"');
+        await page.waitForFunction(() => window.__result, null, { timeout: 8000 });
+        const r = await page.evaluate(() => window.__result);
+        check(r.timedOut && !r.won && r.timeTakenSeconds === 3, 'the countdown runs out: timed out');
+        check(/Time’s up/.test(await page.textContent('[data-ta-message]')) && await page.locator('.ta-board.ta-locked').count() === 1, '"Time’s up!" and the board locks');
+        check(errors.length === 0, 'run: no console errors');
+        await close();
+    }
+    // ---------- Reduced motion ----------
+    {
+        const { page, errors, puzzle, close } = await open('difficulty=daily&seed=motion', { reducedMotion: 'reduce' });
+        await doJoin(page, puzzle.solution[0]);
+        const anim = await page.$eval(`.ta-tile[data-idx="${puzzle.solution[0].to}"]`, (e) => getComputedStyle(e).animationName);
+        check(anim === 'none', 'reduced motion: no pop animation');
+        check(errors.length === 0, 'motion: no console errors');
+        await close();
+    }
+    {
+        const { page, puzzle, close } = await open('difficulty=daily&seed=motion');
+        await doJoin(page, puzzle.solution[0]);
+        const anim = await page.$eval(`.ta-tile[data-idx="${puzzle.solution[0].to}"]`, (e) => getComputedStyle(e).animationName);
+        check(anim === 'ta-pop', 'the answer pops in');
+        await close();
+    }
+    {
+        const { page, close } = await open('difficulty=hard&seed=phone-round', { viewport: { width: 360, height: 740 }, mobile: true });
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+        check(!overflow, 'phone: the round fits 360 px');
+        await page.screenshot({ path: `${out}/tally-${name}-phone-round.png`, fullPage: true });
         await close();
     }
 
