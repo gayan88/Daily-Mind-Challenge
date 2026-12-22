@@ -48,13 +48,12 @@ in sessions BY-02 … BY-06), and the puzzle builder (BY-07) then makes sets fro
 ```json
 {
   "id": "wright-first-flight",
-  "title": "The Wright brothers make the first powered flight",
-  "detail": "Orville flies 12 seconds and 37 m at Kitty Hawk, North Carolina.",
+  "title": "The Wright brothers make the first powered aeroplane flight",
+  "detail": "Orville flew 12 seconds at Kitty Hawk, North Carolina.",
   "year": 1903, "month": 12, "day": 17, "precision": "day",
-  "category": "inventions",
-  "fame": 1,
-  "source": "https://www.britannica.com/...",
-  "checked": "claude-2026-12-23"
+  "category": "inventions", "region": "americas", "fame": 1,
+  "source": "https://en.wikipedia.org/wiki/Wright_Flyer",
+  "checked": "claude+wiki-2026-12-22"
 }
 ```
 
@@ -65,10 +64,16 @@ in sessions BY-02 … BY-06), and the puzzle builder (BY-07) then makes sets fro
 - `title` never contains the year or a giveaway word ("first powered flight" is fine; "in 1903" isn't).
   ≤ 70 characters. `detail` is one sentence shown after the set is finished, ≤ 160 characters.
 - `category`: science · inventions · exploration · space · politics · conflict · sport · arts ·
-  culture · nature (disasters and discoveries in the natural world). `fame` 1 (most people know it)
-  · 2 · 3 (keen players). Era is worked out from the year.
-- `source`: one reputable reference per event (Britannica, a national museum or archive, an official
-  body; Wikipedia only as a second check). Claude cross-checks the year in two sources while drafting.
+  culture · nature (volcanoes, earthquakes and other natural events) · disasters (man-made ones such
+  as the Titanic; added in BY-02). `region` (added in BY-02, so the builder can mix the world):
+  europe · middle-east · africa · asia · americas · oceania · world (space, the poles, the oceans).
+  `fame` 1 (most people know it) · 2 · 3 (keen players). Era is worked out from the year.
+- `source`: the event's **Wikipedia article** (changed in BY-02: Britannica refuses automated
+  requests, so its pages can't be checked by the tool). `node tools/bygone-bank-check.mjs --sources`
+  reads each article and confirms the year appears in it (written as the article writes it, e.g.
+  "44 BC"), and the day and month for events stored to the day; an event whose day no article spells
+  out is stored to the year only. The owner's spot-check (O-02) then confirms the year belongs to
+  this happening. `checked` records when the tool passed it, e.g. `claude+wiki-2026-12-22`.
 - **Content rules:** family-friendly, neutral wording; no events from the last 10 years; wars and
   disasters only where they are widely taught, described without detail of casualties; world-wide
   spread (not only Europe and the US).
@@ -120,7 +125,7 @@ lost Wordle Daily, so it counts towards "any 5 Dailies" but not towards a flawle
 
 | Epic | Tickets | Claude days (approx.) | Status |
 |---|---|---|---|
-| E1 Event bank + builder | T-101 – T-104 | 9 (5 of them the bank batches) | ⬜ |
+| E1 Event bank + builder | T-101 – T-104 | 9 (5 of them the bank batches) | 🔄 |
 | E2 Engine | T-201 – T-205 | 4 | ⬜ |
 | E3 Daily end-to-end | T-301 – T-305 | 3.5 | ⬜ |
 | E4 Classic | T-401 | 1 | ⬜ |
@@ -135,14 +140,15 @@ lost Wordle Daily, so it counts towards "any 5 Dailies" but not towards a flawle
 
 ## E1 — Event bank + puzzle builder
 
-**T-101 · Bank format + checker** · M · 🤖 · ⬜ · BY-02
+**T-101 · Bank format + checker** · M · 🤖 · ✅ 2026-12-22 · BY-02
+**Done (BY-02):** `bygone-bank.js` + `tools/bygone-bank-check.mjs [--sources]` + `tools/bygone-bank-test.mjs`.
 `src/js/games/bygone/bygone-bank.js` (pure): `validateEvent()` with readable errors (fields, lengths,
 year rules incl. no year 0, category list, giveaway words such as the year in the title, a source
 URL), `bankProblems(events)` (duplicate ids, duplicate or near-duplicate titles, two events on the
 same day that are the same happening). Bank files as JSON in `content/bygone/` (repo; text only).
 `tools/bygone-bank-check.mjs` prints a report per batch.
 
-**T-102 · Event batches** · L×5 · 🤖 + 👤 · ⬜ · BY-02 – BY-06
+**T-102 · Event batches** · L×5 · 🤖 + 👤 · 🔄 pilot of 113 done 2026-12-22 (BY-02) · BY-02 – BY-06
 Pilot ~100 (BY-02, mixed), then ~175 each: ancient + medieval (BY-03), science + inventions (BY-04),
 exploration + space + politics (BY-05), sport + arts + culture (BY-06). Each event's year checked in
 two sources while drafting; each batch passes the checker; the owner spot-checks a 20-event sample
@@ -277,7 +283,7 @@ emulators, site smoke over all games.
 | ID | Task | Needed by | Status |
 |---|---|---|---|
 | O-01 | Decisions D1–D10 | before E1 | ✅ 2026-12-22 (BY-01) |
-| O-02 | Spot-check 20 events from each batch (pilot first) | after each of BY-02 … BY-06 | ⬜ |
+| O-02 | Spot-check 20 events from each batch (pilot first) | after each of BY-02 … BY-06 | ⬜ **pilot ready 2026-12-22:** [bygone-pilot-spot-check.md](bygone-pilot-spot-check.md) |
 | O-03 | 18 achievement badges (same set as the other games) in OneDrive `badges/bygone/` | T-701 | ⬜ |
 | O-04 | One-line tagline for the share image | T-702 | ⬜ |
 | O-05 | Accept or change the names Era Clue / Spot On / Odyssey | before BY-15 | ⬜ |
