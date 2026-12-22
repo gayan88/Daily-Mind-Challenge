@@ -26,8 +26,8 @@ overall % weights each part by its size.
 | Shared work (hidden launch switch, achievements, home page, launch) | 7% | about 6 | 45% | 🔄 |
 | Waypoint (7th, path puzzle) | 32% | about 26 | 84% | 🔄 |
 | Tally (8th, numbers puzzle) | 27% | about 22 | 2.5% | 🔄 |
-| Bygone (9th, history puzzle) | 34% | about 28 | 42.5% | 🔄 |
-| **Overall** | **100%** | **about 82** | **45.2%** | 🔄 |
+| Bygone (9th, history puzzle) | 34% | about 28 | 50% | 🔄 |
+| **Overall** | **100%** | **about 82** | **47.7%** | 🔄 |
 
 Overall % = 0.07 × Shared + 0.32 × Waypoint + 0.27 × Tally + 0.34 × Bygone.
 Claude updates this table at the end of every work session.
@@ -123,7 +123,7 @@ collected and checked. That is why it's the biggest part.
 | B-2 | **Event bank** | About 800 events with exact dates, category, a short description and a source each; Claude drafts and cross-checks them, the owner spot-checks a sample; duplicate and ambiguous-date checks | 🤖 + 👤 | 20 | 🔄 |
 | B-3 | Puzzle builder | Builds each day's set from the bank (spread of eras, no two events too close in date, difficulty grading), with no event repeated within a set period | 🤖 | 8 | ✅ |
 | B-4 | Engine | Drag-to-order cards, reveal animation, stats, styles; works on phone; Safari check | 🤖 | 12 | ✅ |
-| B-5 | Daily end-to-end | Page + routing, Daily data + scoring, summary + share (tagged link), rules, site wiring | 🤖 | 15 | 🔄 |
+| B-5 | Daily end-to-end | Page + routing, Daily data + scoring, summary + share (tagged link), rules, site wiring | 🤖 | 15 | ✅ |
 | B-6 | Classic | Pools by difficulty or theme | 🤖 | 7 | ⬜ |
 | B-7 | Tournament | Timed run of sets, rules, completion bonus | 🤖 | 8 | ⬜ |
 | B-8 | Admin | Admin section: event bank editor (add/edit/import), Generate sets, tournament builder | 🤖 | 8 | ⬜ |
@@ -131,7 +131,7 @@ collected and checked. That is why it's the biggest part.
 | B-10 | Page content | Tiles, How to Play, tips, FAQ, share image | 🤖 | 4 | 🔄 |
 | B-11 | Docs | Game CLAUDE.md, content guide (event-bank format), game lists | 🤖 | 2 | ⬜ |
 | B-12 | Tests + content loaded | Test pass in `tools/`; owner play-tests; hidden deploy; event bank imported and a year of Dailies built and checked live | 🤖 + 👤 | 9 | ⬜ |
-| | **Total** | | | **100** | **42.5%** |
+| | **Total** | | | **100** | **50%** |
 
 ## 7. Launch checklist (all three together)
 
@@ -233,7 +233,7 @@ Sessions in one table don't need to run back to back: the recommended order is a
 | BY-08 | B-4 | Engine: drag-to-order cards (touch + mouse + keyboard), reveal animation | — | Playable set in a test page | ✅ 2026-12-22 |
 | BY-09 | B-4 | Stats and lifecycle, `bygone.css`, phone layout; Chrome + WebKit check | — | Engine sample for the owner to play-test | ✅ 2026-12-22 |
 | BY-10 | B-5 | Page + routing, Daily data + scoring | Play-test notes | Daily playable on the emulators | ✅ 2026-12-22 |
-| BY-11 | B-5, B-10 (tiles) | Summary + share, Firestore rules, site wiring (hidden), tiles from the logo | — | **Daily works end to end** | ⬜ |
+| BY-11 | B-5, B-10 (tiles) | Summary + share, Firestore rules, site wiring (hidden), tiles from the logo | — | **Daily works end to end** | ✅ 2026-12-22 |
 | BY-12 | B-6, B-7 | Classic pools (by difficulty or theme); tournament data + UI | — | Classic and tournament playable | ⬜ |
 | BY-13 | B-8 | Admin: event-bank editor (add, edit, import) | — | Bank editable from Admin | ⬜ |
 | BY-14 | B-8 | Admin: Generate sets, tournament builder | — | All content can be made from Admin | ⬜ |
@@ -282,3 +282,4 @@ Waypoint and Tally instead of waiting for them.
 | 2026-12-22 | **BY-07 done — Bygone puzzle builder (B-3).** `src/js/games/bygone/bygone-builder.js` (pure, seeded): `buildDailySets()` (6 events, years ≥ 10 apart, ≥ 3 categories and eras, fame mix 1-1-2-2-2-3, two pins in one century where possible, no event within 120 days; continues from existing Dailies via `history`; soft rules relaxed before failing; readable error when the bank is too small), `buildClassicSets()` by level (Easy ≥ 40 yrs apart / Medium ≥ 10 / Hard ≥ 2, fame per level, never the same six twice) or theme, `buildOdyssey()` (5 sets Easy → Hard, no repeats), `gradeSet()`, `setProblems()`, `availableThemes()`. `tools/bygone-builder-test.mjs` (18 checks pass): a synthetic 800-event bank builds a year of Dailies in < 0.1 s keeping every rule, 100 Classic sets per level, theme sets for all 11 themes, 10 Odysseys. Finding: the bank needs **at least a third fame-1 events** (two per Daily → ~240 in 120 days); recorded in T-102. Real bank today (113): ~15 Dailies under the 120-day rule. Next: WP-13. | 39.8% |
 | 2026-12-22 | **WP-13 done — Waypoint docs, full test pass, release notes.** Test pass (14 suites, **526 checks, all pass**): solver 16, generator 19, soak at 1,000 boards per difficulty 32 (86 s), scoring 14, engine browser 106 (Chrome + WebKit), Daily e2e 74, modes e2e 86, Admin e2e 38, launch-switch 45, daily-day 15, Pounce regression 26 + 23 + 23, site smoke 9. Docs: content guide → Waypoint, `src/js/CLAUDE.md` layout, `adding-a-new-game.md` lessons, game CLAUDE.md status; the docs that list the *live* games change at launch (SH-3). `docs/waypoint-release-notes.md`: what's in, the results, the hidden deploy steps (WP-14) and rollback — **note: the hidden deploy also ships SH-2 ("any 5 Dailies" for Perfect Day etc.), which live players will notice**. W-11 stays 🔄 until the owner's play-tests (O-07, O-09). Waypoint now waits on WP-12 (18 badges + share tagline) and WP-14 (deploy approval). | 41.9% |
 | 2026-12-22 | **BY-10 done — Bygone page + Daily.** `src/html/bygone.html` (`noindex`; Daily / Classic / Odyssey tabs, ad slots, How to Play with a solved six-event example, Tips & Strategy, 20-question FAQ), `bygone-page.js` (`trySessionOrGuest()`, one `activeRound`, `?tab=`, Daily: one attempt a day, saved solved or not, plain result panel; Classic and Odyssey say "coming soon"), `bygone-daily-data.js` + `bygone-scoring.js` (D6: solved 10 + check bonus 10/6/3 − 3 per clue, min 5, + 5 Spot On, max 25; unsolved 2 per event on its right date), `staticSetHtml()` in the engine, `/bygone` rewrite, rules: `bygoneDailyPuzzles` read + `bygone` cap 30 (the rest in BY-11). `tools/bygone-emulator-seed.mjs` (today's set from the real bank via the builder) + `tools/bygone-e2e-test.mjs`: 20 checks each in Chrome **and WebKit**, all pass (solve = 13 with one clue on check 2; unsolved = partial points; one attempt a day). Played without the owner's O-06 notes (soft dependency, as WP-07). Next: BY-11. | 45.2% |
+| 2026-12-22 | **BY-11 done — Bygone Daily end to end (B-5) complete.** `bygone-summary-modal.js` (adapted from Waypoint's, Spot On badge); the Daily now saves → XP + streak (registered) → popup with both share bonuses; share text gives how it went (🟩 per event right, checks, clues), never the events; link tagged `?utm_source=share`. Rules (T-304): `bygoneClassicSets`, `bygoneTournaments`, `bygoneTournamentAttempts` (advance-by-one), `bygoneEvents` (admin only), caps bygone-classic 40 / bygone-tournament 30 / bygone-tournament-bonus 2000, both share lists, the 18 achievement ids, both championship lists. Wiring (T-305): `bygone` in `GAMES` with `launched: false`, profile labels, ad slots + Admin forms, activity rows, guest clean-up; tiles from the OneDrive logo (`tile-bygone.png` in How to Play, `home-tile-bygone.png` for launch; copies in OneDrive `logos/tiles/`). Tests: `bygone-e2e-test.mjs` 29 checks each in Chrome and WebKit (popup, shares 13 → 43 through the rules, tagged link, hidden from the leaderboard picker but listed at `?game=bygone`, profile label, no home tile, unsolved partial credit), launch-switch, Waypoint Daily e2e and site smoke 9/9 all pass. Next: BY-12 (Classic + Odyssey). | 47.7% |

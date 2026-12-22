@@ -127,7 +127,7 @@ lost Wordle Daily, so it counts towards "any 5 Dailies" but not towards a flawle
 |---|---|---|---|
 | E1 Event bank + builder | T-101 – T-104 | 9 (5 of them the bank batches) | 🔄 |
 | E2 Engine | T-201 – T-205 | 4 | ✅ |
-| E3 Daily end-to-end | T-301 – T-305 | 3.5 | 🔄 |
+| E3 Daily end-to-end | T-301 – T-305 | 3.5 | ✅ |
 | E4 Classic | T-401 | 1 | ⬜ |
 | E5 Odyssey | T-501 – T-502 | 2 | ⬜ |
 | E6 Admin | T-601 – T-603 | 3.5 | ⬜ |
@@ -207,17 +207,17 @@ Play with an example set, Tips & Strategy, ~20-question FAQ; `bygone-page.js`; `
 `bygoneDailyPuzzles/{date}` + `_meta`; `bygone-scoring.js`; one scored attempt per day; `gameDate` +
 `scoreDate`; both share flags `false`; `won: false` for an unsolved set.
 
-**T-303 · Summary + share** · S · 🤖 · ⬜ · BY-11
+**T-303 · Summary + share** · S · 🤖 · ✅ 2026-12-22 · BY-11
 Summary popup (adapted from Waypoint's): the six events with their years, points breakdown; share
 text without the answers, e.g. `🏛️ Daily Bygone #12 — 🟩🟩🟩🟩🟩🟩 on check 2 · 1 Era Clue`, link
 tagged `?utm_source=share`; +20 / +10 share bonuses.
 
-**T-304 · Firestore rules** · M · 🤖 · ⬜ · BY-11
+**T-304 · Firestore rules** · M · 🤖 · ✅ 2026-12-22 · BY-11
 `bygoneDailyPuzzles` / `bygoneClassicSets` / `bygoneTournaments` / attempts / `bygoneEvents` (admin
 write, public read); caps bygone 30 · bygone-classic 40 · bygone-tournament 30 ·
 bygone-tournament-bonus 2000; share lists; the 18 achievement ids; both championship `gameId` lists.
 
-**T-305 · Site wiring** · S · 🤖 · ⬜ · BY-11
+**T-305 · Site wiring** · S · 🤖 · ✅ 2026-12-22 · BY-11 (hidden: the home tile goes into index.html at launch, SH-3)
 `GAMES` entry with `launched: false`, profile labels, ad slots + Admin forms, activity rows, guest
 clean-up, tiles from the logo (OneDrive `logos/bygone.png`). **Done when:** the e2e test shows a Daily
 solve (and an unsolved Daily) saved, on `/leaderboard?game=bygone` and on the profile.

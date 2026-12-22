@@ -470,43 +470,6 @@
     margin-top: 16px;
 }
 
-/* Plain result panel after a Daily (the summary popup replaces it in BY-11). */
-.bygone-result {
-    max-width: 400px;
-    margin: 18px auto 0;
-    padding: 18px 22px;
-    background: var(--color-surface);
-    border: 1px solid #E2D7F5;
-    border-radius: var(--radius-lg);
-}
-
-.bygone-result-title {
-    text-align: center;
-    font-size: 20px;
-    font-weight: 800;
-    color: var(--color-bygone-dark);
-}
-
-.bygone-result-sub {
-    text-align: center;
-    font-size: 14px;
-    color: var(--color-text-secondary);
-    margin-bottom: 12px;
-}
-
-.bygone-result-line {
-    display: flex;
-    justify-content: space-between;
-    padding: 6px 0;
-    font-size: 15px;
-    border-top: 0.5px solid var(--color-border);
-}
-
-.bygone-result-total {
-    font-weight: 800;
-    color: var(--color-bygone-dark);
-}
-
 /* How to Play example (the shared .htp-* layout is in components.css): a small solved timeline. */
 .htp-mini-bygone {
     --bg-year-w: 44px;
@@ -554,4 +517,321 @@
 .htp-mini-bygone .bg-card.bg-locked::after,
 .htp-mini-bygone .bg-card-detail {
     display: none;
+}
+
+/* ---------- Post-round summary popup + share options (BY-11), adapted from waypoint.css ---------- */
+/* Same overlay/dialog/close pattern as the other games' summary popups, duplicated here rather than
+   shared since only one page's CSS loads at a time. */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(44, 44, 42, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 300;
+}
+
+.modal-dialog {
+    background: var(--color-surface);
+    border-radius: var(--radius-lg);
+    padding: 52px 24px 24px;
+    width: 100%;
+    max-width: 400px;
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+}
+
+.modal-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: transparent;
+    color: var(--color-text-muted);
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    border-radius: var(--radius-sm);
+    z-index: 1;
+}
+
+.modal-close:hover {
+    background: var(--color-bg);
+    color: var(--color-text);
+}
+
+.bygone-summary-celebrate {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    height: 64px;
+    margin-bottom: 8px;
+}
+
+.bygone-summary-trophy-wrap {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--color-primary-tint);
+    color: var(--color-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.bygone-summary-trophy-wrap svg {
+    width: 30px;
+    height: 30px;
+}
+
+.bygone-summary-confetti {
+    position: absolute;
+    top: 8px;
+    width: 7px;
+    height: 7px;
+    border-radius: 2px;
+}
+
+.bygone-summary-confetti-1 {
+    left: calc(50% - 92px);
+    background: #F2B705;
+    transform: rotate(20deg);
+}
+
+.bygone-summary-confetti-2 {
+    left: calc(50% - 68px);
+    top: 34px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--color-danger);
+}
+
+.bygone-summary-confetti-3 {
+    right: calc(50% - 92px);
+    background: var(--color-primary);
+    transform: rotate(-20deg);
+}
+
+.bygone-summary-confetti-4 {
+    right: calc(50% - 68px);
+    top: 34px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--color-success);
+}
+
+.bygone-summary-title {
+    text-align: center;
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--color-text);
+    margin-bottom: 4px;
+}
+
+.bygone-summary-subtitle {
+    text-align: center;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-primary);
+    margin-bottom: 20px;
+}
+
+.bygone-summary-breakdown {
+    border-top: 0.5px solid var(--color-border);
+    padding-top: 12px;
+    margin-bottom: 16px;
+}
+
+.bygone-summary-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+    color: var(--color-text-secondary);
+    padding: 4px 0;
+}
+
+.bygone-summary-line-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.bygone-summary-line-icon {
+    display: flex;
+    flex: 0 0 auto;
+    color: var(--color-primary);
+}
+
+.bygone-summary-line-icon svg {
+    width: 16px;
+    height: 16px;
+}
+
+.bygone-summary-total {
+    border-top: 0.5px solid var(--color-border);
+    margin-top: 6px;
+    padding-top: 10px;
+    font-weight: 700;
+    color: var(--color-text);
+    font-size: 16px;
+}
+
+/* ---------- Share options (Daily/Classic/Tournament completion) ---------- */
+.bygone-share-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.bygone-share-option {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 14px 16px;
+    border: 1.5px solid var(--color-primary);
+    border-radius: var(--radius-lg);
+    background: var(--color-primary-tint);
+    cursor: pointer;
+    text-align: left;
+    font-family: inherit;
+    transition: filter 0.15s;
+}
+
+.bygone-share-option:hover {
+    filter: brightness(0.97);
+}
+
+.bygone-share-friends {
+    border-color: var(--color-success);
+    background: #E3F5EE;
+}
+
+.bygone-share-option-icon {
+    flex: 0 0 auto;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: white;
+    color: var(--color-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.bygone-share-friends .bygone-share-option-icon {
+    color: var(--color-success);
+}
+
+.bygone-share-option-icon svg {
+    width: 22px;
+    height: 22px;
+}
+
+.bygone-share-option-body {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.bygone-share-option-title {
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--color-primary);
+}
+
+.bygone-share-friends .bygone-share-option-title {
+    color: var(--color-success);
+}
+
+.bygone-share-option-desc {
+    font-size: 13px;
+    color: var(--color-text-secondary);
+    line-height: 1.4;
+}
+
+/* Badge + chevron live in their own column on the right, out of the title's text flow, so a long
+   title never pushes the badge onto its own visual row underneath. */
+.bygone-share-option-side {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    color: var(--color-primary);
+}
+
+.bygone-share-friends .bygone-share-option-side {
+    color: var(--color-success);
+}
+
+.bygone-share-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--color-primary);
+    color: white;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.bygone-share-badge-green {
+    background: var(--color-success);
+}
+
+.bygone-share-option-side svg {
+    width: 18px;
+    height: 18px;
+}
+
+/* Set by markClaimed() once this specific option's bonus has been awarded -- the other option
+   stays fully interactive regardless. */
+.bygone-share-option-claimed {
+    cursor: default;
+    opacity: 0.7;
+}
+
+.bygone-share-option-claimed:hover {
+    filter: none;
+}
+
+.bygone-share-or {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--color-primary);
+    font-weight: 700;
+    font-size: 12px;
+}
+
+.bygone-share-or::before,
+.bygone-share-or::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--color-border);
+}
+
+.bygone-summary-spot-on {
+    display: block;
+    width: fit-content;
+    margin: -8px auto 14px;
+    padding: 3px 12px;
+    border-radius: 999px;
+    background: var(--color-primary-tint);
+    color: var(--color-primary-dark);
+    font-size: 13px;
+    font-weight: 700;
 }

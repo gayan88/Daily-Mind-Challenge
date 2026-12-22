@@ -3,8 +3,12 @@
 **Bygone, the 9th game (was "Timeline") -- in build, hidden until launch.** A daily history puzzle:
 six events and six dates shown as pins on a timeline; drag each event onto its date, three checks.
 Plan: `docs/next-three-games-plan.md` (sessions BY-01 … BY-17); decisions, event format and tickets:
-`docs/bygone-backlog.md`. Never call it "Timeline" in the product. Code id `bygone`. Not in `GAMES`
-yet (BY-11 adds it with `launched: false`).
+`docs/bygone-backlog.md`. Never call it "Timeline" in the product. Code id `bygone`. In `GAMES` since
+BY-11 with **`launched: false`**: its page, rules and Admin ad forms work, but players don't see it
+anywhere (home, leaderboard picker -- only `/leaderboard?game=bygone` -- achievements, championships,
+"any 5 Dailies"). Rules for every Bygone collection (`bygoneDailyPuzzles`, `bygoneClassicSets`,
+`bygoneTournaments`, `bygoneTournamentAttempts`, `bygoneEvents` admin-only), gameType, share list,
+the 18 achievement ids and both championship lists are in place (BY-11).
 
 ## Files so far
 
@@ -60,11 +64,13 @@ yet (BY-11 adds it with `launched: false`).
   `{ challengeNumber, events (snapshots), grade }`; `getTodayChallenge()` → `{ challengeId, set }`;
   `recordDailyResult()` writes `{uid}_bygone_{date}` **solved or not** (one attempt a day) with `won`,
   `checksUsed`, `correct`, `clues`, `spotOn` and the breakdown; throws if the rules refuse it.
-- **`bygone-page.js`** (T-301, BY-10) — page glue like waypoint-page.js; the Daily shows a plain result
-  panel until BY-11 adds the popup, shares and XP. `staticSetHtml(set)` (engine) draws a solved
+- **`bygone-page.js`** (T-301, BY-10/BY-11) — page glue like waypoint-page.js. Daily: save (solved or not) →
+  XP + streak for registered players → `showBygoneSummaryModal()` (`bygone-summary-modal.js`, Spot On
+  badge) with both share bonuses; share text = how it went (🟩 per event right, checks, clues), never
+  the events; link `?utm_source=share`. `staticSetHtml(set)` (engine) draws a solved
   timeline for How to Play and the already-played view. Page: `src/html/bygone.html` (`noindex`).
 - **Site e2e** — `tools/bygone-emulator-seed.mjs` + `tools/bygone-e2e-test.mjs <shot-dir>
-  [chrome|webkit|both]` (20 checks per engine; emulators as in waypoint's notes).
+  [chrome|webkit|both]` (29 checks per engine since BY-11; emulators as in waypoint's notes).
 
 ## Content
 

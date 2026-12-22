@@ -5,21 +5,34 @@
  * no session), three mode tabs with one `activeRound` handle that is destroyed on every switch,
  * `?tab=daily|classic|tournament` picks the first tab.
  *
- * Daily (BY-10): one attempt a day (D10) -- the round's result is saved whether or not the set was
- * solved (an unsolved set gets partial points, D6) and shown in a plain result panel. BY-11 replaces
- * the panel with the summary popup + shares and adds XP/streak (once Bygone is in `GAMES`). Classic
- * and Odyssey arrive in BY-12 (their tabs say "coming soon").
+ * Daily: one attempt a day (D10) -- the round's result is saved whether or not the set was solved
+ * (an unsolved set gets partial points, D6) → XP + streak for registered players → summary popup with
+ * the two share bonuses (BY-11). Shared links carry `?utm_source=share` (marketing plan §5); the share
+ * text never names the events. Classic and Odyssey arrive in BY-12 (their tabs say "coming soon").
  */
 import { trySessionOrGuest, showLoggedOutHeader } from '../../app.js';
 import { renderPlayGate } from '../../utils/guest-start.js';
 import { icon } from '../../utils/icons.js';
 import { getQueryParam, showToast } from '../../utils/helpers.js';
-import { checkPlayedToday } from '../../utils/points.js';
+import { checkPlayedToday, checkPlayedTodayAll, markSharedToFacebook, markSharedWithFriends } from '../../utils/points.js';
+import { awardDailyCompletionXp } from '../../progression/xp-service.js';
+import { summarizeDailyDay } from '../../progression/progression-service.js';
+import { advanceStreakForDailyCompletion } from '../../progression/streak-service.js';
 import { trackGameCompleted, watchFirstMove } from '../../utils/game-events.js';
 import { playBygoneRound, staticSetHtml } from './bygone-engine.js';
 import { getTodayChallenge, recordDailyResult } from './bygone-daily-data.js';
+import { showBygoneSummaryModal } from './bygone-summary-modal.js';
 
+const FACEBOOK_GROUP_URL = 'https://www.facebook.com/groups/playdailymindchallenge';
 const MODES = ['daily', 'classic', 'tournament'];
+/** Links in shared results, tagged so Analytics counts the visitors they bring (marketing plan §5). */
+const DAILY_SHARE_URL = `${window.location.origin}/bygone?utm_source=share`;
+
+// Outlined line icons for the points breakdown (same set as the other games).
+const ICON_PINS = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="3" x2="12" y2="21"/><circle cx="12" cy="6" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="18" r="2"/></svg>`;
+const ICON_CHECKS = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+const ICON_MINUS = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="8" y1="12" x2="16" y2="12"/></svg>`;
+const ICON_SPARKLE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/></svg>`;
 const HOW_TO = 'Put each event on the date it happened. Drag a card onto another to swap them, or tap one then the other. You have three checks.';
 
 /** How to Play example: six events from the bank, solved. Fixed here so the page never changes. */
@@ -57,26 +70,12 @@ async function renderAlreadyPlayedDaily(mount, played) {
     holder.innerHTML = staticSetHtml(challenge.set, { label: "Today's set, solved", className: 'bygone-played-set' });
 }
 
-/** Plain result panel after a Daily (the summary popup with shares replaces it in BY-11). */
-function resultPanelHtml(result) {
-    const line = (label, points) => `
-        <div class="bygone-result-line"><span>${label}</span><span>${points < 0 ? '&minus;' : '+'}${Math.abs(points)}</span></div>`;
-    const lines = result.won
-        ? [
-            line('Solving the set', result.completionPoints),
-            line(`Solved on check ${result.checksUsed}`, result.checkBonusPoints),
-            result.penaltyPoints ? line(`Era Clues (${result.clues})`, result.penaltyPoints) : '',
-            result.spotOnPoints ? line('Spot On', result.spotOnPoints) : '',
-        ].join('')
-        : line(`${result.correct} of 6 on the right date`, result.partialPoints);
-    return `
-        <div class="bygone-result" data-bygone-result>
-            <div class="bygone-result-title">${result.won ? (result.spotOn ? 'Spot On!' : 'All six in place!') : 'Out of checks'}</div>
-            <div class="bygone-result-sub">Daily Bygone #${result.challengeId} · ${result.timeTaken}</div>
-            ${lines}
-            <div class="bygone-result-line bygone-result-total"><span>Total</span><span>${result.score} points</span></div>
-        </div>
-    `;
+/** Daily share text: how it went, never the events or their dates (that would spoil the set). */
+function shareTextForDaily({ challengeId, won, checksUsed, correct, clues, spotOn, score }) {
+    const squares = '🟩'.repeat(correct) + '⬜'.repeat(6 - correct);
+    const how = won ? (spotOn ? 'Spot On! ✨' : `solved on check ${checksUsed} of 3`) : `${correct} of 6 on the right date`;
+    const clueText = `${clues} Era Clue${clues === 1 ? '' : 's'}`;
+    return `🏛️ Daily Mind Challenge\n\nDaily Bygone #${challengeId} — ${how}\n${squares}  ${clueText}\n⭐ Score: ${score.toLocaleString()} points\n\nCan you put history in order? 👀\n\nPlay today's challenge:\n${DAILY_SHARE_URL}`;
 }
 
 async function renderDailyMode(mount, uid, profile, setActiveRound) {
@@ -94,7 +93,6 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
         <h2 class="bygone-title">Daily Bygone #${challenge.challengeId}</h2>
         <p class="bygone-subtitle">${HOW_TO}</p>
         <div id="bygone-round-mount"></div>
-        <div id="bygone-result-mount"></div>
     `;
     setActiveRound(playBygoneRound({
         container: watchFirstMove(document.getElementById('bygone-round-mount'), 'bygone'),
@@ -112,8 +110,38 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
             }
             if (!result) return; // already recorded (another tab)
             trackGameCompleted('bygone');
-            const holder = document.getElementById('bygone-result-mount');
-            if (holder) holder.innerHTML = resultPanelHtml(result);
+
+            // Progression XP + streak for registered players, checked after the write so it includes
+            // this Daily (same as the other games). While Bygone is hidden, checkPlayedTodayAll() leaves
+            // it out of the "any 5 Dailies" count.
+            if (profile.kind === 'registered') {
+                const playedToday = await checkPlayedTodayAll(uid);
+                const { fullDay, flawlessDay } = summarizeDailyDay(playedToday);
+                await awardDailyCompletionXp(uid, fullDay, flawlessDay);
+                await advanceStreakForDailyCompletion(uid);
+            }
+
+            const breakdown = won
+                ? [
+                    { label: 'Solving the set', points: result.completionPoints, icon: ICON_PINS },
+                    { label: `Solved on check ${checksUsed}`, points: result.checkBonusPoints, icon: ICON_CHECKS },
+                    { label: `Era Clues (${clues})`, points: result.penaltyPoints, icon: ICON_MINUS },
+                    { label: 'Spot On', points: result.spotOnPoints, icon: ICON_SPARKLE },
+                ]
+                : [{ label: `${correct} of 6 on the right date`, points: result.partialPoints, icon: ICON_PINS }];
+            showBygoneSummaryModal({
+                title: won ? (spotOn ? 'Spot On!' : 'All six in place!') : 'Out of checks',
+                subtitle: `Daily Bygone #${challenge.challengeId} · ${result.timeTaken}`,
+                celebrate: won,
+                spotOn,
+                breakdown,
+                totalPoints: result.score,
+                shareText: shareTextForDaily({ challengeId: challenge.challengeId, won, checksUsed, correct, clues, spotOn, score: result.score }),
+                communityUrl: FACEBOOK_GROUP_URL,
+                shareLink: DAILY_SHARE_URL,
+                onShareCommunity: () => markSharedToFacebook(uid, 'bygone', result.gameDate),
+                onShareFriends: () => markSharedWithFriends(uid, 'bygone', result.gameDate),
+            });
             showToast(`+${result.score.toLocaleString()} points!`);
         },
     }));

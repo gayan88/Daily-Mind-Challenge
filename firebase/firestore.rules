@@ -184,7 +184,7 @@ service cloud.firestore {
 
             function isCommunityShareUpdate() {
                 return isSignedIn() && request.auth.uid == resource.data.userId
-                    && resource.data.gameType in ['wordle', 'wordle-tournament', 'wordle-challenge', 'sudoku', 'sudoku-classic', 'sudoku-tournament-bonus', 'wordsearch', 'wordsearch-classic', 'wordsearch-tournament-bonus', 'connections', 'connections-classic', 'connections-tournament', 'quilt', 'quilt-classic', 'quilt-tournament-bonus', 'pounce', 'pounce-classic', 'pounce-tournament-bonus', 'waypoint', 'waypoint-classic', 'waypoint-tournament-bonus']
+                    && resource.data.gameType in ['wordle', 'wordle-tournament', 'wordle-challenge', 'sudoku', 'sudoku-classic', 'sudoku-tournament-bonus', 'wordsearch', 'wordsearch-classic', 'wordsearch-tournament-bonus', 'connections', 'connections-classic', 'connections-tournament', 'quilt', 'quilt-classic', 'quilt-tournament-bonus', 'pounce', 'pounce-classic', 'pounce-tournament-bonus', 'waypoint', 'waypoint-classic', 'waypoint-tournament-bonus', 'bygone', 'bygone-classic', 'bygone-tournament-bonus']
                     && resource.data.get('sharedToFacebook', false) != true
                     && request.resource.data.sharedToFacebook == true
                     && request.resource.data.score == resource.data.score + 20
@@ -198,7 +198,7 @@ service cloud.firestore {
             // doc to attach it to.
             function isFriendsShareUpdate() {
                 return isSignedIn() && request.auth.uid == resource.data.userId
-                    && resource.data.gameType in ['wordle', 'wordle-tournament', 'wordle-challenge', 'sudoku', 'sudoku-classic', 'sudoku-tournament-bonus', 'wordsearch', 'wordsearch-classic', 'wordsearch-tournament-bonus', 'connections', 'connections-classic', 'connections-tournament', 'quilt', 'quilt-classic', 'quilt-tournament-bonus', 'pounce', 'pounce-classic', 'pounce-tournament-bonus', 'waypoint', 'waypoint-classic', 'waypoint-tournament-bonus']
+                    && resource.data.gameType in ['wordle', 'wordle-tournament', 'wordle-challenge', 'sudoku', 'sudoku-classic', 'sudoku-tournament-bonus', 'wordsearch', 'wordsearch-classic', 'wordsearch-tournament-bonus', 'connections', 'connections-classic', 'connections-tournament', 'quilt', 'quilt-classic', 'quilt-tournament-bonus', 'pounce', 'pounce-classic', 'pounce-tournament-bonus', 'waypoint', 'waypoint-classic', 'waypoint-tournament-bonus', 'bygone', 'bygone-classic', 'bygone-tournament-bonus']
                     // get() with a default: Sudoku/Word Search Daily + Classic docs are created
                     // without a `sharedWithFriends` field, and reading a missing field is a rules
                     // error (= deny), which silently blocked their +10 until this default.
@@ -281,9 +281,13 @@ service cloud.firestore {
                 : gameType == 'waypoint-classic' ? 40
                 : gameType == 'waypoint-tournament' ? 30
                 : gameType == 'waypoint-tournament-bonus' ? 2000
-                // Bygone (bygone-scoring.js, hidden until launch): Daily max 25. Classic and Odyssey
-                // follow with their modes (BY-11 / BY-12).
+                // Bygone (bygone-scoring.js): Daily max 25, Classic max 33 (Hard ×1.3), 30 per Odyssey
+                // set; the Odyssey's bonus doc carries the admin-set completion bonus + 25 when all
+                // five sets are solved.
                 : gameType == 'bygone' ? 30
+                : gameType == 'bygone-classic' ? 40
+                : gameType == 'bygone-tournament' ? 30
+                : gameType == 'bygone-tournament-bonus' ? 2000
                 : 10;
         }
 
@@ -441,10 +445,53 @@ service cloud.firestore {
         // Admin-managed Daily sets, keyed by the "YYYY-MM-DD" date they play on, with a `_meta` doc
         // ({ totalCount, firstDate, lastDate }). Each set holds snapshots of its six events (title,
         // detail, year, category) so a later fix in the event bank never changes a past Daily. The
-        // other Bygone collections, share lists and achievement ids follow in BY-11.
         match /bygoneDailyPuzzles/{id} {
             allow read: if true;
             allow write: if isAdmin();
+        }
+
+        // Admin-managed Classic sets ({ level, theme, events (snapshots), grade }).
+        match /bygoneClassicSets/{id} {
+            allow read: if true;
+            allow write: if isAdmin();
+        }
+
+        // Admin-managed Odysseys (name, active, completionBonus, 5 sets); time per set is global
+        // (config/bygoneTournamentSettings).
+        match /bygoneTournaments/{id} {
+            allow read: if true;
+            allow write: if isAdmin();
+        }
+
+        // One progress doc per player per Odyssey, id = {tournamentId}_{uid} -- the same
+        // advance-by-at-most-one shape as waypointTournamentAttempts.
+        match /bygoneTournamentAttempts/{attemptId} {
+            allow read: if true;
+            allow create: if isSignedIn()
+                && request.resource.data.uid == request.auth.uid
+                && attemptId == request.resource.data.tournamentId + '_' + request.auth.uid
+                && request.resource.data.currentPuzzleIndex == 0
+                && request.resource.data.puzzlesPassed == 0
+                && request.resource.data.puzzlesFailed == 0
+                && request.resource.data.completed == false
+                && request.resource.data.bonusAwarded == false;
+            allow update: if isSignedIn() && request.auth.uid == resource.data.uid
+                && request.resource.data.uid == resource.data.uid
+                && request.resource.data.tournamentId == resource.data.tournamentId
+                && (resource.data.completed == false || request.resource.data.completed == true)
+                && (request.resource.data.currentPuzzleIndex == resource.data.currentPuzzleIndex
+                    || request.resource.data.currentPuzzleIndex == resource.data.currentPuzzleIndex + 1)
+                && (request.resource.data.puzzlesPassed == resource.data.puzzlesPassed
+                    || request.resource.data.puzzlesPassed == resource.data.puzzlesPassed + 1)
+                && (request.resource.data.puzzlesFailed == resource.data.puzzlesFailed
+                    || request.resource.data.puzzlesFailed == resource.data.puzzlesFailed + 1);
+            allow delete: if isAdmin();
+        }
+
+        // The event bank (bygone-bank.js format), edited in Admin (BY-13). Players never read it --
+        // every set carries its own snapshots -- so it's admin-only both ways.
+        match /bygoneEvents/{id} {
+            allow read, write: if isAdmin();
         }
 
         // Admin-managed Classic pool ({ difficulty, size, checkpoints, walls, solution, grade }).
@@ -763,6 +810,14 @@ service cloud.firestore {
                     'waypoint-monthly-champion', 'waypoint-monthly-champion-3', 'waypoint-monthly-champion-6',
                     'waypoint-monthly-champion-9', 'waypoint-monthly-champion-12',
 
+                    'bygone-expert', 'bygone-master', 'bygone-grandmaster',
+                    'bygone-daily-champion', 'bygone-daily-champion-7', 'bygone-daily-champion-30',
+                    'bygone-daily-champion-50', 'bygone-daily-champion-100',
+                    'bygone-weekly-champion', 'bygone-weekly-champion-5', 'bygone-weekly-champion-10',
+                    'bygone-weekly-champion-25', 'bygone-weekly-champion-50',
+                    'bygone-monthly-champion', 'bygone-monthly-champion-3', 'bygone-monthly-champion-6',
+                    'bygone-monthly-champion-9', 'bygone-monthly-champion-12',
+
                     'streak-7', 'streak-30', 'streak-100', 'streak-200', 'streak-365',
                     'daily-mind-champion', 'perfect-day', 'triple-threat',
                     'all-rounder', 'puzzle-enthusiast', 'mind-master',
@@ -788,7 +843,7 @@ service cloud.firestore {
             allow create: if isSignedIn()
                 && request.resource.data.uid == request.auth.uid
                 && tallyId == request.auth.uid + '_' + request.resource.data.gameId + '_' + request.resource.data.periodType
-                && request.resource.data.gameId in ['wordle', 'sudoku', 'wordsearch', 'connections', 'quilt', 'pounce', 'waypoint']
+                && request.resource.data.gameId in ['wordle', 'sudoku', 'wordsearch', 'connections', 'quilt', 'pounce', 'waypoint', 'bygone']
                 && request.resource.data.periodType in ['day', 'week', 'month']
                 && request.resource.data.count == 1;
             allow update: if isSignedIn() && request.auth.uid == resource.data.uid
@@ -817,7 +872,7 @@ service cloud.firestore {
         match /periodResults/{periodResultId} {
             allow read: if true;
             allow create, update: if isAdmin()
-                && request.resource.data.gameId in ['wordle', 'sudoku', 'wordsearch', 'connections', 'quilt', 'pounce', 'waypoint']
+                && request.resource.data.gameId in ['wordle', 'sudoku', 'wordsearch', 'connections', 'quilt', 'pounce', 'waypoint', 'bygone']
                 && request.resource.data.periodType in ['day', 'week', 'month']
                 && periodResultId == request.resource.data.gameId + '_' + request.resource.data.periodType + '_' + request.resource.data.periodKey
                 && (request.resource.data.winnerUid == null || request.resource.data.winnerPoints >= 0);

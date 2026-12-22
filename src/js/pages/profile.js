@@ -46,6 +46,10 @@ const GAME_LABELS = {
     'waypoint-classic': 'Waypoint Classic',
     'waypoint-tournament': 'Expedition Board',
     'waypoint-tournament-bonus': 'Expedition Bonus',
+    bygone: 'Bygone',
+    'bygone-classic': 'Bygone Classic',
+    'bygone-tournament': 'Odyssey Set',
+    'bygone-tournament-bonus': 'Odyssey Bonus',
 };
 
 /** Avatar (a Rank badge image -- see progression/rank-service.js), name, current-rank tagline and

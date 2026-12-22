@@ -109,6 +109,18 @@ export const GAMES = {
             tournament: ['waypoint-tournament', 'waypoint-tournament-bonus'],
         },
     },
+    // Hidden until the joint launch (docs/next-three-games-plan.md, SH-4).
+    bygone: {
+        label: 'Bygone',
+        launched: false,
+        logo: '/assets/images/tile-bygone.png',
+        scoreTypes: ['bygone', 'bygone-classic', 'bygone-tournament', 'bygone-tournament-bonus'],
+        modes: {
+            daily: ['bygone'],
+            classic: ['bygone-classic'],
+            tournament: ['bygone-tournament', 'bygone-tournament-bonus'],
+        },
+    },
 };
 
 /** Only the launched games -- what every player-facing list, count and "all games" check uses. */
