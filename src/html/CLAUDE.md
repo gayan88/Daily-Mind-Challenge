@@ -35,6 +35,7 @@ The home page and the three game pages each have `<div class="ad-space" data-ad-
 | `profile.html` | `/js/pages/profile.js` | `/profile` |
 | `settings.html` | `/js/pages/settings.js` (registered users only) | `/settings` |
 | `admin.html` | `/js/admin/admin-page.js` (admins only) | `/admin` |
+| `stats.html` | `/js/stats/stats-page.js` (admins only, read-only figures; `noindex`, disallowed in `robots.txt`, not in the sitemap) | `/stats` |
 | `privacy-policy.html` | inline module script (just `loadHeaderFooter()`, no page-specific logic) | `/privacy-policy` |
 | `terms-of-service.html` | inline module script (just `loadHeaderFooter()`, no page-specific logic) | `/terms-of-service` |
 | `cookie-consent.html` | inline module script (just `loadHeaderFooter()`, no page-specific logic) | `/cookie-consent` |

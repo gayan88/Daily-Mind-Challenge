@@ -3,5 +3,6 @@ Allow: /
 Disallow: /profile
 Disallow: /settings
 Disallow: /admin
+Disallow: /stats
 
 Sitemap: https://dailymindchallenge.com/sitemap.xml

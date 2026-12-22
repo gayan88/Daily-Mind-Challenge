@@ -69,6 +69,12 @@ export const CONFIG_DEFAULTS = {
         enabled: true,
         description: 'Free Dictionary API endpoint for word validation',
     },
+    statsSettings: {
+        excludedUsernames: ['gayan', 'gayanw'],
+        goalRegulars: 10,
+        goalDate: '2027-01-31',
+        description: 'Admin Stats page (/stats): usernames of accounts to leave out of every figure (admins are always left out), and the regular-players goal (players who played 3+ of the last 7 days) with its due date (YYYY-MM-DD).',
+    },
     profanityList: {
         blockedWords: ['fuck', 'shit', 'asshole', 'bitch', 'damn', 'bastard', 'crap', 'dick'],
         description: 'Words blocked from display names',

@@ -2,6 +2,7 @@ import { setConsent } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-a
 import { analytics } from '../api/firebase-init.js';
 import { getConfig } from './config.js';
 import { loadMetaPixel } from './meta-pixel.js';
+import { clearFirstTouch } from './traffic-source.js';
 
 const STORAGE_KEY = 'dmc_cookie_consent'; // 'accepted' | 'rejected', per-browser, see below
 
@@ -56,6 +57,7 @@ function renderBanner() {
         storeChoice(choice);
         applyConsent(choice);
         if (choice === 'accepted') loadMetaPixel();
+        else clearFirstTouch(); // declined: don't keep or save where the visitor came from
         el.remove();
     }
     el.querySelector('#cookie-banner-accept').addEventListener('click', () => choose('accepted'));

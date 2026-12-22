@@ -9,6 +9,8 @@ import { initCookieConsentBanner } from './utils/cookie-consent.js';
 import { showToast, getTodayDateString, shareUrl } from './utils/helpers.js';
 import { XP_AMOUNTS } from './progression/xp-service.js';
 import { initSaveProgressNudge } from './utils/save-progress-nudge.js';
+import { captureFirstTouch } from './utils/traffic-source.js';
+import { recordPlayerSource } from './auth/player-source.js';
 import {
     shouldAutoStartGuest,
     startGuestSession,
@@ -51,7 +53,7 @@ function wireLogout(profile) {
 }
 
 /** Highlights whichever header nav link matches the current page -- there's exactly one nav item
- * per clean URL (`/`, `/leaderboard`, `/profile`, `/admin`), so a plain href match is enough. */
+ * per clean URL (`/`, `/leaderboard`, `/profile`, `/admin`, `/stats`), so a plain href match is enough. */
 function markActiveNavLink() {
     const path = window.location.pathname;
     document.querySelectorAll('.header-nav a').forEach((link) => {
@@ -120,10 +122,11 @@ function updateHeader(profile) {
     document.getElementById('save-progress-link')?.toggleAttribute('hidden', !isGuest);
     document.getElementById('guest-login-link')?.toggleAttribute('hidden', !isGuest);
     document.getElementById('settings-menu-link')?.toggleAttribute('hidden', isGuest);
-    const adminLink = document.getElementById('admin-nav-link');
-    if (adminLink) {
-        adminLink.hidden = !profile.isAdmin;
-    }
+    // Admin-only links: Admin (changes things) and Stats (only looks).
+    ['admin-nav-link', 'stats-nav-link'].forEach((id) => {
+        const link = document.getElementById(id);
+        if (link) link.hidden = !profile.isAdmin;
+    });
     document.getElementById('user-menu-loggedin')?.removeAttribute('hidden');
     document.getElementById('user-menu-loggedout')?.setAttribute('hidden', '');
 }
@@ -151,6 +154,8 @@ export function showLoggedOutHeader() {
  * shows the cookie consent banner if it's due (see utils/cookie-consent.js -- not awaited, since
  * it doesn't block anything else here). Safe to call whether or not a session exists yet. */
 export async function loadHeaderFooter() {
+    // Before anything async, so the landing page's own address and referrer are what's noted.
+    captureFirstTouch();
     await Promise.all([
         injectPartial('site-header', '/partials/header.html'),
         injectPartial('site-footer', '/partials/footer.html'),
@@ -216,6 +221,8 @@ async function resolveSession(user) {
 
     updateHeader(profile);
     wireLogout(profile);
+    // Where this player first came from, saved once for the admin Stats page (not awaited).
+    recordPlayerSource(user.uid).catch(() => {});
     if (profile.kind === 'guest') initSaveProgressNudge(profile);
 
     if (bonusApplied) {
