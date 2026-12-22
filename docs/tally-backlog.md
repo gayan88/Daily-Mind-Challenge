@@ -105,8 +105,8 @@ URL `/tally`. Collections: `tallyDailyPuzzles` (+ `_meta`), `tallyClassicPuzzles
 | E1 Puzzle core | T-101 – T-105 | 5 | ✅ |
 | E2 Engine | T-201 – T-206 | 4.5 | ✅ |
 | E3 Daily end-to-end | T-301 – T-305 | 3.5 | ✅ |
-| E4 Classic | T-401 | 1 | ⬜ |
-| E5 Number Run | T-501 – T-502 | 2.5 | ⬜ |
+| E4 Classic | T-401 | 1 | ✅ |
+| E5 Number Run | T-501 – T-502 | 2.5 | 🔄 |
 | E6 Admin | T-601 – T-603 | 3 | ⬜ |
 | E7 Progression, SEO, docs | T-701 – T-705 | 2 | 🔄 |
 | E8 Test & release | T-801 – T-802 | 1.5 | ⬜ |
@@ -212,14 +212,14 @@ launch, SH-3). **Done when:** the e2e test shows a Daily solve saved, scored and
 
 ## E4 — Classic · session TA-09
 
-**T-401 · Classic** · M · 🤖 · ⬜ · *D3, D6*
+**T-401 · Classic** · M · 🤖 · ✅ 2026-12-22 (TA-09) · *D3, D6*
 `tally-classic-data.js`: Easy / Medium / Hard picker, unsolved boards first, scoring × 0.8 / 1 / 1.3.
 
 ---
 
 ## E5 — Number Run · sessions TA-09, TA-10
 
-**T-501 · Number Run data** · L · 🤖 · ⬜ · *D8*
+**T-501 · Number Run data** · L · 🤖 · ✅ 2026-12-22 (TA-09; per-board time `config/tallyTournamentSettings`, default 180 s) · *D8*
 `tally-tournament-data.js` on Waypoint's Expedition shape: list / start / continue, per-board
 countdown (`config/tallyTournamentSettings`, default 180 s), 30 / 10 banked per board in one
 transaction, completion bonus + 25 for a clean run, retry-safe finish.

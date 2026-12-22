@@ -116,8 +116,29 @@ tournament = **Number Run**. Code id `tally`. Never describe it as Digits, Nerdl
   joins · 1:02 · 0 Nudges", never the working; link tagged `?utm_source=share`), already-played view (the board as the stored solution leaves
   it, target tile gold), How to Play example (a fixed Easy board, before → after: 6 + 3 = 9, then
   9 × 9 = 81; `.htp-visual` is hidden on phones site-wide). Page: `src/html/tally.html` (`noindex`, no
-  sitemap entry while hidden, 21-question FAQ, Tips & Strategy). Classic and Number Run tabs say
-  "coming soon" until TA-09 / TA-10.
+  sitemap entry while hidden, 21-question FAQ, Tips & Strategy). Classic (TA-09): level picker with
+  each level's best score → round → popup (shares tagged `?tab=classic&utm_source=share`) →
+  "Next … Board" / "Choose another level" (redraws only if that round's mount is still on the
+  page). The Number Run tab says "coming soon" until TA-10.
+
+- **`tally-classic-data.js`** (T-401, TA-09) — `tallyClassicPuzzles/{id}` (`{ difficulty, ...puzzle }`,
+  easy / medium / hard). `getClassicPuzzle(uid, difficulty, excludeId)` serves boards the player
+  hasn't solved first (their `tally-classic` `puzzleId`s), else any but the one just played.
+  `recordClassicResult()` — unique `gameDate` token + real `scoreDate`, both share flags `false`;
+  returns null (logged) if refused.
+
+- **`tally-tournament-data.js`** (T-501, TA-09) — Number Run, on Waypoint's Expedition shape:
+  `tallyTournaments/{id}` (`{ name, active, completionBonus, boards: [5 puzzles from buildRun()] }`),
+  `tallyTournamentAttempts/{tid}_{uid}` (`currentPuzzleIndex`, `puzzlesPassed`, `puzzlesFailed`,
+  `puzzleResults [{ passed, timeTakenSeconds, nudges, joins, bullseye }]`, `completed`,
+  `bonusAwarded`; rules allow advancing by one at most). `listActiveTallyTournaments()`,
+  `getAttempt()`, `getOrStartAttempt()` (also resume), `recordBoardResult()` (banks `tally-tournament`
+  30 / 10 and advances in one transaction; a retried board is returned as-is), `runIsOver()`,
+  `completeTournamentIfNeeded()` (retry-safe; the `tally-tournament-bonus` doc holds
+  `completionBonus`, `cleanRun`, `cleanBonus` and takes the share bonuses),
+  `markSharedToFacebook` / `markSharedWithFriends(uid, tournamentId)`. Time per board:
+  `config/tallyTournamentSettings` (default 180 s, `utils/config.js`). Leaving mid-board doesn't
+  advance; the board restarts on return.
 
 - **`tally-summary-modal.js`** (T-303, TA-08) — `showTallySummaryModal()`, copied from Waypoint's:
   breakdown (negative lines "−n"), optional trophy header, Bullseye badge, the two independent share
@@ -129,7 +150,14 @@ tournament = **Number Run**. Code id `tally`. Never describe it as Digits, Nerdl
   forms ("Tally (hidden until launch)"), Daily Activity rows, guest clean-up (`tallyTournamentAttempts`).
   Tiles: `tile-tally.png` (How to Play banner, profile) and `home-tile-tally.png` (home grid at launch).
 
-- **Site e2e** — `tools/tally-emulator-seed.mjs` (today's Daily on the emulator) +
+- **Modes e2e** — `tools/tally-e2e-modes-test.mjs <shot-dir> [chrome|webkit|both]`: Classic played in the
+  browser (picker, Easy board with a Bullseye, popup, doc, +10 share, next board not solved yet);
+  the Number Run data layer driven inside the signed-in page so the real rules apply (start,
+  resume, 30 / 10 banked, a retry not scored twice, a skip refused, bonus once, clean +25, shares).
+  32 checks per engine.
+
+- **Site e2e** — `tools/tally-emulator-seed.mjs` (today's Daily, 9 Classic boards, Number Runs A and B,
+  20 s per board on the emulator) +
   `tools/tally-e2e-test.mjs <shot-dir> [chrome|webkit|both] [hostingPort=5002]`: signed-out page
   (noindex, logo, example, FAQ, tabs), Play now, a Daily with one Nudge then solved by mouse, the
   popup, the gameScores doc and its score, both share updates through the rules, the tagged link,

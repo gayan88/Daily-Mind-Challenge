@@ -514,6 +514,68 @@
     margin-top: 16px;
 }
 
+/* Classic level picker (TA-09): name + size, a short blurb, the best possible score. */
+.tally-difficulty-picker {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 460px;
+    margin: 0 auto;
+}
+
+.tally-difficulty-btn {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 16px 20px;
+    border: 0.5px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.tally-difficulty-btn:hover {
+    border-color: var(--color-tally);
+    background: var(--color-tally-tint);
+}
+
+.tally-difficulty-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.tally-difficulty-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--color-text);
+}
+
+.tally-difficulty-blurb {
+    font-size: 13px;
+    color: var(--color-text-secondary);
+}
+
+.tally-difficulty-points {
+    flex: 0 0 auto;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-tally-dark);
+}
+
+.tally-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 16px;
+}
+
 /* How to Play example: before and after (the shared .htp-* layout is in components.css). */
 .htp-tally-pair {
     display: flex;

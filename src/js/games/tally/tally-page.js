@@ -9,7 +9,11 @@
  * bonuses. Shared links carry `?utm_source=share` (docs/marketing-plan.md section 5). Share text
  * never shows the working.
  *
- * Still to come: Classic and the Number Run (TA-09 / TA-10; their tabs say "coming soon").
+ * Classic (TA-09): level picker → round → popup → "Next … Board" / "Choose another level"; boards
+ * the player hasn't solved come first.
+ *
+ * Still to come: the Number Run screens (TA-10; its tab says "coming soon" -- the data layer,
+ * tally-tournament-data.js, is done).
  */
 import { trySessionOrGuest, showLoggedOutHeader } from '../../app.js';
 import { renderPlayGate } from '../../utils/guest-start.js';
@@ -23,12 +27,22 @@ import { trackGameCompleted, watchFirstMove } from '../../utils/game-events.js';
 import { playTallyRound, staticBoardHtml } from './tally-engine.js';
 import { replay } from './tally-solver.js';
 import { getTodayChallenge, recordDailyResult } from './tally-daily-data.js';
+import { getClassicPuzzle, recordClassicResult } from './tally-classic-data.js';
+import { classicPoints } from './tally-scoring.js';
+import { DIFFICULTIES } from './tally-generator.js';
 import { showTallySummaryModal } from './tally-summary-modal.js';
 
 const FACEBOOK_GROUP_URL = 'https://www.facebook.com/groups/playdailymindchallenge';
 const MODES = ['daily', 'classic', 'tournament'];
 /** Links in shared results, tagged so Analytics counts the visitors they bring (marketing plan §5). */
 const DAILY_SHARE_URL = `${window.location.origin}/tally?utm_source=share`;
+const CLASSIC_SHARE_URL = `${window.location.origin}/tally?tab=classic&utm_source=share`;
+const CLASSIC_LEVELS = ['easy', 'medium', 'hard'];
+const DIFFICULTY_BLURB = {
+    easy: 'Targets up to 100, in two or three joins.',
+    medium: 'Bigger targets: you’ll need × or ÷.',
+    hard: 'A 4×4 board with only a few ways in.',
+};
 
 // Outlined line icons for the points breakdown (same set as waypoint-page.js).
 const ICON_TARGET = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>`;
@@ -158,6 +172,117 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
     }));
 }
 
+// ---------- Classic ----------
+
+function shareTextForClassic({ difficulty, target, timeTaken, joins, nudges, bullseye, score }) {
+    const nudgeText = `${nudges} Nudge${nudges === 1 ? '' : 's'}`;
+    return `🎯 Daily Mind Challenge\n\nClassic Tally — ${DIFFICULTIES[difficulty].label}${bullseye ? ' — Bullseye! 🎯' : ''}\n🔢 Made ${target} in ${joins} join${joins === 1 ? '' : 's'} · ${timeTaken} · ${nudgeText}\n⭐ Score: ${score.toLocaleString()} points\n\nCan you make it? 👀\n\nPlay here:\n${CLASSIC_SHARE_URL}`;
+}
+
+/** Level buttons for Classic, each with its best possible score. */
+function renderDifficultyPicker(mount, onPick) {
+    mount.innerHTML = `
+        <h2 class="tally-title">Classic Tally</h2>
+        <p class="tally-subtitle">Pick a level for a new board. Play as many as you like &mdash; boards you haven't solved come first.</p>
+        <div class="tally-difficulty-picker">
+            ${CLASSIC_LEVELS.map((difficulty) => {
+                const d = DIFFICULTIES[difficulty];
+                const best = classicPoints({ timeTakenSeconds: 0, nudges: 0, bullseye: true, difficulty }).score;
+                return `
+                <button class="tally-difficulty-btn" data-difficulty="${difficulty}" type="button">
+                    <span class="tally-difficulty-text">
+                        <span class="tally-difficulty-name">${d.label} &middot; ${d.size}&times;${d.size}</span>
+                        <span class="tally-difficulty-blurb">${DIFFICULTY_BLURB[difficulty]}</span>
+                    </span>
+                    <span class="tally-difficulty-points">up to ${best} pts</span>
+                </button>`;
+            }).join('')}
+        </div>
+    `;
+    mount.querySelectorAll('[data-difficulty]').forEach((btn) => {
+        btn.addEventListener('click', () => onPick(btn.dataset.difficulty));
+    });
+}
+
+function renderClassicNotReady(mount, difficulty, onBack) {
+    mount.innerHTML = `
+        <div class="empty-state">No ${DIFFICULTIES[difficulty].label.toLowerCase()} boards are ready yet &mdash; check back soon.</div>
+        <div class="tally-actions"><button class="btn" id="tally-back-btn" type="button">Choose another level</button></div>
+    `;
+    document.getElementById('tally-back-btn').addEventListener('click', onBack);
+}
+
+async function playClassicRound(mount, uid, profile, difficulty, setActiveRound, lastPuzzleId = null) {
+    mount.innerHTML = `<div class="loading-text">Loading&hellip;</div>`;
+    const back = () => renderClassicMode(mount, uid, profile, setActiveRound);
+    const data = await getClassicPuzzle(uid, difficulty, lastPuzzleId);
+    if (!data) {
+        renderClassicNotReady(mount, difficulty, back);
+        return;
+    }
+    const { puzzle, puzzleId } = data;
+    const label = DIFFICULTIES[difficulty].label;
+
+    mount.innerHTML = `
+        <h2 class="tally-title">Classic Tally &mdash; ${label}</h2>
+        <p class="tally-subtitle">${HOW_TO}</p>
+        <div id="tally-round-mount"></div>
+    `;
+    const playAgain = () => playClassicRound(mount, uid, profile, difficulty, setActiveRound, puzzleId);
+    const roundMount = document.getElementById('tally-round-mount');
+
+    setActiveRound(playTallyRound({
+        container: watchFirstMove(roundMount, 'tally-classic'),
+        puzzle,
+        mode: 'classic',
+        onComplete: async ({ timeTakenSeconds, joins, nudges, restarts, bullseye }) => {
+            const result = await recordClassicResult(uid, profile, { puzzleId, difficulty, timeTakenSeconds, joins, nudges, restarts, bullseye });
+            if (!result) {
+                showToast("Couldn't save this result -- check the browser console");
+                return;
+            }
+            trackGameCompleted('tally-classic');
+
+            showTallySummaryModal({
+                title: `${puzzle.target}! Target made`,
+                subtitle: `Classic Tally — ${label} · ${result.timeTaken}`,
+                celebrate: true,
+                bullseye,
+                breakdown: [
+                    { label: 'Making the target', points: result.completionPoints, icon: ICON_TARGET },
+                    { label: 'Speed bonus', points: result.timeBonusPoints, icon: ICON_STOPWATCH },
+                    { label: `Nudges (${nudges})`, points: result.penaltyPoints, icon: ICON_MINUS },
+                    { label: 'Bullseye', points: result.bullseyePoints, icon: ICON_BULLSEYE },
+                ],
+                totalPoints: result.score,
+                shareText: shareTextForClassic({ difficulty, target: puzzle.target, timeTaken: result.timeTaken, joins, nudges, bullseye, score: result.score }),
+                communityUrl: FACEBOOK_GROUP_URL,
+                shareLink: CLASSIC_SHARE_URL,
+                onShareCommunity: () => markSharedToFacebook(uid, 'tally-classic', result.gameDate),
+                onShareFriends: () => markSharedWithFriends(uid, 'tally-classic', result.gameDate),
+                onClose: () => {
+                    if (!roundMount.isConnected) return; // the player switched tabs meanwhile
+                    setActiveRound(null);
+                    mount.innerHTML = `
+                        <div class="empty-state">${icon('CHECK')} ${label} board solved (+${result.score.toLocaleString()} points).</div>
+                        <div class="tally-actions">
+                            <button class="btn primary" id="tally-classic-again-btn" type="button">Next ${label} Board</button>
+                            <button class="btn" id="tally-back-btn" type="button">Choose another level</button>
+                        </div>
+                    `;
+                    document.getElementById('tally-classic-again-btn').addEventListener('click', playAgain);
+                    document.getElementById('tally-back-btn').addEventListener('click', back);
+                },
+            });
+            showToast(`+${result.score.toLocaleString()} points!`);
+        },
+    }));
+}
+
+function renderClassicMode(mount, uid, profile, setActiveRound) {
+    renderDifficultyPicker(mount, (difficulty) => playClassicRound(mount, uid, profile, difficulty, setActiveRound));
+}
+
 function renderComingSoon(mount, title, text) {
     mount.innerHTML = `
         <h2 class="tally-title">${title}</h2>
@@ -191,7 +316,10 @@ function wireModeTabs(uid, profile, initialMode) {
                 if (id !== renderId) round?.destroy();
                 else setActiveRound(round);
             });
-            else if (mode === 'classic') renderComingSoon(mount, 'Classic Tally', 'Easy and Medium 3&times;3 boards and Hard 4&times;4, as many as you like &mdash; coming soon.');
+            else if (mode === 'classic') renderClassicMode(mount, uid, profile, (round) => {
+                if (id !== renderId) round?.destroy();
+                else setActiveRound(round);
+            });
             else renderComingSoon(mount, 'Number Run', 'Five timed boards from 3&times;3 to 4&times;4 &mdash; coming soon.');
         } catch (err) {
             console.error('Tally failed to load', err);
