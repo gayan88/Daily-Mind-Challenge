@@ -76,9 +76,44 @@ tournament = **Expedition**. Code id `waypoint`. Not in `GAMES` yet; when it is 
   (serve the repo root on 8123). `node tools/waypoint-browser-test.mjs <shot-dir> [chrome|webkit|both]`
   -- Playwright, system Chrome + WebKit (setup line at the top of the file).
 
-**For WP-07 (the page):** wrap each round's container in `utils/game-events.js#watchFirstMove(el, 'waypoint' | 'waypoint-classic' | 'waypoint-tournament')` and call its `trackGameCompleted()` after the result is saved (GA `game_start` / `game_complete`, added 2026-12-08).
+  `staticBoardHtml(puzzle, { line, label, className })` (WP-07) draws a non-interactive board
+  (`.wp-static`) with `line` as the route: the already-solved Daily and the How to Play example.
+
+- **`waypoint-scoring.js`** (T-302, WP-07) — Daily `dailyPoints({ timeTakenSeconds, tips, trueNorth })`
+  = 10 + `timeBonus` (≤60 s 10 / ≤120 8 / ≤240 6 / else 5) − 3 per Route Tip (min 5) + 5 True North;
+  max 25, rules cap `waypoint` 30. `penaltyPoints` is the deduction actually applied. Classic and the
+  Expedition are added in WP-09. Tested by `tools/waypoint-scoring-test.mjs`.
+
+- **`waypoint-daily-data.js`** (T-302, WP-07) — `waypointDailyPuzzles/{YYYY-MM-DD}` + `_meta` (Pounce's
+  scheme) holding `{ challengeNumber, ...puzzle }`; `getTodayChallenge()`; `recordDailyResult()` writes
+  gameScores `{uid}_waypoint_{date}` (one solve per day, always `won: true`, `tips`, `clears`,
+  `trueNorth`, `timeTakenSeconds`, the points breakdown, both share flags `false`). Returns null if
+  already recorded; **throws** if the write is refused, so a rules gap shows as an error, not as
+  "already played".
+
+- **`waypoint-page.js`** (T-301, WP-07) — `trySessionOrGuest()` page glue like pounce-page.js: tabs
+  Daily / Classic / Expedition (`data-mode` daily / classic / tournament, `?tab=`), one `activeRound`
+  destroyed on every switch (a slow Daily load can't mount after a tab switch), Daily flow (record →
+  `trackGameCompleted('waypoint')` → a plain result panel), already-played view (the solved route),
+  How to Play example (a fixed generated 5×5). Rounds are wrapped in `watchFirstMove()`.
+  **WP-08 replaces** the result panel with the summary popup + shares and adds XP/streak (only once
+  Waypoint is in `GAMES`, with `launched: false`). Classic and Expedition tabs show "coming soon"
+  until WP-09 / WP-10. Page: `src/html/waypoint.html` (`noindex`, no sitemap entry while hidden;
+  the logo tile in the How to Play banner and `fb-share-waypoint.png` don't exist yet -- WP-08 /
+  WP-12). Ad slots `waypoint-top` / `waypoint-bottom` go into `AD_SLOTS` in WP-08.
+
+- **Site e2e** — `tools/waypoint-emulator-seed.mjs` (today's Daily on the emulator) +
+  `tools/waypoint-e2e-test.mjs <shot-dir> [chrome|webkit|both] [hostingPort=5002]`: signed-out page,
+  Play now, a Daily with one tip drawn to the end by mouse, the gameScores doc, already-played view,
+  tabs; 26 checks per engine. Java: Homebrew openjdk is installed but not on the PATH -- start the
+  emulators with `PATH="/opt/homebrew/opt/openjdk/bin:$PATH" firebase emulators:start --only
+  firestore,auth,hosting --project playdailymindchallenge` (hosting comes up on 5002).
 
 ## Lessons so far
+
+- WebKit on the emulators logs "access control checks" / "Load failed" page errors when a reload or
+  navigation cuts off Firestore's long-poll channels (page on 127.0.0.1, emulator on localhost).
+  Emulator noise, filtered in the e2e test; Chrome doesn't report it.
 
 - A board sized with `width: 100%` + `aspect-ratio` collapses inside a shrink-to-fit parent (the
   site's `body` is a flex column): give the page's container a real width (the preview's `main`

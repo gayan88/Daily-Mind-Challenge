@@ -94,6 +94,27 @@ function linePath(size, line) {
 }
 
 /**
+ * A non-interactive board as an HTML string (WP-07): the already-solved Daily and the How to Play
+ * example. `line` (cell indices, e.g. the stored `solution`) is drawn as the golden route; omit it
+ * for an empty board. Same look as the live board, without focus, input or motion.
+ */
+export function staticBoardHtml(puzzle, { line = [], label = 'Waypoint board', className = '' } = {}) {
+    const { size, checkpoints, walls = [] } = puzzle;
+    const on = new Set(line);
+    const d = linePath(size, line);
+    return `
+        <div class="wp-board wp-static ${escapeHtml(className)}" role="img" style="--wp-n: ${size};"
+             aria-label="${escapeHtml(label)}">
+            ${Array.from({ length: size * size }, (_, i) => `<div class="wp-cell${on.has(i) ? ' wp-on' : ''}"></div>`).join('')}
+            <svg class="wp-svg" viewBox="0 0 ${size} ${size}" aria-hidden="true" focusable="false">
+                <g class="wp-walls">${wallsSvg(walls)}</g>
+                ${d ? `<path class="wp-line-edge" d="${d}"/><path class="wp-line" d="${d}"/>` : ''}
+                <g class="wp-pins">${pinsSvg(size, checkpoints)}</g>
+            </svg>
+        </div>`;
+}
+
+/**
  * Mounts a Waypoint board into `container`. `puzzle` is `{ size, checkpoints, walls }` (extra
  * fields such as `solution` are ignored here). Callbacks:
  *   - `onChange({ line, action, nextPin, filled, total })` after every change; `action` is

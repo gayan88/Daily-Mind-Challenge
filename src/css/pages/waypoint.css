@@ -357,6 +357,123 @@
     }
 }
 
+/* ---- Static boards (already-solved Daily, How to Play example): no input, no motion ---- */
+
+.wp-static {
+    cursor: default;
+    pointer-events: none;
+}
+
+/* ==================== Page (WP-07) ==================== */
+
+.waypoint-mode-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    max-width: 520px;
+    margin: 0 auto 20px;
+}
+
+.waypoint-mode-tab {
+    flex: 1;
+    min-width: 140px;
+    padding: 10px 14px;
+    border: 0.5px solid var(--color-border);
+    background: var(--color-surface);
+    border-radius: var(--radius-sm);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.waypoint-mode-tab.active {
+    background: var(--color-primary);
+    color: white;
+    border-color: var(--color-primary);
+}
+
+.waypoint-mode-tab:not(.active):hover {
+    background: var(--color-bg);
+    border-color: var(--color-border-strong);
+}
+
+/* A real width (not shrink-to-fit), so the board's width: 100% + aspect-ratio has something to size
+   against -- see the "Lessons" in src/js/games/waypoint/CLAUDE.md. */
+.waypoint-game-container {
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto;
+}
+
+.waypoint-title {
+    text-align: center;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--color-text);
+    margin-bottom: 4px;
+}
+
+.waypoint-subtitle {
+    text-align: center;
+    color: var(--color-text-secondary);
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+.waypoint-played-board {
+    max-width: 320px;
+    margin-top: 16px;
+}
+
+/* Plain result panel after a Daily solve (the summary popup replaces it in WP-08). */
+.waypoint-result {
+    max-width: 400px;
+    margin: 18px auto 0;
+    padding: 18px 22px;
+    background: var(--color-surface);
+    border: 1px solid #D5C7FA;
+    border-radius: var(--radius-lg);
+}
+
+.waypoint-result-title {
+    text-align: center;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--color-waypoint-dark);
+}
+
+.waypoint-result-sub {
+    text-align: center;
+    font-size: 14px;
+    color: var(--color-text-secondary);
+    margin-bottom: 12px;
+}
+
+.waypoint-result-line {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    font-size: 15px;
+    border-top: 0.5px solid var(--color-border);
+}
+
+.waypoint-result-total {
+    font-weight: 800;
+    color: var(--color-waypoint-dark);
+}
+
+/* How to Play example (the shared .htp-* layout is in components.css). */
+.htp-mini-waypoint {
+    width: 160px;
+    max-width: 160px;
+    border-width: 2px;
+    border-radius: 10px;
+    margin: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .wp-cell,
     .wp-celebrate .wp-cell {

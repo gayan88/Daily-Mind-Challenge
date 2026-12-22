@@ -92,7 +92,7 @@ gameTypes: `waypoint` · `waypoint-classic` · `waypoint-tournament` · `waypoin
 |---|---|---|---|
 | E1 Puzzle core | T-101 – T-105 | 6 | ✅ |
 | E2 Engine | T-201 – T-206 | 5 | ✅ |
-| E3 Daily end-to-end | T-301 – T-305 | 3.5 | ⬜ |
+| E3 Daily end-to-end | T-301 – T-305 | 3.5 | 🔄 |
 | E4 Classic | T-401 | 1 | ⬜ |
 | E5 Expedition | T-501 – T-502 | 2.5 | ⬜ |
 | E6 Admin | T-601 – T-603 | 3.5 | ⬜ |
@@ -171,12 +171,12 @@ phone. Tested in **WebKit as well as Chrome** this time (Safari engine), not jus
 
 ## E3 — Daily end-to-end
 
-**T-301 · Page + routing** · M · 🤖 · ⬜
+**T-301 · Page + routing** · M · 🤖 · ✅ 2026-12-22 (WP-07: page `noindex` and no sitemap entry while hidden -- the sitemap entry comes at launch, SH-4)
 `src/html/waypoint.html` (3 tabs: Daily / Classic / Expedition, ad slots, How to Play with an
 example board, Tips & Strategy, ~20-question FAQ, meta/og tags), `waypoint-page.js`
 (`trySession()`, mode tabs, `activeRound`), `firebase.json` rewrite, sitemap.
 
-**T-302 · Daily data + scoring** · M · 🤖 · ⬜ · *D4, D8*
+**T-302 · Daily data + scoring** · M · 🤖 · ✅ 2026-12-22 (WP-07; XP/streak wait for WP-08, when Waypoint is in `GAMES`) · *D4, D8*
 `waypoint-daily-data.js` + `waypoint-scoring.js`. `gameDate` **and** `scoreDate`; both share flags
 created `false`.
 

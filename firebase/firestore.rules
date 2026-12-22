@@ -274,6 +274,9 @@ service cloud.firestore {
                 : gameType == 'pounce-classic' ? 40
                 : gameType == 'pounce-tournament' ? 30
                 : gameType == 'pounce-tournament-bonus' ? 2000
+                // Waypoint (waypoint-scoring.js, hidden until launch): Daily max 25. Classic and the
+                // Expedition are added with their modes (WP-08 / WP-09).
+                : gameType == 'waypoint' ? 30
                 : 10;
         }
 
@@ -416,6 +419,16 @@ service cloud.firestore {
                 && request.resource.data.livesLeft >= 0
                 && request.resource.data.livesLeft <= resource.data.livesLeft;
             allow delete: if isAdmin();
+        }
+
+        // ---------- Waypoint (see src/js/games/waypoint/; hidden until launch) ----------
+        // Admin-managed Daily puzzles, keyed by the "YYYY-MM-DD" date they play on, with a `_meta`
+        // doc ({ totalCount, firstDate, lastDate }) -- same scheme as pounceDailyPuzzles. Puzzles
+        // hold their `solution` (Route Tips draw from it). The Classic, Expedition and attempt
+        // collections, share lists and achievement ids follow in WP-08 (T-304).
+        match /waypointDailyPuzzles/{id} {
+            allow read: if true;
+            allow write: if isAdmin();
         }
 
         // ---------- Connections (see src/js/games/connections/) ----------
