@@ -164,7 +164,9 @@ tournament = **Number Run**. Code id `tally`. Never describe it as Digits, Nerdl
   +20 share).
 
 - **Admin** — `src/js/admin/tally-admin.js` + `tally-admin-page.js` (see `src/js/admin/CLAUDE.md`);
-  end-to-end test `tools/tally-e2e-admin-test.mjs` (wipes the local emulator DB, re-seed after).
+  Generate in the browser (365 Dailies ≈ 4 s), the Number Run builder and the
+  `tallyTournamentSettings` form since TA-11. End-to-end test `tools/tally-e2e-admin-test.mjs`
+  (40 checks; wipes the local emulator DB, re-seed after).
 
 - **Site e2e** — `tools/tally-emulator-seed.mjs` (today's Daily, 9 Classic boards, Number Runs A and B,
   20 s per board on the emulator) +

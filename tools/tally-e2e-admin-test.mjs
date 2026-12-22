@@ -1,9 +1,10 @@
-// End-to-end check of Admin → Tally (session TA-10) against the local Firebase emulators, in the
-// system Google Chrome: the section renders; Daily JSON import (start date for #1, _meta, table,
+// End-to-end check of Admin → Tally (sessions TA-10, TA-11) against the local Firebase emulators, in
+// the system Google Chrome: the section renders; Daily JSON import (start date for #1, _meta, table,
 // View thumbnail, Regenerate keeps the date and number, a board whose target can't be made and a
-// non-Daily board refused); Classic import (levels, fallback level, a board without a solution gets
-// the solver's, duplicate refused, Delete); Download round trip; the Number Runs table (View,
-// Deactivate, Delete). TA-11 adds Generate, the Number Run builder and the settings form.
+// non-Daily board refused); Generate 365 Dailies (timed) continuing the calendar; Classic import
+// (levels, fallback level, a board without a solution gets the solver's, duplicate refused, Delete)
+// and Generate (Hard 4×4); Download round trip; the Number Runs table (View, Deactivate, Delete);
+// the Number Run builder (one active, three inactive in order, Activate); the settings form.
 // Setup as in tally-e2e-test.mjs. It WIPES the local emulator database first (local data only), so
 // re-run `node tools/tally-emulator-seed.mjs` afterwards for the other tests:
 //   node tools/tally-e2e-admin-test.mjs <screenshot-dir> [hostingPort=5002]
@@ -64,7 +65,7 @@ const page = await context.newPage();
 const errors = [];
 page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
 // Errors the page logs on purpose before showing them as a toast (an expected refusal) are allowed.
-const EXPECTED = /already in the Classic pool|must be difficulty "daily"/;
+const EXPECTED = /already in the Classic pool|must be difficulty "daily"|between 0 and 1975/;
 page.on('console', (m) => {
     if (m.type() !== 'error') return;
     const text = m.text();
@@ -149,6 +150,25 @@ await page.click('#tl-daily-add');
 await page.waitForFunction(() => /must be difficulty/.test(document.querySelector('.toast')?.textContent || ''), null, { timeout: 30000 }).catch(() => {});
 check(/must be difficulty "daily"/.test(await toastText()) && (await fsGet('tallyDailyPuzzles/_meta'))?.totalCount === 3, 'daily: an Easy board is refused for the Daily, nothing written');
 
+// ---- Daily: Generate 365 more, continuing the calendar -----------------------------------------
+await page.fill('#tl-daily-count', '365');
+const t0 = Date.now();
+await page.click('#tl-daily-generate-btn');
+await page.waitForSelector('#tl-daily-add', { timeout: 300000 });
+const genSeconds = (Date.now() - t0) / 1000;
+const gPreview = await page.textContent('#tl-daily-preview');
+check(/365 Daily 3×3 boards ready/.test(gPreview) && /Fewest joins: (\d joins on \d+ boards?,? ?)+/.test(gPreview) && /Ways \d+–\d+/.test(gPreview), `daily: 365 boards generated in ${genSeconds.toFixed(1)} s, with the joins / ways spread`);
+check(await page.$$eval('#tl-daily-preview .wa-thumb', (els) => els.length) === 12, 'daily: 12 sample thumbnails');
+await page.screenshot({ path: `${out}/tally-a4-daily-generated.png` });
+await page.click('#tl-daily-add');
+await page.waitForFunction(() => document.querySelector('#tl-daily-table')?.innerText.includes('368 Daily boards'), null, { timeout: 120000 }).catch(() => {});
+const meta2 = await fsGet('tallyDailyPuzzles/_meta');
+check(meta2?.totalCount === 368 && meta2.firstDate === '2027-01-01' && meta2.lastDate === '2028-01-03', `daily: 368 boards, 2027-01-01 → 2028-01-03 (${JSON.stringify(meta2)})`);
+const d4 = await fsGet('tallyDailyPuzzles/2027-01-04');
+check(d4?.challengeNumber === 4 && d4.difficulty === 'daily' && d4.size === 3 && d4.grade?.moves >= 3 && d4.target >= 100, 'daily: 2027-01-04 is #4, a generated 3×3 with its grade');
+const dailyDocs = (await fsList('tallyDailyPuzzles')).filter((d) => d.id !== '_meta');
+check(new Set(dailyDocs.map(sig)).size === dailyDocs.length, 'daily: all 368 boards are different');
+
 // ---- Classic: import, fallback level, duplicate refused, Delete --------------------------------
 const easy = [1, 2].map((i) => plain(generatePuzzle({ difficulty: 'easy', seed: `admin-easy-${i}` })));
 const hardNoLevel = plain(generatePuzzle({ difficulty: 'hard', seed: 'admin-hard-1' }));
@@ -178,10 +198,21 @@ await page.click('[data-tl-delete="2"]');
 await page.waitForFunction(() => document.querySelectorAll('#tl-classic-table [data-tl-delete]').length === 2, null, { timeout: 30000 }).catch(() => {});
 check(!(await fsGet('tallyClassicPuzzles/2')), 'classic: Delete removes board 2');
 
+// Generate 20 Hard boards.
+await page.selectOption('#tl-classic-difficulty', 'hard');
+await page.fill('#tl-classic-count', '20');
+await page.click('#tl-classic-generate-btn');
+await page.waitForSelector('#tl-classic-add', { timeout: 120000 });
+check(/20 Hard 4×4 boards ready/.test(await page.textContent('#tl-classic-preview')), 'classic: 20 Hard 4×4 boards generated');
+await page.click('#tl-classic-add');
+await page.waitForFunction(() => /Hard \(21\)/.test(document.querySelector('#tl-classic-table')?.innerText || ''), null, { timeout: 60000 }).catch(() => {});
+const hard = (await fsList('tallyClassicPuzzles')).filter((d) => d.difficulty === 'hard');
+check(hard.length === 21 && hard.every((d) => d.size === 4 && d.grade.moves === 3 && d.grade.ways <= 8), 'classic: 21 Hard boards, every one 4×4 in 3 joins with ≤ 8 ways');
+
 // ---- Download round trip ------------------------------------------------------------------------
 const [download] = await Promise.all([page.waitForEvent('download'), page.click('#tl-classic-export')]);
 const exported = JSON.parse(await (await import('node:fs/promises')).readFile(await download.path(), 'utf8'));
-check(download.suggestedFilename() === 'tally-classic-boards.json' && exported.length === 2 && exported.every((b) => b.tiles?.length === b.size * b.size && b.target && b.solution?.length && !b.grade), 'download: 2 Classic boards in the import format');
+check(download.suggestedFilename() === 'tally-classic-boards.json' && exported.length === 22 && exported.every((b) => b.tiles?.length === b.size * b.size && b.target && b.solution?.length && !b.grade), `download: 22 Classic boards in the import format (${exported.length})`);
 
 // ---- Number Runs table ---------------------------------------------------------------------------
 const runRow = await page.textContent('#tl-runs-table');
@@ -195,6 +226,52 @@ check((await fsGet('tallyTournaments/run-test'))?.active === false, 'runs: Deact
 await page.click('[data-delete-tl-run="run-test"]');
 await page.waitForFunction(() => /No Number Runs yet/.test(document.querySelector('#tl-runs-table')?.innerText || ''), null, { timeout: 30000 }).catch(() => {});
 check(!(await fsGet('tallyTournaments/run-test')), 'runs: Delete removes it');
+
+// ---- Number Run builder: one active, then three inactive ------------------------------------------
+await page.fill('#tl-run-name', 'Friday Sums');
+await page.fill('#tl-run-bonus', '120');
+await page.click('#tl-run-preview-btn');
+await page.waitForFunction(() => !document.querySelector('#tl-run-create')?.disabled, null, { timeout: 60000 }).catch(() => {});
+check(/3×3 → \d+, 3×3 → \d+, 3×3 → \d+, 4×4 → \d+, 4×4 → \d+/.test(await page.textContent('#tl-run-preview')) && await page.$$eval('#tl-run-preview svg.wa-thumb', (els) => els.length) === 5,
+    'builder: preview of 5 boards, three 3×3 then two 4×4, with their targets');
+await page.click('#tl-run-create');
+await page.waitForFunction(() => /Friday Sums/.test(document.querySelector('#tl-runs-table')?.innerText || ''), null, { timeout: 60000 }).catch(() => {});
+const friday = (await fsList('tallyTournaments')).find((t) => t.name === 'Friday Sums');
+check(friday?.active === true && friday.completionBonus === 120 && friday.boards.length === 5 && friday.boards.every((b) => b.solution.length === b.grade.moves), 'builder: "Friday Sums" created, active, bonus 120, 5 boards with solutions');
+
+await page.fill('#tl-bulk-count', '3');
+await page.fill('#tl-bulk-name', 'Sprint');
+await page.fill('#tl-bulk-bonus', '80');
+await page.click('#tl-bulk-generate-btn');
+await page.waitForSelector('#tl-bulk-create', { timeout: 60000 });
+check(/3 Number Runs ready \(Sprint 1 … Sprint 3\)/.test(await page.textContent('#tl-bulk-preview')), 'bulk: 3 Number Runs ready (Sprint 1 … Sprint 3)');
+await page.click('#tl-bulk-create');
+await page.waitForFunction(() => /Sprint 3/.test(document.querySelector('#tl-runs-table')?.innerText || ''), null, { timeout: 60000 }).catch(() => {});
+const sprints = (await fsList('tallyTournaments')).filter((t) => t.name.startsWith('Sprint'));
+check(sprints.length === 3 && sprints.every((t) => t.active === false && t.completionBonus === 80), 'bulk: 3 created Inactive with bonus 80');
+const order = await page.$$eval('#tl-runs-table .tournament-row-name', (els) => els.map((e) => e.textContent.trim()).join(','));
+check(order === 'Sprint 1,Sprint 2,Sprint 3,Friday Sums', `bulk: listed newest first, in their own order (${order})`);
+const sprint1 = sprints.find((t) => t.name === 'Sprint 1');
+await page.click(`[data-toggle-tl-run="${sprint1.id}"]`);
+await wait(1500);
+check((await fsGet(`tallyTournaments/${sprint1.id}`))?.active === true, 'bulk: Activate saved');
+await page.fill('#tl-run-name', 'Too Big');
+await page.fill('#tl-run-bonus', '5000');
+await page.click('#tl-run-preview-btn');
+await page.waitForFunction(() => !document.querySelector('#tl-run-create')?.disabled, null, { timeout: 60000 }).catch(() => {});
+await page.click('#tl-run-create');
+await page.waitForFunction(() => /between 0 and 1975/.test(document.querySelector('.toast')?.textContent || ''), null, { timeout: 30000 }).catch(() => {});
+check(/between 0 and 1975/.test(await toastText()) && !(await fsList('tallyTournaments')).some((t) => t.name === 'Too Big'), 'builder: a bonus over the rules cap is refused');
+await page.screenshot({ path: `${out}/tally-a5-builder.png`, fullPage: true });
+
+// ---- Number Run settings form -------------------------------------------------------------------
+await page.waitForSelector('#tally-tournament-settings-form input', { timeout: 60000 });
+const settingsInputs = await page.$$eval('#tally-tournament-settings-form input', (els) => els.map((e) => `${e.id}=${e.value}`));
+check(settingsInputs.length === 1 && settingsInputs[0] === 'cfg-tallyTournamentSettings-timeLimitSeconds=180', `settings: one field, default 180 seconds (${settingsInputs.join()})`);
+await page.fill('#cfg-tallyTournamentSettings-timeLimitSeconds', '150');
+await page.click('#tally-tournament-settings-form [data-save-config="tallyTournamentSettings"]');
+await wait(2000);
+check((await fsGet('config/tallyTournamentSettings'))?.timeLimitSeconds === 150, 'settings: 150 seconds saved to config/tallyTournamentSettings');
 
 check(errors.length === 0, `no console errors${errors.length ? `: ${errors.join(' | ')}` : ''}`);
 await browser.close();

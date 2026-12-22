@@ -107,7 +107,7 @@ URL `/tally`. Collections: `tallyDailyPuzzles` (+ `_meta`), `tallyClassicPuzzles
 | E3 Daily end-to-end | T-301 – T-305 | 3.5 | ✅ |
 | E4 Classic | T-401 | 1 | ✅ |
 | E5 Number Run | T-501 – T-502 | 2.5 | ✅ |
-| E6 Admin | T-601 – T-603 | 3 | 🔄 |
+| E6 Admin | T-601 – T-603 | 3 | ✅ |
 | E7 Progression, SEO, docs | T-701 – T-705 | 2 | 🔄 |
 | E8 Test & release | T-801 – T-802 | 1.5 | ⬜ |
 | **Total** | **28 tickets** | **~23 working days** | |
@@ -235,11 +235,11 @@ Progress as five target badges (✓ / ✕ / current), summary popup.
 `tally-admin.js` + `tally-admin-page.js` (the two-module pattern): Daily (year → month) and Classic (by
 level) tables with View / Regenerate (+ Delete for Classic), JSON import/export.
 
-**T-602 · Generate in the browser** · M · 🤖 · ⬜
+**T-602 · Generate in the browser** · M · 🤖 · ✅ 2026-12-22 (TA-11; 365 Dailies in ~4 s)
 Count + level (+ start date for #1) → Generate with progress → preview (grade spread, warnings,
 sample boards) → Add, all-or-nothing, duplicates refused.
 
-**T-603 · Number Run builder + settings** · S · 🤖 · ⬜
+**T-603 · Number Run builder + settings** · S · 🤖 · ✅ 2026-12-22 (TA-11; completion bonus capped at 1975)
 One or many runs, Active / Inactive, completion bonus ≤ 1975; `tallyTournamentSettings` form.
 
 ---

@@ -108,6 +108,13 @@ const CONFIG_FORMS = [
         ],
     },
     {
+        id: 'tallyTournamentSettings',
+        title: 'Tally Number Run Settings',
+        fields: [
+            { key: 'timeLimitSeconds', type: 'number', label: 'Seconds allowed per board' },
+        ],
+    },
+    {
         id: 'bygoneTournamentSettings',
         title: 'Bygone Odyssey Settings',
         fields: [
@@ -1839,7 +1846,7 @@ async function init() {
     populateTop10ScopeSelect();
     wireTop10PeriodTypeToggle();
     wireTop10Run();
-    const gameSectionConfigIds = ['challengeExpiration', 'sudokuTournamentSettings', 'wordsearchTournamentSettings', 'quiltTournamentSettings', 'pounceTournamentSettings', 'waypointTournamentSettings', 'bygoneTournamentSettings'];
+    const gameSectionConfigIds = ['challengeExpiration', 'sudokuTournamentSettings', 'wordsearchTournamentSettings', 'quiltTournamentSettings', 'pounceTournamentSettings', 'waypointTournamentSettings', 'tallyTournamentSettings', 'bygoneTournamentSettings'];
     const generalConfigIds = CONFIG_FORMS
         .map((form) => form.id)
         .filter((id) => !gameSectionConfigIds.includes(id));
@@ -1881,8 +1888,9 @@ async function init() {
     await renderConfigForms('pounce-tournament-settings-form', ['pounceTournamentSettings']);
     await initWaypointAdmin();
     await renderConfigForms('waypoint-tournament-settings-form', ['waypointTournamentSettings']);
-    // Tally: same pattern (its settings form joins it in TA-11).
+    // Tally: same pattern (own module + its settings form rendered inside its section).
     await initTallyAdmin();
+    await renderConfigForms('tally-tournament-settings-form', ['tallyTournamentSettings']);
     await initBygoneAdmin();
     await renderConfigForms('bygone-tournament-settings-form', ['bygoneTournamentSettings']);
 }

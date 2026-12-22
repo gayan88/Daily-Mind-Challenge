@@ -1,9 +1,9 @@
 import { escapeHtml, showToast } from '../utils/helpers.js';
 import {
-    CLASSIC_DIFFICULTIES, DAILY_DIFFICULTY, DIFFICULTIES, summarise, boardsFromJson, boardsToJson,
+    CLASSIC_DIFFICULTIES, DAILY_DIFFICULTY, DIFFICULTIES, signature, generateBoards, summarise, boardsFromJson, boardsToJson,
     listDailyTallyBoards, addDailyTallyBoards, regenerateDailyTallyBoard,
     listClassicTallyBoards, addClassicTallyBoards, regenerateClassicTallyBoard, deleteClassicTallyBoard,
-    listTallyTournaments, setTallyTournamentActive, deleteTallyTournament,
+    listTallyTournaments, prepareRun, createTallyTournaments, setTallyTournamentActive, deleteTallyTournament,
 } from './tally-admin.js';
 import { tileColour } from '../games/tally/tally-engine.js';
 // Same year > month (Daily) and difficulty (Classic) grouping as every other game's admin tables.
@@ -13,28 +13,34 @@ import {
 } from './admin-table-grouping.js';
 
 /**
- * Admin → Tally (T-601, session TA-10; Waypoint's two-module pattern): Daily boards (year → month)
- * and Classic boards (by level) with View / Regenerate (+ Delete for Classic), hand-made boards
- * imported as JSON (preview → all-or-nothing Add) and Download in the same format, and the list of
- * Number Runs with View / Activate / Delete.
- * TA-11 adds the in-browser Generate flow, the Number Run builder and the
- * `tallyTournamentSettings` form.
+ * Admin → Tally (Waypoint's two-module pattern). TA-10 (T-601): Daily boards (year → month) and
+ * Classic boards (by level) with View / Regenerate (+ Delete for Classic), hand-made boards imported
+ * as JSON (preview → all-or-nothing Add) and Download in the same format, the list of Number Runs
+ * with View / Activate / Delete. TA-11 (T-602, T-603): Generate in the browser (count + level →
+ * progress → preview with the joins / ways spread, warnings and sample boards → Add), the Number Run
+ * builder (one, or many named "<name> 1…N", Active or Inactive) and the `tallyTournamentSettings`
+ * form (rendered into `#tally-tournament-settings-form` by admin-page.js).
  */
 
 const SAMPLE_COUNT = 12;
 
 const JSON_HELP = 'Hand-made boards: a JSON array of <code>{ "difficulty": "daily", "size": 3, "tiles": [7, 3, 25, 8, 2, 100, 4, 6, 9], "target": 742, "solution": [{ "from": 4, "to": 1, "op": "+" }, &hellip;] }</code> &mdash; <code>tiles</code> row by row from the top-left (1&ndash;100 each), cells numbered the same way from 0; each join puts <code>from</code> op <code>to</code> on <code>to</code> (ops <code>+ &minus; &times; &divide;</code>). <code>solution</code> is optional: the solver checks the target can be made, works out the fewest joins and how many ways, and keeps your solution only if it is a shortest one. Download gives the same format.';
 
-function poolInputHtml(prefix, { withDifficulty }) {
+function poolInputHtml(prefix, { withDifficulty, defaultCount }) {
     return `
         <div class="sudoku-puzzle-form">
-            <div class="tournament-form-row" ${withDifficulty ? '' : 'hidden'}>
-                <div class="form-field">
-                    <label for="${prefix}-difficulty">Level for imported boards without one</label>
+            <div class="tournament-form-row">
+                <div class="form-field" ${withDifficulty ? '' : 'hidden'}>
+                    <label for="${prefix}-difficulty">Level</label>
                     <select id="${prefix}-difficulty">${CLASSIC_DIFFICULTIES.map((d) => `<option value="${d}" ${d === 'medium' ? 'selected' : ''}>${DIFFICULTIES[d].label} (${DIFFICULTIES[d].size}&times;${DIFFICULTIES[d].size})</option>`).join('')}</select>
+                </div>
+                <div class="form-field">
+                    <label for="${prefix}-count">How many boards</label>
+                    <input type="number" id="${prefix}-count" value="${defaultCount}" min="1" max="2000">
                 </div>
             </div>
             <div class="mod-search-row">
+                <button class="btn primary" id="${prefix}-generate-btn" type="button">Generate</button>
                 <button class="btn" id="${prefix}-export" type="button">Download</button>
             </div>
             <div class="admin-subsection wa-import" data-collapsible>
@@ -63,12 +69,12 @@ const ADMIN_HTML = `
     <div class="section">
         <div class="section-title">Daily Boards</div>
         <div class="card">
-            <p class="config-form-desc">The Daily is a 3&times;3 board. Each board is stored under the exact date it plays on; add-only, and every new board gets the day after the previous one. Regenerate swaps one board for a freshly generated one without moving its date. (Generating a year of boards here comes in the next build step; until then boards can be imported as JSON.)</p>
+            <p class="config-form-desc">The Daily is a 3&times;3 board. Each board is stored under the exact date it plays on; add-only, and every new board gets the day after the previous one. <strong>Generate</strong> makes boards right here in the browser &mdash; each is checked by the solver (3&ndash;4 joins at best, a target from 100 to 999) &mdash; so a year of Dailies is one click. Preview them, then Add. Regenerate swaps one board for a fresh one without moving its date.</p>
             <div class="form-field" id="tl-daily-start-field" hidden>
                 <label for="tl-daily-start">Start date for Challenge #1</label>
                 <input type="date" id="tl-daily-start">
             </div>
-            ${poolInputHtml('tl-daily', { withDifficulty: false })}
+            ${poolInputHtml('tl-daily', { withDifficulty: false, defaultCount: 365 })}
             <div id="tl-daily-table"><div class="loading-text">Loading&hellip;</div></div>
         </div>
     </div>
@@ -76,17 +82,69 @@ const ADMIN_HTML = `
     <div class="section">
         <div class="section-title">Classic Boards</div>
         <div class="card">
-            <p class="config-form-desc">Classic serves boards a player hasn't solved yet first, from the chosen level's pool: Easy 3&times;3 (targets up to 100) &middot; Medium 3&times;3 (up to 500, needs &times; or &divide;) &middot; Hard 4&times;4 (few ways).</p>
-            ${poolInputHtml('tl-classic', { withDifficulty: true })}
+            <p class="config-form-desc">Classic serves boards a player hasn't solved yet first, from the chosen level's pool: Easy 3&times;3 (targets up to 100) &middot; Medium 3&times;3 (up to 500, needs &times; or &divide;) &middot; Hard 4&times;4 (few ways). The level also applies to imported boards that don't name one. Launch amount: 100 per level.</p>
+            ${poolInputHtml('tl-classic', { withDifficulty: true, defaultCount: 100 })}
             <div id="tl-classic-table"><div class="loading-text">Loading&hellip;</div></div>
         </div>
     </div>
 
     <div class="section">
+        <div class="section-title">Global Configs</div>
+        <div id="tally-tournament-settings-form"><div class="loading-text">Loading&hellip;</div></div>
+    </div>
+
+    <div class="section">
         <div class="section-title">Number Runs</div>
         <div class="card">
-            <p class="config-form-desc">A Number Run is five boards (Easy, Medium and Daily 3&times;3, then two Hard 4&times;4), each against the clock. A solved board banks 30, one that runs out of time 10, and the player carries on. Finishing adds the run's completion bonus, plus 25 if all five were solved. Every active Number Run is listed to players.</p>
+            <p class="config-form-desc">A Number Run is five boards (Easy, Medium and Daily 3&times;3, then two Hard 4&times;4), each against the clock (time per board is the Global Config above). A solved board banks 30, one that runs out of time 10, and the player carries on. Finishing adds the run's completion bonus, plus 25 if all five were solved. Every active Number Run is listed to players. Launch amount: 10.</p>
             <div id="tl-runs-table"><div class="loading-text">Loading&hellip;</div></div>
+            <div class="tournament-form">
+                <div class="qa-bulk-title">Create one Number Run</div>
+                <div class="tournament-form-row">
+                    <div class="form-field">
+                        <label for="tl-run-name">Name</label>
+                        <input type="text" id="tl-run-name" placeholder="e.g. Friday Sums">
+                    </div>
+                    <div class="form-field">
+                        <label for="tl-run-bonus">Completion bonus</label>
+                        <input type="number" id="tl-run-bonus" value="100" min="0" max="1975">
+                    </div>
+                </div>
+                <div class="mod-search-row">
+                    <button class="btn" id="tl-run-preview-btn" type="button">Generate &amp; Preview</button>
+                    <button class="btn primary" id="tl-run-create" type="button" disabled>Create Number Run (active)</button>
+                </div>
+                <div id="tl-run-preview"></div>
+            </div>
+            <div class="tournament-form qa-bulk-runs">
+                <div class="qa-bulk-title">Create many Number Runs</div>
+                <p class="config-form-desc">Generates N Number Runs named "&lt;name&gt; 1", "&lt;name&gt; 2", &hellip; Tip: create them Inactive and activate a few at a time.</p>
+                <div class="tournament-form-row">
+                    <div class="form-field">
+                        <label for="tl-bulk-count">How many Number Runs</label>
+                        <input type="number" id="tl-bulk-count" value="10" min="1" max="200">
+                    </div>
+                    <div class="form-field">
+                        <label for="tl-bulk-name">Name</label>
+                        <input type="text" id="tl-bulk-name" value="Number Run">
+                    </div>
+                    <div class="form-field">
+                        <label for="tl-bulk-bonus">Completion bonus (each)</label>
+                        <input type="number" id="tl-bulk-bonus" value="100" min="0" max="1975">
+                    </div>
+                    <div class="form-field">
+                        <label for="tl-bulk-active">Start as</label>
+                        <select id="tl-bulk-active">
+                            <option value="inactive">Inactive</option>
+                            <option value="active">Active</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="mod-search-row">
+                    <button class="btn" id="tl-bulk-generate-btn" type="button">Generate Number Runs</button>
+                </div>
+                <div id="tl-bulk-preview"></div>
+            </div>
         </div>
     </div>
 `;
@@ -221,7 +279,7 @@ async function renderDailyTable() {
     $('tl-daily-start-field').hidden = boards.length > 0;
     container._boards = boards;
     if (boards.length === 0) {
-        container.innerHTML = `<div class="empty-state">No Daily boards yet. Pick a start date above, then add boards to activate the Daily Challenge.</div>`;
+        container.innerHTML = `<div class="empty-state">No Daily boards yet. Pick a start date above, Generate, then Add to activate the Daily Challenge.</div>`;
         return;
     }
     const yearGroups = groupMonthsByYear(groupWordsByMonth(boards));
@@ -291,7 +349,7 @@ async function renderRunsTable() {
         return;
     }
     if (runs.length === 0) {
-        container.innerHTML = `<div class="empty-state">No Number Runs yet.</div>`;
+        container.innerHTML = `<div class="empty-state">No Number Runs yet. Create one below.</div>`;
         return;
     }
     container.innerHTML = runs.map((t) => `
@@ -342,10 +400,10 @@ async function renderRunsTable() {
 }
 
 /**
- * Import → Preview → Add flow shared by Daily and Classic. The Add button appears only for a batch
- * that is entirely valid, and the add itself is all-or-nothing.
+ * Generate / Import → Preview → Add flow shared by Daily and Classic. The Add button appears only
+ * for a batch that is entirely valid, and the add itself is all-or-nothing.
  */
-function wirePool(prefix, { difficultyOf, addFn, onAdded, exportName, exportFn, startInput }) {
+function wirePool(prefix, { difficultyOf, addFn, onAdded, exportName, exportFn, existingFn, startInput }) {
     const previewEl = $(`${prefix}-preview`);
 
     function offerAdd(boards) {
@@ -371,6 +429,31 @@ function wirePool(prefix, { difficultyOf, addFn, onAdded, exportName, exportFn, 
             }
         });
     }
+
+    $(`${prefix}-generate-btn`).addEventListener('click', async () => {
+        const count = Math.round(Number($(`${prefix}-count`).value));
+        if (!(count >= 1 && count <= 2000)) { showToast('Choose between 1 and 2000 boards'); return; }
+        const difficulty = difficultyOf();
+        const d = DIFFICULTIES[difficulty];
+        const btn = $(`${prefix}-generate-btn`);
+        btn.disabled = true;
+        previewEl.innerHTML = `<div class="loading-text" id="${prefix}-progress">Generating ${count} ${d.label} boards&hellip;</div>`;
+        await paint();
+        try {
+            const avoid = new Set((existingFn() || []).map(signature));
+            const boards = await generateBoards(difficulty, count, {
+                avoid,
+                onProgress: (done) => { const el = $(`${prefix}-progress`); if (el) el.textContent = `Generating… ${done} of ${count}`; },
+            });
+            renderBatchPreview(previewEl, boards, { title: `${boards.length} ${d.label} ${d.size}×${d.size} boards ready` });
+            offerAdd(boards);
+        } catch (err) {
+            previewEl.innerHTML = '';
+            errorToast(err, "Couldn't generate boards");
+        } finally {
+            btn.disabled = false;
+        }
+    });
 
     $(`${prefix}-import-btn`).addEventListener('click', async () => {
         try {
@@ -404,9 +487,98 @@ function wirePool(prefix, { difficultyOf, addFn, onAdded, exportName, exportFn, 
     });
 }
 
+function runPreviewHtml(boards, label) {
+    return `<div class="wa-expedition-boards">${boards.map((b, i) => thumbHtml(b, `${label} board ${i + 1}`)).join('')}</div>`;
+}
+
+function wireRunCreate() {
+    let boards = null;
+    const createBtn = $('tl-run-create');
+    $('tl-run-preview-btn').addEventListener('click', async () => {
+        const previewEl = $('tl-run-preview');
+        createBtn.disabled = true;
+        previewEl.innerHTML = '<div class="loading-text">Generating 5 boards&hellip;</div>';
+        await paint();
+        try {
+            boards = prepareRun(`${$('tl-run-name').value.trim()}-${Date.now()}`);
+            previewEl.innerHTML = `
+                <div class="qa-preview-summary">5 boards, each checked by the solver: ${boards.map((b) => `${b.size}×${b.size} → ${b.target}`).join(', ')}.</div>
+                ${runPreviewHtml(boards, 'Number Run')}
+            `;
+            createBtn.disabled = false;
+        } catch (err) {
+            boards = null;
+            previewEl.innerHTML = `<div class="qa-preview-error">${escapeHtml(err.message)}</div>`;
+        }
+    });
+    createBtn.addEventListener('click', async () => {
+        createBtn.disabled = true;
+        try {
+            await createTallyTournaments([{ name: $('tl-run-name').value, boards }], { completionBonus: Number($('tl-run-bonus').value), active: true });
+            $('tl-run-name').value = '';
+            $('tl-run-preview').innerHTML = '';
+            boards = null;
+            showToast('Number Run created');
+            renderRunsTable();
+        } catch (err) {
+            createBtn.disabled = !boards;
+            errorToast(err, "Couldn't create -- check Firestore rules are deployed");
+        }
+    });
+}
+
+function wireRunBulk() {
+    const previewEl = $('tl-bulk-preview');
+    $('tl-bulk-generate-btn').addEventListener('click', async () => {
+        const count = Math.round(Number($('tl-bulk-count').value));
+        const base = $('tl-bulk-name').value.trim();
+        if (!(count >= 1 && count <= 200)) { showToast('Choose between 1 and 200 Number Runs'); return; }
+        if (!base) { showToast('Give the Number Runs a name'); return; }
+        previewEl.innerHTML = '<div class="loading-text" id="tl-bulk-progress">Generating Number Runs&hellip;</div>';
+        await paint();
+        const runs = [];
+        try {
+            const stamp = Date.now();
+            for (let i = 0; i < count; i++) {
+                runs.push({ name: `${base} ${i + 1}`, boards: prepareRun(`${base}-${stamp}-${i}`) });
+                const el = $('tl-bulk-progress');
+                if (el) el.textContent = `Generating… ${i + 1} of ${count} Number Runs`;
+                await new Promise((r) => setTimeout(r, 0));
+            }
+        } catch (err) {
+            previewEl.innerHTML = `<div class="qa-preview-error">${escapeHtml(err.message)}</div>`;
+            return;
+        }
+        const active = $('tl-bulk-active').value === 'active';
+        previewEl.innerHTML = `
+            <div class="qa-preview-summary">${runs.length} Number Run${runs.length === 1 ? '' : 's'} ready (${escapeHtml(runs[0].name)} &hellip; ${escapeHtml(runs[runs.length - 1].name)}), 5 boards each, every board checked by the solver.</div>
+            ${runPreviewHtml(runs[0].boards, runs[0].name)}
+        `;
+        const createBtn = document.createElement('button');
+        createBtn.className = 'btn primary';
+        createBtn.type = 'button';
+        createBtn.id = 'tl-bulk-create';
+        createBtn.textContent = `Create ${runs.length} Number Run${runs.length === 1 ? '' : 's'} (${active ? 'active' : 'inactive'})`;
+        previewEl.appendChild(createBtn);
+        createBtn.addEventListener('click', async () => {
+            createBtn.disabled = true;
+            try {
+                const result = await createTallyTournaments(runs, { completionBonus: Number($('tl-bulk-bonus').value), active });
+                previewEl.innerHTML = '';
+                showToast(`Created ${result.count} Number Run${result.count === 1 ? '' : 's'}`);
+                renderRunsTable();
+            } catch (err) {
+                createBtn.disabled = false;
+                errorToast(err, "Couldn't create -- check Firestore rules are deployed");
+            }
+        });
+    });
+}
+
 /**
  * Renders the whole Tally admin section into `#tally-admin-root`. Called once by admin-page.js's
- * init().
+ * init(), which afterwards renders the `tallyTournamentSettings` form into
+ * `#tally-tournament-settings-form` (inside this section, like Waypoint's).
  */
 export async function initTallyAdmin() {
     const root = $('tally-admin-root');
@@ -419,6 +591,7 @@ export async function initTallyAdmin() {
         onAdded: renderDailyTable,
         exportName: 'tally-daily-boards.json',
         exportFn: () => $('tl-daily-table')._boards || [],
+        existingFn: () => $('tl-daily-table')._boards,
         startInput: $('tl-daily-start'),
     });
     wirePool('tl-classic', {
@@ -427,6 +600,9 @@ export async function initTallyAdmin() {
         onAdded: renderClassicTable,
         exportName: 'tally-classic-boards.json',
         exportFn: () => $('tl-classic-table')._boards || [],
+        existingFn: () => $('tl-classic-table')._boards,
     });
+    wireRunCreate();
+    wireRunBulk();
     await Promise.all([renderDailyTable(), renderClassicTable(), renderRunsTable()]);
 }
