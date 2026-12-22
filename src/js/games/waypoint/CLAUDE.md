@@ -107,7 +107,7 @@ achievement ids and both championship lists are in place (T-304).
   `expeditionIsOver()`, `completeTournamentIfNeeded()` (retry-safe; the `waypoint-tournament-bonus`
   doc holds `completionBonus`, `cleanExpedition`, `cleanBonus` and takes the share bonuses),
   `markSharedToFacebook` / `markSharedWithFriends(uid, tournamentId)`. Time per board:
-  `config/waypointTournamentSettings` (default 180 s; no Admin form until WP-11). Leaving mid-board
+  `config/waypointTournamentSettings` (default 180 s; Admin → Waypoint → Global Configs). Leaving mid-board
   doesn't advance; the board restarts on return.
 
 - **`waypoint-daily-data.js`** (T-302, WP-07) — `waypointDailyPuzzles/{YYYY-MM-DD}` + `_meta` (Pounce's
@@ -153,7 +153,8 @@ achievement ids and both championship lists are in place (T-304).
   bonus 100 / 125 clean, shares), then (WP-10) a second guest plays Expedition A through the
   screens with board 2 left to time out (230 + 20 share); 44 checks per engine. The seed adds 3
   Classic boards per level, "Expedition A" / "B" and 20 s per board.
-  `tools/waypoint-e2e-admin-test.mjs` (WP-10): Admin → Waypoint, 23 checks (Chrome); it WIPES the
+  `tools/waypoint-e2e-admin-test.mjs` (WP-10, WP-11): Admin → Waypoint, 38 checks (Chrome; import,
+  Generate 365 Dailies, Classic, Download, Expeditions table + builder, settings); it WIPES the
   local emulator DB, so re-run the seed afterwards. Java: Homebrew openjdk is installed but not on the PATH -- start the
   emulators with `PATH="/opt/homebrew/opt/openjdk/bin:$PATH" firebase emulators:start --only
   firestore,auth,hosting --project playdailymindchallenge` (hosting comes up on 5002).

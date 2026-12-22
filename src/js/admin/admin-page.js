@@ -99,6 +99,13 @@ const CONFIG_FORMS = [
         ],
     },
     {
+        id: 'waypointTournamentSettings',
+        title: 'Waypoint Expedition Settings',
+        fields: [
+            { key: 'timeLimitSeconds', type: 'number', label: 'Seconds allowed per board' },
+        ],
+    },
+    {
         id: 'wordsearchTournamentSettings',
         title: 'Word Search Tournament Settings',
         fields: [
@@ -1821,7 +1828,7 @@ async function init() {
     populateTop10ScopeSelect();
     wireTop10PeriodTypeToggle();
     wireTop10Run();
-    const gameSectionConfigIds = ['challengeExpiration', 'sudokuTournamentSettings', 'wordsearchTournamentSettings', 'quiltTournamentSettings', 'pounceTournamentSettings'];
+    const gameSectionConfigIds = ['challengeExpiration', 'sudokuTournamentSettings', 'wordsearchTournamentSettings', 'quiltTournamentSettings', 'pounceTournamentSettings', 'waypointTournamentSettings'];
     const generalConfigIds = CONFIG_FORMS
         .map((form) => form.id)
         .filter((id) => !gameSectionConfigIds.includes(id));
@@ -1862,6 +1869,7 @@ async function init() {
     await initPounceAdmin();
     await renderConfigForms('pounce-tournament-settings-form', ['pounceTournamentSettings']);
     await initWaypointAdmin();
+    await renderConfigForms('waypoint-tournament-settings-form', ['waypointTournamentSettings']);
 }
 
 init();

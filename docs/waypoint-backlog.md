@@ -95,7 +95,7 @@ gameTypes: `waypoint` · `waypoint-classic` · `waypoint-tournament` · `waypoin
 | E3 Daily end-to-end | T-301 – T-305 | 3.5 | ✅ |
 | E4 Classic | T-401 | 1 | ✅ |
 | E5 Expedition | T-501 – T-502 | 2.5 | ✅ |
-| E6 Admin | T-601 – T-603 | 3.5 | 🔄 |
+| E6 Admin | T-601 – T-603 | 3.5 | ✅ |
 | E7 Progression, SEO, docs | T-701 – T-706 | 3 | ⬜ |
 | E8 Test & release | T-801 – T-802 | 1.5 | ⬜ |
 | **Total** | **30 tickets** | **~26 working days** by ticket size (less than Pounce's ~30: the admin, page and test patterns are reused) | |
@@ -222,11 +222,11 @@ Progress as a map route with 5 pins (✓ / ✕ / current), a destination flag at
 `waypoint-admin.js` + `waypoint-admin-page.js` (Pounce's two-module pattern): Daily (year → month) and
 Classic (by difficulty) tables with View / Regenerate (+ Delete for Classic), JSON import/export.
 
-**T-602 · Generate in the browser** · M · 🤖 · ⬜
+**T-602 · Generate in the browser** · M · 🤖 · ✅ 2026-12-22 (WP-11; 365 Dailies in ~6 s)
 Count + difficulty (+ start date for #1) → Generate (with progress) → preview (grade spread,
 sample boards) → Add, all-or-nothing, duplicates refused.
 
-**T-603 · Expedition builder + plumbing** · S · 🤖 · ⬜
+**T-603 · Expedition builder + plumbing** · S · 🤖 · ✅ 2026-12-22 (WP-11; completion bonus capped at 1975)
 One or many Expeditions, Active / Inactive; `waypointTournamentSettings` form; activity-summary rows.
 
 ---
