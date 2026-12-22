@@ -1,8 +1,12 @@
 <!doctype html>
 <!--
-    Dev-only preview of the Bygone board (not deployed -- hosting serves src/ only), session BY-08.
-    Serve the repo root, e.g. `python3 -m http.server 8123 --bind 127.0.0.1`, then open
+    Dev-only preview of the Bygone round (not deployed -- hosting serves src/ only), sessions BY-08 / BY-09.
+    This is the engine sample for the owner's play-test (O-06).
+    Serve the repo root, e.g. `python3 -m http.server 8123 --bind 0.0.0.0` (0.0.0.0 so a phone on the
+    same Wi-Fi can open it at http://<this Mac's IP>:8123/...), then open
     http://127.0.0.1:8123/tools/bygone-preview.html?seed=demo
+    Params: seed, mode (daily|classic|odyssey), time (Odyssey countdown in seconds; default 120),
+    board=1 (just the board, no round -- for the BY-08 board test).
     It picks 6 events from content/bygone/pilot.json (all years at least 10 apart, at least 3 eras) --
     a stand-in for the real puzzle builder (BY-07).
 -->
@@ -29,10 +33,10 @@
         <p class="info" data-info>Put each event on the date it happened. Drag a card onto another to swap them, or tap one then the other.</p>
         <div id="board"></div>
         <pre data-result></pre>
-        <nav class="links"><a data-new href="#">New set</a></nav>
+        <nav class="links"><a data-new href="#">New set</a> · <a href="?mode=odyssey&amp;time=60">Odyssey 1:00</a> · <a href="?">Daily</a></nav>
     </main>
     <script type="module">
-        import { mountBygoneBoard } from '/src/js/games/bygone/bygone-engine.js';
+        import { mountBygoneBoard, playBygoneRound } from '/src/js/games/bygone/bygone-engine.js';
         import { eraOf } from '/src/js/games/bygone/bygone-bank.js';
         import { mulberry32, stringToSeed } from '/src/js/utils/helpers.js';
 
@@ -50,13 +54,28 @@
         window.__set = { events };
         document.querySelector('[data-new]').onclick = (e) => { e.preventDefault(); q.set('seed', String(Math.floor(Math.random() * 1e6))); location.search = q.toString(); };
         const log = [];
-        window.__board = mountBygoneBoard({
-            container: document.getElementById('board'),
-            set: { events },
-            seed,
-            onCheck: (r) => { log.push({ check: r }); window.__checks = log; },
-            onFinished: (r) => { window.__finished = r; document.querySelector('[data-result]').textContent = JSON.stringify(r); },
-        });
+        const mode = q.get('mode') || 'daily';
+        if (q.get('board') === '1') {
+            window.__board = mountBygoneBoard({
+                container: document.getElementById('board'),
+                set: { events },
+                seed,
+                onCheck: (r) => { log.push({ check: r }); window.__checks = log; },
+                onFinished: (r) => { window.__finished = r; document.querySelector('[data-result]').textContent = JSON.stringify(r); },
+            });
+        } else {
+            const round = playBygoneRound({
+                container: document.getElementById('board'),
+                set: { events },
+                seed,
+                mode,
+                timeLimitSeconds: mode === 'odyssey' ? Number(q.get('time') || 120) : null,
+                roundLabel: mode === 'odyssey' ? 'Set 1 of 5' : null,
+                onComplete: (r) => { window.__result = r; document.querySelector('[data-result]').textContent = JSON.stringify(r, null, 2); },
+            });
+            window.__round = round;
+            window.__board = round.board;
+        }
     </script>
 </body>
 </html>

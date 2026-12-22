@@ -30,7 +30,19 @@ yet (BY-11 adds it with `launched: false`).
   `highlight(id)` for the Era Clue, `reveal()` to end a timed-out set. Styles: `src/css/pages/bygone.css`
   (`bg-` prefix), tokens `--color-bygone-*` in base.css. Dev page `tools/bygone-preview.html?seed=x`
   (serve the repo root on 8123); `node tools/bygone-browser-test.mjs <shot-dir> [chrome|webkit|both]`
-  (30 checks per engine).
+  (30 checks per engine; it opens the preview with `?board=1`).
+  Also `askForCard(cb)` / `isAsking()` (the next tap/Enter on an unlocked card goes to `cb({ id, year,
+  slot })`, Escape → `cb(null)`, a check cancels it) and `setClue(id, text)` / `hasClue(id)` (a chip that
+  moves with its card).
+  **The round** (T-203 – T-205, BY-09): `playBygoneRound({ container, set, seed, mode, timeLimitSeconds,
+  roundLabel, maxChecks, onComplete })` → `{ board, destroy }`. Stats bar (Time / Checks / Clues),
+  message line, **Era Clue** button (counts `clues`; chip text from `centuryLabel()`), stopwatch from
+  the first move (daily/classic) or a countdown from mount ('odyssey'; time up → `board.reveal()`,
+  input stops), solve reveal (`.bg-celebrate`: pins light up in turn; off under reduced motion), then
+  `onComplete({ won, timedOut, checksUsed, correct, clues, timeTakenSeconds, spotOn })` once (1.7 s
+  after a solve, 1.4 s otherwise). Spot On = won on the first check with no clues. Play-test sample
+  (O-06): `tools/bygone-preview.html?mode=daily|odyssey&time=60&seed=x`. Test:
+  `node tools/bygone-round-test.mjs <shot-dir> [chrome|webkit|both]` (27 checks per engine).
 
 ## Content
 

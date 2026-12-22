@@ -10,6 +10,7 @@ import { chromium, webkit } from 'playwright';
 const out = process.argv[2] ?? '.';
 const which = process.argv[3] ?? 'both';
 const base = 'http://127.0.0.1:8123/tools/bygone-preview.html';
+const boardOnly = 'board=1&';
 let failures = 0;
 let engineName = '';
 const check = (cond, msg) => { if (!cond) failures++; console.log(`${cond ? 'PASS' : 'FAIL'} [${engineName}] ${msg}`); };
@@ -25,7 +26,7 @@ async function run(browserType, name, launchOptions) {
         const errors = [];
         page.on('pageerror', (e) => errors.push(e.message));
         page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-        await page.goto(`${base}?seed=${seed}`, { waitUntil: 'networkidle' });
+        await page.goto(`${base}?${boardOnly}seed=${seed}`, { waitUntil: 'networkidle' });
         await page.waitForSelector('.bg-card');
         return { page, errors, close: () => context.close() };
     }

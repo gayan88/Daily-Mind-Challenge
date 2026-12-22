@@ -126,7 +126,7 @@ lost Wordle Daily, so it counts towards "any 5 Dailies" but not towards a flawle
 | Epic | Tickets | Claude days (approx.) | Status |
 |---|---|---|---|
 | E1 Event bank + builder | T-101 – T-104 | 9 (5 of them the bank batches) | 🔄 |
-| E2 Engine | T-201 – T-205 | 4 | 🔄 |
+| E2 Engine | T-201 – T-205 | 4 | ✅ |
 | E3 Daily end-to-end | T-301 – T-305 | 3.5 | ⬜ |
 | E4 Classic | T-401 | 1 | ⬜ |
 | E5 Odyssey | T-501 – T-502 | 2 | ⬜ |
@@ -182,13 +182,13 @@ Check button (enabled when every pin has a card), right matches lock in place wi
 ones shake and stay movable, checks left shown; after the 3rd check or a solve, every card shows its
 year and `detail`.
 
-**T-203 · Motion** · S · 🤖 · ⬜ · BY-09
+**T-203 · Motion** · S · 🤖 · ✅ 2026-12-22 · BY-09
 Reveal animation (pins light up left to right on a solve), all off under reduced motion.
 
-**T-204 · Era Clue** · S · 🤖 · ⬜ · BY-09 · *D5*
+**T-204 · Era Clue** · S · 🤖 · ✅ 2026-12-22 · BY-09 · *D5* (tap Era Clue, then a card; the chip moves with the card; a card isn't charged twice; locked cards refused; Escape cancels)
 Pick a card → its century appears on it ("1800s", "1st century BC"); counted; −3 in scored modes.
 
-**T-205 · Stats + lifecycle + styles** · S · 🤖 · ⬜ · BY-09
+**T-205 · Stats + lifecycle + styles** · S · 🤖 · ✅ 2026-12-22 · BY-09
 Stats bar (time, checks left, clues), stopwatch from the first move (countdown in Odyssey),
 `onComplete({ won, checksUsed, correct, clues, timeTakenSeconds, timedOut, spotOn })`, `destroy()`,
 `bygone.css` with `--color-bygone-*` tokens from the logo; **Chrome + WebKit** browser test.
@@ -287,7 +287,7 @@ emulators, site smoke over all games.
 | O-03 | 18 achievement badges (same set as the other games) in OneDrive `badges/bygone/` | T-701 | ⬜ |
 | O-04 | One-line tagline for the share image | T-702 | ⬜ |
 | O-05 | Accept or change the names Era Clue / Spot On / Odyssey | before BY-15 | ⬜ |
-| O-06 | Play-test the engine sample on your phone and in Safari | after E2 | ⬜ |
+| O-06 | Play-test the engine sample on your phone and in Safari | after E2 | ⬜ **ready 2026-12-22:** `tools/bygone-preview.html` (see `src/js/games/bygone/CLAUDE.md`) |
 | O-07 | Generate content in Admin → Bygone (a year of Dailies, Classic sets, 10 Odysseys) | after deploy | ⬜ |
 | O-08 | Final play-test | after T-801 | ⬜ |
 | O-09 | Approve deploy | after T-802 | ⬜ |
