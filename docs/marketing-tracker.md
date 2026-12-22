@@ -21,6 +21,10 @@ Sources, all read-only:
    --allowedTools "mcp__claude-in-chrome__*" --no-session-persistence < /dev/null`, using the newest VS Code
    extension binary: `ls -d ~/.vscode/extensions/anthropic.claude-code-*/resources/native-binary/claude | sort -V | tail -1`;
    the version in the path changes when the extension updates), account 2149964778448495: spend, landing page views, cost per view, per ad.
+0. **Easiest, since 22 Dec 2026: the admin Stats page, https://dailymindchallenge.com/stats** (signed in as
+   admin, no Chrome needed). Players, new, returning, games, the goal figure, every player and **where new
+   players came from** (`playerSources`, recorded from 22 Dec). It counts each player's own calendar day, so
+   its figures can differ slightly from the UTC rows below. Source 1 is still used for this file's rows.
 3. **Visitors (Google Analytics):** same Chrome method, property 551512328: users and engaged sessions
    by source/medium, and from 9 Dec the `game_start` / `game_complete` events (custom dimensions
    "Game" and "Game mode", reportable from about 10 Dec).
@@ -52,7 +56,16 @@ Only the plan's existing channels (marketing-plan.md section 3). ✅ = done.
 | ✅ 20 Dec | Claude | Bing Webmaster Tools checked: all 12 pages indexed, 0 crawl errors; Dec 1–18 43 clicks / 3,813 impressions, mostly /wordle ("daily wordle" 1.9K impressions, 16 clicks, position 6.7). Bing flags: no H1 on any page, 5 meta descriptions over 160 chars, sitemap last read 26 Sep (10 URLs), IndexNow history empty, 2 backlinks (thedailies.net, megadle.org) | 8 |
 | ✅ 21 Dec | Claude (owner approved) | Search fixes deployed (main a2dbcb6, hosting only): H1 on all 12 pages, new titles for Home/Sudoku/Word Search/Quilt/Pounce/Leaderboard (Wordle and Connections kept), 5 descriptions cut under 160 chars. All 12 URLs sent via IndexNow (Bing shows them), Bing sitemap re-submitted. Check Bing clicks/CTR at the 2 Jan review | 8 |
 | Sat 19 Dec | Both | Weekly routine | – |
-| Sun 20 – Wed 23 Dec | Both | Keep posting; DMC test 2 results (if running) | 2, 4 |
+| ✅ 21 Dec | Claude | Pinterest business account, site claimed, 7 boards; pin 1 live, pins 2–7 scheduled 22–27 Dec ([pinterest.md](marketing-campaigns/pinterest.md)) | new |
+| ✅ 21 Dec | Claude | TikTok profile set; 6 How to play videos scheduled 22 Dec – 1 Jan ([tiktok.md](marketing-campaigns/tiktok.md)) | 9 |
+| ✅ 21 Dec | Claude | Pinterest video pins (the 6 How to play videos) scheduled 28 Dec – 2 Jan | new |
+| ✅ 21 Dec | Claude (owner approved) | Quilt + Pounce submitted to DLES.gg, The Dles, Wordleverse, puzzled.online. **Wordleverse listed both the same day** and sent 3 visits on 21 Dec. Dailies.games: owner can submit by hand ([directories.md](marketing-campaigns/directories.md)) | new |
+| ✅ 21 Dec | – | First How to play reel (Sudoku) published 19:00 Colombo on Facebook + Instagram: FB 81 views, 12 of them 3 s+, avg watch 4 s, 1 reaction (read 23:40). Most scroll past the start: make the first 2 s stronger | 9 |
+| ✅ 22 Dec | Claude (owner approved) | Admin **Stats page** live (main f975c6c, rules + hosting): see source 0 above. Source tracking from 22 Dec | – |
+| Tue 22 Dec | Claude | Check pin 2 (7:30 pm) and the first TikTok (19:00) went out; are TikTok hashtags clickable? | new, 9 |
+| Sat 26 Dec | Claude | Weekly update of this file (players from the Stats page / source 1, GA, reels, pins) | – |
+| Before 3 Jan | Claude | Next pin batch (campaign `pins2`), 1 a day | new |
+| Sat 2 Jan | Both | **Monthly review** (plan section 6): reels, Pinterest, TikTok, directories (search each for Quilt/Pounce), Stats page "Where new players came from" | – |
 
 ## Goal
 
@@ -62,6 +75,7 @@ Only the plan's existing channels (marketing-plan.md section 3). ✅ = done.
 | 2026-12-09 | **2** of 10 | 10 | 45 |
 | 2026-12-13 (read 10:30 UTC) | **12** of 10 ✅ (7–13 Dec) | 29 | 77 |
 | 2026-12-19 (read 03:20 UTC) | **3** of 10 (12–18 Dec) | 31 | 88 |
+| 2026-12-22 (read 03:00 UTC) | **3** of 10 (15–21 Dec: Kind Lamb 784, Snappy Panda 322, Linda) | – | – |
 
 ## Players per day (database, finished games, UTC days)
 
@@ -82,7 +96,10 @@ Only the plan's existing channels (marketing-plan.md section 3). ✅ = done.
 | 2026-12-17 | 6 | 3 | 3 | 14 | quilt 5, wordle 3, sudoku 2 |
 | 2026-12-18 | 3 | 0 | 3 | 12 | quilt 6, sudoku 2, connections 1 |
 | 2026-12-19 | 3 | 0 | 3 | 6 | quilt 2, sudoku 2, pounce 1 |
-| 2026-12-20 (to 12:20 UTC) | 1 | 1 | 0 | 6 | pounce 3, quilt 3 |
+| 2026-12-20 | 4 | 2 | 2 | 15 | pounce 5, quilt 5, sudoku 2 |
+| 2026-12-21 | 4 | 1 | 3 | 10 | pounce 3, sudoku 2, quilt 2 |
+
+21 Dec players: Kind Lamb 784 (all 6 games), Snappy Panda 322, Happy Heron 675 (new on 20 Dec, came back, used Share), Kind Lion 174 (new, Pounce; maybe from Wordleverse). Last 7 days (15–21 Dec): 11 players, 8 new, 75 games; the 7 before (ad week): 65 players.
 
 After the ad stopped (13 Dec, 19:34 account time), 8 people played on 14–18 Dec. **3 played every day:**
 2 who came from the ad (first played 7 and 8 Dec; one has since made an account) and 1 who started on 14 Dec.
@@ -115,6 +132,10 @@ Audience: 65+ gave 238 of 284 views (84%) and 79% of spend; 55–64 gave 27 view
 | 13 Dec (read 19 Dec) | 40 | 39 sessions | 79% | 2 sessions | 3 sessions | 26 users all sources (35 events) | 16 users all sources (23 events) |
 | **14–18 Dec, no ad** (read 19 Dec) | **16** (5–8 a day) | 11 sessions (2 starters) | 64% | 11 sessions (3 starters) | 17 sessions (2 starters) | 9 users all sources (70 events) | 7 users all sources (53 events) |
 | **14–20 Dec, no ad** (read 20 Dec 12:30 UTC) | 67 sessions (38 engaged) | 13 sessions (2 starters) | 69% | 13 sessions (4 starters, 38 starts) | 17 sessions (2 starters) | 10 users all sources (90 events) | 8 users all sources (66 events) |
+
+| **21 Dec** (read 22 Dec 20:30 UTC, nearly complete) | 10 (5 new; US 6, LK 3, UK 1) | 1 session | – | 1 session | 4 sessions | 7 users all sources (14 events) | 6 users all sources (13 events) |
+
+21 Dec sessions (11 in total; a session can show under two sources): (not set) 6, direct 4, **wordleverse / directory 3**, bing 1, google 1, facebook / paid 1, pinterest 1; 35 views.
 
 14–20 Dec sessions: direct 17 (29% engaged), Google organic 14 (79%, 1 starter), Bing 13, facebook / paid 13, facebook / page 5 (all on 19–20 Dec, 1 engaged, 0 s), (not set) 4, chatgpt.com 3, pinterest 1.
 

@@ -16,7 +16,7 @@ on 19 Dec 2026. Videos and covers: OneDrive `marketing/videos/how-to-play/`.
 
 | # | Day (19:00 Colombo) | Video | Facebook | Instagram |
 |---|---|---|---|---|
-| 1 | Mon 21 Dec | Sudoku | ✅ scheduled | ✅ scheduled |
+| 1 | Mon 21 Dec | Sudoku | ✅ published 19:00: 81 views, 12 of 3 s+, avg 4 s, 1 reaction (read 23:40) | ✅ published 19:01: 0 views shown (probably lagging), 16 s watched |
 | 2 | Wed 23 Dec | Wordle | ✅ scheduled | ✅ scheduled |
 | 3 | Fri 25 Dec | Connections | ✅ scheduled | ✅ scheduled |
 | 4 | Sun 27 Dec | Word Search | ✅ scheduled | ✅ scheduled |
@@ -180,3 +180,5 @@ Instagram:
 > Cat people, this one's for you. Which cat is your favourite? 👇
 >
 > #cats #catsofinstagram #catlovers #catpuzzle #logicpuzzle #starbattle #howtoplay #puzzle #puzzles #brainteaser #braingames #puzzlelover #mindgames #cozygames #coffeeandpuzzles
+
+**First result (21 Dec):** most Facebook viewers scroll past within 4 seconds. For the next series, open on the puzzle itself and make the first 2 seconds stronger. Business Suite shows a "Captions need review" notice on the reels (auto captions, high accuracy): the owner can approve them there.

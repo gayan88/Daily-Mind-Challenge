@@ -45,8 +45,8 @@
 
 ## 4. Weekly routine (every Saturday, about 30 minutes)
 
-1. **Count real players:** Admin → General → Guest Clean-up, set days to 0, press **Check**. This
-   only counts; it deletes nothing. Note the number of guests, and how many finished a game.
+1. **Count real players:** the admin **Stats** page (https://dailymindchallenge.com/stats, since 22 Dec 2026):
+   Marketing Stats → 7 days. Note players, new players, the goal figure and "Where new players came from".
 2. **Google Analytics:** Reports → Acquisition → Traffic acquisition, last 7 days. Note the
    visitors and engaged sessions for each source.
 3. **Ads (while one is running):** Ads Manager → landing page views and cost for each ad.
@@ -143,4 +143,5 @@ For a fuller description of every game, aimed at an agency, see
 | 2026-12-21 | **Pinterest started** as a free channel: business account, site claimed, 7 boards, 1 pin a day for 21–27 Dec ([pinterest.md](marketing-campaigns/pinterest.md)). Claude posts without a review step (owner). Judge at the 2 Jan review: `utm_source=pinterest` visits and pin clicks. |
 | 2026-12-21 | **TikTok added** for the How to play videos (owner): all 6 scheduled, 22 Dec – 1 Jan, 19:00 Sri Lanka ([tiktok.md](marketing-campaigns/tiktok.md)). Reuse only, no special content. |
 | 2026-12-21 | **Pinterest video pins:** the 6 How to play videos scheduled 28 Dec – 2 Jan, one a day (`utm_source=pinterest`, `utm_campaign=howto`). **Game directories:** 9 checked and listed with ready text ([directories.md](marketing-campaigns/directories.md)); Quilt and Pounce submitted to DLES.gg, The Dles, Wordleverse and puzzled.online (owner approved; dailydle skipped). |
+| 2026-12-22 | **Admin Stats page live** (/stats): players, new, regulars and where new players came from, straight from the database (sources recorded from 22 Dec). Replaces the Guest Clean-up count in the weekly routine. Wordleverse listed Quilt and Pounce on 21 Dec and sent 3 visits that day. 21 Dec: 4 players, 1 new, 10 games; goal 3 of 10. |
 | 2027-01-02 | *Due:* first monthly review. Judge the How to play reels (views, `utm_campaign=howto` visits, new players those days) and decide whether the video channel and the daily playing series continue. |
