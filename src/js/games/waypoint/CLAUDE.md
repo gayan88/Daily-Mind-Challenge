@@ -1,6 +1,8 @@
 # src/js/games/waypoint
 
-**Waypoint, the 7th game (was "Trail"), in build since 2026-12-06 -- hidden until launch.** Path drawing:
+**Waypoint, the 7th game (was "Trail"), built hidden since 2026-12-06 -- all three modes and Admin
+done (WP-11), release-tested in WP-13 (`docs/waypoint-release-notes.md`); WP-12 (badges, share image)
+waits on the owner, WP-14 is the hidden deploy.** Path drawing:
 one line through every cell, passing the numbered pins in order. Plan: `docs/next-three-games-plan.md`
 (sessions WP-01 … WP-14); tickets and accepted decisions: `docs/waypoint-backlog.md`. Never call it
 "Zip" anywhere in the product. Names: hints = **Route Tips**, no-tips bonus = **True North**,

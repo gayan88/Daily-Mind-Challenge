@@ -32,6 +32,18 @@
 >   so deploy → add content straight away → announce.
 > - Board/theme colours go in `base.css` tokens (`--color-<game>-*`), not hard-coded in the page CSS.
 
+> Waypoint (the seventh game, built hidden in December 2026) followed it as well -- see
+> `docs/waypoint-backlog.md` and `src/js/games/waypoint/CLAUDE.md`. What it added:
+> - **Java is on this Mac** (Homebrew openjdk, not on the PATH): start the emulators with
+>   `PATH="/opt/homebrew/opt/openjdk/bin:$PATH" firebase emulators:start --only firestore,auth,hosting`
+>   (hosting comes up on 5002). The e2e tests use Playwright and run in **Chrome and WebKit**; WebKit
+>   logs emulator long-poll noise ("access control checks") on reload, which the tests filter.
+> - Tag the link in shared results with `?utm_source=share` (docs/marketing-plan.md §5).
+> - Make the score write **throw** when the rules refuse it, so a rules gap shows as an error rather than
+>   as "already played".
+> - Copy a test's page state into fresh contexts for each guest; an Admin e2e test that wipes the local
+>   database must say so in its header (re-seed afterwards).
+
 > **Hidden launch (since 2026-12-06, for Waypoint, Tally and Bygone):** add the game to `GAMES` with
 > `launched: false` from the start. Its page and Admin section then work, but players don't see it
 > anywhere (achievements, missions, championships, Perfect Day, leaderboard, home badges all read

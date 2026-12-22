@@ -97,7 +97,7 @@ gameTypes: `waypoint` · `waypoint-classic` · `waypoint-tournament` · `waypoin
 | E5 Expedition | T-501 – T-502 | 2.5 | ✅ |
 | E6 Admin | T-601 – T-603 | 3.5 | ✅ |
 | E7 Progression, SEO, docs | T-701 – T-706 | 3 | ⬜ |
-| E8 Test & release | T-801 – T-802 | 1.5 | ⬜ |
+| E8 Test & release | T-801 – T-802 | 1.5 | ✅ |
 | **Total** | **30 tickets** | **~26 working days** by ticket size (less than Pounce's ~30: the admin, page and test patterns are reused) | |
 | Owner (you) | O-01 – O-12 | — | 1 of 12 done |
 
@@ -243,7 +243,7 @@ as the other six).
 **T-703 · SEO** · S · 🤖 · ⬜
 Tips & Strategy, FAQ, og/twitter tags (stand-in until O-05), sitemap.
 
-**T-704 · Docs** · M · 🤖 · ⬜
+**T-704 · Docs** · M · 🤖 · ✅ 2026-12-22 (WP-13: game CLAUDE.md, content guide → Waypoint, `src/js/CLAUDE.md` layout, `adding-a-new-game.md` lessons; the project docs that *list* the live games — BRD, FRS, About, README… — change at the joint launch, SH-3, so nothing public names a hidden game)
 `src/js/games/waypoint/CLAUDE.md`, every CLAUDE.md and project doc that lists the games (as for
 Pounce), content guide section, `adding-a-new-game.md` lessons.
 
@@ -259,11 +259,11 @@ players. Ship before or with Waypoint.
 
 ## E8 — Test & release
 
-**T-801 · Test pass** · M · 🤖 · ⬜
+**T-801 · Test pass** · M · 🤖 · ✅ 2026-12-22 (WP-13: 14 suites, 526 checks, all pass — see `docs/waypoint-release-notes.md`)
 Soak 1000, engine browser test (**Chrome + WebKit**), e2e Daily / modes / admin against the
 emulators, site smoke over all 7 games.
 
-**T-802 · Release notes** · S · 🤖 · ⬜
+**T-802 · Release notes** · S · 🤖 · ✅ 2026-12-22 (`docs/waypoint-release-notes.md`)
 `docs/waypoint-release-notes.md`: deploy order (deploy → Admin Generate + Add → announce), rollback.
 
 ---
@@ -280,7 +280,7 @@ emulators, site smoke over all 7 games.
 | O-06 | ~~How to Play banner~~ | T-301 | ➖ dropped 2026-11-13 — not needed: no game uses a How to Play banner image (the card shows the logo/tile) |
 | O-07 | Play-test the engine sample on your phone and in Safari | after E2 | ⬜ **ready 2026-12-07:** `tools/waypoint-preview.html` (see the WP-06 notes in `src/js/games/waypoint/CLAUDE.md`) |
 | O-08 | Generate content in Admin → Waypoint (365 Daily, 100 per Classic level, 10 Expeditions) | after deploy | ⬜ |
-| O-09 | Final play-test (phone, desktop, Safari) | after T-801 | ⬜ |
+| O-09 | Final play-test (phone, desktop, Safari) | after T-801 | ⬜ ready: `tools/waypoint-preview.html` now, or the hidden live page after WP-14 |
 | O-10 | Approve deploy | after T-802 | ⬜ |
 | O-11 | Indexing for `/waypoint`: Bing — Claude submits via IndexNow after deploy; Google — owner requests in Search Console | after deploy | ⬜ |
 | O-12 | Launch post in the Facebook group | after deploy | ⬜ |

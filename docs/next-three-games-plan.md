@@ -24,10 +24,10 @@ overall % weights each part by its size.
 | Part | Share of the whole | Size (Claude days) | Progress | Status |
 |---|---|---|---|---|
 | Shared work (hidden launch switch, achievements, home page, launch) | 7% | about 6 | 45% | 🔄 |
-| Waypoint (7th, path puzzle) | 32% | about 26 | 77.5% | 🔄 |
+| Waypoint (7th, path puzzle) | 32% | about 26 | 84% | 🔄 |
 | Tally (8th, numbers puzzle) | 27% | about 22 | 2.5% | 🔄 |
 | Bygone (9th, history puzzle) | 34% | about 28 | 33% | 🔄 |
-| **Overall** | **100%** | **about 82** | **39.8%** | 🔄 |
+| **Overall** | **100%** | **about 82** | **41.9%** | 🔄 |
 
 Overall % = 0.07 × Shared + 0.32 × Waypoint + 0.27 × Tally + 0.34 × Bygone.
 Claude updates this table at the end of every work session.
@@ -86,10 +86,10 @@ numbers T-xxx are the detailed tickets in [waypoint-backlog.md](waypoint-backlog
 | W-7 | Admin + generator | T-601, T-602, T-603 | 🤖 | 10 | ✅ |
 | W-8 | Progression + badges | 18 badges made (O-04) 👤, processed and wired (T-701) 🤖, rules allow-list, T-705 Pixel | 👤 + 🤖 | 5 | ⬜ |
 | W-9 | Page content | T-702 tiles, T-703 SEO: How to Play, tips, ~20-question FAQ, share image (tagline 👤) | 🤖 | 5 | 🔄 |
-| W-10 | Docs | T-704: game CLAUDE.md, content guide, every doc listing the games | 🤖 | 3 | ⬜ |
-| W-11 | Tests | T-801 test pass in `tools/`; owner play-tests on phone, desktop and Safari (O-07, O-09) | 🤖 + 👤 | 7 | ⬜ |
+| W-10 | Docs | T-704: game CLAUDE.md, content guide, every doc listing the games | 🤖 | 3 | ✅ |
+| W-11 | Tests | T-801 test pass in `tools/`; owner play-tests on phone, desktop and Safari (O-07, O-09) | 🤖 + 👤 | 7 | 🔄 |
 | W-12 | Content loaded | Hidden deploy, then Admin → Generate: 365 Daily, 100 per Classic level, 10 tournaments (O-08), checked live | 🤖 + 👤 | 5 | ⬜ |
-| | **Total** | | | **100** | **77.5%** |
+| | **Total** | | | **100** | **84%** |
 
 ## 5. Tally (27% of the whole)
 
@@ -197,7 +197,7 @@ Sessions in one table don't need to run back to back: the recommended order is a
 | WP-10 | T-502, T-601 | Tournament UI; Admin section (Daily/Classic tables, View/Regenerate/Delete, JSON import/export) | — | Tournament playable; Admin lists content | ✅ 2026-12-22 |
 | WP-11 | T-602, T-603 | Generate in the browser (progress, preview, all-or-nothing Add), tournament builder, settings form | — | All content can be made from Admin on the emulators | ✅ 2026-12-22 |
 | WP-12 | T-701, T-703, T-705 | Badges processed and wired, SEO (How to Play, tips, FAQ), share image, Meta Pixel | 18 badges (O-04) + share tagline | Badges show on dark and light; page content done | ⬜ |
-| WP-13 | T-704, T-801, T-802 | Docs (game CLAUDE.md, content guide, game lists), full test pass, release notes | — | All tests green; owner final play-test (O-09) | ⬜ |
+| WP-13 | T-704, T-801, T-802 | Docs (game CLAUDE.md, content guide, game lists), full test pass, release notes | — | All tests green; owner final play-test (O-09) | ✅ 2026-12-22 |
 | WP-14 | W-12 | Hidden deploy; owner generates content in Admin; Claude checks it live (365 Daily, Classic pools, 10 tournaments, no console errors) | Deploy approval; O-08 | **Waypoint at 100%**, hidden on the live site | ⬜ |
 
 ### Tally (14 sessions)
@@ -280,3 +280,4 @@ Waypoint and Tally instead of waiting for them.
 | 2026-12-22 | **BY-08 done — Bygone board (T-201, T-202).** `src/js/games/bygone/bygone-engine.js` `mountBygoneBoard()`: the six dates as pins on a timeline running down the screen (gold rail, years on the left, in order not to scale), the six cards start shuffled across the dates (at most one already right) and are **swapped** by drag (mouse/touch/pen), tap-then-tap or keyboard (Enter picks up, arrows move, Enter puts down; moves announced); Check locks the cards on their right dates (green stamp) and shakes the rest; after the 3rd check without a solve the answer is shown with the wrong cards marked; detail lines at the end. `src/css/pages/bygone.css` + `--color-bygone-*` tokens (from the logo). Dev page `tools/bygone-preview.html` (6 events from the pilot bank); `tools/bygone-browser-test.mjs`: 30 checks each in Chrome **and WebKit**, all pass (incl. touch drag and the 360 px phone layout). Next: BY-09 (round: stats, Era Clue, motion, timer) — no owner input needed. | 35.1% |
 | 2026-12-22 | **BY-09 done — Bygone engine (B-4) complete.** `playBygoneRound()` in `bygone-engine.js`: stats bar (time, checks, clues, optional set label), message line, **Era Clue** (tap the button, then a card: its century appears on the card and moves with it; −3 each in scored modes later; a card isn't charged twice; locked cards refused; Escape or the button again cancels), stopwatch from the first move or an Odyssey countdown from mount (time up reveals the answer and stops input), solve reveal (pins light up earliest to latest; off under reduced motion), one `onComplete({ won, timedOut, checksUsed, correct, clues, timeTakenSeconds, spotOn })` after the reveal. The board gained `askForCard()` / `setClue()`. `tools/bygone-preview.html` now plays the whole round (`?mode=odyssey&time=60`, `?board=1` for the bare board). Tests: new `tools/bygone-round-test.mjs` 27 checks + board test 30 checks, each in Chrome **and WebKit**, all pass. **Owner: O-06 play-test ready.** Next unblocked: BY-07 (builder) or WP-13. | 37.1% |
 | 2026-12-22 | **BY-07 done — Bygone puzzle builder (B-3).** `src/js/games/bygone/bygone-builder.js` (pure, seeded): `buildDailySets()` (6 events, years ≥ 10 apart, ≥ 3 categories and eras, fame mix 1-1-2-2-2-3, two pins in one century where possible, no event within 120 days; continues from existing Dailies via `history`; soft rules relaxed before failing; readable error when the bank is too small), `buildClassicSets()` by level (Easy ≥ 40 yrs apart / Medium ≥ 10 / Hard ≥ 2, fame per level, never the same six twice) or theme, `buildOdyssey()` (5 sets Easy → Hard, no repeats), `gradeSet()`, `setProblems()`, `availableThemes()`. `tools/bygone-builder-test.mjs` (18 checks pass): a synthetic 800-event bank builds a year of Dailies in < 0.1 s keeping every rule, 100 Classic sets per level, theme sets for all 11 themes, 10 Odysseys. Finding: the bank needs **at least a third fame-1 events** (two per Daily → ~240 in 120 days); recorded in T-102. Real bank today (113): ~15 Dailies under the 120-day rule. Next: WP-13. | 39.8% |
+| 2026-12-22 | **WP-13 done — Waypoint docs, full test pass, release notes.** Test pass (14 suites, **526 checks, all pass**): solver 16, generator 19, soak at 1,000 boards per difficulty 32 (86 s), scoring 14, engine browser 106 (Chrome + WebKit), Daily e2e 74, modes e2e 86, Admin e2e 38, launch-switch 45, daily-day 15, Pounce regression 26 + 23 + 23, site smoke 9. Docs: content guide → Waypoint, `src/js/CLAUDE.md` layout, `adding-a-new-game.md` lessons, game CLAUDE.md status; the docs that list the *live* games change at launch (SH-3). `docs/waypoint-release-notes.md`: what's in, the results, the hidden deploy steps (WP-14) and rollback — **note: the hidden deploy also ships SH-2 ("any 5 Dailies" for Perfect Day etc.), which live players will notice**. W-11 stays 🔄 until the owner's play-tests (O-07, O-09). Waypoint now waits on WP-12 (18 badges + share tagline) and WP-14 (deploy approval). | 41.9% |

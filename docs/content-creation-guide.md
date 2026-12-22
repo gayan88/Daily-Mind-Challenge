@@ -312,6 +312,37 @@ graded by the hardest step it needs.
   by logic is rejected with the reason, and the whole batch is refused if any board fails or is
   already in the pool.
 
+## Waypoint (hidden until launch)
+
+Admin → Waypoint **generates its own content**, like Pounce: every board is made in the browser and
+proven to have exactly one route.
+
+- **Daily:** set the start date for Challenge #1 (asked only while the pool is empty), choose how
+  many (365 = a year; about 6 seconds), press **Generate**, check the preview (pin spread, warnings,
+  12 sample boards), press **Add**. Later batches continue from the last date. A Daily is always 7×7.
+  **Regenerate** on a row swaps that day's board without moving its date or number.
+- **Classic:** pick Easy (5×5), Medium (6×6) or Hard (8×8 with walls), choose how many (100 each at
+  launch), Generate, Add.
+- **Expeditions:** "Create one Expedition" (Generate & Preview, then Create; it starts Active) or
+  "Create many Expeditions" (N at once, named "<name> 1…N"; create them Inactive and activate a few at a
+  time). The completion bonus can be 0–1975. Time per board is the Global Config in the same section
+  (default 180 s).
+- **Hand-made boards (optional):** each pool has an "Import hand-made boards (JSON)" box. One object
+  per board (Download produces exactly this):
+
+  ```json
+  [{ "difficulty": "daily", "size": 7,
+     "checkpoints": [{ "x": 0, "y": 0, "n": 1 }, { "x": 4, "y": 2, "n": 2 }, "…"],
+     "walls": [{ "x": 3, "y": 2, "side": "right" }],
+     "solution": [0, 7, 14, "…every cell, y × size + x, in route order from pin 1…"] }]
+  ```
+
+  `x`/`y` count from the top-left (0). A wall sits on the `right` or `down` side of its cell. The
+  route must start on pin 1, visit the pins in order, cover every cell once and never cross a wall.
+  `difficulty` is `daily` for the Daily and `easy` / `medium` / `hard` for Classic. A board with more
+  than one route (or none) is rejected with the reason, and the whole batch is refused if any board
+  fails or is already in the pool.
+
 ## Quick copy-paste prompts
 
 Fill in the puzzle count and hand the whole block to any AI.
