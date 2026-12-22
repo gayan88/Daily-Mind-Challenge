@@ -128,8 +128,8 @@ lost Wordle Daily, so it counts towards "any 5 Dailies" but not towards a flawle
 | E1 Event bank + builder | T-101 – T-104 | 9 (5 of them the bank batches) | 🔄 |
 | E2 Engine | T-201 – T-205 | 4 | ✅ |
 | E3 Daily end-to-end | T-301 – T-305 | 3.5 | ✅ |
-| E4 Classic | T-401 | 1 | ⬜ |
-| E5 Odyssey | T-501 – T-502 | 2 | ⬜ |
+| E4 Classic | T-401 | 1 | ✅ |
+| E5 Odyssey | T-501 – T-502 | 2 | ✅ |
 | E6 Admin | T-601 – T-603 | 3.5 | ⬜ |
 | E7 Progression, SEO, docs | T-701 – T-704 | 2.5 | ⬜ |
 | E8 Test & release | T-801 – T-802 | 1.5 | ⬜ |
@@ -226,18 +226,18 @@ solve (and an unsolved Daily) saved, on `/leaderboard?game=bygone` and on the pr
 
 ## E4 — Classic
 
-**T-401 · Classic** · M · 🤖 · ⬜ · BY-12 · *D4, D7*
+**T-401 · Classic** · M · 🤖 · ✅ 2026-12-22 · BY-12 · *D4, D7*
 `bygone-classic-data.js`: picker with **themes** and **levels**, sets not played first, scoring
 × 0.8 / 1 / 1.3, partial credit as in the Daily.
 
 ## E5 — Odyssey (tournament)
 
-**T-501 · Odyssey data** · M · 🤖 · ⬜ · BY-12 · *D8*
+**T-501 · Odyssey data** · M · 🤖 · ✅ 2026-12-22 · BY-12 · *D8*
 Waypoint's Expedition data shape: 5 sets, banked 30 / 10 per set in one transaction, retry-safe
 finish, completion bonus + 25 all solved; time per set `config/bygoneTournamentSettings` (default
 120 s).
 
-**T-502 · Odyssey UI** · S · 🤖 · ⬜ · BY-12
+**T-502 · Odyssey UI** · S · 🤖 · ✅ 2026-12-22 · BY-12 (progress strip: five steps with their level, ✓ / ✕ / current)
 List → sets on the countdown with progress shown along a strip of five eras → final popup + shares.
 
 ## E6 — Admin

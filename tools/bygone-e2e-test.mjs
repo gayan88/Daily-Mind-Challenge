@@ -129,8 +129,8 @@ async function run(browserType, name, launchOptions) {
     check(/You solved today\u2019s Daily Bygone #1|You solved today's Daily Bygone #1/.test(await page.textContent('#game-mount')), 'reload: already-solved message');
     check(await page.$$eval('#bygone-played-set .bg-card.bg-locked', (els) => els.length) === 6, 'reload: the solved timeline');
     await page.click('.bygone-mode-tab[data-mode="classic"]');
-    await page.waitForSelector('.bygone-title:text("Classic Bygone")', { timeout: 30000 }).catch(() => {});
-    check(/coming soon/.test(await page.textContent('#game-mount')), 'Classic tab: coming soon (BY-12)');
+    await page.waitForSelector('.bygone-level-btn', { timeout: 30000 }).catch(() => {});
+    check((await page.$$('.bygone-level-btn')).length === 3 && (await page.$$('.bygone-theme-btn')).length === 11, 'Classic tab: the level and theme picker');
     await page.click('.bygone-mode-tab[data-mode="tournament"]');
     await page.waitForSelector('.bygone-title:text("Odyssey")', { timeout: 30000 }).catch(() => {});
     check(await page.$eval('.bygone-mode-tab[data-mode="tournament"]', (el) => el.getAttribute('aria-selected')) === 'true', 'Odyssey tab selected');

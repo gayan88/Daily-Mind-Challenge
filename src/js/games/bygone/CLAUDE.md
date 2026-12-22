@@ -69,6 +69,18 @@ the 18 achievement ids and both championship lists are in place (BY-11).
   badge) with both share bonuses; share text = how it went (🟩 per event right, checks, clues), never
   the events; link `?utm_source=share`. `staticSetHtml(set)` (engine) draws a solved
   timeline for How to Play and the already-played view. Page: `src/html/bygone.html` (`noindex`).
+- **`bygone-classic-data.js`** (T-401, BY-12) — `bygoneClassicSets/{id}` (`{ level: easy|medium|hard|theme,
+  theme, events, grade }`); `getClassicSet(uid, { level | theme }, excludeId)` (not played first; a set
+  is a theme set only when `level === 'theme'`); `recordClassicResult()` (unique `gameDate` token,
+  `classicPoints()` × 0.8 / 1 / 1.3, themes × 1, partial credit scaled).
+- **`bygone-tournament-data.js`** (T-501, BY-12) — Odyssey, Waypoint's Expedition shape:
+  `bygoneTournaments/{id}` (`{ name, active, completionBonus, sets: [5 × { events, grade, level }] }`),
+  attempts `{tid}_{uid}`; `recordSetResult()` banks `bygone-tournament` 30 / 10 and advances in one
+  transaction; `completeTournamentIfNeeded()` writes `bygone-tournament-bonus` (completion bonus +
+  `allSolved` 25); `odysseyIsOver()`; share bonuses on the bonus doc. Time per set
+  `config/bygoneTournamentSettings` (default 120 s). Scoring: `odysseyBonusFor()` in bygone-scoring.js.
+  Page: Classic picker (levels + 11 themes) and the Odyssey list → sets with a five-step strip
+  (`stripHtml()`) → final popup.
 - **Site e2e** — `tools/bygone-emulator-seed.mjs` + `tools/bygone-e2e-test.mjs <shot-dir>
   [chrome|webkit|both]` (29 checks per engine since BY-11; emulators as in waypoint's notes).
 
@@ -85,6 +97,8 @@ folder). Unit tests: `node tools/bygone-bank-test.mjs`.
 - The fame mix sets the bank's shape: two fame-1 events a Daily for 120 days is ~240 well-known
   events, so at least a third of the bank must be fame 1 (the soak test's synthetic bank uses 34%).
 
+- Emulator seeds must write `null` as a real null (`nullValue`), not the text "null": a stray "null" theme
+  made an Easy Classic set score as a theme set (BY-12). Classic now trusts only `level === 'theme'`.
 - A tap on a locked card is refused, but the next tap then picks up a card: tests (and players) can
   be left holding a card. The browser test puts it down explicitly; the round (BY-09) should show
   clearly which card is picked up.

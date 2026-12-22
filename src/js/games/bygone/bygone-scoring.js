@@ -1,7 +1,7 @@
 /**
- * Bygone points rules (decisions D6 in docs/bygone-backlog.md; T-302, session BY-10). Pure functions --
- * the mode data files call these and own the Firestore writes. Keep the caps in firestore.rules'
- * maxCreateScore() in step with the maxima noted here. Classic (D7) and Odyssey (D8) follow in BY-12.
+ * Bygone points rules (docs/bygone-backlog.md): Daily D6 (BY-10), Classic D7 and Odyssey D8 (BY-12). Pure
+ * functions -- the mode data files call these and own the Firestore writes. Keep the caps in
+ * firestore.rules' maxCreateScore() in step with the maxima noted here.
  */
 
 export const COMPLETION_POINTS = 10;
@@ -32,4 +32,35 @@ export function dailyPoints({ won, checksUsed = 3, clues = 0, correct = 0, spotO
     const penaltyPoints = afterPenalty - before;
     const spotOnPoints = spotOn ? SPOT_ON_BONUS : 0;
     return { completionPoints, checkBonusPoints, penaltyPoints, spotOnPoints, partialPoints: 0, score: afterPenalty + spotOnPoints };
+}
+
+/** Classic (D7): the Daily parts scaled by level -- Easy ×0.8, Medium ×1, Hard ×1.3; themes ×1. */
+export const CLASSIC_MULTIPLIER = { easy: 0.8, medium: 1, hard: 1.3, theme: 1 };
+
+/**
+ * Classic: the Daily formula (solved or partial), each part scaled and rounded so the breakdown lines
+ * always add up. Max 33 on Hard (rules cap: 40).
+ */
+export function classicPoints({ won, checksUsed, clues, correct, spotOn, level = 'medium' }) {
+    const m = CLASSIC_MULTIPLIER[level] ?? 1;
+    const base = dailyPoints({ won, checksUsed, clues, correct, spotOn });
+    const parts = {};
+    for (const k of ['completionPoints', 'checkBonusPoints', 'penaltyPoints', 'spotOnPoints', 'partialPoints']) parts[k] = Math.round(base[k] * m);
+    return { ...parts, score: parts.completionPoints + parts.checkBonusPoints + parts.penaltyPoints + parts.spotOnPoints + parts.partialPoints };
+}
+
+/** Odyssey (D8), per set: solved 30 / not solved (out of checks or time) 10 (rules cap: 30). */
+export const ODYSSEY_SET_PASS_POINTS = 30;
+export const ODYSSEY_SET_FAIL_POINTS = 10;
+/** On the Odyssey's bonus doc, with the admin-set completion bonus, when all five sets were solved. */
+export const ALL_SOLVED_BONUS = 25;
+
+/** The Odyssey's bonus once every set is played: the completion bonus, + 25 if all were solved. */
+export function odysseyBonusFor(tournament, attempt) {
+    const n = tournament.sets.length;
+    const finished = attempt.currentPuzzleIndex >= n;
+    const allSolved = finished && attempt.puzzlesPassed === n && attempt.puzzlesFailed === 0;
+    const completionBonus = finished ? tournament.completionBonus : 0;
+    const allSolvedBonus = allSolved ? ALL_SOLVED_BONUS : 0;
+    return { finished, allSolved, completionBonus, allSolvedBonus, score: completionBonus + allSolvedBonus };
 }

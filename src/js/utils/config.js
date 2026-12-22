@@ -52,6 +52,10 @@ export const CONFIG_DEFAULTS = {
         timeLimitSeconds: 180,
         description: 'Global rules applied to every Waypoint Expedition: seconds allowed per board. Board points (30 solved / 10 out of time) and the +25 clean-expedition bonus (all five solved) are fixed in code; the completion bonus is set per Expedition when it\'s created.',
     },
+    bygoneTournamentSettings: {
+        timeLimitSeconds: 120,
+        description: 'Global rules applied to every Bygone Odyssey: seconds allowed per set. Set points (30 solved / 10 not solved) and the +25 all-five-solved bonus are fixed in code; the completion bonus is set per Odyssey when it\'s created.',
+    },
     wordsearchTournamentSettings: {
         puzzleCount: 10,
         timeLimitSeconds: 300,
