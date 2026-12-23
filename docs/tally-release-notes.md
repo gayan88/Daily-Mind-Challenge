@@ -75,6 +75,10 @@ deploy and content. (The share image `fb-share-tally.png` was made 2026-12-23.)
 
 ## Hidden deploy (session TA-14, needs the owner's approval)
 
+> **Done 2026-12-23** (owner approved; Waypoint, Tally and Bygone together, hosting + rules from
+> `next-three-games` after merging `main` into it). Live check passed. Step 3 (content in Admin) is next.
+> Until the branch is merged into `main`, deploy only from `next-three-games`.
+
 Deploying puts Tally's page and Admin section live **but hidden**: players can't see it anywhere
 (noindex, no home tile, not in the leaderboard picker, not counted in achievements or championships).
 It can go out together with Waypoint's and Bygone's hidden deploys (WP-14, BY-17): one deploy from this

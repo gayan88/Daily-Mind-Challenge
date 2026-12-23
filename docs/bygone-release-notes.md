@@ -73,6 +73,10 @@ production Firestore. No new composite index is needed.
 
 ## Hidden deploy (session BY-17, needs the owner's approval)
 
+> **Done 2026-12-23** (owner approved; Waypoint, Tally and Bygone together, hosting + rules from
+> `next-three-games` after merging `main` into it). Live check passed. Step 3 (content in Admin) is next.
+> Until the branch is merged into `main`, deploy only from `next-three-games`.
+
 1. `firebase login:use lazyprogrammer88@gmail.com`
 2. From the `next-three-games` branch, deploy hosting and rules together:
    `firebase deploy --only hosting,firestore:rules --project playdailymindchallenge` (no index change).

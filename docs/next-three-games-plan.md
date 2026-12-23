@@ -24,10 +24,10 @@ overall % weights each part by its size.
 | Part | Share of the whole | Size (Claude days) | Progress | Status |
 |---|---|---|---|---|
 | Shared work (hidden launch switch, achievements, home page, launch) | 7% | about 6 | 45% | 🔄 |
-| Waypoint (7th, path puzzle) | 32% | about 26 | 91.5% | 🔄 |
-| Tally (8th, numbers puzzle) | 27% | about 22 | 91% | 🔄 |
+| Waypoint (7th, path puzzle) | 32% | about 26 | 94% | 🔄 |
+| Tally (8th, numbers puzzle) | 27% | about 22 | 93.5% | 🔄 |
 | Bygone (9th, history puzzle) | 34% | about 28 | 85.5% | 🔄 |
-| **Overall** | **100%** | **about 82** | **86.1%** | 🔄 |
+| **Overall** | **100%** | **about 82** | **87.5%** | 🔄 |
 
 Overall % = 0.07 × Shared + 0.32 × Waypoint + 0.27 × Tally + 0.34 × Bygone.
 Claude updates this table at the end of every work session.
@@ -88,8 +88,8 @@ numbers T-xxx are the detailed tickets in [waypoint-backlog.md](waypoint-backlog
 | W-9 | Page content | T-702 tiles, T-703 SEO: How to Play, tips, ~20-question FAQ, share image (tagline 👤) | 🤖 | 5 | ✅ |
 | W-10 | Docs | T-704: game CLAUDE.md, content guide, every doc listing the games | 🤖 | 3 | ✅ |
 | W-11 | Tests | T-801 test pass in `tools/`; owner play-tests on phone, desktop and Safari (O-07, O-09) | 🤖 + 👤 | 7 | 🔄 |
-| W-12 | Content loaded | Hidden deploy, then Admin → Generate: 365 Daily, 100 per Classic level, 10 tournaments (O-08), checked live | 🤖 + 👤 | 5 | ⬜ |
-| | **Total** | | | **100** | **91.5%** |
+| W-12 | Content loaded | Hidden deploy, then Admin → Generate: 365 Daily, 100 per Classic level, 10 tournaments (O-08), checked live | 🤖 + 👤 | 5 | 🔄 deployed hidden 2026-12-23; content to add in Admin |
+| | **Total** | | | **100** | **94%** |
 
 ## 5. Tally (27% of the whole)
 
@@ -108,8 +108,8 @@ Six numbers and a target; combine them with + − × ÷ to hit the target. Code 
 | TA-9 | Page content | Tiles, How to Play, tips, FAQ, share image | 🤖 | 5 | ✅ |
 | TA-10 | Docs | Game CLAUDE.md, content guide, game lists in other docs | 🤖 | 3 | ✅ 2026-12-22 |
 | TA-11 | Tests | Test pass in `tools/`; owner play-tests | 🤖 + 👤 | 8 | 🔄 test pass ✅ 2026-12-22; owner play-tests open |
-| TA-12 | Content loaded | Hidden deploy, generate a year of Dailies + Classic pools + tournaments, checked live | 🤖 + 👤 | 5 | ⬜ |
-| | **Total** | | | **100** | **91%** |
+| TA-12 | Content loaded | Hidden deploy, generate a year of Dailies + Classic pools + tournaments, checked live | 🤖 + 👤 | 5 | 🔄 deployed hidden 2026-12-23; content to add in Admin |
+| | **Total** | | | **100** | **93.5%** |
 
 ## 6. Bygone (34% of the whole)
 
@@ -198,7 +198,7 @@ Sessions in one table don't need to run back to back: the recommended order is a
 | WP-11 | T-602, T-603 | Generate in the browser (progress, preview, all-or-nothing Add), tournament builder, settings form | — | All content can be made from Admin on the emulators | ✅ 2026-12-22 |
 | WP-12 | T-701, T-703, T-705 | Badges processed and wired, SEO (How to Play, tips, FAQ), share image, Meta Pixel | 18 badges (O-04) + share tagline | Badges show on dark and light; page content done | ✅ 2026-12-23 |
 | WP-13 | T-704, T-801, T-802 | Docs (game CLAUDE.md, content guide, game lists), full test pass, release notes | — | All tests green; owner final play-test (O-09) | ✅ 2026-12-22 |
-| WP-14 | W-12 | Hidden deploy; owner generates content in Admin; Claude checks it live (365 Daily, Classic pools, 10 tournaments, no console errors) | Deploy approval; O-08 | **Waypoint at 100%**, hidden on the live site | ⬜ |
+| WP-14 | W-12 | Hidden deploy; owner generates content in Admin; Claude checks it live (365 Daily, Classic pools, 10 tournaments, no console errors) | Deploy approval; O-08 | **Waypoint at 100%**, hidden on the live site | 🔄 deployed 2026-12-23; content to add |
 
 ### Tally (14 sessions)
 
@@ -217,7 +217,7 @@ Sessions in one table don't need to run back to back: the recommended order is a
 | TA-11 | TA-7 | Generate in the browser, tournament builder | — | All content can be made from Admin | ⬜ |
 | TA-12 | TA-8, TA-9 | Badges, Pixel, SEO page content, share image | 18 badges + tagline | Page content done | ✅ 2026-12-23 |
 | TA-13 | TA-10, TA-11 | Docs, full test pass, release notes | — | Tests green; owner play-test | ✅ 2026-12-22 |
-| TA-14 | TA-12 | Hidden deploy, content generated and checked live | Deploy approval; content generation | **Tally at 100%**, hidden | ⬜ |
+| TA-14 | TA-12 | Hidden deploy, content generated and checked live | Deploy approval; content generation | **Tally at 100%**, hidden | 🔄 deployed 2026-12-23; content to add |
 
 ### Bygone (17 sessions)
 
@@ -239,7 +239,7 @@ Sessions in one table don't need to run back to back: the recommended order is a
 | BY-14 | B-8 | Admin: Generate sets, tournament builder | — | All content can be made from Admin | ✅ 2026-12-22 |
 | BY-15 | B-9, B-10 | Badges, Pixel, SEO page content, share image | 18 badges + tagline | Page content done | ✅ 2026-12-23 |
 | BY-16 | B-11, B-12 (tests) | Docs (incl. event-bank format), full test pass, release notes | — | Tests green; owner play-test | ✅ 2026-12-22 |
-| BY-17 | B-12 (content) | Hidden deploy, bank imported, a year of Dailies built and checked live | Deploy approval | **Bygone at 100%**, hidden | ⬜ |
+| BY-17 | B-12 (content) | Hidden deploy, bank imported, a year of Dailies built and checked live | Deploy approval | **Bygone at 100%**, hidden | 🔄 deployed 2026-12-23; content to add |
 
 ### Recommended order
 
@@ -302,3 +302,4 @@ Waypoint and Tally instead of waiting for them.
 | 2026-12-23 | **Owner confirmed the Tally names** Nudge (hint), Bullseye (no-hints bonus) and Number Run (tournament); O-06 ✅. No code change. | 81.0% |
 | 2026-12-23 | **WP-12, TA-12 and BY-15 done — share images and the last badges.** Owner chose the taglines: Waypoint "Draw one line through every square.", Tally "Join the tiles, hit the target.", Bygone "Put six moments on the timeline." `fb-share-waypoint/tally/bygone.png` (1200×630) made with `tools/make-share-image.py` (the pages' og/twitter tags already pointed at them; copies in OneDrive `share-images/`). Waypoint's and Bygone's 18 badges each (made in the owner's ChatGPT chat) processed with `tools/process-badges.py` (240 px, white removed, checked on dark and light, each badge's text matches its id; OneDrive originals left as they are) and wired in `CUSTOM_IMAGES` (175 badges, every path checked); rules already listed their ids. Page content (How to Play, tips, 20-question FAQ) was already done and the Meta Pixel fires for every save through `trackGameCompleted()`, so W-8/W-9, TA-9 and B-9/B-10 are ✅. Launch-switch test 55 checks pass (the new badges stay hidden until launch). Tally table corrected: TA-11 back to 🔄 (owner play-tests open) and TA-12 'Content loaded' to ⬜ (it's the deploy) — the 88.5% had already counted them that way. Waypoint 91.5%, Tally 91%, Bygone 85.5%. | 86.1% |
 | 2026-12-23 | **Owner confirmed the Bygone names** Era Clue (hint), Spot On (no-hints bonus) and Odyssey (tournament); O-05 ✅. No code change. | 86.1% |
+| 2026-12-23 | **Hidden deploy of all three games (owner approved).** `main` had 4 commits the branch lacked (admin Stats page, Pinterest tag, search fixes, GA game events), so `main` was merged into `next-three-games` first (16a05c1): the old Daily Activity file is gone (moved to Stats on main), so the Waypoint / Tally / Bygone rows went into `stats/stats-calc.js#ACTIVITY_ROWS`. Re-tested after the merge: 11 Node suites, the three Admin e2e, the three Daily e2e, Bygone modes (both engines), site smoke — all pass. One real Bygone bug found and fixed (432bf0f): an unsolved Daily with 0 right hid the "0 of 6 on the right date" line, so the popup showed just +0. `firebase deploy --only hosting,firestore:rules` from the branch. Live check: `/waypoint`, `/tally`, `/bygone` 200 + `noindex`, share images and badges served, nothing on the home page, leaderboard picker or sitemap, `/stats` and `/admin` fine, no console errors. **Until this branch is merged into `main`, deploy only from `next-three-games`** (a deploy from `main` would take the three pages and their rules away). Next: the owner adds content in Admin (O-08); Bygone needs its event bank (only the pilot so far). | 87.5% |

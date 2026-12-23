@@ -71,6 +71,10 @@ hidden deploy and content. (WP-12 — badges, share image, Pixel — done 2026-1
 
 ## Hidden deploy (session WP-14, needs the owner's approval)
 
+> **Done 2026-12-23** (owner approved; Waypoint, Tally and Bygone together, hosting + rules from
+> `next-three-games` after merging `main` into it). Live check passed. Step 3 (content in Admin) is next.
+> Until the branch is merged into `main`, deploy only from `next-three-games`.
+
 Deploying puts Waypoint's page and Admin section live **but hidden**: players can't see it anywhere
 (noindex, no home tile, not in the leaderboard picker, not counted in achievements or championships).
 
