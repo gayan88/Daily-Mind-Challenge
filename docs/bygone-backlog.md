@@ -285,7 +285,7 @@ emulators, site smoke over all games.
 | ID | Task | Needed by | Status |
 |---|---|---|---|
 | O-01 | Decisions D1–D10 | before E1 | ✅ 2026-12-22 (BY-01) |
-| O-02 | Spot-check 20 events from each batch (pilot first) | after each of BY-02 … BY-06 | 🔄 pilot ✅ 2026-12-23 (all fine); **batch 2 ready 2026-12-23:** [bygone-batch-2-spot-check.md](bygone-batch-2-spot-check.md); **batch 3 ready:** [bygone-batch-3-spot-check.md](bygone-batch-3-spot-check.md); **batch 4 ready:** [bygone-batch-4-spot-check.md](bygone-batch-4-spot-check.md); **batch 5 ready:** [bygone-batch-5-spot-check.md](bygone-batch-5-spot-check.md) |
+| O-02 | Spot-check 20 events from each batch (pilot first) | after each of BY-02 … BY-06 | 🔄 pilot ✅ 2026-12-23 (all fine); batch 2 ✅ 2026-12-23 (all fine); **batch 3 ready:** [bygone-batch-3-spot-check.md](bygone-batch-3-spot-check.md); **batch 4 ready:** [bygone-batch-4-spot-check.md](bygone-batch-4-spot-check.md); **batch 5 ready:** [bygone-batch-5-spot-check.md](bygone-batch-5-spot-check.md) |
 | O-03 | 18 achievement badges (same set as the other games) in OneDrive `badges/bygone/` | T-701 | ✅ 2026-12-22 — made in the ChatGPT chat |
 | O-04 | One-line tagline for the share image | T-702 | ✅ 2026-12-23 — "Put six moments on the timeline." |
 | O-05 | Accept or change the names Era Clue / Spot On / Odyssey | before BY-15 | ✅ 2026-12-23 — kept as proposed |
