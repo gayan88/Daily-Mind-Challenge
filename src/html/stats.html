@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" type="image/png" href="/assets/images/logo-header.png">
+    <title>Stats - Daily Mind Challenge</title>
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/components.css">
+    <link rel="stylesheet" href="/css/pages/admin.css">
+    <link rel="stylesheet" href="/css/pages/stats.css">
+</head>
+<body>
+    <div id="site-header"></div>
+
+    <div class="content" id="stats-content">
+        <div class="admin-section open" data-collapsible>
+            <button class="admin-section-header" type="button">Daily Summary</button>
+            <div class="admin-section-body">
+                <div class="section">
+                    <div class="stats-toolbar">
+                        <div class="stats-pills" id="day-pills">
+                            <button class="stats-pill on" type="button" data-day="today">Today</button>
+                            <button class="stats-pill" type="button" data-day="yesterday">Yesterday</button>
+                        </div>
+                        <input type="date" id="day-date-input" aria-label="Pick a day">
+                    </div>
+                    <div id="day-content"><div class="loading-text">Loading&hellip;</div></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="admin-section open" data-collapsible>
+            <button class="admin-section-header" type="button">Marketing Stats</button>
+            <div class="admin-section-body">
+                <div class="section">
+                    <div class="stats-toolbar">
+                        <div class="stats-pills" id="period-pills">
+                            <button class="stats-pill" type="button" data-period="1">Today</button>
+                            <button class="stats-pill on" type="button" data-period="7">7 days</button>
+                            <button class="stats-pill" type="button" data-period="14">14 days</button>
+                            <button class="stats-pill" type="button" data-period="30">30 days</button>
+                        </div>
+                    </div>
+                    <div id="marketing-content"><div class="loading-text">Loading&hellip;</div></div>
+                </div>
+            </div>
+        </div>
+
+        <p class="stats-footnote" id="stats-footnote"></p>
+    </div>
+
+    <div id="site-footer"></div>
+
+    <script type="module" src="/js/stats/stats-page.js"></script>
+</body>
+</html>

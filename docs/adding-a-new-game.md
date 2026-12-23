@@ -161,8 +161,8 @@ Adding a game means updating each of these separately, not registering it once s
     circling back — see that file's own doc comment, and `src/js/admin/CLAUDE.md`'s entry for it.
 - A new `src/js/admin/<game>-admin.js` Firestore layer, mirroring the existing three.
 - New ad slot IDs registered in `AD_SLOTS` (`src/js/utils/ads.js`).
-- New rows in the Daily Activity Summary's `ACTIVITY_ROWS` map
-  (`src/js/admin/activity-summary-data.js`) — with the same care already taken there: count only
+- New rows in the Stats page's `ACTIVITY_ROWS` map
+  (`src/js/stats/stats-calc.js`) — with the same care already taken there: count only
   the one-shot Tournament *completion* doc, never the per-puzzle docs, or the count gets wildly
   inflated.
 - If the game has a Tournament mode with global settings, a new `CONFIG_FORMS` entry plus a

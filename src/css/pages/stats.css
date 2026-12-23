@@ -1,0 +1,340 @@
+/* ---------- Admin Stats page (stats.html, js/stats/stats-page.js) ----------
+   The collapsible sections come from admin.css (.admin-section); everything else is here. */
+
+.stats-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.stats-toolbar input[type="date"] {
+    padding: 6px 10px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    font: inherit;
+    font-size: 13px;
+    color: var(--color-text);
+    background: var(--color-surface);
+}
+
+.stats-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.stats-pill {
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text-secondary);
+    cursor: pointer;
+}
+
+.stats-pill.on {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: white;
+}
+
+.stats-note {
+    margin: 0 0 14px;
+    font-size: 13px;
+    color: var(--color-text-secondary);
+}
+
+.stats-live {
+    color: var(--color-success);
+    font-weight: 600;
+}
+
+.stats-cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.stats-cards.five {
+    grid-template-columns: repeat(5, 1fr);
+}
+
+.stats-card {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: 14px 16px;
+    background: var(--color-surface);
+    min-width: 0;
+}
+
+.stats-card-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+}
+
+.stats-card-value {
+    margin: 4px 0;
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--color-primary-dark);
+}
+
+.stats-card-value small {
+    font-size: 16px;
+    color: var(--color-text-secondary);
+}
+
+.stats-card-sub {
+    font-size: 12px;
+    color: var(--color-text-muted);
+}
+
+.stats-delta {
+    font-weight: 700;
+}
+
+.stats-delta.up { color: var(--color-success); }
+.stats-delta.down { color: #C0392B; }
+.stats-delta.same { color: var(--color-text-muted); }
+
+.stats-goal {
+    background: var(--color-primary-tint);
+}
+
+.stats-goal-bar {
+    height: 10px;
+    margin: 8px 0 6px;
+    border-radius: 999px;
+    background: white;
+    overflow: hidden;
+}
+
+.stats-goal-bar span {
+    display: block;
+    height: 100%;
+    background: var(--color-primary);
+}
+
+.stats-h {
+    margin: 18px 0 8px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.stats-muted {
+    color: var(--color-text-muted);
+    font-weight: 400;
+}
+
+.stats-small {
+    font-size: 12px;
+    margin: 8px 0 0;
+}
+
+.stats-two {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 22px;
+}
+
+.stats-two > div {
+    min-width: 0;
+}
+
+.stats-table-wrap {
+    overflow-x: auto;
+    border: 0.5px solid var(--color-border);
+    border-radius: var(--radius-md);
+}
+
+.stats-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+}
+
+.stats-table th {
+    background: var(--color-primary);
+    color: white;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 9px 10px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.stats-table th:first-child {
+    text-align: left;
+}
+
+.stats-table td {
+    padding: 8px 10px;
+    text-align: center;
+    border-top: 0.5px solid var(--color-border);
+}
+
+.stats-table td.l {
+    text-align: left;
+}
+
+.stats-table tbody tr:nth-child(even) td {
+    background: #FBFAFE;
+}
+
+.stats-table tr.stats-game-row td {
+    background: var(--color-primary-tint);
+    font-weight: 700;
+}
+
+.stats-table tr.stats-mode-row td {
+    font-size: 12.5px;
+    color: var(--color-text-secondary);
+}
+
+.stats-table tr.stats-mode-row td.l {
+    padding-left: 40px;
+}
+
+.stats-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    margin-right: 8px;
+    border-radius: 50%;
+    background: var(--color-primary);
+    color: white;
+    font-size: 11px;
+}
+
+.stats-tag {
+    margin-left: 6px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.stats-tag.regular {
+    background: #E1F5EE;
+    color: #0F6E56;
+}
+
+.stats-tag.new {
+    background: var(--color-pounce-tint);
+    color: var(--color-pounce-dark);
+}
+
+.stats-dots {
+    white-space: nowrap;
+}
+
+.stats-dots i {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    margin-right: 2px;
+    border-radius: 50%;
+    background: var(--color-border);
+}
+
+.stats-dots i.on {
+    background: var(--color-primary);
+}
+
+.stats-share {
+    width: 160px;
+    max-width: 100%;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--color-primary-tint);
+}
+
+.stats-share span {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--color-pounce);
+}
+
+.stats-chart {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.stats-chart .bar { fill: var(--color-primary-light); }
+.stats-chart .bar-new { fill: var(--color-pounce); }
+.stats-chart .zero { fill: var(--color-border); }
+.stats-chart .val { font-size: 13px; font-weight: 700; text-anchor: middle; fill: var(--color-text); }
+.stats-chart .lbl { font-size: 12px; text-anchor: middle; fill: var(--color-text-secondary); }
+/* The hours chart is drawn wider than it is shown, so its text is set larger to read the same. */
+.stats-chart.hours .val { font-size: 20px; }
+.stats-chart.hours .lbl { font-size: 18px; }
+
+.stats-legend {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 4px;
+    font-size: 12px;
+    color: var(--color-text-secondary);
+}
+
+.stats-legend .sw {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 5px;
+    border-radius: 3px;
+    vertical-align: -1px;
+}
+
+.stats-legend .sw.bar { background: var(--color-primary-light); }
+.stats-legend .sw.bar-new { background: var(--color-pounce); }
+
+.stats-table tr.stats-hidden {
+    display: none;
+}
+
+.stats-show-all {
+    margin-top: 10px;
+}
+
+.stats-footnote {
+    max-width: var(--content-max-width);
+    margin: 0 auto 24px;
+    font-size: 12px;
+    color: var(--color-text-muted);
+}
+
+@media (max-width: 900px) {
+    .stats-cards,
+    .stats-cards.five {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .stats-two {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .stats-card-value {
+        font-size: 22px;
+    }
+
+    .stats-table {
+        font-size: 12px;
+    }
+}

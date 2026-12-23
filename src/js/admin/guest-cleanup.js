@@ -1,6 +1,7 @@
 import {
     collection,
     doc,
+    getDoc,
     getDocs,
     query,
     where,
@@ -68,6 +69,8 @@ async function ownedRefs(guest) {
         getDocs(query(collection(db, name), where(field, '==', guest.uid)))));
     const refs = results.flatMap((snap) => snap.docs.map((d) => d.ref));
     if (guest.nameKey) refs.push(doc(db, 'guestNames', guest.nameKey));
+    const sourceRef = doc(db, 'playerSources', guest.uid); // where they came from (Stats page)
+    if ((await getDoc(sourceRef)).exists()) refs.push(sourceRef);
     refs.push(doc(db, 'guests', guest.uid));
     return refs;
 }

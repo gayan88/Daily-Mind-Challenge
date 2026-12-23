@@ -676,6 +676,23 @@ service cloud.firestore {
             }
         }
 
+        // Where each player first came from (2026-12-22, auth/player-source.js): written once by
+        // the player themselves, never changed, read only by admins (the Stats page). Holds only
+        // short labels (link tags, the referring site's name, the landing path), no addresses.
+        match /playerSources/{uid} {
+            allow read: if isAdmin();
+            allow create: if isSignedIn() && request.auth.uid == uid
+                && request.resource.data.keys().hasOnly(['source', 'medium', 'campaign', 'ref', 'landing', 'at', 'savedAt'])
+                && request.resource.data.source is string && request.resource.data.source.size() > 0 && request.resource.data.source.size() <= 40
+                && request.resource.data.get('medium', '') is string && request.resource.data.get('medium', '').size() <= 40
+                && request.resource.data.get('campaign', '') is string && request.resource.data.get('campaign', '').size() <= 60
+                && request.resource.data.get('ref', '') is string && request.resource.data.get('ref', '').size() <= 80
+                && request.resource.data.get('landing', '') is string && request.resource.data.get('landing', '').size() <= 80
+                && request.resource.data.get('at', '') is string && request.resource.data.get('at', '').size() <= 30
+                && request.resource.data.savedAt == request.time;
+            allow delete: if isAdmin();
+        }
+
         match /config/{configId} {
             allow read: if true;
             allow write: if isAdmin();
