@@ -1,0 +1,34 @@
+# Launch tracker — Waypoint, Tally, Bygone
+
+> **Launch: Friday 1 January 2027**, all three together (owner, 2026-12-23). Status on 2026-12-23:
+> all building done (88.6%); the three games are live but **hidden** since 2026-12-23. What's left is
+> below. Claude updates this file as items are cleared. Full history: `docs/next-three-games-plan.md`.
+
+## Owner, before launch
+
+| # | Task | By | Status |
+|---|---|---|---|
+| 1 | Spot-check Bygone batches 2–5 (20 events each; reply "all fine" or the numbers to fix): [2](bygone-batch-2-spot-check.md), [3](bygone-batch-3-spot-check.md), [4](bygone-batch-4-spot-check.md), [5](bygone-batch-5-spot-check.md). Claude fixes any event before import. | ASAP | ⬜ |
+| 2 | Load Waypoint and Tally in Admin: 500 Dailies from **01/01/2027**, 100 Classic per level, 30 tournaments (activate one) — [content-loading-checklist.md](content-loading-checklist.md) | 30 Dec | ⬜ |
+| 3 | Load Bygone in Admin (after item 1): import `content/bygone/` pilot + batch-2 … batch-5, then 500 Dailies from 01/01/2027, 100 Classic per level, 30 Odysseys | 30 Dec | ⬜ |
+| 4 | Play-test all three on phone, desktop and Safari (`/waypoint`, `/tally`, `/bygone`) | 31 Dec | ⬜ |
+
+## Launch (31 Dec – 1 Jan)
+
+| # | Task | Who | Status |
+|---|---|---|---|
+| 5 | Final live check: Dailies for the next 30 days, Classic pools, tournaments, badges, no console errors | Claude, once items 2–3 are done | ⬜ |
+| 6 | Approve the launch | Owner | ⬜ |
+| 7 | On `next-three-games`: `git merge --ff-only launch-day` (rebase `launch-day` first if `next-three-games` moved), `firebase deploy --only hosting,firestore:rules`, IndexNow for the three pages, confirm 9 games on the home page | Claude | ⬜ |
+| 8 | Google Search Console → Request indexing for `/waypoint`, `/tally`, `/bygone` | Owner | ⬜ |
+| 9 | Launch posts (Facebook page + groups, using the share images); log in the marketing plan | Claude writes, owner posts | ⬜ |
+| 10 | Merge `next-three-games` into `main`; update the folder CLAUDE.md files that still say "hidden" | Claude | ⬜ |
+| 11 | Back up the OneDrive reference folder (only if the owner asks) | Claude | ⬜ |
+
+## Things to know
+
+- **Deploy only from `next-three-games`** until it's merged into `main` (a deploy from `main` would remove
+  the three games and their rules). Nothing is pushed to GitHub yet.
+- Branch `launch-day` = `next-three-games` + one commit that switches the games on (9-game home page,
+  sitemap, no `noindex`, site text). Tests pass on both branches.
+- If item 1 is late, Bygone has no Dailies on 1 January.
