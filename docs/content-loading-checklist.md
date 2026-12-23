@@ -4,11 +4,9 @@
 > game. The three games are live but hidden since 2026-12-23, so nothing added here is seen by players
 > until launch.
 >
-> **Launch moved (owner, 2026-12-23): all three launch together once Bygone's event bank is done**, so
-> the launch date isn't known yet. Classic boards and tournaments (steps 2–6) can be loaded now. The
-> **Daily steps wait for the launch date**, so Daily #1 falls on launch day (Dailies are tied to dates;
-> a 1 January start with a February launch would open at #32 or so). Where a step below says
-> 01/01/2027, use the launch date instead.
+> **Launch date (owner, 2026-12-23): Friday 1 January 2027**, all three together (Bygone's bank was
+> finished the same day). Every Daily starts on **01/01/2027**, so Daily #1 is launch day. Load
+> everything **by Wednesday 30 December**, so Claude can check it live on the 31st.
 
 Sign in at https://dailymindchallenge.com/admin. Each game has its own section near the bottom:
 "Waypoint (hidden until launch)", "Tally (hidden until launch)", "Bygone (hidden until launch)".
@@ -50,7 +48,7 @@ to `-5-`; the pilot is already checked).
 |---|---|---|---|
 | 1 | Event Bank → Import events (JSON) | Upload `content/bygone/pilot.json` from the repo | Preview Import → **Add 113 Events** |
 | 2 | Event Bank → Import events (JSON) | Then `batch-2.json`, `batch-3.json`, `batch-4.json`, `batch-5.json`, one at a time | Preview Import → **Add 164 / 201 / 170 / 186 Events** |
-| 3 | Daily Sets | Start date = **the launch date**, How many sets **500** | Generate → **Add 500 Sets** |
+| 3 | Daily Sets | Start date **01/01/2027**, How many sets **500** | Generate → **Add 500 Sets** |
 | 4 | Classic Sets | Level or theme: Easy, Medium, Hard — How many sets **100** each (themes optional, e.g. 30 each) | Generate → **Add 100 Sets** (three times) |
 | 5 | Odysseys → Create many Odysseys | How many **30**, bonus **100**, Start as Inactive | Generate Odysseys → **Create 30 Odysseys (inactive)**, then Activate one |
 
