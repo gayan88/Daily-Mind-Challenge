@@ -148,7 +148,7 @@ URL), `bankProblems(events)` (duplicate ids, duplicate or near-duplicate titles,
 same day that are the same happening). Bank files as JSON in `content/bygone/` (repo; text only).
 `tools/bygone-bank-check.mjs` prints a report per batch.
 
-**T-102 · Event batches** · L×5 · 🤖 + 👤 · 🔄 pilot of 113 done 2026-12-22 (BY-02, owner spot-check OK 2026-12-23); batch 2 of 164 (ancient + medieval) batch 3 of 201 (science, inventions, space) and batch 4 of 170 (exploration, space, politics) done 2026-12-23 (BY-03 – BY-05) · BY-02 – BY-06
+**T-102 · Event batches** · L×5 · 🤖 + 👤 · 🔄 pilot of 113 done 2026-12-22 (BY-02, owner spot-check OK 2026-12-23); batch 2 of 164 (ancient + medieval) batch 3 of 201 (science, inventions, space) batch 4 of 170 (exploration, space, politics) and batch 5 of 186 (sport, arts, culture, nature) done 2026-12-23 (BY-03 – BY-06): **834 events, final check passed** · BY-02 – BY-06
 Pilot ~100 (BY-02, mixed), then ~175 each: ancient + medieval (BY-03), science + inventions (BY-04),
 exploration + space + politics (BY-05), sport + arts + culture (BY-06). Each event's year checked in
 two sources while drafting; each batch passes the checker; the owner spot-checks a 20-event sample
@@ -285,7 +285,7 @@ emulators, site smoke over all games.
 | ID | Task | Needed by | Status |
 |---|---|---|---|
 | O-01 | Decisions D1–D10 | before E1 | ✅ 2026-12-22 (BY-01) |
-| O-02 | Spot-check 20 events from each batch (pilot first) | after each of BY-02 … BY-06 | 🔄 pilot ✅ 2026-12-23 (all fine); **batch 2 ready 2026-12-23:** [bygone-batch-2-spot-check.md](bygone-batch-2-spot-check.md); **batch 3 ready:** [bygone-batch-3-spot-check.md](bygone-batch-3-spot-check.md); **batch 4 ready:** [bygone-batch-4-spot-check.md](bygone-batch-4-spot-check.md) |
+| O-02 | Spot-check 20 events from each batch (pilot first) | after each of BY-02 … BY-06 | 🔄 pilot ✅ 2026-12-23 (all fine); **batch 2 ready 2026-12-23:** [bygone-batch-2-spot-check.md](bygone-batch-2-spot-check.md); **batch 3 ready:** [bygone-batch-3-spot-check.md](bygone-batch-3-spot-check.md); **batch 4 ready:** [bygone-batch-4-spot-check.md](bygone-batch-4-spot-check.md); **batch 5 ready:** [bygone-batch-5-spot-check.md](bygone-batch-5-spot-check.md) |
 | O-03 | 18 achievement badges (same set as the other games) in OneDrive `badges/bygone/` | T-701 | ✅ 2026-12-22 — made in the ChatGPT chat |
 | O-04 | One-line tagline for the share image | T-702 | ✅ 2026-12-23 — "Put six moments on the timeline." |
 | O-05 | Accept or change the names Era Clue / Spot On / Odyssey | before BY-15 | ✅ 2026-12-23 — kept as proposed |

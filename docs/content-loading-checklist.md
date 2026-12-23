@@ -39,23 +39,20 @@ Same as Waypoint, in the Tally section:
 | 5 | Number Runs → Create many Number Runs | How many Number Runs **30**, Completion bonus (each) **100**, Start as **Inactive** | Generate Number Runs → **Create 30 Number Runs (inactive)** |
 | 6 | Number Runs list | **Activate** one (or two) | — |
 
-## 3. Bygone — test load only for now
+## 3. Bygone (about 15 minutes)
 
-The event bank has only the 113 pilot events, which is enough for **18 Dailies** (an event can't come
-back within 120 days, and each Daily uses 6). The full load (500 Dailies, 100 Classic per level,
-30 Odysseys) waits until the bank is near 800 events, after your spot-check of the pilot
-(`docs/bygone-pilot-spot-check.md`).
+The event bank is complete since 2026-12-23: **834 events** in five files, enough for the same full load
+as the other two games (500 Dailies with no event back within 120 days, 100 Classic sets per level,
+30 Odysseys). Import each file **after you've spot-checked its sample** (`docs/bygone-batch-2-spot-check.md`
+to `-5-`; the pilot is already checked).
 
 | Step | Where | What to enter | Then |
 |---|---|---|---|
-| 1 | Event Bank → Import events (JSON) | Upload `content/bygone/pilot.json` from the repo, then `batch-2.json`, `batch-3.json` and `batch-4.json` once you've spot-checked them (and each later batch the same way) | Preview Import → **Add 113 Events** (then **Add 164 Events**) |
-| 2 | Daily Sets | Start date **01/01/2027**, How many sets **18** | Generate → **Add 18 Sets** |
-| 3 | Classic Sets | Level or theme: Easy, Medium, Hard — How many sets **10** each (a few for testing) | Generate → **Add 10 Sets** (three times) |
-| 4 | Odysseys → Create many Odysseys | How many **3**, bonus **100**, Start as Inactive | Generate Odysseys → **Create 3 Odysseys (inactive)**, then Activate one |
-
-Later batches: import each new `content/bygone/*.json` file, then Generate more Daily Sets (they carry
-on from 19 January 2027 and keep the 120-day rule across what's already scheduled), then top Classic up
-to 100 per level (and themes) and Odysseys to 30.
+| 1 | Event Bank → Import events (JSON) | Upload `content/bygone/pilot.json` from the repo | Preview Import → **Add 113 Events** |
+| 2 | Event Bank → Import events (JSON) | Then `batch-2.json`, `batch-3.json`, `batch-4.json`, `batch-5.json`, one at a time | Preview Import → **Add 164 / 201 / 170 / 186 Events** |
+| 3 | Daily Sets | Start date = **the launch date**, How many sets **500** | Generate → **Add 500 Sets** |
+| 4 | Classic Sets | Level or theme: Easy, Medium, Hard — How many sets **100** each (themes optional, e.g. 30 each) | Generate → **Add 100 Sets** (three times) |
+| 5 | Odysseys → Create many Odysseys | How many **30**, bonus **100**, Start as Inactive | Generate Odysseys → **Create 30 Odysseys (inactive)**, then Activate one |
 
 ## 4. After loading
 
