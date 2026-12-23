@@ -48,7 +48,7 @@ back within 120 days, and each Daily uses 6). The full load (500 Dailies, 100 Cl
 
 | Step | Where | What to enter | Then |
 |---|---|---|---|
-| 1 | Event Bank → Import events (JSON) | Upload `content/bygone/pilot.json` from the repo, then `batch-2.json` once you've spot-checked it (and each later batch the same way) | Preview Import → **Add 113 Events** (then **Add 164 Events**) |
+| 1 | Event Bank → Import events (JSON) | Upload `content/bygone/pilot.json` from the repo, then `batch-2.json` and `batch-3.json` once you've spot-checked them (and each later batch the same way) | Preview Import → **Add 113 Events** (then **Add 164 Events**) |
 | 2 | Daily Sets | Start date **01/01/2027**, How many sets **18** | Generate → **Add 18 Sets** |
 | 3 | Classic Sets | Level or theme: Easy, Medium, Hard — How many sets **10** each (a few for testing) | Generate → **Add 10 Sets** (three times) |
 | 4 | Odysseys → Create many Odysseys | How many **3**, bonus **100**, Start as Inactive | Generate Odysseys → **Create 3 Odysseys (inactive)**, then Activate one |
