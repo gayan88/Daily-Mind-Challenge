@@ -51,9 +51,9 @@ was refused) means the player never gets an "order" error. The only thing the ta
 |---|---|
 | **Daily** | One 3×3 board per day, the same for everyone. |
 | **Classic** | Easy 3×3 (targets up to 100) · Medium 3×3 (targets up to 500, needs × or ÷) · Hard 4×4. Unsolved boards first. |
-| **Number Run** (Tournament, name proposed) | 5 timed boards, 3 min each (3×3 → 4×4). A solved board banks 30; a board that runs out of time banks 10 and the run continues. Completion bonus at the end, + 25 if all five were solved. |
+| **Number Run** (Tournament) | 5 timed boards, 3 min each (3×3 → 4×4). A solved board banks 30; a board that runs out of time banks 10 and the run continues. Completion bonus at the end, + 25 if all five were solved. |
 
-Names (proposed in TA-02, owner can change them): hints = **Nudge**, the no-hints bonus =
+Names (proposed in TA-02, confirmed by the owner 2026-12-23): hints = **Nudge**, the no-hints bonus =
 **Bullseye**, the tournament = **Number Run** (Quilt has Patchwork Runs, Pounce Nine Lives Runs).
 
 **Content is generated, not written** (Pounce's and Waypoint's model): Admin → Tally → Generate makes a
@@ -283,7 +283,7 @@ site smoke.
 | O-03 | Logo | T-702 | ✅ `logos/tally.png` in OneDrive (tiles cut from it in TA-08) |
 | O-04 | 18 achievement badges | T-701 | ✅ 2026-12-22 — made in the ChatGPT chat, in OneDrive `badges/tally/` |
 | O-05 | A share-image tagline (Claude makes the image from the logo) | T-703 | ⬜ |
-| O-06 | Feature names: Nudge, Bullseye, Number Run (accept or change) | before TA-08 | ⬜ (proposed) |
+| O-06 | Feature names: Nudge, Bullseye, Number Run (accept or change) | before TA-08 | ✅ 2026-12-23 — kept as proposed |
 | O-07 | Play-test the engine sample on your phone and in Safari | after E2 | ⬜ **ready 2026-12-22:** `tools/tally-preview.html` (see the TA-06 notes in `src/js/games/tally/CLAUDE.md`) |
 | O-08 | Generate content in Admin → Tally (365 Daily, 100 per Classic level, 10 Number Runs) | after deploy | ⬜ |
 | O-09 | Final play-test (phone, desktop, Safari) | after T-801 | ⬜ ready: `tools/tally-preview.html` now, or the hidden live page after TA-14 |

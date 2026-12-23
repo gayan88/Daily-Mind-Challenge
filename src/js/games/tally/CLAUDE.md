@@ -10,7 +10,7 @@ players don't see it anywhere (home, leaderboard picker -- only `/leaderboard?ga
 achievements, championships, missions, "any 5 Dailies"). Firestore rules for every Tally collection,
 gameType, share list, the 18 achievement ids and both championship lists are in place (T-304).
 Plan: `docs/next-three-games-plan.md` (sessions TA-01 … TA-14); tickets and decisions:
-`docs/tally-backlog.md`. Names (proposed): hints = **Nudge**, no-hints bonus = **Bullseye**,
+`docs/tally-backlog.md`. Names (confirmed by the owner 2026-12-23): hints = **Nudge**, no-hints bonus = **Bullseye**,
 tournament = **Number Run**. Code id `tally`. Never describe it as Digits, Nerdle or Countdown.
 
 ## Files so far
