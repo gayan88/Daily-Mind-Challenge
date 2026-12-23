@@ -175,7 +175,8 @@ function breakdownFor(result, { won, checksUsed, clues, correct }) {
             { label: `Era Clues (${clues})`, points: result.penaltyPoints, icon: ICON_MINUS },
             { label: 'Spot On', points: result.spotOnPoints, icon: ICON_SPARKLE },
         ]
-        : [{ label: `${correct} of 6 on the right date`, points: result.partialPoints, icon: ICON_PINS }];
+        // `always`: an unsolved set with none right still says why the score is 0.
+        : [{ label: `${correct} of 6 on the right date`, points: result.partialPoints, icon: ICON_PINS, always: true }];
 }
 
 // ---------- Classic ----------

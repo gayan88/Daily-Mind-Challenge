@@ -47,7 +47,7 @@ export function showBygoneSummaryModal({
     overlay.id = 'bygone-summary-modal';
 
     const breakdownHtml = breakdown
-        .filter((line) => line.points !== 0)
+        .filter((line) => line.points !== 0 || line.always)
         .map((line) => `
             <div class="bygone-summary-line">
                 <span class="bygone-summary-line-label">${line.icon ? `<span class="bygone-summary-line-icon">${line.icon}</span>` : ''}${escapeHtml(line.label)}</span>
