@@ -24,10 +24,10 @@ overall % weights each part by its size.
 | Part | Share of the whole | Size (Claude days) | Progress | Status |
 |---|---|---|---|---|
 | Shared work (hidden launch switch, achievements, home page, launch) | 7% | about 6 | 45% | 🔄 |
-| Waypoint (7th, path puzzle) | 32% | about 26 | 84% | 🔄 |
-| Tally (8th, numbers puzzle) | 27% | about 22 | 88.5% | 🔄 |
-| Bygone (9th, history puzzle) | 34% | about 28 | 79.5% | 🔄 |
-| **Overall** | **100%** | **about 82** | **81.0%** | 🔄 |
+| Waypoint (7th, path puzzle) | 32% | about 26 | 91.5% | 🔄 |
+| Tally (8th, numbers puzzle) | 27% | about 22 | 91% | 🔄 |
+| Bygone (9th, history puzzle) | 34% | about 28 | 85.5% | 🔄 |
+| **Overall** | **100%** | **about 82** | **86.1%** | 🔄 |
 
 Overall % = 0.07 × Shared + 0.32 × Waypoint + 0.27 × Tally + 0.34 × Bygone.
 Claude updates this table at the end of every work session.
@@ -84,12 +84,12 @@ numbers T-xxx are the detailed tickets in [waypoint-backlog.md](waypoint-backlog
 | W-5 | Classic | T-401 | 🤖 | 7 | ✅ |
 | W-6 | Tournament | T-501, T-502 | 🤖 | 10 | ✅ |
 | W-7 | Admin + generator | T-601, T-602, T-603 | 🤖 | 10 | ✅ |
-| W-8 | Progression + badges | 18 badges made (O-04) 👤, processed and wired (T-701) 🤖, rules allow-list, T-705 Pixel | 👤 + 🤖 | 5 | ⬜ |
-| W-9 | Page content | T-702 tiles, T-703 SEO: How to Play, tips, ~20-question FAQ, share image (tagline 👤) | 🤖 | 5 | 🔄 |
+| W-8 | Progression + badges | 18 badges made (O-04) 👤, processed and wired (T-701) 🤖, rules allow-list, T-705 Pixel | 👤 + 🤖 | 5 | ✅ |
+| W-9 | Page content | T-702 tiles, T-703 SEO: How to Play, tips, ~20-question FAQ, share image (tagline 👤) | 🤖 | 5 | ✅ |
 | W-10 | Docs | T-704: game CLAUDE.md, content guide, every doc listing the games | 🤖 | 3 | ✅ |
 | W-11 | Tests | T-801 test pass in `tools/`; owner play-tests on phone, desktop and Safari (O-07, O-09) | 🤖 + 👤 | 7 | 🔄 |
 | W-12 | Content loaded | Hidden deploy, then Admin → Generate: 365 Daily, 100 per Classic level, 10 tournaments (O-08), checked live | 🤖 + 👤 | 5 | ⬜ |
-| | **Total** | | | **100** | **84%** |
+| | **Total** | | | **100** | **91.5%** |
 
 ## 5. Tally (27% of the whole)
 
@@ -105,11 +105,11 @@ Six numbers and a target; combine them with + − × ÷ to hit the target. Code 
 | TA-6 | Tournament | Timed run of puzzles, rules, completion bonus | 🤖 | 10 | ✅ |
 | TA-7 | Admin + generator | Admin section (grouped tables), Generate button, tournament builder | 🤖 | 10 | ✅ |
 | TA-8 | Progression + badges | 18 badges 👤 (list in game-pipeline.md), processed and wired 🤖, rules allow-list, Pixel | 👤 + 🤖 | 5 | ✅ |
-| TA-9 | Page content | Tiles, How to Play, tips, FAQ, share image | 🤖 | 5 | 🔄 |
+| TA-9 | Page content | Tiles, How to Play, tips, FAQ, share image | 🤖 | 5 | ✅ |
 | TA-10 | Docs | Game CLAUDE.md, content guide, game lists in other docs | 🤖 | 3 | ✅ 2026-12-22 |
-| TA-11 | Tests | Test pass in `tools/`; owner play-tests | 🤖 + 👤 | 8 | ✅ 2026-12-22 |
-| TA-12 | Content loaded | Hidden deploy, generate a year of Dailies + Classic pools + tournaments, checked live | 🤖 + 👤 | 5 | 🔄 badges + Pixel done; share image waits for the tagline |
-| | **Total** | | | **100** | **88.5%** |
+| TA-11 | Tests | Test pass in `tools/`; owner play-tests | 🤖 + 👤 | 8 | 🔄 test pass ✅ 2026-12-22; owner play-tests open |
+| TA-12 | Content loaded | Hidden deploy, generate a year of Dailies + Classic pools + tournaments, checked live | 🤖 + 👤 | 5 | ⬜ |
+| | **Total** | | | **100** | **91%** |
 
 ## 6. Bygone (34% of the whole)
 
@@ -127,11 +127,11 @@ collected and checked. That is why it's the biggest part.
 | B-6 | Classic | Pools by difficulty or theme | 🤖 | 7 | ✅ |
 | B-7 | Tournament | Timed run of sets, rules, completion bonus | 🤖 | 8 | ✅ |
 | B-8 | Admin | Admin section: event bank editor (add/edit/import), Generate sets, tournament builder | 🤖 | 8 | ✅ |
-| B-9 | Progression + badges | 18 badges 👤, processed and wired 🤖, rules allow-list, Pixel | 👤 + 🤖 | 4 | ⬜ |
-| B-10 | Page content | Tiles, How to Play, tips, FAQ, share image | 🤖 | 4 | 🔄 |
+| B-9 | Progression + badges | 18 badges 👤, processed and wired 🤖, rules allow-list, Pixel | 👤 + 🤖 | 4 | ✅ |
+| B-10 | Page content | Tiles, How to Play, tips, FAQ, share image | 🤖 | 4 | ✅ |
 | B-11 | Docs | Game CLAUDE.md, content guide (event-bank format), game lists | 🤖 | 2 | ✅ |
 | B-12 | Tests + content loaded | Test pass in `tools/`; owner play-tests; hidden deploy; event bank imported and a year of Dailies built and checked live | 🤖 + 👤 | 9 | 🔄 |
-| | **Total** | | | **100** | **79.5%** |
+| | **Total** | | | **100** | **85.5%** |
 
 ## 7. Launch checklist (all three together)
 
@@ -196,7 +196,7 @@ Sessions in one table don't need to run back to back: the recommended order is a
 | WP-09 | T-401, T-501 | Classic (3 levels, unsolved first), tournament data (per-board countdown, banked points, bonus) | — | Classic and tournament logic pass tests | ✅ 2026-12-22 |
 | WP-10 | T-502, T-601 | Tournament UI; Admin section (Daily/Classic tables, View/Regenerate/Delete, JSON import/export) | — | Tournament playable; Admin lists content | ✅ 2026-12-22 |
 | WP-11 | T-602, T-603 | Generate in the browser (progress, preview, all-or-nothing Add), tournament builder, settings form | — | All content can be made from Admin on the emulators | ✅ 2026-12-22 |
-| WP-12 | T-701, T-703, T-705 | Badges processed and wired, SEO (How to Play, tips, FAQ), share image, Meta Pixel | 18 badges (O-04) + share tagline | Badges show on dark and light; page content done | ⬜ |
+| WP-12 | T-701, T-703, T-705 | Badges processed and wired, SEO (How to Play, tips, FAQ), share image, Meta Pixel | 18 badges (O-04) + share tagline | Badges show on dark and light; page content done | ✅ 2026-12-23 |
 | WP-13 | T-704, T-801, T-802 | Docs (game CLAUDE.md, content guide, game lists), full test pass, release notes | — | All tests green; owner final play-test (O-09) | ✅ 2026-12-22 |
 | WP-14 | W-12 | Hidden deploy; owner generates content in Admin; Claude checks it live (365 Daily, Classic pools, 10 tournaments, no console errors) | Deploy approval; O-08 | **Waypoint at 100%**, hidden on the live site | ⬜ |
 
@@ -215,7 +215,7 @@ Sessions in one table don't need to run back to back: the recommended order is a
 | TA-09 | TA-5, TA-6 | Classic pools; tournament data | — | Classic and tournament logic pass tests | ✅ 2026-12-22 |
 | TA-10 | TA-6, TA-7 | Tournament UI; Admin section | — | Tournament playable; Admin lists content | ⬜ |
 | TA-11 | TA-7 | Generate in the browser, tournament builder | — | All content can be made from Admin | ⬜ |
-| TA-12 | TA-8, TA-9 | Badges, Pixel, SEO page content, share image | 18 badges + tagline | Page content done | ⬜ |
+| TA-12 | TA-8, TA-9 | Badges, Pixel, SEO page content, share image | 18 badges + tagline | Page content done | ✅ 2026-12-23 |
 | TA-13 | TA-10, TA-11 | Docs, full test pass, release notes | — | Tests green; owner play-test | ✅ 2026-12-22 |
 | TA-14 | TA-12 | Hidden deploy, content generated and checked live | Deploy approval; content generation | **Tally at 100%**, hidden | ⬜ |
 
@@ -237,7 +237,7 @@ Sessions in one table don't need to run back to back: the recommended order is a
 | BY-12 | B-6, B-7 | Classic pools (by difficulty or theme); tournament data + UI | — | Classic and tournament playable | ✅ 2026-12-22 |
 | BY-13 | B-8 | Admin: event-bank editor (add, edit, import) | — | Bank editable from Admin | ✅ 2026-12-22 |
 | BY-14 | B-8 | Admin: Generate sets, tournament builder | — | All content can be made from Admin | ✅ 2026-12-22 |
-| BY-15 | B-9, B-10 | Badges, Pixel, SEO page content, share image | 18 badges + tagline | Page content done | ⬜ |
+| BY-15 | B-9, B-10 | Badges, Pixel, SEO page content, share image | 18 badges + tagline | Page content done | ✅ 2026-12-23 |
 | BY-16 | B-11, B-12 (tests) | Docs (incl. event-bank format), full test pass, release notes | — | Tests green; owner play-test | ✅ 2026-12-22 |
 | BY-17 | B-12 (content) | Hidden deploy, bank imported, a year of Dailies built and checked live | Deploy approval | **Bygone at 100%**, hidden | ⬜ |
 
@@ -300,3 +300,4 @@ Waypoint and Tally instead of waiting for them.
 | 2026-12-22 | **TA-12 mostly done — Tally progression + badges (TA-8) complete.** The 18 badges (made in the owner's ChatGPT chat) processed with `tools/process-badges.py` (white backgrounds removed, 240 px, originals in OneDrive left as they are), checked on dark and light, wired in `CUSTOM_IMAGES`; they show once Tally launches. Meta Pixel: nothing new needed (`trackGameCompleted()` already fires `GameCompleted` for all three Tally gameTypes). Page content (How to Play, Tips & Strategy, FAQ, og tags) was done in TA-07. **Still open: the share image `fb-share-tally.png` — needs the owner's tagline** (TA-9 stays 🔄). Next: TA-13 (docs, full test pass, release notes). | 79.1% |
 | 2026-12-22 | **TA-13 done — Tally docs, full test pass, release notes.** Test pass (13 suites, **592 checks, all pass**): solver 18, generator 14, scoring 14, soak 27 (1,000 boards per level, 52 s), engine 132 (Chrome + WebKit), Daily e2e 78, modes e2e 88, Admin e2e 39, launch-switch 55, daily-day 15, Waypoint Daily regression 74, Bygone Daily regression 29, site smoke 9. (Corrects earlier per-engine counts in this log: the Daily e2e is 39 per engine and the Admin e2e 39, not 40 — the count had included the "ALL PASS" line.) Docs: content guide → Tally (Generate, Number Runs, the JSON format), game CLAUDE.md status + Lessons, `src/js/CLAUDE.md` layout, `adding-a-new-game.md` lessons; `docs/tally-release-notes.md` (what's in, results, hidden deploy TA-14, launch, rollback). TA-11 stays 🔄 until the owner's play-tests (O-07 / O-09). **Tally now waits only on the owner:** a share-image tagline (TA-12), the play-tests, and deploy approval (TA-14). | 81.0% |
 | 2026-12-23 | **Owner confirmed the Tally names** Nudge (hint), Bullseye (no-hints bonus) and Number Run (tournament); O-06 ✅. No code change. | 81.0% |
+| 2026-12-23 | **WP-12, TA-12 and BY-15 done — share images and the last badges.** Owner chose the taglines: Waypoint "Draw one line through every square.", Tally "Join the tiles, hit the target.", Bygone "Put six moments on the timeline." `fb-share-waypoint/tally/bygone.png` (1200×630) made with `tools/make-share-image.py` (the pages' og/twitter tags already pointed at them; copies in OneDrive `share-images/`). Waypoint's and Bygone's 18 badges each (made in the owner's ChatGPT chat) processed with `tools/process-badges.py` (240 px, white removed, checked on dark and light, each badge's text matches its id; OneDrive originals left as they are) and wired in `CUSTOM_IMAGES` (175 badges, every path checked); rules already listed their ids. Page content (How to Play, tips, 20-question FAQ) was already done and the Meta Pixel fires for every save through `trackGameCompleted()`, so W-8/W-9, TA-9 and B-9/B-10 are ✅. Launch-switch test 55 checks pass (the new badges stay hidden until launch). Tally table corrected: TA-11 back to 🔄 (owner play-tests open) and TA-12 'Content loaded' to ⬜ (it's the deploy) — the 88.5% had already counted them that way. Waypoint 91.5%, Tally 91%, Bygone 85.5%. | 86.1% |

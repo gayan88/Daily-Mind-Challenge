@@ -14,6 +14,10 @@ Taglines used 2026-11-13:
   connections  Sort sixteen words into four secret groups.
   quilt        Solve the board, reveal the picture.
   pounce       Find every cat its own spot.
+Taglines used 2026-12-23 (the next three games, hidden until launch):
+  waypoint     Draw one line through every square.
+  tally        Join the tiles, hit the target.
+  bygone       Put six moments on the timeline.
 Then set og:image / twitter:image (width 1200, height 630) in src/html/<game>.html and copy the PNG
 to the reference folder's share-images/.
 """

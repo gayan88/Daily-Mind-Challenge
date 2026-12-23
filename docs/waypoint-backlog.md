@@ -233,21 +233,21 @@ One or many Expeditions, Active / Inactive; `waypointTournamentSettings` form; a
 
 ## E7 — Progression, SEO, docs
 
-**T-701 · Badges** · S · 🤖 · ⬜ · needs O-04
+**T-701 · Badges** · S · 🤖 · ✅ 2026-12-23 (WP-12) · needs O-04
 18 badges → `tools/process-badges.py` → 240 px → `CUSTOM_IMAGES`; checked on dark and light.
 
 **T-702 · Tiles** · S · 🤖 · ✅ 2026-12-22 (WP-08; copies in OneDrive `logos/tiles/`) · needs O-03
 `tile-waypoint.png` (square, profile + How to Play) and `home-tile-waypoint.png` (400×320, same sizing
 as the other six).
 
-**T-703 · SEO** · S · 🤖 · ⬜
+**T-703 · SEO** · S · 🤖 · ✅ 2026-12-23 (WP-12; the sitemap entry is added at launch, SH-4, while the page stays `noindex`)
 Tips & Strategy, FAQ, og/twitter tags (stand-in until O-05), sitemap.
 
 **T-704 · Docs** · M · 🤖 · ✅ 2026-12-22 (WP-13: game CLAUDE.md, content guide → Waypoint, `src/js/CLAUDE.md` layout, `adding-a-new-game.md` lessons; the project docs that *list* the live games — BRD, FRS, About, README… — change at the joint launch, SH-3, so nothing public names a hidden game)
 `src/js/games/waypoint/CLAUDE.md`, every CLAUDE.md and project doc that lists the games (as for
 Pounce), content guide section, `adding-a-new-game.md` lessons.
 
-**T-705 · Meta Pixel** · S · 🤖 · ⬜
+**T-705 · Meta Pixel** · S · 🤖 · ✅ 2026-12-23 (every save calls `trackGameCompleted()`, which fires it; no Waypoint code needed)
 `GameCompleted` for `waypoint` / `waypoint-classic` / `waypoint-tournament`.
 
 **T-706 · "Every Daily" achievements** · S · 🤖 · ✅ 2026-12-06 (done as SH-2 in next-three-games-plan.md)
@@ -275,8 +275,8 @@ emulators, site smoke over all 7 games.
 | O-01 | Accept or change decisions D1–D10 (especially **D10**) | before E1 | ✅ 2026-12-06 — all accepted (WP-01, SH-2) |
 | O-02 | Pick the final name from Claude's screened suggestions ("Trail" conflicts) — no separate trademark task | before T-301 | ✅ 2026-12-06 — **Waypoint** |
 | O-03 | Logo | T-702 | ✅ 2026-12-06 — `logos/waypoint.png` in the OneDrive reference folder: map pins 1–4 joined by a golden path on a tiled board, "WAYPOINT" lettering with a map pin as the "O" (replaces the 2026-11-10 Trail logo) |
-| O-04 | 18 achievement badges (same set as other games) | T-701 | ⬜ |
-| O-05 | Share image 1200×630 — no art needed: Claude generates it from the logo with `tools/make-share-image.py` (needs one tagline) | T-703 | ⬜ |
+| O-04 | 18 achievement badges (same set as other games) | T-701 | ✅ 2026-12-22 — made in the ChatGPT chat, in OneDrive `badges/waypoint/` |
+| O-05 | Share image 1200×630 — no art needed: Claude generates it from the logo with `tools/make-share-image.py` (needs one tagline) | T-703 | ✅ 2026-12-23 — "Draw one line through every square." |
 | O-06 | ~~How to Play banner~~ | T-301 | ➖ dropped 2026-11-13 — not needed: no game uses a How to Play banner image (the card shows the logo/tile) |
 | O-07 | Play-test the engine sample on your phone and in Safari | after E2 | ⬜ **ready 2026-12-07:** `tools/waypoint-preview.html` (see the WP-06 notes in `src/js/games/waypoint/CLAUDE.md`) |
 | O-08 | Generate content in Admin → Waypoint (365 Daily, 100 per Classic level, 10 Expeditions) | after deploy | ⬜ |

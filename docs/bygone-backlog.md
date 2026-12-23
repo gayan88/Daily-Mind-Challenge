@@ -255,10 +255,10 @@ One or many Odysseys (Active / Inactive), `bygoneTournamentSettings` form.
 
 ## E7 — Progression, SEO, docs
 
-**T-701 · Badges** · S · 🤖 · ⬜ · BY-15 · needs O-03
+**T-701 · Badges** · S · 🤖 · ✅ 2026-12-23 · BY-15 · needs O-03
 The 18 badges processed (240 px) and wired in `CUSTOM_IMAGES`.
 
-**T-702 · SEO + share image + Pixel** · S · 🤖 · ⬜ · BY-15 · needs O-04
+**T-702 · SEO + share image + Pixel** · S · 🤖 · ✅ 2026-12-23 · BY-15 · needs O-04
 How to Play, tips, FAQ, `fb-share-bygone.png` from the logo, Meta Pixel events.
 
 **T-703 · Docs** · M · 🤖 · ✅ 2026-12-22 · BY-16 (content guide → Bygone incl. the event format; the docs that list the *live* games change at launch, SH-3)
@@ -286,8 +286,8 @@ emulators, site smoke over all games.
 |---|---|---|---|
 | O-01 | Decisions D1–D10 | before E1 | ✅ 2026-12-22 (BY-01) |
 | O-02 | Spot-check 20 events from each batch (pilot first) | after each of BY-02 … BY-06 | ⬜ **pilot ready 2026-12-22:** [bygone-pilot-spot-check.md](bygone-pilot-spot-check.md) |
-| O-03 | 18 achievement badges (same set as the other games) in OneDrive `badges/bygone/` | T-701 | ⬜ |
-| O-04 | One-line tagline for the share image | T-702 | ⬜ |
+| O-03 | 18 achievement badges (same set as the other games) in OneDrive `badges/bygone/` | T-701 | ✅ 2026-12-22 — made in the ChatGPT chat |
+| O-04 | One-line tagline for the share image | T-702 | ✅ 2026-12-23 — "Put six moments on the timeline." |
 | O-05 | Accept or change the names Era Clue / Spot On / Odyssey | before BY-15 | ⬜ |
 | O-06 | Play-test the engine sample on your phone and in Safari | after E2 | ⬜ **ready 2026-12-22:** `tools/bygone-preview.html` (see `src/js/games/bygone/CLAUDE.md`) |
 | O-07 | Generate content in Admin → Bygone (a year of Dailies, Classic sets, 10 Odysseys) | after deploy | ⬜ |

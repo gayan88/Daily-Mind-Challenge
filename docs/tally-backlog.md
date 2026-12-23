@@ -252,7 +252,7 @@ One or many runs, Active / Inactive, completion bonus ≤ 1975; `tallyTournament
 **T-702 · Tiles** · S · 🤖 · ✅ 2026-12-22 (TA-08; copies in OneDrive `logos/tiles/`)
 `tile-tally.png` and `home-tile-tally.png` from `logos/tally.png` (done in TA-08 with T-305).
 
-**T-703 · SEO + share image** · S · 🤖 · 🔄 (TA-07 / TA-12: How to Play, Tips & Strategy, 21-question FAQ and og/twitter tags done; the share image waits for the tagline) · needs O-05
+**T-703 · SEO + share image** · S · 🤖 · ✅ 2026-12-23 (TA-07 / TA-12: How to Play, Tips & Strategy, 21-question FAQ, og/twitter tags, share image) · needs O-05
 Tips & Strategy, FAQ, og/twitter tags, `fb-share-tally.png` from the logo (needs a tagline).
 
 **T-704 · Docs** · S · 🤖 · ✅ 2026-12-22 (TA-13: game CLAUDE.md with Lessons, content guide → Tally, `src/js/CLAUDE.md` layout, `adding-a-new-game.md` lessons; the docs that list the live games change at the joint launch, SH-3)
@@ -282,7 +282,7 @@ site smoke.
 | O-02 | Name | — | ✅ 2026-12-22 — **Tally** kept |
 | O-03 | Logo | T-702 | ✅ `logos/tally.png` in OneDrive (tiles cut from it in TA-08) |
 | O-04 | 18 achievement badges | T-701 | ✅ 2026-12-22 — made in the ChatGPT chat, in OneDrive `badges/tally/` |
-| O-05 | A share-image tagline (Claude makes the image from the logo) | T-703 | ⬜ |
+| O-05 | A share-image tagline (Claude makes the image from the logo) | T-703 | ✅ 2026-12-23 — "Join the tiles, hit the target." |
 | O-06 | Feature names: Nudge, Bullseye, Number Run (accept or change) | before TA-08 | ✅ 2026-12-23 — kept as proposed |
 | O-07 | Play-test the engine sample on your phone and in Safari | after E2 | ⬜ **ready 2026-12-22:** `tools/tally-preview.html` (see the TA-06 notes in `src/js/games/tally/CLAUDE.md`) |
 | O-08 | Generate content in Admin → Tally (365 Daily, 100 per Classic level, 10 Number Runs) | after deploy | ⬜ |

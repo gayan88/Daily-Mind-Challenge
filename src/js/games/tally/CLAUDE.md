@@ -1,6 +1,6 @@
 # src/js/games/tally
 
-**Tally, the 8th game, built hidden since 2026-12-22 -- all three modes and Admin done (TA-11), badges wired (TA-12), release-tested in TA-13 (`docs/tally-release-notes.md`); the share image waits for the owner's tagline, TA-14 is the hidden deploy.** A numbers puzzle with the **Neighbours** twist
+**Tally, the 8th game, built hidden since 2026-12-22 -- all three modes and Admin done (TA-11), badges wired (TA-12), release-tested in TA-13 (`docs/tally-release-notes.md`), share image made 2026-12-23; TA-14 is the hidden deploy.** A numbers puzzle with the **Neighbours** twist
 (owner's choice, TA-02): number tiles on a 3×3 grid (4×4 on Hard), a gold target; join a tile with a
 **neighbour** (the first tile straight up, down, left or right -- empty cells don't block) using
 + − × ÷; the answer lands on the second tile and the first cell empties; the first join that makes
@@ -180,8 +180,8 @@ tournament = **Number Run**. Code id `tally`. Never describe it as Digits, Nerdl
   `src/assets/images/achievements/` and `CUSTOM_IMAGES` (achievement-registry.js); they show once
   Tally launches (hidden games get no achievements). The Meta Pixel's `GameCompleted` needs no
   Tally code: every save calls `utils/game-events.js#trackGameCompleted('tally' | 'tally-classic' |
-  'tally-tournament')`, which fires it. Still open: `fb-share-tally.png` (needs the owner's tagline;
-  made with `tools/make-share-image.py`), referenced by the page's og/twitter tags.
+  'tally-tournament')`, which fires it. Share image `fb-share-tally.png` (2026-12-23, tagline "Join the tiles,
+  hit the target.", made with `tools/make-share-image.py`), referenced by the page's og/twitter tags.
 
 ## Lessons
 

@@ -1,8 +1,8 @@
 # src/js/games/bygone
 
 **Bygone, the 9th game (was "Timeline") -- built hidden: all three modes and Admin done (BY-14), release-tested
-in BY-16 (`docs/bygone-release-notes.md`); waits on the event batches (BY-03 – BY-06), badges (BY-15) and
-the hidden deploy (BY-17).** A daily history puzzle:
+in BY-16 (`docs/bygone-release-notes.md`); waits on the event batches (BY-03 – BY-06), and the hidden deploy (BY-17);
+badges and share image done (BY-15, 2026-12-23).** A daily history puzzle:
 six events and six dates shown as pins on a timeline; drag each event onto its date, three checks.
 Plan: `docs/next-three-games-plan.md` (sessions BY-01 … BY-17); decisions, event format and tickets:
 `docs/bygone-backlog.md`. Never call it "Timeline" in the product. Code id `bygone`. In `GAMES` since

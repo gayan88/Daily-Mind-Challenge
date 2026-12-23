@@ -1,8 +1,8 @@
 # src/js/games/waypoint
 
 **Waypoint, the 7th game (was "Trail"), built hidden since 2026-12-06 -- all three modes and Admin
-done (WP-11), release-tested in WP-13 (`docs/waypoint-release-notes.md`); WP-12 (badges, share image)
-waits on the owner, WP-14 is the hidden deploy.** Path drawing:
+done (WP-11), release-tested in WP-13 (`docs/waypoint-release-notes.md`); badges and share image done
+(WP-12, 2026-12-23), WP-14 is the hidden deploy.** Path drawing:
 one line through every cell, passing the numbered pins in order. Plan: `docs/next-three-games-plan.md`
 (sessions WP-01 … WP-14); tickets and accepted decisions: `docs/waypoint-backlog.md`. Never call it
 "Zip" anywhere in the product. Names: hints = **Route Tips**, no-tips bonus = **True North**,
@@ -136,7 +136,7 @@ achievement ids and both championship lists are in place (T-304).
   `?utm_source=share`** (docs/marketing-plan.md §5 -- Waypoint is the first game to tag them);
   the share text never shows the route (Classic `?tab=classic&utm_source=share`, Expedition
   `?tab=tournament&utm_source=share`). Page: `src/html/waypoint.html` (`noindex`, no sitemap entry while hidden;
-  `fb-share-waypoint.png` is made in WP-12). Ad slots `waypoint-top` / `waypoint-bottom` are in
+  `fb-share-waypoint.png`, made 2026-12-23). Ad slots `waypoint-top` / `waypoint-bottom` are in
   `AD_SLOTS` with their Admin forms.
 
 - **`waypoint-summary-modal.js`** (T-303, WP-08) — `showWaypointSummaryModal()`, adapted from Pounce's:

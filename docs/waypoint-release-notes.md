@@ -66,8 +66,8 @@ filtered in the tests).
 **Not tested yet:** real phones and real Safari (the owner's play-tests O-07 / O-09), production
 Firestore. No new composite index is needed (single-field and two-equality queries only).
 
-**Still to do before Waypoint is at 100%:** WP-12 — the 18 badges (O-04), the share image and its
-tagline (O-05), Meta Pixel events; then WP-14 — the hidden deploy and content.
+**Still to do before Waypoint is at 100%:** the owner's play-tests (O-07 / O-09), then WP-14 — the
+hidden deploy and content. (WP-12 — badges, share image, Pixel — done 2026-12-23.)
 
 ## Hidden deploy (session WP-14, needs the owner's approval)
 

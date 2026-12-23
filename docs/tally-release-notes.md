@@ -70,9 +70,8 @@ a Nudge called two solvable boards impossible after a capped search (TA-04).
 `tools/tally-preview.html`), production Firestore. No new composite index is needed (single-field and
 two-equality queries only).
 
-**Still to do before Tally is at 100%:** the share image `fb-share-tally.png` (needs the owner's
-tagline, O-05; the page's og/twitter tags already point at it); then TA-14 — the hidden deploy and
-content.
+**Still to do before Tally is at 100%:** the owner's play-tests (O-07 / O-09), then TA-14 — the hidden
+deploy and content. (The share image `fb-share-tally.png` was made 2026-12-23.)
 
 ## Hidden deploy (session TA-14, needs the owner's approval)
 
