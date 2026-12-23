@@ -1,8 +1,14 @@
 # Content loading checklist — Waypoint, Tally, Bygone
 
-> Owner decisions 2026-12-23: Dailies start **1 January 2027**, **500 Dailies**, **100 Classic boards
-> per level**, **30 tournaments** per game. The three games are live but hidden since 2026-12-23, so
-> nothing added here is seen by players until launch.
+> Owner decisions 2026-12-23: **500 Dailies**, **100 Classic boards per level**, **30 tournaments** per
+> game. The three games are live but hidden since 2026-12-23, so nothing added here is seen by players
+> until launch.
+>
+> **Launch moved (owner, 2026-12-23): all three launch together once Bygone's event bank is done**, so
+> the launch date isn't known yet. Classic boards and tournaments (steps 2–6) can be loaded now. The
+> **Daily steps wait for the launch date**, so Daily #1 falls on launch day (Dailies are tied to dates;
+> a 1 January start with a February launch would open at #32 or so). Where a step below says
+> 01/01/2027, use the launch date instead.
 
 Sign in at https://dailymindchallenge.com/admin. Each game has its own section near the bottom:
 "Waypoint (hidden until launch)", "Tally (hidden until launch)", "Bygone (hidden until launch)".
