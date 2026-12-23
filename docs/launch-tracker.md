@@ -9,15 +9,15 @@
 | # | Task | By | Status |
 |---|---|---|---|
 | 1 | Spot-check Bygone batches 2–5 (20 events each; reply "all fine" or the numbers to fix): [2](bygone-batch-2-spot-check.md), [3](bygone-batch-3-spot-check.md), [4](bygone-batch-4-spot-check.md), [5](bygone-batch-5-spot-check.md). Claude fixes any event before import. | ASAP | ✅ 2026-12-23 — batches 2 and 3 all fine; owner chose to skip 4 and 5 (Claude's checks only) |
-| 2 | Load Waypoint and Tally in Admin: 500 Dailies from **01/01/2027**, 100 Classic per level, 30 tournaments (activate one) — [content-loading-checklist.md](content-loading-checklist.md) | 30 Dec | ⬜ |
-| 3 | Load Bygone in Admin: import **one file**, `content/bygone-import/all-834-events.json` (all five batches combined), then 500 Dailies from 01/01/2027, 100 Classic per level, 30 Odysseys | 30 Dec | ⬜ |
-| 4 | Play-test all three on phone, desktop and Safari (`/waypoint`, `/tally`, `/bygone`) | 31 Dec | ⬜ |
+| 2 | Load Waypoint and Tally in Admin: 500 Dailies from **01/01/2027**, 100 Classic per level, 30 tournaments (activate one) — [content-loading-checklist.md](content-loading-checklist.md) | 30 Dec | ✅ 2026-12-23 (owner) |
+| 3 | Load Bygone in Admin: import **one file**, `content/bygone-import/all-834-events.json` (all five batches combined), then 500 Dailies from 01/01/2027, 100 Classic per level, 30 Odysseys | 30 Dec | ✅ 2026-12-23 (owner) |
+| 4 | Play-test all three on phone, desktop and Safari (`/waypoint`, `/tally`, `/bygone`) | 31 Dec | ✅ 2026-12-23 owner played all three |
 
 ## Launch (31 Dec – 1 Jan)
 
 | # | Task | Who | Status |
 |---|---|---|---|
-| 5 | Final live check: Dailies for the next 30 days, Classic pools, tournaments, badges, no console errors | Claude, once items 2–3 are done | ⬜ |
+| 5 | Final live check: Dailies for the next 30 days, Classic pools, tournaments, badges, no console errors | Claude, once items 2–3 are done | ⏸ 2026-12-23: blocked — Firestore returned "Quota exceeded" (429) for every read, live games included, on the day the content was loaded; retry after the daily quota resets (midnight Pacific = 08:00 UTC) |
 | 6 | Approve the launch | Owner | ⬜ |
 | 7 | On `next-three-games`: `git merge --ff-only launch-day` (rebase `launch-day` first if `next-three-games` moved), `firebase deploy --only hosting,firestore:rules`, IndexNow for the three pages, confirm 9 games on the home page | Claude | ⬜ |
 | 8 | Google Search Console → Request indexing for `/waypoint`, `/tally`, `/bygone` | Owner | ⬜ |
