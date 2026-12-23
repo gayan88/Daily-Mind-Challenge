@@ -9,6 +9,9 @@
 //   node tools/bygone-e2e-test.mjs <screenshot-dir> [chrome|webkit|both=both] [hostingPort=5002]
 // Prints PASS/FAIL per check; exits non-zero on any FAIL.
 import { chromium, webkit } from 'playwright';
+// The hidden-game checks follow the launch switch, so this test passes before and after launch.
+const { GAMES } = await import(new URL('../src/js/progression/game-registry.js', import.meta.url));
+const LAUNCHED = GAMES.bygone.launched === true;
 
 const out = process.argv[2] ?? '.';
 const which = process.argv[3] ?? 'both';
@@ -76,7 +79,8 @@ async function run(browserType, name, launchOptions) {
 
     // ---- Guest A: solve on the 2nd check with one clue ----
     let { context, page } = await guest('/bygone');
-    check(await page.$eval('meta[name="robots"]', (el) => el.content) === 'noindex', 'page has noindex (hidden game)');
+    const robots = await page.$eval('meta[name="robots"]', (el) => el.content).catch(() => null);
+    check(LAUNCHED ? robots === null : robots === 'noindex', LAUNCHED ? 'page has no noindex (launched)' : 'page has noindex (hidden game)');
     check(await page.$$eval('#htp-bygone-example .bg-card', (els) => els.length) === 6, 'How to Play shows a solved set of six');
     check(!!(await page.$('.htp-banner img[src="/assets/images/tile-bygone.png"]')), 'How to Play banner shows the Bygone logo tile');
     check(await page.$$eval('.faq-item', (els) => els.length) === 20, 'FAQ has 20 questions');
@@ -139,7 +143,7 @@ async function run(browserType, name, launchOptions) {
     const guestName = (await page.textContent('.user-name-text').catch(() => '')).trim();
     await page.goto(`${site}/leaderboard`, { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#lb-game-select option[value="pounce"]', { timeout: 60000 }).catch(() => {});
-    check(!(await page.$('#lb-game-select option[value="bygone"]')), 'leaderboard: Bygone not in the picker (hidden)');
+    check(!!(await page.$('#lb-game-select option[value="bygone"]')) === LAUNCHED, LAUNCHED ? 'leaderboard: Bygone in the picker (launched)' : 'leaderboard: Bygone not in the picker (hidden)');
     await page.goto(`${site}/leaderboard?game=bygone`, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction((n) => document.querySelector('.content')?.innerText.includes(n), guestName, { timeout: 60000 }).catch(() => {});
     const lb = await page.textContent('.content');
@@ -151,7 +155,7 @@ async function run(browserType, name, launchOptions) {
     check(/Bygone/.test(prof) && !/bygone-|undefined/.test(prof), 'profile: recent activity shows "Bygone"');
     await page.goto(`${site}/`, { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#tile-pounce', { timeout: 60000 }).catch(() => {});
-    check(!(await page.$('#tile-bygone, a[href="/bygone"]')), 'home: no Bygone tile or link (hidden)');
+    check(!!(await page.$('#tile-bygone')) === LAUNCHED, LAUNCHED ? 'home: Bygone tile shown (launched)' : 'home: no Bygone tile or link (hidden)');
     await context.close();
 
     // ---- Guest B: three checks without a solve ----

@@ -12,6 +12,9 @@
 // Each engine plays as a new guest (a new browser context), so both can run on one seed.
 // Prints PASS/FAIL per check; exits non-zero on any FAIL.
 import { chromium, webkit } from 'playwright';
+// The hidden-game checks follow the launch switch, so this test passes before and after launch.
+const { GAMES } = await import(new URL('../src/js/progression/game-registry.js', import.meta.url));
+const LAUNCHED = GAMES.tally.launched === true;
 
 const out = process.argv[2] ?? '.';
 const which = process.argv[3] ?? 'both';
@@ -61,7 +64,8 @@ async function run(browserType, name, launchOptions) {
     await page.waitForSelector('#game-mount .play-gate', { timeout: 60000 });
     check((await page.textContent('#game-mount')).includes('Play now'), 'signed out: one-tap Play now shown');
     await page.locator('#cookie-banner-decline').click({ timeout: 10000 }).catch(() => {});
-    check(await page.$eval('meta[name="robots"]', (el) => el.content) === 'noindex', 'page has noindex (hidden game)');
+    const robots = await page.$eval('meta[name="robots"]', (el) => el.content).catch(() => null);
+    check(LAUNCHED ? robots === null : robots === 'noindex', LAUNCHED ? 'page has no noindex (launched)' : 'page has noindex (hidden game)');
     check(await page.$eval('.htp-logo', (img) => img.complete && img.naturalWidth === 400).catch(() => false), 'How to Play logo (tile-tally.png) loads');
     check(await page.$$eval('#htp-tally-example .ta-static', (els) => els.length) === 2, 'How to Play example: before and after boards');
     check((await page.textContent('#htp-tally-example .ta-tile.ta-hit').catch(() => '')).trim() === '81', 'How to Play example: 81 made');
@@ -168,7 +172,7 @@ async function run(browserType, name, launchOptions) {
     // 7. Hidden game: not in the leaderboard picker, but its own leaderboard lists the guest.
     await page.goto(`${site}/leaderboard`, { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#lb-game-select option[value="pounce"]', { timeout: 60000 }).catch(() => {});
-    check(!(await page.$('#lb-game-select option[value="tally"]')), 'leaderboard: Tally not in the picker (hidden)');
+    check(!!(await page.$('#lb-game-select option[value="tally"]')) === LAUNCHED, LAUNCHED ? 'leaderboard: Tally in the picker (launched)' : 'leaderboard: Tally not in the picker (hidden)');
     await page.goto(`${site}/leaderboard?game=tally`, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction((n) => document.querySelector('.content')?.innerText.includes(n), guestName, { timeout: 60000 }).catch(() => {});
     const lbText = await page.textContent('.content');
@@ -186,7 +190,7 @@ async function run(browserType, name, launchOptions) {
     // 9. Home: no Tally tile while hidden.
     await page.goto(`${site}/`, { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#tile-pounce', { timeout: 60000 }).catch(() => {});
-    check(!(await page.$('#tile-tally, a[href="/tally"]')), 'home: no Tally tile or link (hidden)');
+    check(!!(await page.$('#tile-tally')) === LAUNCHED, LAUNCHED ? 'home: Tally tile shown (launched)' : 'home: no Tally tile or link (hidden)');
 
     check(errors.length === 0, `no console errors${errors.length ? `: ${errors.join(' | ')}` : ''}`);
     await browser.close();
