@@ -23,11 +23,11 @@ overall % weights each part by its size.
 
 | Part | Share of the whole | Size (Claude days) | Progress | Status |
 |---|---|---|---|---|
-| Shared work (hidden launch switch, achievements, home page, launch) | 7% | about 6 | 45% | 🔄 |
+| Shared work (hidden launch switch, achievements, home page, launch) | 7% | about 6 | 60% | 🔄 |
 | Waypoint (7th, path puzzle) | 32% | about 26 | 94% | 🔄 |
 | Tally (8th, numbers puzzle) | 27% | about 22 | 93.5% | 🔄 |
 | Bygone (9th, history puzzle) | 34% | about 28 | 85.5% | 🔄 |
-| **Overall** | **100%** | **about 82** | **87.5%** | 🔄 |
+| **Overall** | **100%** | **about 82** | **88.6%** | 🔄 |
 
 Overall % = 0.07 × Shared + 0.32 × Waypoint + 0.27 × Tally + 0.34 × Bygone.
 Claude updates this table at the end of every work session.
@@ -65,10 +65,10 @@ opposite. At launch its failures are the to-do list.
 |---|---|---|---|---|
 | S-1 | **Hidden-launch switch** (section 2): registry flag; home grid, menu, leaderboard tabs, sitemap, championships, missions and "every Daily" achievements skip unlaunched games; `noindex` on unlaunched pages; tests | 🤖 | 30 | ✅ |
 | S-2 | **"Every Daily" achievements → "any 5 Dailies in one day"** (Waypoint decision D10) so that 9 games don't make Perfect Day, Daily Mind Champion and Triple Threat nearly impossible; profile/achievement wording | 👤 decides, 🤖 builds | 15 | ✅ |
-| S-3 | **Home page for 9 games:** grid layout (3 rows of 3), the three `home-tile-*.png` tiles made from the logos, site text that lists the games (meta descriptions, About, Terms, privacy, footer share text, README) | 🤖 | 15 | ⬜ |
+| S-3 | **Home page for 9 games:** grid layout (3 rows of 3), the three `home-tile-*.png` tiles made from the logos, site text that lists the games (meta descriptions, About, Terms, privacy, footer share text, README) | 🤖 | 15 | ✅ 2026-12-23 (on branch `launch-day`) |
 | S-4 | **Launch release:** switch all three on, deploy, sitemap, IndexNow (Bing), release notes; Google "Request indexing" for the three pages | 🤖 + 👤 | 25 | ⬜ |
 | S-5 | **Launch marketing:** Facebook page post and group posts, share images, log in the marketing plan | 👤 posts, 🤖 writes | 15 | ⬜ |
-| | **Total** | | **100** | **45%** |
+| | **Total** | | **100** | **60%** |
 
 ## 4. Waypoint (32% of the whole)
 
@@ -178,7 +178,7 @@ Sessions in one table don't need to run back to back: the recommended order is a
 |---|---|---|---|---|---|
 | SH-1 | S-1 | Hidden-launch switch: `launched` flag in the registry; home grid, menu, leaderboard tabs, sitemap, championships, missions and "every Daily" achievements skip unlaunched games; `noindex`; tests | Start decision (section 0) | An unlaunched test game is invisible everywhere except its own address and Admin | ✅ 2026-12-06 |
 | SH-2 | S-2 (T-706) | "Any 5 Dailies in one day" for Perfect Day, Daily Mind Champion, Triple Threat: copy, `xp-service.js`, `mission-service.js`, profile progress, player note | D10 decision | Tests show 5 of 6 Dailies earns the badge | ✅ 2026-12-06 |
-| SH-3 | S-3 | Home page for 9 games (3×3 grid), site text listing the games (meta, About, Terms, privacy, footer share text, README) | All three games at 100% | Home page and text correct with the 3 games still hidden (preview with the switch on locally) | ⬜ |
+| SH-3 | S-3 | Home page for 9 games (3×3 grid), site text listing the games (meta, About, Terms, privacy, footer share text, README) | All three games at 100% | Home page and text correct with the 3 games still hidden (preview with the switch on locally) | ✅ 2026-12-23 — on branch `launch-day`, not deployed |
 | SH-4 | S-4, S-5 (text) | Launch: final live check (section 7, step 1), switch on, deploy, sitemap, IndexNow, release notes; write the launch posts and share images | Launch approval | 9 games live; owner does Google indexing and posts | ⬜ |
 
 ### Waypoint (14 sessions)
@@ -310,3 +310,4 @@ Waypoint and Tally instead of waiting for them.
 | 2026-12-23 | **BY-05 done — Bygone batch 4: 170 exploration, space and politics events** (1513–2015, `content/bygone/batch-4.json`; 59 fame 1). `--sources`: 169 of 170 first time (Mandela's inauguration linked a missing article; now Nelson Mandela). Read-through fixed Drake (first Englishman, not first captain, round the world); three long titles and two look-alike pairs reworded. Bank **648 events → 108 Dailies**; fame 1 = 148 of the ~240 a year needs, so BY-06 (sport, arts, culture) must be about half fame 1. Owner sample: [bygone-batch-4-spot-check.md](bygone-batch-4-spot-check.md). | 87.5% |
 | 2026-12-23 | **BY-06 done — Bygone batch 5 (186 sport, arts, culture, nature and disaster events; 81 fame 1) and the final bank-wide check.** `--sources`: 184 of 186 first time (two wrong article links corrected). Read-through: nothing to change; four titles fixed for the rules, two look-alike pairs reworded. **Bank: 834 events, all checks pass** (229 fame 1, 23% before 1500, 22% outside Europe and the Americas); bank and builder tests pass. It makes **500 Dailies** (24 with the fame mix relaxed), 100 Classic per level, theme sets for all 11 categories and 30 Odysseys — Bygone gets the same full load as the other two ([content-loading-checklist.md](content-loading-checklist.md) updated). B-2 stays 🔄 until the owner's samples of batches 2–5 ([2](bygone-batch-2-spot-check.md), [3](bygone-batch-3-spot-check.md), [4](bygone-batch-4-spot-check.md), [5](bygone-batch-5-spot-check.md)). | 87.5% |
 | 2026-12-23 | **Launch date set (owner): Friday 1 January 2027**, all three games together. Timeline: owner spot-checks Bygone batches 2–5 and loads all content by 30 Dec ([content-loading-checklist.md](content-loading-checklist.md), Dailies from 01/01/2027); Claude builds SH-3 (9-game home page and site text) on the branch now; 31 Dec final live check (section 7, step 1) + owner play-test; owner's launch approval; 1 Jan SH-4 (switch on, deploy, sitemap, IndexNow) and the launch posts. | 87.5% |
+| 2026-12-23 | **SH-3 done — the launch, prepared on its own branch `launch-day`** (= `next-three-games` + one commit, 1f02755; not deployed, not pushed). The commit switches Waypoint, Tally and Bygone on (`launched: true`), adds their three home tiles (the grid's existing CSS gives 3 rows of 3 on desktop, pairs on tablet with Bygone across the last row, one per row on phones; checked by screenshot, no page errors), removes `noindex` from their pages, adds them to the sitemap, and lists all nine games in every page description, About, Terms, Privacy, the footer share text and the README; descriptions pushed over 160 characters were shortened (Quilt's and Word Search's were already over and are left alone). The three Daily e2e tests now follow the switch (d079b93, on both branches): launched = indexed, in the leaderboard picker, home tile shown. Results: launch-switch test 55 checks on both branches; Daily e2e launched 39 / 37 / 29, hidden (Tally) 39; site smoke passes. **Launch day (1 Jan, with the owner's approval):** `git merge --ff-only launch-day` on `next-three-games`, deploy hosting + rules, IndexNow for the three pages, owner requests Google indexing, launch posts, then merge into `main`. If `next-three-games` gets more commits before then, rebase `launch-day` onto it first. Folder CLAUDE.md files that say "hidden" are updated after launch. Shared 60%. | 88.6% |
