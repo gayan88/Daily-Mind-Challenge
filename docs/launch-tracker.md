@@ -17,7 +17,7 @@
 
 | # | Task | Who | Status |
 |---|---|---|---|
-| 5 | Final live check: Dailies for the next 30 days, Classic pools, tournaments, badges, no console errors | Claude, once items 2–3 are done | ✅ content 2026-12-23 (after Blaze upgrade): each game has 1,000 Dailies 2027-01-01 → 2029-09-26 (1 and 31 Jan checked), Classic pools (Waypoint 1,500, Tally 1,500, Bygone 1,100 docs), 5 active tournaments each. Some reads still returned 429 just after the upgrade: recheck 31 Dec, and fix "Coastal Tail" typo |
+| 5 | Final live check: Dailies for the next 30 days, Classic pools, tournaments, badges, no console errors | Claude, once items 2–3 are done | ✅ content 2026-12-23 (after Blaze upgrade): each game has 1,000 Dailies 2027-01-01 → 2029-09-26 (1 and 31 Jan checked), Classic pools (Waypoint 1,500, Tally 1,500, Bygone 1,100 docs), 5 active tournaments each. Quota errors cleared and tournament names fixed 2026-12-24 (0 of 12 reads failed); quick recheck 31 Dec |
 | 6 | Approve the launch | Owner | ⬜ |
 | 7 | On `next-three-games`: `git merge --ff-only launch-day` (rebase `launch-day` first if `next-three-games` moved), `firebase deploy --only hosting,firestore:rules`, IndexNow for the three pages, confirm 9 games on the home page | Claude | ⬜ |
 | 8 | Google Search Console → Request indexing for `/waypoint`, `/tally`, `/bygone` | Owner | ⬜ |
