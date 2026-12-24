@@ -1,8 +1,8 @@
 # Launch tracker — Waypoint, Tally, Bygone
 
-> **Launch: Friday 1 January 2027**, all three together (owner, 2026-12-23). Status on 2026-12-23:
-> all building done (88.6%); the three games are live but **hidden** since 2026-12-23. What's left is
-> below. Claude updates this file as items are cleared. Full history: `docs/next-three-games-plan.md`.
+> **Launch: Friday 1 January 2027**, all three together (owner, 2026-12-23). Status on 2026-12-24:
+> all building done, content loaded and play-tested; the three games are live but **hidden** since
+> 2026-12-23. Nothing is needed from the owner before 1 January. What's left is below. Claude updates this file as items are cleared. Full history: `docs/next-three-games-plan.md`.
 
 ## Owner, before launch
 
@@ -24,6 +24,7 @@
 | 9 | Launch posts (Facebook page + groups, using the share images); log in the marketing plan | Claude writes, owner posts | ⬜ |
 | 10 | Merge `next-three-games` into `main`; update the folder CLAUDE.md files that still say "hidden" | Claude | ⬜ |
 | 11 | Back up the OneDrive reference folder (only if the owner asks) | Claude | ⬜ |
+| 12 | Tidy docs: move the useful steps of `content-loading-checklist.md` into `content-creation-guide.md`, then delete it and this tracker (update `docs/README.md`) | Claude, after launch | ⬜ |
 
 ## Things to know
 
@@ -31,4 +32,9 @@
   the three games and their rules). Nothing is pushed to GitHub yet.
 - Branch `launch-day` = `next-three-games` + one commit that switches the games on (9-game home page,
   sitemap, no `noindex`, site text). Tests pass on both branches.
-- If item 1 is late, Bygone has no Dailies on 1 January.
+- Firebase project moved to the **Blaze** plan on 2026-12-23 (the free daily read quota ran out while
+  loading content, and every game stopped loading until the upgrade).
+- Admin fix deployed 2026-12-24 (hosting only, from `next-three-games`): Classic lists start closed in
+  every game.
+- Docs tidied 2026-12-24: finished spot-check sheets, `tally-options.md` and `game-pipeline.md` removed.
+- Also coming up (not launch): Saturday marketing-tracker update 26 Dec; marketing goal review 31 Jan 2027.
