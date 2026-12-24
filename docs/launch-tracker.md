@@ -36,5 +36,8 @@
   loading content, and every game stopped loading until the upgrade).
 - Admin fix deployed 2026-12-24 (hosting only, from `next-three-games`): Classic lists start closed in
   every game.
+- Cookie banner fix deployed 2026-12-24 (hosting only, from `next-three-games`): on phones the banner covered
+  half the screen; now a slim bar (147 px). Made on branch `fix-cookie-banner` from `main`, merged into
+  `next-three-games`; `main` gets it when `next-three-games` is merged after launch.
 - Docs tidied 2026-12-24: finished spot-check sheets, `tally-options.md` and `game-pipeline.md` removed.
 - Also coming up (not launch): Saturday marketing-tracker update 26 Dec; marketing goal review 31 Jan 2027.
