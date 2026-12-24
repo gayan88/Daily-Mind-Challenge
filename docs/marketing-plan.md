@@ -34,7 +34,7 @@
 | # | Channel | Who | Cost | Status |
 |---|---|---|---|---|
 | 1 | **Friends and family:** personal WhatsApp or Messenger messages to 20 to 30 people (text in section 8) | Owner | Free | To do |
-| 2 | **Facebook test ad:** Sudoku and Quilt ads, $5 a day | Claude builds, owner publishes | $35 | Done 6–13 Dec 2026: passed section 7. DMC test 2 ($10 a day, Sudoku ad) on hold (owner, 21 Dec: free channels first) |
+| 2 | **Facebook test ad:** Sudoku and Quilt ads, $5 a day | Claude builds, owner publishes | $35 | Done 6–13 Dec 2026: passed section 7. **No paid ads for now** (owner, 24 Dec: cost too high for ~3 lasting players) |
 | 3 | **Share results in every game:** emoji results with a tagged link, so each player brings in more. Sudoku, Word Search and Pounce don't have this yet. | Claude | Free | To build |
 | 4 | **Facebook page:** one post a day (Claude writes them two weeks at a time); use "Invite friends" once | Owner posts | Free | To do |
 | 5 | **Hacker News "Show HN":** one post for the whole site | Owner posts, Claude writes | Free | After channel 3 |
@@ -144,4 +144,5 @@ For a fuller description of every game, aimed at an agency, see
 | 2026-12-21 | **TikTok added** for the How to play videos (owner): all 6 scheduled, 22 Dec – 1 Jan, 19:00 Sri Lanka ([tiktok.md](marketing-campaigns/tiktok.md)). Reuse only, no special content. |
 | 2026-12-21 | **Pinterest video pins:** the 6 How to play videos scheduled 28 Dec – 2 Jan, one a day (`utm_source=pinterest`, `utm_campaign=howto`). **Game directories:** 9 checked and listed with ready text ([directories.md](marketing-campaigns/directories.md)); Quilt and Pounce submitted to DLES.gg, The Dles, Wordleverse and puzzled.online (owner approved; dailydle skipped). |
 | 2026-12-22 | **Admin Stats page live** (/stats): players, new, regulars and where new players came from, straight from the database (sources recorded from 22 Dec). Replaces the Guest Clean-up count in the weekly routine. Wordleverse listed Quilt and Pounce on 21 Dec and sent 3 visits that day. 21 Dec: 4 players, 1 new, 10 games; goal 3 of 10. |
+| 2026-12-24 | **Owner decision: no paid ads for now** (not only DMC test 2). Reason: about $40 spent, but only about 3 of the ~80 ad players still play. Work only on free channels and on keeping the players who do come (most new players never finish a first game). Revisit only if the owner raises it. |
 | 2027-01-02 | *Due:* first monthly review. Judge the How to play reels (views, `utm_campaign=howto` visits, new players those days) and decide whether the video channel and the daily playing series continue. |
