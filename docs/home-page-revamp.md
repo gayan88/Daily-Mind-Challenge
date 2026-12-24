@@ -18,8 +18,10 @@ around the player's own progress, not competition.
   reveals its square.
 - Why 4, not 9: players finish about 3 games a day (marketing tracker, 15–21 Dec). With 9 squares almost
   nobody would finish the picture; with 4, finishing is the normal result (~15–20 minutes).
-- **Default 4 games**: the most played, Sudoku, Quilt, Pounce and Wordle. The player can change them (see
-  Changing games). This also covers players who dislike a game and future new games.
+- **Starting 4 games** (owner, 2026-12-25): picked from the games the player has already played, most
+  played first (last 30 days, finished games). Fewer than 4 played: the rest come from the most popular
+  games (Sudoku, Quilt, Pounce, Wordle, in that order). A brand-new visitor gets those 4. The player can
+  change them (see Changing games), which also covers disliked games and future new games.
 - **All games are listed** below, to play any of them on their own.
 - A completed picture goes into the player's **collection** (a growing album of past days). Playing more
   than the 4 is a bonus (for example a gold frame on that day's picture), never a requirement.
@@ -45,15 +47,17 @@ Desktop: picture on the left, greeting and progress on the right; "All games" al
 
 ## Changing games
 
-- **"Change" under the picture** opens a picker: all games as cards, tap to choose, exactly 4
-  ("3 of 4 chosen"), then Save.
+- **"Change" under the picture** opens a picker (canvas row D, "Choose your 4 games"): every game with
+  how often the player has played it ("Played 14 times", "Not played yet", NEW tag), tap to tick,
+  exactly 4 ("3 of 4 chosen"; a 5th tap says "Untick one first"), then Save.
 - **From a game card or after finishing a game** that isn't in the 4: "Add Tally to my picture?" → choose
   which game it replaces.
 - **Rule for today:** squares already revealed today stay as they are; only unrevealed squares change
   today. The new choice is used for every day after that.
 - **Saved per player** with their other progress (guests too), so it carries over when a guest signs up.
-- **New visitors** start with the default 4. After their first revealed piece: "Want to choose your own
+- **New visitors** start with the popular 4. After their first revealed piece: "Want to choose your own
   4 games?" (once, never nagging).
+- The 4 never change by themselves once set: it is the player's choice.
 
 ## Pictures
 
