@@ -32,6 +32,7 @@ in.
 | [pounce-release-notes.md](pounce-release-notes.md) | Pounce release notes, test results, deploy order and rollback steps |
 | [next-three-games-plan.md](next-three-games-plan.md) | **The build plan for games 7–9** (Waypoint, Tally, Bygone): weighted tasks with % progress per game and overall, hidden-until-launch rule, progress log |
 | [launch-tracker.md](launch-tracker.md) | **What's left before and on launch day (1 January 2027)** for Waypoint, Tally and Bygone: owner and Claude items, ticked off as they're done |
+| [home-page-revamp.md](home-page-revamp.md) | **The new home page, "Today's picture"** (decided 2026-12-24, build after launch): 9 squares one per game, daily ChatGPT picture, share cards, open questions |
 | [content-loading-checklist.md](content-loading-checklist.md) | Step-by-step Admin loading for the three new games (Dailies, Classic, tournaments, Bygone's event bank) |
 | [waypoint-backlog.md](waypoint-backlog.md) | Waypoint (7th game, draw one line through every square): decisions and full ticket backlog |
 | [waypoint-release-notes.md](waypoint-release-notes.md) | Waypoint release notes, test results, deploy and rollback steps |
