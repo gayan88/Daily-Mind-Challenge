@@ -34,30 +34,37 @@ around the player's own progress, not competition.
 1. Greeting: date, "Good morning, <name>" (new visitors: "Reveal today's picture").
 2. **Today's picture**: the 2×2 picture (revealed squares show the picture; the others show the game logo
    and PLAY), "2 of 4 pieces" progress, the main button "Reveal the next piece: <game> →", and
-   "My 4 games … Change".
+   "Your picture uses your starred games".
 3. **Facebook box** (highlighted, Facebook blue): "Join us on Facebook", a big "Like our Page" button
    (opens the Page; no Facebook plugin) and "or join the players' group".
 4. **All games**: every game as a card (logo, name, one-liner, time); NEW tag for new games; the player's
-   4 marked "In my picture".
+   4 starred ("In your picture"); the star on each card is how the 4 are chosen.
 5. **Your collection** and two personal bests.
 6. **"Keep your collection safe"**: sign-up box for guests.
 7. Footer: Leaderboard, social links, About, Privacy, Terms.
 
 Desktop: picture on the left, greeting and progress on the right; "All games" also in the top menu.
 
-## Changing games
+## Changing games: stars on the "All games" cards
 
-- **"Change" under the picture** opens a picker (canvas row D, "Choose your 4 games"): every game with
-  how often the player has played it ("Played 14 times", "Not played yet", NEW tag), tap to tick,
-  exactly 4 ("3 of 4 chosen"; a 5th tap says "Untick one first"), then Save.
-- **From a game card or after finishing a game** that isn't in the 4: "Add Tally to my picture?" → choose
-  which game it replaces.
-- **Rule for today:** squares already revealed today stay as they are; only unrevealed squares change
-  today. The new choice is used for every day after that.
-- **Saved per player** with their other progress (guests too), so it carries over when a guest signs up.
-- **New visitors** start with the popular 4. After their first revealed piece: "Want to choose your own
-  4 games?" (once, never nagging).
-- The 4 never change by themselves once set: it is the player's choice.
+Decided 2026-12-25 (a separate picker screen was tried and dropped: it repeated the game list and
+cluttered the page).
+
+- **Every card in "All games" has a star.** A starred game is in the picture (gold star, gold card
+  border, "In your picture"). The cards stay the only list of games on the page.
+- **Star a game while 4 are starred:** a small box above the cards asks "Put Tally in your picture
+  instead of:" with a button for each starred game **not yet revealed today**, and Cancel. Revealed
+  games stay until tomorrow (the box says so).
+- **Unstar a game not revealed today:** its square becomes "Star a game below" until another is starred.
+  Unstarring a game already revealed today: "stays until tomorrow".
+- **After finishing a game that isn't starred:** "Enjoyed Tally? Star it to put it in your picture,
+  instead of: …" (only games not yet revealed today), or "Not now".
+- **Saved** with the player's progress (guests too, so it carries over when a guest signs up) and
+  **loaded every visit** until the player changes it. A short "Saved" note confirms each change.
+- **New visitors** start with the popular 4 already starred. After their first revealed piece: one
+  gentle hint that the stars choose the picture's games (shown once).
+- The stars never change by themselves: it is the player's choice.
+- Mockup: canvas row D, the final phone and desktop designs (the stars work there; try them).
 
 ## Pictures
 
