@@ -6,7 +6,7 @@
 >
 > **Source of truth for Tally, the 8th game.** It follows `docs/adding-a-new-game.md` and reuses the
 > Waypoint/Pounce patterns (generated content, Admin "Generate", tests in `tools/`). Name screen and the
-> three twist options: [tally-options.md](tally-options.md). Playable sample of the chosen twist:
+> three twist options: `tally-options.md` (removed 2026-12-24; in git history). Playable sample of the chosen twist:
 > https://claude.ai/artifact/Mfw4JvahxN8eTa158JdELd (tab "A · Neighbours").
 >
 > **Owner decisions (2026-12-22):** the name stays **Tally**; the twist is **A · Neighbours**; D3–D10 as

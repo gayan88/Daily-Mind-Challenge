@@ -8,7 +8,7 @@
 
 | # | Task | By | Status |
 |---|---|---|---|
-| 1 | Spot-check Bygone batches 2–5 (20 events each; reply "all fine" or the numbers to fix): [2](bygone-batch-2-spot-check.md), [3](bygone-batch-3-spot-check.md), [4](bygone-batch-4-spot-check.md), [5](bygone-batch-5-spot-check.md). Claude fixes any event before import. | ASAP | ✅ 2026-12-23 — batches 2 and 3 all fine; owner chose to skip 4 and 5 (Claude's checks only) |
+| 1 | Spot-check Bygone batches 2–5 (20 events each; the sample sheets were removed 2026-12-24, in git history). Claude fixes any event before import. | ASAP | ✅ 2026-12-23 — batches 2 and 3 all fine; owner chose to skip 4 and 5 (Claude's checks only) |
 | 2 | Load Waypoint and Tally in Admin: 500 Dailies from **01/01/2027**, 100 Classic per level, 30 tournaments (activate one) — [content-loading-checklist.md](content-loading-checklist.md) | 30 Dec | ✅ 2026-12-23 (owner) |
 | 3 | Load Bygone in Admin: import **one file**, `content/bygone-import/all-834-events.json` (all five batches combined), then 500 Dailies from 01/01/2027, 100 Classic per level, 30 Odysseys | 30 Dec | ✅ 2026-12-23 (owner) |
 | 4 | Play-test all three on phone, desktop and Safari (`/waypoint`, `/tally`, `/bygone`) | 31 Dec | ✅ 2026-12-23 owner played all three |
