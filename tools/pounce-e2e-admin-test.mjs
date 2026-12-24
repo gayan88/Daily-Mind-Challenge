@@ -133,6 +133,7 @@ await wait(1500);
 let classic = (await fsList('pounceClassicPuzzles')).filter((d) => d.id !== '_meta');
 check(classic.length === 10 && classic.every((d) => d.difficulty === 'hard' && d.size === 9 && d.pawprints.length >= 2), 'classic: 10 hard 9×9 docs with pawprints');
 await page.waitForSelector('#pa-classic-table [data-pa-delete="1"]', { timeout: 30000 });
+await page.evaluate((s) => { const g = document.querySelector(s)?.closest('[data-collapsible]'); if (g && !g.classList.contains('open')) g.querySelector(':scope > .admin-subsection-header').click(); }, '#pa-classic-table [data-pa-delete="1"]'); // Classic groups start closed
 await page.click('#pa-classic-table [data-pa-delete="1"]');
 await wait(2500);
 classic = (await fsList('pounceClassicPuzzles')).filter((d) => d.id !== '_meta');

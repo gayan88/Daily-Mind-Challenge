@@ -321,7 +321,7 @@ async function renderClassicTable() {
     }
     const groups = groupByDifficulty(puzzles);
     container.innerHTML = Array.from(groups.entries()).map(([difficulty, group]) => `
-        <div class="admin-subsection open" data-collapsible>
+        <div class="admin-subsection" data-collapsible>
             <button class="admin-subsection-header" type="button">${DIFFICULTY_LABELS[difficulty]} (${group.length})</button>
             <div class="card">
                 ${group.map((p) => rowHtml(`#${p.id}`, p, 'data-edit-qa-classic', p.id)).join('')}

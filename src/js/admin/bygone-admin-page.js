@@ -461,7 +461,7 @@ async function renderClassicSets() {
     sets.forEach((x) => { const g = groupOf(x); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(x); });
     const names = [...groups.keys()].sort((a, b) => ((order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99)) || a.localeCompare(b));
     container.innerHTML = names.map((g) => `
-        <div class="admin-subsection open" data-collapsible>
+        <div class="admin-subsection" data-collapsible>
             <button class="admin-subsection-header" type="button">${escapeHtml(g)} (${groups.get(g).length})</button>
             <div class="card">${groups.get(g).map((x) => `
                 <div class="cx-admin-row">

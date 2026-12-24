@@ -242,10 +242,12 @@ const classic = (await fsList('bygoneClassicSets')).filter((d) => d.id !== '_met
 check(classic.length === 8 && classic.filter((d) => d.level === 'easy').every((d) => d.grade.minGap >= 40) && classic.filter((d) => d.level === 'theme').every((d) => d.theme === 'science' && d.events.every((e) => e.category === 'science')),
     'classic: 5 Easy (≥ 40 years apart) + 3 Science (all science) saved with ids 1–8');
 const c2 = await fsGet('bygoneClassicSets/2');
+await page.evaluate((s) => { const g = document.querySelector(s)?.closest('[data-collapsible]'); if (g && !g.classList.contains('open')) g.querySelector(':scope > .admin-subsection-header').click(); }, '[data-ba-cregen="2"]'); // Classic groups start closed
 await page.click('[data-ba-cregen="2"]');
 await page.waitForFunction(() => /regenerated/.test(document.querySelector('.toast')?.textContent || ''), null, { timeout: 60000 }).catch(() => {});
 const c2b = await fsGet('bygoneClassicSets/2');
 check(c2b.level === 'easy' && c2b.events.map((e) => e.id).join() !== c2.events.map((e) => e.id).join(), 'classic: Regenerate makes a new Easy set under the same id');
+await page.evaluate((s) => { const g = document.querySelector(s)?.closest('[data-collapsible]'); if (g && !g.classList.contains('open')) g.querySelector(':scope > .admin-subsection-header').click(); }, '[data-ba-cdelete="8"]'); // Classic groups start closed
 await page.click('[data-ba-cdelete="8"]');
 await wait(1500);
 check(!(await fsGet('bygoneClassicSets/8')), 'classic: Delete removes set 8');

@@ -321,7 +321,7 @@ async function renderClassicTable() {
     const groups = groupByDifficulty(boards);
     // Classic difficulties open by default (only three), like every other game's admin.
     container.innerHTML = Array.from(groups.entries()).map(([difficulty, group]) => `
-        <div class="admin-subsection open" data-collapsible>
+        <div class="admin-subsection" data-collapsible>
             <button class="admin-subsection-header" type="button">${DIFFICULTY_LABELS[difficulty]} (${group.length})</button>
             <div class="card">
                 ${group.map((b) => rowHtml(`#${escapeHtml(b.id)}`, b, b.id, { canDelete: true })).join('')}

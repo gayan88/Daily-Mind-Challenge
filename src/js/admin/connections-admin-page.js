@@ -261,11 +261,11 @@ async function renderClassicTable() {
     }
 
     // Grouped by difficulty (Easy/Medium/Hard) rather than one flat id-ordered list -- same
-    // treatment as Sudoku/Word Search's own Classic tables. Each group defaults open since
-    // there are only ever three.
+    // treatment as Sudoku/Word Search's own Classic tables. Each group starts closed (the
+    // lists are long); click a header to open it.
     const groups = groupByDifficulty(puzzles);
     container.innerHTML = Array.from(groups.entries()).map(([difficulty, group]) => `
-        <div class="admin-subsection open" data-collapsible>
+        <div class="admin-subsection" data-collapsible>
             <button class="admin-subsection-header" type="button">${DIFFICULTY_LABELS[difficulty]} (${group.length})</button>
             <div class="card">
                 ${group.map((p) => rowHtml(

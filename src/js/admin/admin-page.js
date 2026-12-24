@@ -788,10 +788,10 @@ async function renderSudokuClassicTable() {
     }
 
     // Grouped by difficulty (Easy/Medium/Hard) rather than one flat id-ordered list -- see
-    // groupByDifficulty()'s doc comment. Each group defaults open since there are only ever three.
+    // groupByDifficulty()'s doc comment. Each group starts closed (the lists are long); click a header to open it.
     const groups = groupByDifficulty(puzzles);
     container.innerHTML = Array.from(groups.entries()).map(([difficulty, group]) => `
-        <div class="admin-subsection open" data-collapsible>
+        <div class="admin-subsection" data-collapsible>
             <button class="admin-subsection-header" type="button">${DIFFICULTY_LABELS[difficulty]} (${group.length})</button>
             <div class="card">
                 ${group.map((p) => {
@@ -1216,10 +1216,10 @@ async function renderWordsearchClassicTable() {
     }
 
     // Grouped by difficulty (Easy/Medium/Hard) rather than one flat id-ordered list -- see
-    // groupByDifficulty()'s doc comment. Each group defaults open since there are only ever three.
+    // groupByDifficulty()'s doc comment. Each group starts closed (the lists are long); click a header to open it.
     const groups = groupByDifficulty(puzzles);
     container.innerHTML = Array.from(groups.entries()).map(([difficulty, group]) => `
-        <div class="admin-subsection open" data-collapsible>
+        <div class="admin-subsection" data-collapsible>
             <button class="admin-subsection-header" type="button">${DIFFICULTY_LABELS[difficulty]} (${group.length})</button>
             <div class="card">
                 ${group.map((p) => `

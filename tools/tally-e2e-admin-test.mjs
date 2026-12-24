@@ -194,6 +194,7 @@ await page.waitForSelector('#tl-classic-add', { timeout: 30000 });
 await page.click('#tl-classic-add');
 await page.waitForFunction(() => /already in the Classic pool/.test(document.querySelector('.toast')?.textContent || ''), null, { timeout: 30000 }).catch(() => {});
 check(/already in the Classic pool/.test(await toastText()), 'classic: a duplicate board is refused');
+await page.evaluate((s) => { const g = document.querySelector(s)?.closest('[data-collapsible]'); if (g && !g.classList.contains('open')) g.querySelector(':scope > .admin-subsection-header').click(); }, '[data-tl-delete="2"]'); // Classic groups start closed
 await page.click('[data-tl-delete="2"]');
 await page.waitForFunction(() => document.querySelectorAll('#tl-classic-table [data-tl-delete]').length === 2, null, { timeout: 30000 }).catch(() => {});
 check(!(await fsGet('tallyClassicPuzzles/2')), 'classic: Delete removes board 2');
