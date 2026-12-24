@@ -1419,6 +1419,12 @@
         padding: 14px 16px;
     }
 
+    /* In a column, the text's 280px flex-basis above becomes a height, leaving a tall empty box
+       that covered half of a phone screen. Size it to its text instead. */
+    .cookie-banner-text {
+        flex: 0 0 auto;
+    }
+
     .cookie-banner-actions {
         justify-content: flex-end;
     }
