@@ -1,8 +1,9 @@
 # Home page revamp: "Today's picture"
 
-> Decided with the owner on 2026-12-24. Build **after the 1 Jan 2027 launch**, on its own branch.
-> Mockup (private canvas): https://claude.ai/artifact/KFqrmaLFQXSiGeFhzXzQos, row C (A and B are
-> the earlier ideas, kept for comparison).
+> Decided with the owner on 2026-12-24 and 25. Build **after the 1 Jan 2027 launch**, on its own branch.
+> Mockup (private canvas): https://claude.ai/artifact/KFqrmaLFQXSiGeFhzXzQos. **Row D is the final
+> layout** (phone and desktop). Rows A, B and C are earlier ideas, kept for comparison; the share cards
+> are on row C.
 
 ## Why
 
@@ -12,23 +13,55 @@ around the player's own progress, not competition.
 
 ## The idea
 
-- Every day there is a hidden picture split into **9 squares (3×3)**. This is the core of the page.
-- **Each square belongs to one game.** Solving that game's puzzle reveals its square. Today's 9 games
-  fill the 9 squares.
-- **All games are also listed at the bottom** of the page, to play any of them on its own.
-- When we have more than 9 games, the player can **choose which games fill their 9 squares**.
-- A completed picture goes into the player's **collection** (a growing album of past days).
+- Every day there is a hidden picture split into **4 squares (2×2)**. This is the core of the page.
+- **Each square belongs to one of the player's 4 games ("My 4 games").** Solving that game's Daily
+  reveals its square.
+- Why 4, not 9: players finish about 3 games a day (marketing tracker, 15–21 Dec). With 9 squares almost
+  nobody would finish the picture; with 4, finishing is the normal result (~15–20 minutes).
+- **Default 4 games**: the most played, Sudoku, Quilt, Pounce and Wordle. The player can change them (see
+  Changing games). This also covers players who dislike a game and future new games.
+- **All games are listed** below, to play any of them on their own.
+- A completed picture goes into the player's **collection** (a growing album of past days). Playing more
+  than the 4 is a bonus (for example a gold frame on that day's picture), never a requirement.
 - Once revealed, the picture can be **shared** (see Share cards).
 - The page also shows the player's own **streak, personal bests and highlights**. No leaderboard on the
   home page; it stays on the Leaderboard page.
 
+## Page layout (top to bottom)
+
+1. Greeting: date, "Good morning, <name>" (new visitors: "Reveal today's picture").
+2. **Today's picture**: the 2×2 picture (revealed squares show the picture; the others show the game logo
+   and PLAY), "2 of 4 pieces" progress, the main button "Reveal the next piece: <game> →", and
+   "My 4 games … Change".
+3. **Facebook box** (highlighted, Facebook blue): "Join us on Facebook", a big "Like our Page" button
+   (opens the Page; no Facebook plugin) and "or join the players' group".
+4. **All games**: every game as a card (logo, name, one-liner, time); NEW tag for new games; the player's
+   4 marked "In my picture".
+5. **Your collection** and two personal bests.
+6. **"Keep your collection safe"**: sign-up box for guests.
+7. Footer: Leaderboard, social links, About, Privacy, Terms.
+
+Desktop: picture on the left, greeting and progress on the right; "All games" also in the top menu.
+
+## Changing games
+
+- **"Change" under the picture** opens a picker: all games as cards, tap to choose, exactly 4
+  ("3 of 4 chosen"), then Save.
+- **From a game card or after finishing a game** that isn't in the 4: "Add Tally to my picture?" → choose
+  which game it replaces.
+- **Rule for today:** squares already revealed today stay as they are; only unrevealed squares change
+  today. The new choice is used for every day after that.
+- **Saved per player** with their other progress (guests too), so it carries over when a guest signs up.
+- **New visitors** start with the default 4. After their first revealed piece: "Want to choose your own
+  4 games?" (once, never nagging).
+
 ## Pictures
 
 - Made in **ChatGPT** from prompts Claude writes: a warm, hand-painted storybook style, square, no text,
-  no people, no logos, something interesting in every one of the 9 squares, the most impressive element
-  in the centre square. The first test (snowy village on Christmas Eve, 24 Dec) passed every check.
+  no people, no logos, **something interesting in each quarter**, the most impressive element in the
+  middle where the 4 squares meet. The first test (snowy village on Christmas Eve, 24 Dec) passed.
 - Made in monthly batches of about 30; themes and seasons (Christmas, spring, harbours, wonders…).
-- Claude checks each picture against a 3×3 grid before it is used.
+- Claude checks each picture against a 2×2 grid before it is used.
 - **Not** Windows Spotlight or Bing wallpapers: those are copyrighted, licensed for wallpaper use only.
   Backup source if we fall behind: Unsplash or Pexels (free licence; avoid recognisable people and logos;
   keep a record of each photo's link and photographer).
@@ -36,18 +69,18 @@ around the player's own progress, not competition.
 
 ## Share cards (1080×1350)
 
-1. **"I revealed today's picture"**: the full picture in a gold frame, its title, "All 9 puzzles solved",
+1. **"I revealed today's picture"**: the full picture in a gold frame, its title, "All 4 puzzles solved",
    the streak, and "Reveal yours free → dailymindchallenge.com".
 2. **"Can you guess today's picture?"** (teaser): the revealed squares visible, the rest covered with "?",
-   "I've revealed 3 of 9 pieces", and "Play free and see it all →".
+   "I've revealed 2 of 4 pieces", and "Play free and see it all →".
 
-On phones: one-tap share to WhatsApp or Facebook. Every link is tagged (`utm_source=share`), and a share
-event is added so shares can be counted.
+The row C mockups still show 9 squares; the layout carries over to 4. On phones: one-tap share to
+WhatsApp or Facebook. Every link is tagged (`utm_source=share`), and a share event is added so shares can
+be counted.
 
 ## Open questions
 
-- A player who dislikes one game can't finish the picture until more games exist. Accept it for now, or
-  add a "swap this square to another game" option from the start?
 - Teaser: flat "?" squares or a blurred hint of the picture underneath?
 - Where the daily picture is stored and how it is scheduled (like the other daily content).
-- Members-only extras: the collection is saved only on the device for guests, which is the reason to sign up.
+- Guests' collection is kept with their guest progress; signing up keeps it safe for good (the reason to
+  sign up).
