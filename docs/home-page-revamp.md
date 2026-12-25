@@ -31,19 +31,32 @@ around the player's own progress, not competition.
 
 ## Page layout (top to bottom)
 
-1. Greeting: date, "Good morning, <name>" (new visitors: "Reveal today's picture").
+1. Greeting: date, "Good morning, <name>" (new visitors: "Reveal today's picture"), and a small **XP
+   rank line**: rank badge, "Apprentice III" and an XP bar ("1,240 / 2,000 XP").
 2. **Today's picture**: the 2×2 picture (revealed squares show the picture; the others show the game logo
    and PLAY), "2 of 4 pieces" progress, the main button "Reveal the next piece: <game> →", and
    "Your picture uses your starred games".
-3. **Facebook box** (highlighted, Facebook blue): "Join us on Facebook", a big "Like our Page" button
-   (opens the Page; no Facebook plugin) and "or join the players' group".
-4. **All games**: every game as a card (logo, name, one-liner, time); NEW tag for new games; the player's
-   4 starred ("In your picture"); the star on each card is how the 4 are chosen.
-5. **Your collection** and two personal bests.
-6. **"Keep your collection safe"**: sign-up box for guests.
-7. Footer: Leaderboard, social links, About, Privacy, Terms.
+3. **Facebook bar** (thin, one row, Facebook blue): "Join us on Facebook" and a "Like" button (opens the
+   Page; no Facebook plugin). The players' group link is in the footer.
+4. **Ad 1** (home-1).
+5. **All games**: every game as a card (logo, name, one-liner, time) with its star; NEW tag for new games.
+6. **Ad 2** (home-2).
+7. **Your collection** and two personal bests.
+8. **Ad 3** (home-3).
+9. **"Keep your collection safe"**: sign-up box for guests.
+10. Footer: Leaderboard, Facebook Group, Instagram, About, Privacy, Terms.
 
-Desktop: picture on the left, greeting and progress on the right; "All games" also in the top menu.
+Desktop: picture on the left, greeting, rank and progress on the right; ads 1 and 2 as wide banners
+(728×90) between sections, ad 3 as a 300×250 box beside "Your collection" and the sign-up box; "All games"
+also in the top menu.
+
+**Ads:** the same 3 AdSense slots as today (home-1, home-2, home-3), as responsive units (a 300×250 square
+on phones, a wide banner on computers). Each is labelled "Advertisement" and kept away from the picture
+and the game buttons, so nobody taps one by mistake (AdSense rules on accidental clicks).
+
+**Rank:** the home page shows only the player's own **XP rank** (Novice … Legend), as personal progress.
+Leaderboard positions ("Today's rank #3", "Overall rank") move off the home page to the Leaderboard page,
+following the "every player is a winner" principle.
 
 ## Changing games: stars on the "All games" cards
 
