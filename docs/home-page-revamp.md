@@ -1,7 +1,7 @@
 # Home page revamp: "Today's picture"
 
 > Decided with the owner on 2026-12-24 and 25. Build **after the 1 Jan 2027 launch**, on its own branch.
-> Mockup (private canvas): https://claude.ai/artifact/KFqrmaLFQXSiGeFhzXzQos. **Row D is the final
+> Mockup (private canvas): https://claude.ai/artifact/KFqrmaLFQXSiGeFhzXzQos. **Row D (Option 1) is the final
 > layout** (phone and desktop). Rows A, B and C are earlier ideas, kept for comparison; the share cards
 > are on row C.
 
@@ -57,6 +57,18 @@ and the game buttons, so nobody taps one by mistake (AdSense rules on accidental
 **Rank:** the home page shows only the player's own **XP rank** (Novice … Legend), as personal progress.
 Leaderboard positions ("Today's rank #3", "Overall rank") move off the home page to the Leaderboard page,
 following the "every player is a winner" principle.
+
+## Look and readability (decided 2026-12-26)
+
+- **Option 1, warm cream and purple, light only.** Most players are older (84% of the Facebook ad
+  visitors were 65+) and play in the daytime; light text on dark blurs for many older eyes. Options 2
+  (dark navy) and 3 (compact mint tiles, small text) stay on the canvas only as a record. A dark mode
+  could come later as an optional setting.
+- **Text:** nothing people need to read below 16px; main text 17px and up. Only the "ADVERTISEMENT" and
+  "NEW" labels are smaller (13px bold).
+- **Tap targets:** every button and link at least 48px tall (stars, Like, replace buttons, footer links).
+- **Contrast:** every text colour at least 4.5:1 on its background (checked 2026-12-26: lowest 5.2:1,
+  the ad label); star outlines (graphics) at least 3:1.
 
 ## Changing games: stars on the "All games" cards
 
