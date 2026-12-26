@@ -93,8 +93,7 @@ async function run(name, launch) {
         }
     };
     const ready = async (page) => {
-        await page.waitForFunction(() => /^Good /.test(document.getElementById('home-greeting').textContent), null, { timeout: 90000 });
-        await page.waitForSelector('#collection-card:not([hidden])', { timeout: 60000 });
+        await page.waitForSelector('#collection-card:not([hidden])', { timeout: 90000 }); // drawn last
     };
     // The card popup: what is on the card (its size, clear and blurred squares) and what gets shared.
     const shareCard = async (page, who, hidden) => {
@@ -210,7 +209,7 @@ async function run(name, launch) {
         check(await page.$$eval('#picture-squares a', (els) => els.map((a) => a.getAttribute('href')).join()) === '/sudoku,/quilt,/tally,/pounce', `${name} guest: played games first, then popular`);
         check(await text(page, '#picture-count') === '3 of 4' && await page.$$eval('#picture-steps li', (e) => e.map((s) => s.textContent).join('')) === '\u2713\u2713\u27134' && await text(page, '#picture-cta') === 'Play Pounce to reveal the next piece \u2192', `${name} guest: 3 of 4, Pounce next`);
         check(await next(page) === '/pounce', `${name} guest: the next game's square is outlined`);
-        check(!/\d/.test(await text(page, 'h1')) && /uncovered 3 pieces\. Solve 1 more puzzle to /.test(await text(page, '#home-lead')), `${name} guest: greeting (${await text(page, 'h1')}) and progress line`);
+        check(await text(page, 'h1') === 'Just 1 piece to go!' && /^Solve 1 more puzzle to /.test(await text(page, '#home-lead')), `${name} guest: greeting (${await text(page, 'h1')}) and progress line`);
         check(/Finished today/.test(await text(page, '#tile-quilt .game-card-tag')) && await text(page, '#tile-pounce .game-card-tag') === 'In your picture' && /About/.test(await text(page, '#tile-wordle .game-card-tag')), `${name} guest: card labels`);
         // Missions finished by these games may have just earned XP: hidden, or real XP, but never 0.
         check(!/(^|\s)0 \/ /.test(await text(page, '#home-rank')) && await text(page, '#signup-card h2') === 'Keep your collection safe', `${name} guest: never an empty rank bar; sign-up box`);
@@ -268,6 +267,23 @@ async function run(name, launch) {
         await look(page, 'newguest');
         await page.evaluate(() => { document.getElementById('home-ad-3').hidden = true; });
         await (await page.$('.home-bottom')).screenshot({ path: `${out}/col-${name}-newguest.png` });
+        // The headline follows the picture, on one line on a phone.
+        await page.setViewportSize(SIZES.phone);
+        const headlines = [await text(page, 'h1')];
+        let lines = await page.$eval('h1', (e) => e.offsetHeight);
+        for (const game of ['sudoku', 'quilt', 'pounce', 'wordle']) {
+            await page.evaluate(async (g) => {
+                const { auth } = await import('/js/api/firebase-init.js');
+                const { loadSessionProfile } = await import('/js/auth/user-profile.js');
+                const { recordGameScore } = await import('/js/utils/points.js');
+                await recordGameScore(auth.currentUser.uid, await loadSessionProfile(auth.currentUser), g, 10, '6:42');
+            }, game);
+            await page.reload({ waitUntil: 'domcontentloaded' });
+            await ready(page);
+            headlines.push(await text(page, 'h1'));
+            lines = Math.max(lines, await page.$eval('h1', (e) => e.offsetHeight));
+        }
+        check(headlines.join('|') === "Reveal today's picture|Good start! 3 pieces to go|Halfway there!|Just 1 piece to go!|You did it!" && lines < 45, `${name} new guest: headline after each puzzle, one line (${headlines.join(' | ')}; ${lines}px)`);
     };
     const member = async () => {
         const page = await newContext();

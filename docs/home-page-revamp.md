@@ -135,6 +135,8 @@ it?"). Links also carry `utm_campaign=picture_full` or `picture_teaser`. Analyti
 - 2026-12-26 (owner: an empty collection doesn't look good): until 4 pictures are collected, the row shows today's
   picture as far as it is revealed ("Today") and dashed "?" places to fill; no fastest time on the page, neither here nor on
   the game cards (owner; replaces that half of decision C).
+- 2026-12-26 (owner: an automatic name means nothing to a guest): guests get a headline that follows the picture,
+  from "Reveal today's picture" to "You did it!"; members keep "Good afternoon, <name>!".
 - 2026-12-26 (owner): a guest sees the sign-up box only once they have played; without it (and with ad 3
   off), the collection has the whole row on computers, its pictures beside its text.
 

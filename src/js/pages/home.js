@@ -229,12 +229,14 @@ function wireAuthForms() {
 
 const el = (id) => document.getElementById(id);
 
-function greetingFor(profile) {
+// By pieces revealed. A guest's name is made up for them, so their headline is about the picture.
+const GUEST_HEADLINES = ["Reveal today's picture", 'Good start! 3 pieces to go', 'Halfway there!', 'Just 1 piece to go!', 'You did it!'];
+
+function greetingFor(profile, { revealedCount }) {
+    if (profile.kind === 'guest') return GUEST_HEADLINES[revealedCount];
     const hour = new Date().getHours();
     const part = hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening';
-    // "Clever Fox 482" -> "Clever Fox": the number only keeps guest names unique.
-    const name = profile.kind === 'guest' ? profile.displayName.replace(/ \d+$/, '') : profile.displayName;
-    return `Good ${part}, ${name}!`;
+    return `Good ${part}, ${profile.displayName}!`;
 }
 
 function leadFor({ revealedCount, complete, nextGameId }) {
@@ -243,7 +245,9 @@ function leadFor({ revealedCount, complete, nextGameId }) {
     if (!nextGameId) return 'Star a game below to fill your picture.';
     if (revealedCount === 0 && !view.scores.length) return 'A new picture is hidden here every day.'; // never played
     if (revealedCount === 0) return 'Solve your 4 puzzles to reveal a new picture and add it to your collection.';
-    return `You've uncovered ${revealedCount} ${revealedCount === 1 ? 'piece' : 'pieces'}. Solve ${left} more ${left === 1 ? 'puzzle' : 'puzzles'} to reveal today's complete picture.`;
+    // A guest's headline already says how many pieces they have.
+    const uncovered = view.profile.kind === 'guest' ? '' : `You've uncovered ${revealedCount} ${revealedCount === 1 ? 'piece' : 'pieces'}. `;
+    return `${uncovered}Solve ${left} more ${left === 1 ? 'puzzle' : 'puzzles'} to reveal today's complete picture.`;
 }
 
 function renderDate() {
@@ -251,7 +255,7 @@ function renderDate() {
 }
 
 function renderIntro(profile, state) {
-    el('home-greeting').textContent = greetingFor(profile);
+    el('home-greeting').textContent = greetingFor(profile, state);
     el('home-lead').textContent = leadFor(state);
     const streak = profile.raw.currentStreak || 0;
     el('home-streak').hidden = streak === 0;
@@ -472,7 +476,7 @@ function changeSlots(slots, message, event) {
 }
 
 function redraw() {
-    if (view.profile) el('home-lead').textContent = leadFor(currentState());
+    if (view.profile) renderIntro(view.profile, currentState());
     renderPicture();
     renderGameCards();
     if (!el('collection-card').hidden) renderCollection(); // today's picture is in it too
@@ -626,7 +630,6 @@ async function renderPlayerPage(uid, profile) {
     view.slots = await loadPlayerSlots(uid, profile, view.scores, today);
     view.finished = finishedDailies(view.scores, today);
 
-    renderIntro(profile, currentState());
     showSignupCard(profile);
     redraw();
     renderStarHint(currentState());
