@@ -475,6 +475,7 @@ function redraw() {
     if (view.profile) el('home-lead').textContent = leadFor(currentState());
     renderPicture();
     renderGameCards();
+    if (!el('collection-card').hidden) renderCollection(); // today's picture is in it too
 }
 
 /* ---------- Collection and personal bests ---------- */
@@ -484,6 +485,27 @@ const ALBUM_PAGE = 12;
 let albumShown = RECENT_PICTURES;
 
 const formatDate = (date, options) => new Date(`${date}T12:00:00`).toLocaleDateString('en-GB', options);
+
+/** A new collection: today's picture as far as it is revealed, and "?" places still to fill, so the
+ * first row never looks empty. From 4 collected pictures on, the row is full without them. */
+function addWaitingPictures(album, collectedToday) {
+    if (!collectedToday) {
+        const state = currentState();
+        const link = document.createElement('a');
+        link.href = '#picture-squares';
+        link.className = 'album-picture';
+        link.setAttribute('aria-label', `Today's picture, ${state.revealedCount} of ${PICTURE_SQUARES} pieces`);
+        link.innerHTML = `<span class="album-image album-today">${state.squares.map(({ revealed }, i) => `<span>${pieceHtml(i, !revealed)}</span>`).join('')}</span><span>Today</span>`;
+        album.prepend(link);
+    }
+    while (album.children.length < RECENT_PICTURES) {
+        const place = document.createElement('span');
+        place.className = 'album-image album-place';
+        place.setAttribute('aria-hidden', 'true');
+        place.textContent = '?';
+        album.append(place);
+    }
+}
 
 async function renderCollection() {
     const card = el('collection-card');
@@ -496,7 +518,8 @@ async function renderCollection() {
 
     card.innerHTML = `
         <h2>Your collection</h2>
-        ${total ? '<div class="album" id="album"></div>' : '<p class="collection-empty">Reveal all 4 pieces and the picture is yours to keep. Your collection grows here, one picture a day.</p>'}
+        ${total ? '' : '<p class="collection-empty">Reveal all 4 pieces to keep today\'s picture. A new one comes every day.</p>'}
+        <div class="album" id="album"></div>
         ${more > 0 ? `<button type="button" class="album-more">${albumShown === RECENT_PICTURES ? `See all ${total}` : 'Show more'}</button>` : ''}
         ${total || best ? `<div class="bests">
             ${total ? `<div class="best"><b>${total}</b><span>${total === 1 ? 'picture' : 'pictures'} collected \u00b7 ${thisMonth} this month</span></div>` : ''}
@@ -517,6 +540,7 @@ async function renderCollection() {
         }
         el('album').append(button);
     });
+    if (total < RECENT_PICTURES) addWaitingPictures(el('album'), view.collection.some((p) => p.date === today));
     card.querySelector('.album-more')?.addEventListener('click', () => {
         albumShown = albumShown === RECENT_PICTURES ? ALBUM_PAGE : albumShown + ALBUM_PAGE;
         renderCollection();
