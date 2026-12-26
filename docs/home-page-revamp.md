@@ -1,6 +1,7 @@
 # Home page revamp: "Today's picture"
 
-> Decided with the owner on 2026-12-24 and 25. Build **after the 1 Jan 2027 launch**, on its own branch.
+> Decided with the owner on 2026-12-24 to 26. Build **after the 1 Jan 2027 launch**, in sessions HR-01 to HR-11
+> (see Build sessions), on branch `feature/home-revamp`.
 > Mockup (private canvas): https://claude.ai/artifact/KFqrmaLFQXSiGeFhzXzQos. **Row D (Option 1) is the final
 > layout** (phone and desktop). Rows A, B and C are earlier ideas, kept for comparison; the share cards
 > are on row C.
@@ -122,7 +123,8 @@ be counted.
 - **B. Pictures live in the site's hosting** (like the game logos), not Firebase Storage (Storage would
   need SIT on the paid Blaze plan, plus an upload screen and storage rules). Each monthly batch goes out
   with one deploy (owner approval as usual). Files get random names so tomorrow's picture can't be
-  guessed; a small list in the site says which picture belongs to which date and its title.
+  guessed; which file belongs to which date (and its title) is kept in the database, readable only from
+  that date (session HR-01).
 - **C. Personal bests: fastest time + pictures collected.** "Your fastest Sudoku: 6:42" (fastest Daily
   time in one of the player's 4 games, a different game each day; uses the `timeTaken` already saved
   with each score) and "14 pictures collected · 5 this month" (counted from the revamp's first day).
@@ -131,3 +133,38 @@ be counted.
   breaking.
 - Guests' collection is kept with their guest progress; signing up keeps it safe for good (the reason to
   sign up).
+
+## Build sessions (Claude Code)
+
+Split on 2026-12-26. Each session is one Claude Code sitting with one clear result. Start one by saying,
+for example, *"Run session HR-03 from home-page-revamp.md"*. Building starts **after the 1 Jan 2027
+launch**. The real pictures are **parked until the end** (HR-11): until then the page uses placeholder
+pictures (the Christmas test picture and plain test images, never shown on live).
+
+**Rules for every session**
+1. Read this plan and the folder `CLAUDE.md` files for the code being changed.
+2. Work on branch `feature/home-revamp` (made from `develop` in HR-01). Do only that session's work; if
+   something blocks it (an owner decision), stop and say so.
+3. End with the tests passing (`tools/`), the session marked ✅ below and the change committed on
+   `feature/home-revamp` (sessions run back to back, see memory). Nothing goes to `develop`, SIT or live
+   until HR-10 / HR-11, with the owner's approval.
+4. Check phone (390 px) and desktop (1440 px), in Chrome **and WebKit**, against the canvas row D designs
+   and the readability rules (16 px text, 48 px targets, 4.5:1 contrast).
+5. Every 9-game list comes from `game-registry.js`, so a 10th game needs no home-page change beyond its
+   card art.
+
+| Session | Work | Needs first | Ends with | Status |
+|---|---|---|---|---|
+| HR-01 | **Data and rules.** Branch `feature/home-revamp`. `myGames` (4 game ids) on `guests` and `registeredUsers`; `playerPictures/{uid}_{date}` (create-only, own uid: date, the 4 games, played-more bonus); `dailyPictures/{date}` (file, title; readable only from its own date, so future pictures can't be found; admin-only writes). Sign-up keeps `myGames` (the uid stays the same, so collection docs carry over). Database design doc updated | 1 Jan launch done | Rules tests on the emulators: own-only writes, no future-picture reads, field limits | ⬜ |
+| HR-02 | **Logic, no screens.** `my-games` service: starting 4 (most played Dailies, last 30 days, then Sudoku, Quilt, Pounce, Wordle), star and replace rules (revealed-today games locked), save and load. Reveal state from today's Dailies. Picture of the day with fallback to a past picture. Collection record when the 4th piece is revealed. Bests: fastest `timeTaken` in one of the 4 (a different game each day), pictures collected (total and this month) | HR-01 | Unit tests for each rule, including new visitor, fewer than 4 played, unlaunched games, a missing picture day | ⬜ |
+| HR-03 | **Page frame.** New `index.html` and `home.js` in Option 1 order: greeting with XP rank line, picture area (placeholder), thin Facebook bar, ads home-1/2/3 relabelled "Advertisement" and kept away from buttons, All games area, collection area, sign-up box, new footer. Leaderboard preview and rank tiles removed. H1, title, meta and plain links to every game kept for Google. `launch-switch-test.mjs` updated for the new cards | HR-02 | Page renders for a new visitor, a guest and a member; launch test passes | ⬜ |
+| HR-04 | **Today's picture.** 2×2 squares: revealed shows the picture, unrevealed shows the **blurred hint** under the game logo and PLAY. "2 of 4 pieces", "Reveal the next piece: <game> →", completed state, gold frame when more than the 4 were played | HR-03 | Every state on phone and desktop (0–4 revealed, completed, gold frame, missing picture) | ⬜ |
+| HR-05 | **Stars on the All games cards.** Every card with logo, name, one-liner, time, NEW tag and star. The "Put Tally in your picture instead of:" box, unstar ("Star a game below"), revealed-today locks, "Saved" note, one-time hint after the first piece. "All games" in the desktop top menu | HR-04 | Star flows work and survive a reload; 48 px stars | ⬜ |
+| HR-06 | **Collection and personal bests.** Album of past pictures (newest first, gold frames), "14 pictures collected · 5 this month", "Your fastest Sudoku: 6:42". Guests see the sign-up box ("Keep your collection safe") | HR-05 | Collection and bests correct for test accounts with history | ⬜ |
+| HR-07 | **Game pages (all 9).** After finishing a game that isn't starred: "Enjoyed Tally? Star it to put it in your picture, instead of: …" or "Not now". After solving a Daily: "Back to your picture" link. Shared component, one line per game page | HR-05 | Works on all 9 game pages; nothing changes for Classic or tournaments | ⬜ |
+| HR-08 | **Share cards.** "I revealed today's picture" and "Can you guess today's picture?" (blurred hint), 1080×1350, made in the browser. One-tap share to WhatsApp and Facebook on phones; links tagged `utm_source=share`. Analytics events: picture completed, share, star changed | HR-06 | Both cards correct; share works on iPhone and Android sizes | ⬜ |
+| HR-09 | **Finish and check.** Desktop layout pass (picture left, wide ad banners, 300×250 beside the collection), readability pass, full run as new visitor, guest, guest who signs up, and member, across all 9 games. Docs: functional spec, database design, `adding-a-new-game.md` (home card and star) | HR-08 | All checks pass; before/after screenshots | ⬜ |
+| HR-10 | **SIT.** Merge `feature/home-revamp` into `develop` and `sit`, copy placeholder pictures to SIT, deploy SIT. Owner tests on their phone; fixes from the feedback | HR-09, owner approval | Owner happy with the SIT version | ⬜ |
+| HR-11 | **Pictures and go-live (parked until here).** Claude writes 14 prompts; owner makes them in ChatGPT; Claude checks each against the 2×2 grid, sizes them, gives them random names and loads `dailyPictures` with a tool that warns when fewer than 7 days are left. Copy to SIT for a last look, then `sit` into `master` and deploy live (owner approval). After that: a batch of about 30 each month | HR-10; owner makes the 14 pictures | Revamp live with 14 days of pictures; monthly routine written down | ⬜ |
+
+Order: HR-01 to HR-11 in sequence (HR-07 may run before HR-06).
