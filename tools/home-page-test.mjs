@@ -6,7 +6,7 @@
 //     --project playdailymindchallenge "node tools/home-page-test.mjs <screenshot-dir>"
 //   Arguments: <screenshot-dir> [chrome|webkit|both=both] [hostingPort=5002]
 import { chromium, webkit } from 'playwright';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -65,6 +65,11 @@ async function run(name, launch) {
         const context = await browser.newContext({ viewport: SIZES.phone, deviceScaleFactor: 1 });
         await context.addInitScript(() => { try { localStorage.setItem('dmc_cookie_consent', 'rejected'); } catch { /* */ } });
         await context.route('**/assets/pictures/*', (route) => route.fulfill({ contentType: 'image/webp', body: PICTURE }));
+        // Analytics events are recorded in the page instead of being sent to Google.
+        await context.route('**/firebase-analytics.js', (route) => route.fulfill({ contentType: 'text/javascript', headers: { 'Access-Control-Allow-Origin': '*' }, body: `
+            export const getAnalytics = () => ({}); export const initializeAnalytics = getAnalytics; export const isSupported = async () => true;
+            export const logEvent = (a, name, params) => { (window.gaEvents ??= []).push({ name, params }); };
+            export const setConsent = () => {}; export const setUserProperties = () => {}; export const setUserId = () => {}; export const setAnalyticsCollectionEnabled = () => {};` }));
         const page = await context.newPage();
         // Only the home page counts: leaving the setup page cuts off its database connections, which
         // WebKit reports as errors.
@@ -90,6 +95,59 @@ async function run(name, launch) {
     const ready = async (page) => {
         await page.waitForFunction(() => /^Good /.test(document.getElementById('home-greeting').textContent), null, { timeout: 90000 });
         await page.waitForSelector('#collection-card:not([hidden])', { timeout: 60000 });
+    };
+    // The card popup: what is on the card (its size, clear and blurred squares) and what gets shared.
+    const shareCard = async (page, who, hidden) => {
+        await page.setViewportSize(SIZES.phone);
+        // Chrome on this Mac has a share sheet and WebKit's test browser has none: test both ways in both.
+        await page.evaluate(() => {
+            window.shared = [];
+            navigator.canShare = () => true;
+            navigator.share = async (data) => { window.shared.push({ text: data.text, type: data.files[0].type, size: data.files[0].size }); };
+        });
+        await page.click('#picture-share');
+        await page.waitForSelector('#share-ready:not([hidden])', { timeout: 20000 });
+        const card = await page.evaluate(async () => {
+            const img = document.getElementById('share-preview');
+            await img.decode();
+            const c = Object.assign(document.createElement('canvas'), { width: img.naturalWidth, height: img.naturalHeight });
+            const ctx = c.getContext('2d');
+            ctx.drawImage(img, 0, 0);
+            // Detail = average step between neighbouring pixels, away from the "?" and the edges.
+            const detail = [0, 1, 2, 3].map((i) => {
+                const { data } = ctx.getImageData(140 + (i % 2) * 430, 230 + (i >> 1) * 420, 360, 90);
+                let sum = 0;
+                for (let p = 0; p < data.length - 4; p += 4) if ((p / 4) % 360 !== 359) sum += Math.abs(data[p] - data[p + 4]);
+                return sum / (data.length / 4);
+            });
+            const blob = await (await fetch(img.src)).blob();
+            return { w: c.width, h: c.height, detail, kb: Math.round(blob.size / 1024), jpg: await new Promise((r) => { const f = new FileReader(); f.onload = () => r(f.result.split(',')[1]); f.readAsDataURL(blob); }) };
+        });
+        writeFileSync(`${out}/card-${name}-${who}.jpg`, Buffer.from(card.jpg, 'base64'));
+        check(card.w === 1080 && card.h === 1350 && card.kb < 1000, `${name} ${who}: card is 1080x1350 (${card.kb} KB)`);
+        check(card.detail.every((d, i) => (hidden.includes(i) ? d < 1 : d > 1)), `${name} ${who}: only hidden squares are blurred (detail ${card.detail.map((d) => d.toFixed(2))})`);
+        const problems = await page.evaluate(readabilityProblems);
+        const fits = await page.$eval('#share-modal .modal-dialog', (d) => d.scrollHeight <= d.clientHeight + 1);
+        check(problems.length === 0 && fits, `${name} ${who}: share popup is readable and needs no scrolling${problems.length ? `: ${problems}` : ''}`);
+        await page.screenshot({ path: `${out}/share-${name}-${who}.png` });
+        await page.click('#share-send');
+        await page.waitForFunction(() => window.shared.length === 1);
+        const kind = hidden.length ? 'picture_teaser' : 'picture_full';
+        const sent = await page.evaluate(() => window.shared[0]);
+        check(sent.type === 'image/jpeg' && sent.size > 50000 && sent.text.includes(`/?utm_source=share&utm_campaign=${kind}`), `${name} ${who}: one tap shares the card with a tagged link`);
+        await page.keyboard.press('Escape');
+        check(!(await page.isVisible('#share-modal')), `${name} ${who}: Escape closes the share popup`);
+        // Without a share sheet (computers, Facebook's own browser): links.
+        await page.evaluate(() => { navigator.canShare = undefined; });
+        await page.click('#picture-share');
+        await page.waitForSelector('#share-whatsapp:not([hidden])', { timeout: 20000 });
+        const links = await page.$$eval('#share-whatsapp, #share-facebook', (e) => e.map((a) => decodeURIComponent(a.href)));
+        check(!(await page.isVisible('#share-send')) && links[0].startsWith('https://wa.me/?text=') && links[1].includes('facebook.com/sharer') && links.every((l) => l.includes('utm_source=share')), `${name} ${who}: without a share sheet, WhatsApp and Facebook links`);
+        check((await page.evaluate(readabilityProblems)).length === 0, `${name} ${who}: those buttons are readable too`);
+        await page.screenshot({ path: `${out}/share-${name}-${who}-links.png` });
+        await page.keyboard.press('Escape');
+        const events = await page.evaluate(() => window.gaEvents ?? []);
+        check(events.some((e) => e.name === 'share' && e.params.method === 'sheet' && e.params.item_id === kind), `${name} ${who}: share event sent`);
     };
     const uidOf = (page) => page.evaluate(async () => (await import('/js/api/firebase-init.js')).auth.currentUser.uid);
     const squares = (page) => page.$$eval('#picture-squares a', (els) => els.map((a) => a.getAttribute('href')).join());
@@ -129,6 +187,7 @@ async function run(name, launch) {
         check(await page.$eval('#home-rank', (el) => el.hidden) && await page.evaluate(() => !document.querySelector('.hlb-card, #leaderboard-preview')), `${name} visitor: no rank line, no leaderboard`);
         await page.waitForSelector('.picture-piece-hidden', { state: 'attached', timeout: 30000 });
         check(await page.$$eval('.picture-piece-hidden', (els) => els.length === 4 && els.every((e) => /blur/.test(getComputedStyle(e).filter))), `${name} visitor: 4 blurred hints`);
+        check(!(await page.isVisible('#picture-share')), `${name} visitor: nothing to share yet`);
         await look(page, 'visitor');
         await star(page, 'tally');
         await page.click('.star-box-choice[data-out="quilt"]');
@@ -151,6 +210,7 @@ async function run(name, launch) {
         check(await page.$$eval('.picture-piece:not(.picture-piece-hidden)', (e) => e.length) === 3, `${name} guest: 3 clear pieces`);
         check(/Your stars choose/.test(await text(page, '#picture-note')), `${name} guest: one-time star hint after the first piece`);
         await look(page, 'guest');
+        await shareCard(page, 'guest', [3]);
         // Stars: locked, choose, cancel, replace, unstar, fill, and the reload.
         await star(page, 'sudoku');
         check(/already revealed today, so it stays/.test(await box(page)), `${name} guest: a revealed game can't be unstarred`);
@@ -172,6 +232,7 @@ async function run(name, launch) {
             const { doc, getDoc } = await import('https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js');
             return (await getDoc(doc(db, 'guests', auth.currentUser.uid))).data().myGames.join() === 'sudoku,quilt,tally,bygone';
         }, null, { timeout: 30000, polling: 500 });
+        check((await page.evaluate(() => window.gaEvents.filter((e) => e.name === 'star_changed').map((e) => `${e.params.game}:${e.params.action}`).join())) === 'pounce:remove,bygone:add', `${name} guest: star events sent`);
         await page.goto(`${site}/#all-games`, { waitUntil: 'domcontentloaded' });
         await page.reload({ waitUntil: 'domcontentloaded' });
         await ready(page);
@@ -195,6 +256,9 @@ async function run(name, launch) {
             return list.length ? list : null;
         }, null, { timeout: 60000, polling: 1000 }).then((h) => h.jsonValue()).catch(() => []);
         check(collected.length === 1 && collected[0].goldFrame === true, `${name} member: the picture is collected with a gold frame`);
+        check(await page.evaluate(() => window.gaEvents.filter((e) => e.name === 'picture_completed').length) === 1, `${name} member: picture completed event sent once`);
+        check(await page.$$eval('#picture-share, #picture-cta', (e) => e.map((b) => b.id).join()) === 'picture-share,picture-cta' && /^Share/.test(await text(page, '#picture-share')), `${name} member: Share is the main button`);
+        await shareCard(page, 'member', []);
         // Give them a past, then look again: 7 pictures, one of them on a day with no picture of its own.
         const uid = await uidOf(page);
         await Promise.all([1, 2, 3, 4, 5, 6].map((n) => seed(`playerPictures/${uid}_${day(n)}`, { uid, date: day(n), games: ['sudoku', 'quilt', 'pounce', 'wordle'], goldFrame: n === 2 })));

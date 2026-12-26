@@ -115,6 +115,13 @@ The row C mockups still show 9 squares; the layout carries over to 4. On phones:
 WhatsApp or Facebook. Every link is tagged (`utm_source=share`), and a share event is added so shares can
 be counted.
 
+Built (HR-08, `src/js/progression/share-card.js`): the home button opens a popup with the finished card.
+On phones, "Share with friends" opens the phone's own share sheet (WhatsApp, Facebook and the rest) with
+the picture and link; where there is no such sheet, WhatsApp and Facebook buttons share the link, and
+"Save the card" always works. Complete = full card; 1 to 3 pieces = teaser ("Ask a friend: can you guess
+it?"). Links also carry `utm_campaign=picture_full` or `picture_teaser`. Analytics events:
+`picture_completed`, `share`, `star_changed` (see `utils/game-events.js`).
+
 ## Decisions (owner, 2026-12-26)
 
 - **A. Unrevealed squares: blurred hint.** The real picture shows heavily blurred under the game logo and
@@ -168,7 +175,7 @@ pictures (the Christmas test picture and plain test images, never shown on live)
 | HR-05 | **Stars on the All games cards.** Every card with logo, name, one-liner, time, NEW tag and star. The "Put Tally in your picture instead of:" box, unstar ("Star a game below"), revealed-today locks, "Saved" note, one-time hint after the first piece. "All games" in the desktop top menu | HR-04 | Star flows work and survive a reload; 48 px stars | ✅ 2026-12-26 |
 | HR-06 | **Collection and personal bests.** Album of past pictures (newest first, gold frames), "14 pictures collected · 5 this month", "Your fastest Sudoku: 6:42". Guests see the sign-up box ("Keep your collection safe") | HR-05 | Collection and bests correct for test accounts with history | ✅ 2026-12-26 |
 | HR-07 | **Game pages (all 9).** After finishing a game that isn't starred: "Enjoyed Tally? Star it to put it in your picture, instead of: …" or "Not now". After solving a Daily: "Back to your picture" link. Shared component, one line per game page | HR-05 | Works on all 9 game pages; nothing changes for Classic or tournaments | ✅ 2026-12-26 |
-| HR-08 | **Share cards.** "I revealed today's picture" and "Can you guess today's picture?" (blurred hint), 1080×1350, made in the browser. One-tap share to WhatsApp and Facebook on phones; links tagged `utm_source=share`. Analytics events: picture completed, share, star changed | HR-06 | Both cards correct; share works on iPhone and Android sizes | ⬜ |
+| HR-08 | **Share cards.** "I revealed today's picture" and "Can you guess today's picture?" (blurred hint), 1080×1350, made in the browser. One-tap share to WhatsApp and Facebook on phones; links tagged `utm_source=share`. Analytics events: picture completed, share, star changed | HR-06 | Both cards correct; share works on iPhone and Android sizes | ✅ 2026-12-26 |
 | HR-09 | **Finish and check.** Desktop layout pass (picture left, wide ad banners, 300×250 beside the collection), readability pass, full run as new visitor, guest, guest who signs up, and member, across all 9 games. Remove the old home page's unused styles from `components.css`. Docs: functional spec, database design, `adding-a-new-game.md` (home card and star) | HR-08 | All checks pass; before/after screenshots | ⬜ |
 | HR-10 | **SIT.** Merge `feature/home-revamp` into `develop` and `sit`, copy placeholder pictures to SIT, deploy SIT. Owner tests on their phone; fixes from the feedback | HR-09, owner approval | Owner happy with the SIT version | ⬜ |
 | HR-11 | **Pictures and go-live (parked until here).** Claude writes 14 prompts; owner makes them in ChatGPT; Claude checks each against the 2×2 grid, sizes them, gives them random names and loads `dailyPictures` with a tool that warns when fewer than 7 days are left. Copy to SIT for a last look, then `sit` into `master` and deploy live (owner approval). After that: a batch of about 30 each month | HR-10; owner makes the 14 pictures | Revamp live with 14 days of pictures; monthly routine written down | ⬜ |

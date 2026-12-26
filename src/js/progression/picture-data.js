@@ -11,6 +11,7 @@ import {
 } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
 import { db } from '../api/firebase-init.js';
 import { profileDocRef } from '../auth/profile-ref.js';
+import { trackEvent } from '../utils/game-events.js';
 import { addDaysToDateString, getTodayDateString } from '../utils/helpers.js';
 import { cleanSlots, resolveSlots, startingSlots } from './my-games.js';
 
@@ -135,6 +136,7 @@ export async function collectPicture(uid, state, date = getTodayDateString()) {
             goldFrame: state.goldFrame,
             createdAt: serverTimestamp(),
         });
+        trackEvent('picture_completed', { gold_frame: state.goldFrame });
         return 'collected';
     }
     if (state.goldFrame && !snap.data().goldFrame) {

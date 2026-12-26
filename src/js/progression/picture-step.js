@@ -1,6 +1,7 @@
 import { getDoc } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
 import { profileDocRef } from '../auth/profile-ref.js';
 import { checkPlayedTodayAll } from '../utils/points.js';
+import { trackEvent } from '../utils/game-events.js';
 import { LAUNCHED_GAMES, isGameLaunched } from './game-registry.js';
 import { EMPTY, PICTURE_SQUARES, pictureState, replaceGame, starGame } from './my-games.js';
 import { collectPicture, getUserScores, loadPlayerSlots, saveSlots } from './picture-data.js';
@@ -94,6 +95,7 @@ async function render(step, { uid, gameId, slots, finished }) {
             step.querySelector('span').textContent = "That didn't save. Please check your connection and try again.";
             return;
         }
+        trackEvent('star_changed', { game: gameId, action: 'add', from: 'game_page' });
         step.classList.remove('picture-step-offer');
         await render(step, { uid, gameId, slots: next, finished });
         step.querySelector('b')?.insertAdjacentText('afterbegin', 'Saved. ');

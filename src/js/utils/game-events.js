@@ -24,14 +24,19 @@ export function splitGameType(gameType) {
     return { game, mode: mode || 'daily' };
 }
 
-function sendEvent(name, gameType) {
+/** Any other GA event. Today's picture sends `picture_completed` { gold_frame }, `share` { method,
+ * content_type: 'picture', item_id: picture_full | picture_teaser } and `star_changed` { game, action,
+ * from: home | game_page }. */
+export function trackEvent(name, params) {
     if (!analytics) return;
     try {
-        logEvent(analytics, name, splitGameType(gameType));
+        logEvent(analytics, name, params);
     } catch {
         // Tracking must never break a game.
     }
 }
+
+const sendEvent = (name, gameType) => trackEvent(name, splitGameType(gameType));
 
 /** A finished game: GA game_complete + the Meta Pixel's GameCompleted. */
 export function trackGameCompleted(gameType) {

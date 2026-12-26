@@ -11,6 +11,8 @@ import {
 import {
     collectPicture, getCollection, getPicture, getUserScores, loadPlayerSlots, loadVisitorSlots, saveSlots,
 } from '../progression/picture-data.js';
+import { openShare, wireShareModal } from '../progression/share-card.js';
+import { trackEvent } from '../utils/game-events.js';
 import {
     signUpWithUsername,
     linkGuestToPassword,
@@ -345,6 +347,15 @@ function renderPicture() {
         cta.textContent = !state.complete ? 'Star a game below \u2192'
             : state.goldFrame ? 'Play more games \u2192' : 'Play one more for a gold frame \u2192';
     }
+
+    // Complete: sharing comes first. Part-way: a teaser card, under the next puzzle.
+    const share = el('picture-share');
+    share.hidden = !view.picture || !view.uid || state.revealedCount === 0;
+    share.textContent = state.complete ? "Share today's picture" : 'Ask a friend: can you guess it?';
+    const [first, second] = state.complete && !share.hidden ? [share, cta] : [cta, share];
+    first.classList.remove('picture-cta-second');
+    second.classList.add('picture-cta-second');
+    if (first.nextElementSibling !== second) first.parentElement.insertBefore(first, second);
 }
 
 /** The cards are static in index.html; this marks NEW games, starred ones and today's finished ones. */
@@ -400,7 +411,7 @@ function askWhichToReplace(gameId, options) {
     box.querySelectorAll('.star-box-choice').forEach((button) => button.addEventListener('click', () => {
         const { out } = button.dataset;
         const { status, slots } = replaceGame(view.slots, out, gameId, view.finished);
-        if (status === 'saved') changeSlots(slots, `Saved. ${labelOf(gameId)} replaces ${labelOf(out)} in your picture.`);
+        if (status === 'saved') changeSlots(slots, `Saved. ${labelOf(gameId)} replaces ${labelOf(out)} in your picture.`, { game: gameId, action: 'add' });
     }));
     box.querySelector('.star-box-cancel').addEventListener('click', () => { box.hidden = true; });
     box.querySelector('.star-box-choice').focus({ preventScroll: true });
@@ -411,11 +422,11 @@ function onStarTap(gameId) {
     if (view.slots.includes(gameId)) {
         const { status, slots } = unstarGame(view.slots, gameId, view.finished);
         if (status === 'locked') showStarNote(`${label} is already revealed today, so it stays until tomorrow.`);
-        else changeSlots(slots, `Saved. Star another game to fill ${label}'s place in your picture.`);
+        else changeSlots(slots, `Saved. Star another game to fill ${label}'s place in your picture.`, { game: gameId, action: 'remove' });
         return;
     }
     const { status, slots, options } = starGame(view.slots, gameId, view.finished);
-    if (status === 'saved') changeSlots(slots, `Saved. ${label} is now in your picture.`);
+    if (status === 'saved') changeSlots(slots, `Saved. ${label} is now in your picture.`, { game: gameId, action: 'add' });
     else if (status === 'choose') askWhichToReplace(gameId, options);
     else showStarNote('Your 4 games are all revealed today. You can change them tomorrow.');
 }
@@ -423,8 +434,17 @@ function onStarTap(gameId) {
 // Saves run one after another, so quick taps can't be stored in the wrong order.
 let lastSave = Promise.resolve();
 
+function shareToday() {
+    openShare({
+        state: currentState(),
+        imageUrl: pictureUrl(view.picture),
+        title: view.picture.title,
+        streak: view.profile.raw.currentStreak || 0,
+    }, el('picture-share'));
+}
+
 /** Shows the change at once, saves it, and puts the stars back if saving fails. */
-function changeSlots(slots, message) {
+function changeSlots(slots, message, event) {
     const before = view.slots;
     view.slots = slots;
     redraw();
@@ -437,6 +457,7 @@ function changeSlots(slots, message) {
             showStarNote("That didn't save. Please check your connection and try again.", true);
             return;
         }
+        trackEvent('star_changed', { ...event, from: 'home' });
         // A game finished earlier today can complete the picture when it is starred.
         await collectNow().catch(() => { /* tried again on the next visit */ });
     });
@@ -595,6 +616,8 @@ async function init() {
     wireAuthForms();
     renderDate();
     wirePictureModal();
+    wireShareModal();
+    el('picture-share').addEventListener('click', shareToday);
     loadTodaysPicture();
 
     const session = await trySession();

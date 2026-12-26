@@ -307,6 +307,49 @@
     background: var(--color-primary-dark);
 }
 
+/* The quieter of the two buttons (sharing, or playing on once the picture is complete). */
+.picture-cta-second {
+    background: white;
+    color: var(--color-primary);
+    border: 2px solid var(--color-primary);
+    cursor: pointer;
+}
+
+.picture-cta-second:hover {
+    background: #F3F0FF;
+}
+
+.share-ready {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.share-ready[hidden],
+.share-ready [hidden] {
+    display: none;
+}
+
+.share-ready .picture-cta {
+    align-self: stretch;
+    font-size: 18px;
+    padding: 13px 18px;
+}
+
+button.picture-cta {
+    border: 2px solid var(--color-primary);
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.picture-cta.share-whatsapp {
+    background: #0B7A5E;
+}
+
+.picture-cta.share-facebook {
+    background: #1466D2;
+}
+
 .picture-note {
     display: flex;
     align-items: center;
@@ -716,7 +759,8 @@
     text-align: center;
 }
 
-#picture-modal-close {
+#picture-modal-close,
+#share-modal-close {
     width: 48px;
     height: 48px;
     top: 4px;
@@ -730,6 +774,20 @@
     object-fit: cover;
     border-radius: 14px;
     margin: 28px 0 12px;
+}
+
+#share-title {
+    font-size: 22px;
+    padding: 0 40px;
+}
+
+#share-preview {
+    align-self: center;
+    width: auto;
+    max-width: 100%;
+    height: min(46vh, 420px);
+    aspect-ratio: 4 / 5;
+    margin: 12px 0 4px;
 }
 
 .signup-card {

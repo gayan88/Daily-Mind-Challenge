@@ -73,6 +73,7 @@
                     <span class="picture-count" id="picture-count">0 of 4 pieces</span>
                 </div>
                 <a href="/sudoku" class="picture-cta" id="picture-cta">Reveal the next piece: Sudoku &rarr;</a>
+                <button type="button" class="picture-cta picture-cta-second" id="picture-share" hidden></button>
                 <div class="picture-note" id="picture-note">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z"/></svg>
                     <span>Your picture uses your starred games</span>
@@ -228,6 +229,22 @@
             <img id="picture-dialog-img" alt="">
             <h2 id="picture-dialog-title"></h2>
             <p id="picture-dialog-date"></p>
+        </div>
+    </div>
+
+    <!-- Share card popup (progression/share-card.js) -->
+    <div class="modal-overlay" id="share-modal" hidden>
+        <div class="modal-dialog picture-dialog" role="dialog" aria-modal="true" aria-labelledby="share-title">
+            <button class="modal-close" id="share-modal-close" type="button" aria-label="Close">&times;</button>
+            <h2 id="share-title"></h2>
+            <p id="share-status" role="status"></p>
+            <div class="share-ready" id="share-ready" hidden>
+                <img id="share-preview" alt="Your card, ready to share">
+                <button type="button" class="picture-cta" id="share-send">Share with friends</button>
+                <a class="picture-cta share-whatsapp" id="share-whatsapp" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                <a class="picture-cta share-facebook" id="share-facebook" target="_blank" rel="noopener noreferrer">Facebook</a>
+                <a class="picture-cta picture-cta-second" id="share-save" download="todays-picture.jpg">Save the card</a>
+            </div>
         </div>
     </div>
 
