@@ -132,6 +132,8 @@ it?"). Links also carry `utm_campaign=picture_full` or `picture_teaser`. Analyti
   note reads "Your daily picture uses your favourite games."; the rank line moved below the note.
 - 2026-12-26 (owner chose from 3 mock-ups): hidden squares are a softer blur under a lavender tint, and the next
   game's square has a purple outline. Check the tint against the real pictures in HR-11.
+- 2026-12-26 (owner: an empty collection doesn't look good): until 4 pictures are collected, the row shows today's
+  picture as far as it is revealed ("Today") and dashed "?" places to fill; a lone fastest time is one small line.
 
 - 2026-12-26: caching setting in `firebase.json`, so returning players never get the new page with the old code
   (deployment document, "headers"). **It must be live at least an hour before HR-11's go-live.**
