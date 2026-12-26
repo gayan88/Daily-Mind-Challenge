@@ -2,14 +2,6 @@
    Most players are older: nothing people need to read is below 16px (only the 13px "Advertisement"
    and "New" labels), every tap target is at least 48px, text contrast at least 4.5:1. */
 .home-page {
-    --home-bg: #FBF7EF;
-    --home-ink: #1C1B3A;
-    --home-text: #4A4640;
-    --home-gold: #FFC22E;
-    --home-gold-line: #B07D00;
-    --home-gold-text: #8A5A00;
-    --home-track: #F1ECE0;
-    --home-shadow: 0 2px 0 #E8DFCC;
     background: var(--home-bg);
 }
 
@@ -156,18 +148,6 @@
     text-align: center;
     text-decoration: none;
 }
-
-/* A quarter of the picture fills its square: the image at twice the size, moved to that corner. */
-.picture-piece {
-    position: absolute;
-    inset: 0;
-    background-size: 200% 200%;
-}
-
-.picture-piece-0 { background-position: 0 0; }
-.picture-piece-1 { background-position: 100% 0; }
-.picture-piece-2 { background-position: 0 100%; }
-.picture-piece-3 { background-position: 100% 100%; }
 
 /* The hint. Slightly larger than the square so the blur's faded edge stays out of sight. */
 .picture-piece-hidden {
@@ -479,43 +459,6 @@ button.picture-cta {
     stroke-width: 2.4;
     stroke-linecap: round;
     stroke-linejoin: round;
-}
-
-/* ---------- Ads: labelled, and with clear space so nobody taps one by mistake ---------- */
-.ad-block {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    margin: 8px 0;
-}
-
-.ad-label {
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    color: #6E685C;
-}
-
-.home-page .ad-space {
-    width: 300px;
-    max-width: 100%;
-    min-height: 250px;
-    margin: 0;
-    padding: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #F3EEE3;
-    border-color: #CFC7B4;
-    color: #6E685C;
-    font-size: 16px;
-}
-
-.home-page .ad-space.ad-image {
-    padding: 0;
-    background: none;
 }
 
 /* ---------- All games ---------- */

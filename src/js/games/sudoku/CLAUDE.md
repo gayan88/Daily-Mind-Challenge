@@ -34,3 +34,7 @@ Both Daily and Classic only score on actual completion — there's no "gave up" 
 **Streak** (Phase 4, registered players only): the same Daily Challenge completion call site also calls `progression/streak-service.js#advanceStreakForDailyCompletion()`, right alongside the XP call. Classic/Tournament don't advance the streak — only an actual Daily Challenge completion (any of the three games) does.
 
 All three modes share the app's "v1-pragmatic, not fully cheat-proof" points philosophy: outcomes are self-reported by the client, and `firestore.rules` bounds *how much* a write can award (deterministic create-only doc IDs, per-gameType score caps via `maxCreateScore()`) rather than verifying gameplay actually happened server-side.
+
+## Page look (since 2026-12-26)
+
+Sudoku is the first page with the new game page look (`progression/game-page.js`, `docs/home-page-revamp.md` "Game pages"): picture strip, one-row tabs, picture-first popup and a "done" screen on the Daily tab. `sudoku-page.js` only calls `initGamePage()` and its `setMode` / `setLabel` / `renderDailyDone`.

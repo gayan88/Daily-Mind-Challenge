@@ -5,7 +5,7 @@ import { calculateRankProgress } from '../progression/rank-service.js';
 import { syncDailyMissions } from '../progression/mission-service.js';
 import { LAUNCHED_GAMES } from '../progression/game-registry.js';
 import {
-    PICTURE_SQUARES, collectionCounts, finishedDailies, pictureState,
+    PICTURE_SQUARES, PROGRESS_LINES, collectionCounts, finishedDailies, pictureState,
     replaceGame, starGame, unstarGame,
 } from '../progression/my-games.js';
 import {
@@ -229,11 +229,10 @@ function wireAuthForms() {
 
 const el = (id) => document.getElementById(id);
 
-// By pieces revealed. A guest's name is made up for them, so their headline is about the picture.
-const GUEST_HEADLINES = ["Reveal today's picture", 'Good start! 3 pieces to go', 'Halfway there!', 'Just 1 piece to go!', 'You did it!'];
+// A guest's name is made up for them, so their headline is about the picture instead.
 
 function greetingFor(profile, { revealedCount }) {
-    if (profile.kind === 'guest') return GUEST_HEADLINES[revealedCount];
+    if (profile.kind === 'guest') return PROGRESS_LINES[revealedCount];
     const hour = new Date().getHours();
     const part = hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening';
     return `Good ${part}, ${profile.displayName}!`;

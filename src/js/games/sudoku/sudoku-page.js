@@ -1,11 +1,11 @@
 import { trySessionOrGuest, showLoggedOutHeader } from '../../app.js';
 import { renderPlayGate } from '../../utils/guest-start.js';
-import { icon } from '../../utils/icons.js';
 import { getTodayDateString, showToast, escapeHtml, getQueryParam, formatDuration } from '../../utils/helpers.js';
 import { getConfig } from '../../utils/config.js';
 import { checkPlayedToday, checkPlayedTodayAll, markSharedToFacebook, markSharedWithFriends } from '../../utils/points.js';
 import { awardDailyCompletionXp } from '../../progression/xp-service.js';
-import { addPictureLink, showPictureStep } from '../../progression/picture-step.js';
+import { showPictureStep } from '../../progression/picture-step.js';
+import { initGamePage } from '../../progression/game-page.js';
 import { summarizeDailyDay } from '../../progression/progression-service.js';
 import { advanceStreakForDailyCompletion } from '../../progression/streak-service.js';
 import { playSudokuRound } from './sudoku-engine.js';
@@ -37,6 +37,12 @@ const ICON_STOPWATCH = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColo
 const ICON_TARGET = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>`;
 const ICON_CHECK_SM = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
 
+// The instruction sits under the number keys, so the puzzle starts as high as possible.
+const ROUND_HTML = `
+    <div id="sudoku-round-mount"></div>
+    <p class="sudoku-subtitle game-hint">Tap a cell, then tap a number to fill it in. Fill the whole grid to win.</p>
+`;
+
 function renderAdminBlocked(mount) {
     mount.innerHTML = `<div class="empty-state">Admin accounts don't play games.</div>`;
 }
@@ -53,12 +59,17 @@ function renderNoPuzzlesSeeded(mount) {
     mount.innerHTML = `<div class="empty-state">Today's Sudoku isn't ready yet &mdash; check back soon.</div>`;
 }
 
+// The page's picture part (progression/game-page.js), set in init() once there is a player.
+let gamePage = null;
+
 function renderAlreadyPlayedDaily(mount, played) {
-    mount.innerHTML = `
-        <div class="empty-state">
-            ${icon('CHECK')} You already completed today's Sudoku #${played.challengeId} (+${played.score.toLocaleString()} points). Come back tomorrow for a new puzzle!
-        </div>
-    `;
+    gamePage.setLabel(`#${played.challengeId}`);
+    gamePage.renderDailyDone(mount, {
+        title: "Today's Sudoku is done!",
+        text: `You earned ${played.score.toLocaleString()} points. A new puzzle comes tomorrow.`,
+        moreLabel: 'Play Classic Sudoku',
+        onMore: () => document.querySelector('.sudoku-mode-tab[data-mode="classic"]').click(),
+    });
 }
 
 function errorsLabel(errors) {
@@ -84,7 +95,6 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
     const played = await checkPlayedToday(uid, 'sudoku');
     if (played) {
         renderAlreadyPlayedDaily(mount, played);
-        addPictureLink(mount);
         return;
     }
 
@@ -94,11 +104,8 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
         return;
     }
 
-    mount.innerHTML = `
-        <h2 class="sudoku-title">Daily Sudoku #${challenge.challengeId}</h2>
-        <p class="sudoku-subtitle">Tap a cell, then tap a number to fill it in. Fill the whole grid to win.</p>
-        <div id="sudoku-round-mount"></div>
-    `;
+    gamePage.setLabel(`#${challenge.challengeId}`);
+    mount.innerHTML = ROUND_HTML;
     const roundMount = document.getElementById('sudoku-round-mount');
 
     setActiveRound(playSudokuRound({
@@ -138,6 +145,7 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
                 communityUrl: FACEBOOK_GROUP_URL,
                 onShareCommunity: () => markSharedToFacebook(uid, 'sudoku', getTodayDateString()),
                 onShareFriends: () => markSharedWithFriends(uid, 'sudoku', getTodayDateString()),
+                onClose: () => renderDailyMode(mount, uid, profile, setActiveRound), // today's is done
             });
             showPictureStep(uid, 'sudoku');
             showToast(`+${result.score.toLocaleString()} points!`);
@@ -146,8 +154,8 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
 }
 
 function renderDifficultyPicker(mount, onPick) {
+    gamePage.setLabel('Classic');
     mount.innerHTML = `
-        <h2 class="sudoku-title">Classic Sudoku</h2>
         <p class="sudoku-subtitle">Pick a difficulty for a random puzzle. Play as many rounds as you like.</p>
         <div class="sudoku-difficulty-picker">
             ${Object.keys(DIFFICULTY_LABELS).map((difficulty) => `
@@ -171,11 +179,8 @@ async function playClassicRound(mount, uid, profile, difficulty, setActiveRound)
         return;
     }
 
-    mount.innerHTML = `
-        <h2 class="sudoku-title">Classic Sudoku &mdash; ${DIFFICULTY_LABELS[difficulty]}</h2>
-        <p class="sudoku-subtitle">Tap a cell, then tap a number to fill it in. Fill the whole grid to win.</p>
-        <div id="sudoku-round-mount"></div>
-    `;
+    gamePage.setLabel(`Classic, ${DIFFICULTY_LABELS[difficulty]}`);
+    mount.innerHTML = ROUND_HTML;
     const roundMount = document.getElementById('sudoku-round-mount');
 
     setActiveRound(playSudokuRound({
@@ -402,7 +407,12 @@ function wireModeTabs(uid, profile, initialMode) {
     async function render(mode) {
         activeRound?.destroy();
         activeRound = null;
-        tabs.forEach((tab) => tab.classList.toggle('active', tab.dataset.mode === mode));
+        tabs.forEach((tab) => {
+            tab.classList.toggle('active', tab.dataset.mode === mode);
+            tab.setAttribute('aria-pressed', String(tab.dataset.mode === mode));
+        });
+        gamePage.setMode(mode);
+        gamePage.setLabel('');
         mount.innerHTML = `<div class="loading-text">Loading&hellip;</div>`;
         if (mode === 'daily') {
             await renderDailyMode(mount, uid, profile, setActiveRound);
@@ -413,6 +423,7 @@ function wireModeTabs(uid, profile, initialMode) {
         }
     }
 
+    gamePage = initGamePage({ uid, profile, gameId: 'sudoku', isPlaying: () => activeRound !== null });
     tabs.forEach((tab) => tab.addEventListener('click', () => render(tab.dataset.mode)));
     render(initialMode);
 }
