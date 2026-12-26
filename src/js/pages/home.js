@@ -579,7 +579,7 @@ async function collectNow() {
 
 /** Members have nothing to save; guests and visitors see why an account is worth having. */
 function renderSignupCard(profile) {
-    el('signup-card').hidden = profile?.kind === 'registered';
+    el('signup-card').hidden = Boolean(profile); // a player's: see showSignupCard()
     if (profile?.kind === 'guest') {
         el('signup-card-title').textContent = 'Keep your collection safe';
         el('signup-card-text').textContent = 'As a guest, your pictures, starred games, streak and bests live only in this browser. A free account keeps them safe for good.';
@@ -590,6 +590,11 @@ function renderSignupCard(profile) {
         el('tab-signup').click();
         openAuthModal();
     });
+}
+
+/** A guest who has not played yet has nothing to keep safe: their collection stands alone. */
+function showSignupCard(profile) {
+    el('signup-card').hidden = profile.kind === 'registered' || !view.scores.length;
 }
 
 /** The picture arrives after the page is usable; the squares show plain colours until then. */
@@ -626,6 +631,7 @@ async function renderPlayerPage(uid, profile) {
     view.finished = finishedDailies(view.scores, today);
 
     renderIntro(profile, currentState());
+    showSignupCard(profile);
     redraw();
     renderStarHint(currentState());
 
