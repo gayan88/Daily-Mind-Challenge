@@ -123,9 +123,9 @@ export function rememberPendingConversion({ usernameLower, displayName, email, a
 /**
  * Step 2 of turning a guest into a member (after auth.js#linkGuestToPassword() has attached the
  * login to the same uid): one batch creates `registeredUsers/{uid}` carrying the guest's XP,
- * streak and perfect-day fields over, reserves the username, and removes the guest doc + its name
+ * streak, perfect-day fields and starred games (`myGames`) over, reserves the username, and removes the guest doc + its name
  * reservation. firestore.rules check the carried-over numbers against the guest doc, so they
- * can't be inflated on the way. Achievements, missions, attempts and scores are all keyed by uid,
+ * can't be inflated on the way. Achievements, missions, attempts, scores and collected pictures are all keyed by uid,
  * so they need no copying; the guest's past scores are then relabelled with the new display name
  * (and `isGuest: false`) so leaderboards show the member, not the old guest name.
  */
@@ -150,6 +150,7 @@ export async function convertGuestToMember(uid, { usernameLower, displayName, em
         lastPerfectDayDate: guest.lastPerfectDayDate || '',
         lastFlawlessDayDate: guest.lastFlawlessDayDate || '',
         perfectDayCount: guest.perfectDayCount || 0,
+        ...(guest.myGames ? { myGames: guest.myGames } : {}), // starred games (Today's picture)
         convertedFromGuestAt: serverTimestamp(),
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),

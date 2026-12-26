@@ -43,9 +43,9 @@ const tabs = async (selector) => {
     }
 };
 
-await visit('/', '#game-grid', 'home (6 tiles)', async () => {
-    const n = await page.$$eval('#game-grid .game-tile', (els) => els.length);
-    if (n !== 6) errors.push(`expected 6 game tiles, saw ${n}`);
+await visit('/', '#game-grid', 'home (every launched game)', async () => {
+    const n = await page.$$eval('#game-grid .game-card', (els) => els.length);
+    if (n !== 9) errors.push(`expected 9 game cards, saw ${n}`);
 });
 for (const game of ['wordle', 'sudoku', 'wordsearch', 'connections', 'quilt', 'pounce']) {
     await visit(`/${game}`, '#game-mount', `${game}: every mode tab`, () => tabs(`.${game === 'connections' ? 'cx' : game}-mode-tab`).catch(() => {}));

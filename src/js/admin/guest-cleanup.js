@@ -30,6 +30,7 @@ const OWNED_COLLECTIONS = [
     ['gameScores', 'userId'],
     ['playerAchievements', 'uid'],
     ['playerMissions', 'uid'],
+    ['playerPictures', 'uid'],
     ['wordleDailyAttempts', 'uid'],
     ['wordleTournamentAttempts', 'uid'],
     ['connectionsDailyAttempts', 'uid'],

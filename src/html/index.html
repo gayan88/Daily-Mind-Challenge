@@ -24,154 +24,229 @@
     <link rel="stylesheet" href="/css/components.css">
     <link rel="stylesheet" href="/css/pages/home.css">
 </head>
-<body>
+<body class="home-page">
     <div id="site-header"></div>
 
-    <div class="content">
-        <div class="section">
-            <div class="status-card" id="status-card">
-                <div class="loading-text">Loading&hellip;</div>
+    <main class="content">
+        <div class="home-top">
+            <div class="home-intro">
+                <div class="home-date-row">
+                    <span class="home-date" id="home-date">Today</span>
+                    <span class="home-streak" id="home-streak" hidden></span>
+                </div>
+                <h1 class="home-greeting" id="home-greeting">Reveal today's picture</h1>
+                <p class="home-lead" id="home-lead">Solve your 4 puzzles to reveal a new picture every day, and keep it in your collection. No sign-up needed.</p>
+                <div class="home-rank" id="home-rank" hidden></div>
+            </div>
+
+            <section class="picture-card" aria-label="Today's picture">
+                <div class="picture-frame">
+                    <div class="picture-squares" id="picture-squares">
+                        <a href="/sudoku" class="picture-square">
+                            <span class="picture-square-label"><img src="/assets/images/home-tile-sudoku.png" alt="" class="picture-square-logo">
+                            <span class="picture-square-name">Sudoku</span></span>
+                            <span class="picture-square-play">Play</span>
+                        </a>
+                        <a href="/quilt" class="picture-square">
+                            <span class="picture-square-label"><img src="/assets/images/home-tile-quilt.png" alt="" class="picture-square-logo">
+                            <span class="picture-square-name">Quilt</span></span>
+                            <span class="picture-square-play">Play</span>
+                        </a>
+                        <a href="/pounce" class="picture-square">
+                            <span class="picture-square-label"><img src="/assets/images/home-tile-pounce.png" alt="" class="picture-square-logo">
+                            <span class="picture-square-name">Pounce</span></span>
+                            <span class="picture-square-play">Play</span>
+                        </a>
+                        <a href="/wordle" class="picture-square">
+                            <span class="picture-square-label"><img src="/assets/images/home-tile-wordle.png" alt="" class="picture-square-logo">
+                            <span class="picture-square-name">Wordle</span></span>
+                            <span class="picture-square-play">Play</span>
+                        </a>
+                    </div>
+                </div>
+                <p class="picture-title" id="picture-title" hidden></p>
+            </section>
+
+            <div class="picture-progress" id="picture-progress">
+                <div class="picture-count-row">
+                    <div class="home-bar home-bar-gold"><div class="home-bar-fill" id="picture-bar" style="width: 0%"></div></div>
+                    <span class="picture-count" id="picture-count">0 of 4 pieces</span>
+                </div>
+                <a href="/sudoku" class="picture-cta" id="picture-cta">Reveal the next piece: Sudoku &rarr;</a>
+                <button type="button" class="picture-cta picture-cta-second" id="picture-share" hidden></button>
+                <div class="picture-note" id="picture-note">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z"/></svg>
+                    <span>Your picture uses your starred games</span>
+                </div>
             </div>
         </div>
 
-        <div class="ad-space" data-ad-slot="home-1">Google AdSense - Ad Space #1 (300x250)</div>
+        <a href="https://www.facebook.com/playdailymindchallenge" target="_blank" rel="noopener noreferrer" class="facebook-bar">
+            <svg class="facebook-bar-logo" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M14 8V6.5c0-.8.6-1.5 1.5-1.5H17V2h-2.6C11.9 2 10 3.9 10 6.4V8H8v3h2v11h4V11h2.6l.4-3z"/></svg>
+            <span class="facebook-bar-text"><b>Join us on Facebook</b><span class="facebook-bar-more"> · daily puzzles and players' milestones</span></span>
+            <span class="facebook-bar-like"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v11H3V10z"/><path d="M7 10l4-8c1.7 0 3 1.3 3 3v4h5.5a2 2 0 0 1 2 2.3l-1.4 8A2 2 0 0 1 18.1 21H7"/></svg>Like</span>
+        </a>
 
-        <div class="section">
-            <h1 class="section-title">Today's puzzles</h1>
-            <div class="game-grid" id="game-grid">
-                <a href="/wordle" class="game-tile" id="tile-wordle">
-                    <img src="/assets/images/home-tile-wordle.png" alt="Play Wordle Today" class="game-tile-logo">
-                    <span class="completed-badge" data-icon="CHECK"></span>
-                </a>
-                <a href="/sudoku" class="game-tile" id="tile-sudoku">
-                    <img src="/assets/images/home-tile-sudoku.png" alt="Play Sudoku Today" class="game-tile-logo">
-                    <span class="completed-badge" data-icon="CHECK"></span>
-                </a>
-                <a href="/wordsearch" class="game-tile" id="tile-wordsearch">
-                    <img src="/assets/images/home-tile-wordsearch.png" alt="Play Word Search Today" class="game-tile-logo">
-                    <span class="completed-badge" data-icon="CHECK"></span>
-                </a>
-                <a href="/connections" class="game-tile" id="tile-connections">
-                    <img src="/assets/images/home-tile-connections.png" alt="Play Connections Today" class="game-tile-logo">
-                    <span class="completed-badge" data-icon="CHECK"></span>
-                </a>
-                <a href="/quilt" class="game-tile" id="tile-quilt">
-                    <img src="/assets/images/home-tile-quilt.png" alt="Play Quilt Today" class="game-tile-logo">
-                    <span class="completed-badge" data-icon="CHECK"></span>
-                </a>
-                <a href="/pounce" class="game-tile" id="tile-pounce">
-                    <img src="/assets/images/home-tile-pounce.png" alt="Play Pounce Today" class="game-tile-logo">
-                    <span class="completed-badge" data-icon="CHECK"></span>
-                </a>
-                <a href="/waypoint" class="game-tile" id="tile-waypoint">
-                    <img src="/assets/images/home-tile-waypoint.png" alt="Play Waypoint Today" class="game-tile-logo">
-                    <span class="completed-badge" data-icon="CHECK"></span>
-                </a>
-                <a href="/tally" class="game-tile" id="tile-tally">
-                    <img src="/assets/images/home-tile-tally.png" alt="Play Tally Today" class="game-tile-logo">
-                    <span class="completed-badge" data-icon="CHECK"></span>
-                </a>
-                <a href="/bygone" class="game-tile" id="tile-bygone">
-                    <img src="/assets/images/home-tile-bygone.png" alt="Play Bygone Today" class="game-tile-logo">
-                    <span class="completed-badge" data-icon="CHECK"></span>
-                </a>
-            </div>
+        <div class="ad-block" id="home-ad-1">
+            <span class="ad-label">Advertisement</span>
+            <div class="ad-space" data-ad-slot="home-1">Google AdSense - Ad Space #1</div>
         </div>
 
-        <div class="section" id="workout-extras-section" hidden>
-            <div class="workout-extras-grid">
-                <div class="workout-extras-card" id="workout-missions"></div>
-                <div class="workout-extras-card" id="workout-achievements"></div>
+        <section class="home-section" id="all-games">
+            <div class="home-section-head">
+                <h2>All games</h2>
+                <p id="all-games-hint">Tap a game to play. Tap its star to put it in your picture.</p>
             </div>
-        </div>
-
-        <div class="ad-space" data-ad-slot="home-2">Google AdSense - Ad Space #2 (300x250)</div>
-
-        <div class="section">
-            <div class="hlb-card">
-                <div class="hlb-header">
-                    <div class="hlb-title">
-                        <span class="hlb-trophy">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M17 4h3a2 2 0 0 1 2 2v1a4 4 0 0 1-4 4"/><path d="M7 4H4a2 2 0 0 0-2 2v1a4 4 0 0 0 4 4"/></svg>
+            <div class="star-box" id="star-box" role="status" hidden></div>
+            <div class="game-cards" id="game-grid">
+                <div class="game-card" id="tile-sudoku" data-game="sudoku">
+                    <a href="/sudoku" class="game-card-link">
+                        <img src="/assets/images/home-tile-sudoku.png" alt="" class="game-card-logo" width="400" height="320" loading="lazy">
+                        <span class="game-card-text">
+                            <span class="game-card-title"><span class="game-card-name">Sudoku</span></span>
+                            <span class="game-card-line">Fill the 9×9 grid</span>
+                            <span class="game-card-tag" data-time="About 10 min">About 10 min</span>
                         </span>
-                        Today's Top Players
-                    </div>
-                    <a href="/leaderboard" class="hlb-view-all">View full leaderboard <span data-icon="ARROW_RIGHT"></span></a>
+                    </a>
                 </div>
-                <div class="hlb-table" id="leaderboard-preview">
-                    <div class="loading-text">Loading leaderboard&hellip;</div>
+                <div class="game-card" id="tile-quilt" data-game="quilt">
+                    <a href="/quilt" class="game-card-link">
+                        <img src="/assets/images/home-tile-quilt.png" alt="" class="game-card-logo" width="400" height="320" loading="lazy">
+                        <span class="game-card-text">
+                            <span class="game-card-title"><span class="game-card-name">Quilt</span></span>
+                            <span class="game-card-line">Solve it, reveal a picture</span>
+                            <span class="game-card-tag" data-time="About 5 min">About 5 min</span>
+                        </span>
+                    </a>
                 </div>
-                <div class="hlb-footer">
-                    <span class="hlb-footer-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                    </span>
-                    <span id="hlb-footer-message">Keep playing to climb the leaderboard!</span>
+                <div class="game-card" id="tile-pounce" data-game="pounce">
+                    <a href="/pounce" class="game-card-link">
+                        <img src="/assets/images/home-tile-pounce.png" alt="" class="game-card-logo" width="400" height="320" loading="lazy">
+                        <span class="game-card-text">
+                            <span class="game-card-title"><span class="game-card-name">Pounce</span></span>
+                            <span class="game-card-line">Place the cats, none touching</span>
+                            <span class="game-card-tag" data-time="About 5 min">About 5 min</span>
+                        </span>
+                    </a>
+                </div>
+                <div class="game-card" id="tile-wordle" data-game="wordle">
+                    <a href="/wordle" class="game-card-link">
+                        <img src="/assets/images/home-tile-wordle.png" alt="" class="game-card-logo" width="400" height="320" loading="lazy">
+                        <span class="game-card-text">
+                            <span class="game-card-title"><span class="game-card-name">Wordle</span></span>
+                            <span class="game-card-line">Guess the word in 6 tries</span>
+                            <span class="game-card-tag" data-time="About 3 min">About 3 min</span>
+                        </span>
+                    </a>
+                </div>
+                <div class="game-card" id="tile-wordsearch" data-game="wordsearch">
+                    <a href="/wordsearch" class="game-card-link">
+                        <img src="/assets/images/home-tile-wordsearch.png" alt="" class="game-card-logo" width="400" height="320" loading="lazy">
+                        <span class="game-card-text">
+                            <span class="game-card-title"><span class="game-card-name">Word Search</span></span>
+                            <span class="game-card-line">Find the hidden words</span>
+                            <span class="game-card-tag" data-time="About 5 min">About 5 min</span>
+                        </span>
+                    </a>
+                </div>
+                <div class="game-card" id="tile-connections" data-game="connections">
+                    <a href="/connections" class="game-card-link">
+                        <img src="/assets/images/home-tile-connections.png" alt="" class="game-card-logo" width="400" height="320" loading="lazy">
+                        <span class="game-card-text">
+                            <span class="game-card-title"><span class="game-card-name">Connections</span></span>
+                            <span class="game-card-line">Sort 16 words into 4 groups</span>
+                            <span class="game-card-tag" data-time="About 5 min">About 5 min</span>
+                        </span>
+                    </a>
+                </div>
+                <div class="game-card" id="tile-waypoint" data-game="waypoint">
+                    <a href="/waypoint" class="game-card-link">
+                        <img src="/assets/images/home-tile-waypoint.png" alt="" class="game-card-logo" width="400" height="320" loading="lazy">
+                        <span class="game-card-text">
+                            <span class="game-card-title"><span class="game-card-name">Waypoint</span> <span class="game-card-new" data-new-until="2027-02-01" hidden>New</span></span>
+                            <span class="game-card-line">One line past every map pin</span>
+                            <span class="game-card-tag" data-time="About 5 min">About 5 min</span>
+                        </span>
+                    </a>
+                </div>
+                <div class="game-card" id="tile-tally" data-game="tally">
+                    <a href="/tally" class="game-card-link">
+                        <img src="/assets/images/home-tile-tally.png" alt="" class="game-card-logo" width="400" height="320" loading="lazy">
+                        <span class="game-card-text">
+                            <span class="game-card-title"><span class="game-card-name">Tally</span> <span class="game-card-new" data-new-until="2027-02-01" hidden>New</span></span>
+                            <span class="game-card-line">Join numbers to hit the target</span>
+                            <span class="game-card-tag" data-time="About 3 min">About 3 min</span>
+                        </span>
+                    </a>
+                </div>
+                <div class="game-card" id="tile-bygone" data-game="bygone">
+                    <a href="/bygone" class="game-card-link">
+                        <img src="/assets/images/home-tile-bygone.png" alt="" class="game-card-logo" width="400" height="320" loading="lazy">
+                        <span class="game-card-text">
+                            <span class="game-card-title"><span class="game-card-name">Bygone</span> <span class="game-card-new" data-new-until="2027-02-01" hidden>New</span></span>
+                            <span class="game-card-line">Put six events on the timeline</span>
+                            <span class="game-card-tag" data-time="About 3 min">About 3 min</span>
+                        </span>
+                    </a>
                 </div>
             </div>
+        </section>
+
+        <div class="ad-block" id="home-ad-2">
+            <span class="ad-label">Advertisement</span>
+            <div class="ad-space" data-ad-slot="home-2">Google AdSense - Ad Space #2</div>
         </div>
 
-        <div class="ad-space" data-ad-slot="home-3">Google AdSense - Ad Space #3 (300x250)</div>
+        <div class="home-bottom">
+            <!-- Filled by home.js for players with an account (guests too). -->
+            <section class="collection-card" id="collection-card" hidden></section>
 
-        <div class="section">
-            <div class="section-title">Follow Us</div>
-            <p class="follow-us-subtitle">Stay connected with Daily Mind Challenge across our community channels.</p>
-            <div class="follow-us-card">
-                <div class="follow-us-row">
-                    <div class="follow-us-icon follow-us-icon-facebook">
-                        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#1877F2"/><path fill="#fff" d="M13.5 9.5h1.9V7.3h-1.9c-1.7 0-2.8 1.1-2.8 2.9v1.3H9v2.2h1.7V19h2.3v-5.3h1.8l.3-2.2h-2.1v-1.1c0-.6.3-.9.9-.9z"/></svg>
-                    </div>
-                    <div class="follow-us-info">
-                        <div class="follow-us-name">Facebook Page</div>
-                        <div class="follow-us-desc">Follow our Page for daily challenges, updates, and inspiration.</div>
-                    </div>
-                    <a href="https://www.facebook.com/playdailymindchallenge" target="_blank" rel="noopener noreferrer" class="follow-us-btn">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
-                        Follow Page
-                    </a>
-                </div>
-                <div class="follow-us-row">
-                    <div class="follow-us-icon follow-us-icon-group">
-                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-1 2c-3.3 0-6 1.8-6 4v2h9v-2c0-.8.2-1.5.6-2.1A8.6 8.6 0 0 0 8 14Zm7.5-3a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm0 2c-.6 0-1.2.1-1.7.3.9 1 1.5 2.3 1.5 3.7v2h6v-2c0-2.2-2.6-4-5.8-4Z"/></svg>
-                    </div>
-                    <div class="follow-us-info">
-                        <div class="follow-us-name">Facebook Group</div>
-                        <div class="follow-us-desc">Join our community group to share, learn, and grow together.</div>
-                    </div>
-                    <a href="https://www.facebook.com/groups/playdailymindchallenge" target="_blank" rel="noopener noreferrer" class="follow-us-btn">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                        Join Group
-                    </a>
-                </div>
-                <div class="follow-us-row">
-                    <div class="follow-us-icon follow-us-icon-instagram">
-                        <svg viewBox="0 0 24 24">
-                            <defs>
-                                <linearGradient id="follow-us-ig-gradient" x1="0%" y1="100%" x2="100%" y2="0%">
-                                    <stop offset="0%" stop-color="#FFDD55"/>
-                                    <stop offset="30%" stop-color="#FF543E"/>
-                                    <stop offset="60%" stop-color="#C837AB"/>
-                                    <stop offset="100%" stop-color="#5B51D8"/>
-                                </linearGradient>
-                            </defs>
-                            <rect x="1" y="1" width="22" height="22" rx="6" fill="url(#follow-us-ig-gradient)"/>
-                            <circle cx="12" cy="12" r="5" fill="none" stroke="#fff" stroke-width="1.8"/>
-                            <circle cx="18" cy="6" r="1.3" fill="#fff"/>
-                        </svg>
-                    </div>
-                    <div class="follow-us-info">
-                        <div class="follow-us-name">Instagram</div>
-                        <div class="follow-us-desc">Follow us on Instagram for daily positivity and behind-the-scenes.</div>
-                    </div>
-                    <a href="https://www.instagram.com/playdailymindchallenge" target="_blank" rel="noopener noreferrer" class="follow-us-btn">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.5" fill="currentColor"/></svg>
-                        Follow Instagram
-                    </a>
-                </div>
-            </div>
+            <div class="ad-block" id="home-ad-3">
+            <span class="ad-label">Advertisement</span>
+            <div class="ad-space" data-ad-slot="home-3">Google AdSense - Ad Space #3</div>
+        </div>
+
+            <section class="signup-card" id="signup-card" hidden>
+                <h2 id="signup-card-title">Play now, sign up later</h2>
+                <p id="signup-card-text">Your pieces, pictures and starred games are saved in this browser. Make a free account any time to keep them safe.</p>
+                <a href="/?save=1" class="signup-card-btn" id="signup-card-btn">Create free account</a>
+            </section>
+        </div>
+
+        <nav class="home-links" aria-label="More">
+            <a href="/leaderboard">Leaderboard</a>
+            <a href="https://www.facebook.com/groups/playdailymindchallenge" target="_blank" rel="noopener noreferrer">Facebook Group</a>
+            <a href="https://www.instagram.com/playdailymindchallenge" target="_blank" rel="noopener noreferrer">Instagram</a>
+        </nav>
+    </main>
+
+    <div id="site-footer"></div>
+
+    <!-- One collected picture, enlarged. -->
+    <div class="modal-overlay" id="picture-modal" hidden>
+        <div class="modal-dialog picture-dialog" role="dialog" aria-modal="true" aria-labelledby="picture-dialog-title">
+            <button class="modal-close" id="picture-modal-close" type="button" aria-label="Close">&times;</button>
+            <img id="picture-dialog-img" alt="">
+            <h2 id="picture-dialog-title"></h2>
+            <p id="picture-dialog-date"></p>
         </div>
     </div>
 
-    <div id="site-footer"></div>
+    <!-- Share card popup (progression/share-card.js) -->
+    <div class="modal-overlay" id="share-modal" hidden>
+        <div class="modal-dialog picture-dialog" role="dialog" aria-modal="true" aria-labelledby="share-title">
+            <button class="modal-close" id="share-modal-close" type="button" aria-label="Close">&times;</button>
+            <h2 id="share-title"></h2>
+            <p id="share-status" role="status"></p>
+            <div class="share-ready" id="share-ready" hidden>
+                <img id="share-preview" alt="Your card, ready to share">
+                <button type="button" class="picture-cta" id="share-send">Share with friends</button>
+                <a class="picture-cta share-whatsapp" id="share-whatsapp" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                <a class="picture-cta share-facebook" id="share-facebook" target="_blank" rel="noopener noreferrer">Facebook</a>
+                <a class="picture-cta picture-cta-second" id="share-save" download="todays-picture.jpg">Save the card</a>
+            </div>
+        </div>
+    </div>
 
     <!-- Sign-in modal: opened from the header's Login button, or automatically when a page
          redirected here because it needs a session. -->

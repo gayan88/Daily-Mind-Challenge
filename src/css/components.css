@@ -295,429 +295,6 @@
     }
 }
 
-/* ---------- Status card ---------- */
-.status-card {
-    background: var(--color-surface);
-    border: 0.5px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    padding: 20px;
-    margin-bottom: 24px;
-}
-
-@media (max-width: 640px) {
-    .status-card {
-        padding: 16px;
-    }
-}
-
-/* Wraps .status-header (avatar/name/rank) and .status-level-card side by side -- wraps to a
-   stacked layout on narrow screens since the level card has its own minimum useful width. */
-.status-top-row {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 16px;
-    margin-bottom: 16px;
-}
-
-.status-header {
-    display: flex;
-    align-items: flex-start;
-    gap: 14px;
-}
-
-.status-level-card {
-    flex: 1 1 260px;
-    max-width: 340px;
-    background: var(--color-primary-tint);
-    border-radius: var(--radius-lg);
-    padding: 16px 18px;
-}
-
-.status-level-row {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    margin-bottom: 8px;
-}
-
-.status-level-title {
-    font-size: 18px;
-    font-weight: 700;
-    color: var(--color-text);
-}
-
-.status-level-xp {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--color-text-secondary);
-}
-
-.status-level-bar {
-    height: 8px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.6);
-    overflow: hidden;
-}
-
-.status-level-fill {
-    height: 100%;
-    border-radius: 999px;
-    background: linear-gradient(90deg, var(--color-primary), var(--color-primary-dark));
-}
-
-.status-level-caption {
-    margin-top: 8px;
-    font-size: 12px;
-    color: var(--color-text-secondary);
-}
-
-.status-avatar {
-    flex: 0 0 auto;
-    width: 56px;
-    height: 56px;
-    border-radius: 50%;
-    object-fit: cover;
-    background: var(--color-primary-tint);
-    border: 2px solid var(--color-primary-tint);
-}
-
-.status-header-text {
-    min-width: 0;
-}
-
-/* Also used standalone (no .status-avatar/.status-header wrapper) by the logged-out dashboard's
-   own "Welcome to Daily Mind Challenge!" title, which needs its own bottom margin since there's no
-   .status-header to supply one -- the registered/guest case below overrides it back to 0, since
-   .status-header's own margin-bottom already spaces the whole block and the name should sit tight
-   against the rank label directly under it. */
-.status-welcome {
-    font-size: 28px;
-    font-weight: 700;
-    color: var(--color-primary);
-    margin-bottom: 16px;
-}
-
-.status-header-text .status-welcome {
-    margin-bottom: 0;
-}
-
-.status-rank-label {
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--color-text-secondary);
-}
-
-@media (max-width: 640px) {
-    .status-avatar {
-        width: 44px;
-        height: 44px;
-    }
-
-    .status-welcome {
-        font-size: 22px;
-    }
-}
-
-.status-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    color: var(--color-text-secondary);
-    font-size: 15px;
-    margin-bottom: 10px;
-}
-
-.status-row strong {
-    color: var(--color-primary);
-    font-weight: 600;
-}
-
-.status-icon {
-    color: var(--color-primary);
-    font-size: 18px;
-    width: 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.points-display {
-    font-size: 14px;
-    color: var(--color-text-muted);
-    margin-top: 16px;
-    padding-top: 16px;
-    border-top: 0.5px solid var(--color-border);
-}
-
-.points-number {
-    font-size: 28px;
-    font-weight: 700;
-    color: var(--color-primary);
-    display: inline-block;
-}
-
-.status-stats-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 16px;
-    margin-top: 16px;
-}
-
-@media (max-width: 900px) {
-    .status-stats-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 10px;
-    }
-
-    .status-stat-card {
-        padding: 16px 10px;
-        gap: 8px;
-    }
-
-    .status-stat-icon-wrap {
-        width: 44px;
-        height: 44px;
-    }
-
-    .status-stat-icon-wrap svg {
-        width: 20px;
-        height: 20px;
-    }
-
-    .status-stat-label {
-        font-size: 13px;
-    }
-
-    .status-stat-value {
-        font-size: 22px;
-    }
-}
-
-.status-stat-card {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: 10px;
-    padding: 24px 16px;
-    border: 0.5px solid var(--color-border);
-    border-radius: var(--radius-lg);
-}
-
-.status-stat-icon-wrap {
-    width: 56px;
-    height: 56px;
-    border-radius: 50%;
-    background: var(--color-primary-tint);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--color-primary);
-}
-
-.status-stat-icon-wrap svg {
-    width: 26px;
-    height: 26px;
-}
-
-.status-stat-label {
-    font-size: 14px;
-    color: var(--color-text-secondary);
-}
-
-.status-stat-value {
-    font-size: 28px;
-    font-weight: 700;
-    color: var(--color-primary);
-}
-
-.status-divider {
-    border-top: 0.5px solid var(--color-border);
-    margin: 24px 0;
-}
-
-.status-highlight {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-}
-
-.status-highlight-icon-wrap {
-    flex: 0 0 auto;
-    width: 56px;
-    height: 56px;
-    border-radius: 50%;
-    background: var(--color-primary-tint);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--color-primary);
-}
-
-.status-highlight-icon-wrap svg {
-    width: 26px;
-    height: 26px;
-}
-
-.status-highlight-title {
-    font-size: 16px;
-    font-weight: 700;
-    color: var(--color-text);
-    margin-bottom: 2px;
-}
-
-.status-highlight-desc {
-    font-size: 14px;
-    color: var(--color-text-secondary);
-}
-
-/* ---------- Daily Brain Workout summary (Phase 8) ---------- */
-.status-streak-label {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 14px;
-    margin-top: 4px;
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--color-text-secondary);
-}
-
-.workout-extras-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 20px;
-}
-
-@media (max-width: 700px) {
-    .workout-extras-grid {
-        grid-template-columns: 1fr;
-    }
-}
-
-.workout-extras-card {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    background: var(--color-surface);
-    border: 0.5px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    padding: 20px;
-}
-
-.workout-extras-icon-wrap {
-    position: relative;
-    flex: 0 0 auto;
-    width: 72px;
-    height: 72px;
-    border-radius: 50%;
-    background: var(--color-primary-tint);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.workout-extras-icon {
-    font-size: 32px;
-    line-height: 1;
-}
-
-/* Purely decorative sparkle accents, matching the mockup -- pseudo-elements rather than extra
-   markup since they carry no content of their own. */
-.workout-extras-icon-wrap::before,
-.workout-extras-icon-wrap::after {
-    content: '\2726';
-    position: absolute;
-    color: var(--color-primary-light);
-    opacity: 0.8;
-}
-
-.workout-extras-icon-wrap::before {
-    top: -4px;
-    right: 0;
-    font-size: 13px;
-}
-
-.workout-extras-icon-wrap::after {
-    bottom: 2px;
-    left: -8px;
-    font-size: 9px;
-}
-
-.workout-extras-body {
-    flex: 1 1 auto;
-    min-width: 0;
-}
-
-.workout-extras-title {
-    font-size: 18px;
-    font-weight: 700;
-    color: var(--color-text);
-}
-
-.workout-extras-subtitle {
-    font-size: 13px;
-    color: var(--color-text-secondary);
-    margin-bottom: 12px;
-}
-
-.workout-extras-stat {
-    font-size: 15px;
-    color: var(--color-text-secondary);
-    margin-bottom: 8px;
-}
-
-.workout-extras-stat strong {
-    font-size: 26px;
-    font-weight: 800;
-    color: var(--color-primary);
-    margin-right: 4px;
-}
-
-.workout-extras-progress {
-    height: 6px;
-    border-radius: 999px;
-    background: var(--color-border);
-    overflow: hidden;
-}
-
-.workout-extras-progress-fill {
-    height: 100%;
-    border-radius: 999px;
-    background: linear-gradient(90deg, var(--color-primary), var(--color-primary-dark));
-}
-
-.workout-extras-link {
-    flex: 0 0 auto;
-    padding: 10px 18px;
-    border-radius: 999px;
-    background: var(--color-primary-tint);
-    color: var(--color-primary);
-    font-size: 14px;
-    font-weight: 700;
-    text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    white-space: nowrap;
-}
-
-.workout-extras-link:hover {
-    background: var(--color-primary-light);
-    color: #FFFFFF;
-}
-
-@media (max-width: 480px) {
-    .workout-extras-card {
-        flex-wrap: wrap;
-    }
-
-    .workout-extras-link {
-        margin-left: 88px;
-    }
-}
-
 /* ---------- Ad slot (placeholder by default, admin-configurable via config/ads) ---------- */
 .ad-space {
     background: linear-gradient(135deg, #F1EFE8 0%, #F9F8FC 100%);
@@ -749,103 +326,6 @@
     height: auto;
     margin: 0 auto;
     border-radius: var(--radius-md);
-}
-
-/* ---------- Game tiles ---------- */
-.game-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 14px;
-    margin-bottom: 24px;
-}
-
-@media (min-width: 768px) {
-    .game-grid {
-        grid-template-columns: 1fr 1fr;
-    }
-
-    /* An odd tile out on the last row spans the full width (3 tiles: the 3rd; 4 tiles: none). */
-    .game-grid > :nth-child(odd):last-child {
-        grid-column: 1 / -1;
-    }
-}
-
-/* Desktop: three per row (9 games = three even rows). A lone tile on a last row sits in the middle
-   column instead of spanning, so it stays the same size as the rest. */
-@media (min-width: 1024px) {
-    .game-grid {
-        grid-template-columns: repeat(3, 1fr);
-    }
-
-    .game-grid > :nth-child(odd):last-child {
-        grid-column: auto;
-    }
-
-    .game-grid > :nth-child(3n + 1):last-child {
-        grid-column: 2;
-    }
-}
-
-.game-tile {
-    background: white;
-    border: 0.5px solid var(--color-border);
-    padding: 20px;
-    border-radius: var(--radius-lg);
-    cursor: pointer;
-    transition: all 0.3s;
-    text-decoration: none;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    position: relative;
-    overflow: hidden;
-}
-
-.game-tile:hover {
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-tile-hover);
-    border-color: var(--color-border-strong);
-}
-
-.game-tile-logo {
-    width: 100%;
-    max-height: 170px;
-    object-fit: contain;
-    transition: opacity 0.2s;
-}
-
-.game-tile.completed .game-tile-logo {
-    opacity: 0.55;
-}
-
-.completed-badge {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    background: var(--color-success);
-    color: white;
-    border-radius: 999px;
-    width: 28px;
-    height: 28px;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    font-size: 14px;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
-}
-
-.game-tile.completed .completed-badge {
-    display: flex;
-}
-
-@media (max-width: 640px) {
-    .game-tile {
-        padding: 16px;
-    }
-
-    .game-tile-logo {
-        max-height: 130px;
-    }
 }
 
 /* ---------- Challenge cards ---------- */
@@ -2187,12 +1667,6 @@
     }
 }
 
-/* Home status card's guest line. */
-.status-row-save a {
-    color: var(--color-primary);
-    font-weight: 600;
-}
-
 /* Header menu item for guests. */
 .user-dropdown-item-save {
     color: var(--color-primary);
@@ -2265,4 +1739,95 @@
     height: 18px;
     padding: 0;
     accent-color: var(--color-primary);
+}
+
+/* ---------- Today's picture on the game pages (progression/picture-step.js) ---------- */
+.picture-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    margin: 14px 0;
+    padding: 14px;
+    background: #F3F0FF;
+    border-radius: 16px;
+    font-size: 16px;
+    line-height: 1.4;
+    text-align: center;
+    color: #4A4640;
+}
+
+.picture-step b {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 18px;
+    color: #1C1B3A;
+}
+
+.picture-step svg {
+    width: 24px;
+    height: 24px;
+    flex: none;
+    fill: #FFC22E;
+    stroke: #B07D00;
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+}
+
+.picture-step-choices {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 4px 0;
+}
+
+.picture-step-choices button {
+    min-height: 48px;
+    padding: 8px 18px;
+    background: white;
+    border: 2px solid var(--color-primary);
+    border-radius: 12px;
+    color: var(--color-primary-dark);
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.picture-step-choices .picture-step-no {
+    background: none;
+    border-color: transparent;
+    color: #4A4640;
+}
+
+.picture-step-choices button:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+.picture-step-link {
+    display: block;
+    width: 100%;
+    padding: 12px 18px;
+    background: var(--color-primary);
+    border-radius: 14px;
+    color: white;
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 24px;
+    text-align: center;
+    text-decoration: none;
+}
+
+.picture-step-offer .picture-step-link {
+    background: none;
+    color: var(--color-primary);
+    text-decoration: underline;
+}
+
+.picture-step-back {
+    max-width: 340px;
+    margin: 16px auto;
 }

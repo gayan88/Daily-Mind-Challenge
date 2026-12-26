@@ -1,204 +1,987 @@
-/* ---------- Follow Us ---------- */
-.follow-us-subtitle {
-    color: var(--color-text-secondary);
-    font-size: 14px;
-    margin-top: -12px;
-    margin-bottom: 16px;
+/* Home page: "Today's picture", Option 1, warm cream and purple (docs/home-page-revamp.md).
+   Most players are older: nothing people need to read is below 16px (only the 13px "Advertisement"
+   and "New" labels), every tap target is at least 48px, text contrast at least 4.5:1. */
+.home-page {
+    --home-bg: #FBF7EF;
+    --home-ink: #1C1B3A;
+    --home-text: #4A4640;
+    --home-gold: #FFC22E;
+    --home-gold-line: #B07D00;
+    --home-gold-text: #8A5A00;
+    --home-track: #F1ECE0;
+    --home-shadow: 0 2px 0 #E8DFCC;
+    background: var(--home-bg);
 }
 
-.follow-us-card {
-    background: var(--color-surface);
-    border: 0.5px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    padding: 16px;
+.home-page .content {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px 16px 28px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 24px;
 }
 
-.follow-us-row {
+.home-page h2 {
+    font-size: 22px;
+    line-height: 1.25;
+    font-weight: 800;
+    color: var(--home-ink);
+}
+
+/* ---------- Greeting, rank line, picture ---------- */
+.home-top {
     display: flex;
-    align-items: center;
-    gap: 16px;
-    padding: 16px;
-    border: 0.5px solid var(--color-border);
-    border-radius: var(--radius-md);
+    flex-direction: column;
+    gap: 20px;
+}
+
+.home-date-row {
+    display: flex;
     flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 12px;
 }
 
-.follow-us-icon {
-    flex: 0 0 auto;
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    background: var(--color-primary-tint);
+.home-date {
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--home-gold-text);
+}
+
+.home-streak {
+    background: var(--color-primary-dark);
+    color: white;
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-weight: 800;
+}
+
+.home-greeting {
+    margin-top: 4px;
+    font-size: 28px;
+    line-height: 1.15;
+    font-weight: 800;
+    color: var(--home-ink);
+    overflow-wrap: anywhere;
+}
+
+.home-lead {
+    margin-top: 8px;
+    font-size: 17px;
+    line-height: 1.45;
+    color: var(--home-text);
+}
+
+.home-rank {
+    margin-top: 14px;
     display: flex;
     align-items: center;
-    justify-content: center;
-    overflow: hidden;
+    gap: 10px;
 }
 
-.follow-us-icon svg {
-    width: 28px;
-    height: 28px;
+.home-rank-badge {
+    width: 44px;
+    height: 44px;
+    object-fit: cover;
+    border-radius: 50%;
+    flex: none;
 }
 
-/* Facebook/Instagram icons carry their own brand-colored fills directly in the SVG markup --
-   only the group icon uses currentColor, so only it needs a color set here. */
-.follow-us-icon-group {
-    color: var(--color-primary);
-}
-
-.follow-us-info {
-    flex: 1 1 200px;
+.home-rank-body {
+    flex: 1;
     min-width: 0;
 }
 
-.follow-us-name {
-    font-size: 17px;
-    font-weight: 700;
-    color: var(--color-text);
-    margin-bottom: 2px;
-}
-
-.follow-us-desc {
-    font-size: 14px;
-    color: var(--color-text-secondary);
-}
-
-.follow-us-btn {
-    flex: 0 0 auto;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 18px;
-    border-radius: var(--radius-md);
-    background: var(--color-primary-tint);
-    color: var(--color-primary);
-    font-weight: 700;
-    font-size: 14px;
-    text-decoration: none;
-    white-space: nowrap;
-    transition: background 0.2s, color 0.2s;
-}
-
-.follow-us-btn:hover {
-    background: var(--color-primary);
-    color: white;
-}
-
-.follow-us-btn svg {
-    width: 18px;
-    height: 18px;
-}
-
-@media (max-width: 480px) {
-    .follow-us-btn {
-        width: 100%;
-        justify-content: center;
-    }
-}
-
-/* ---------- Home page leaderboard preview card ----------
-   The row-level classes (.hlb-row, .hlb-medal, .hlb-badge, etc.) now live in components.css --
-   leaderboard.html's full table reuses them too, inside its own .leaderboard-table wrapper. What
-   stays here is just the home-only "card" chrome around the top-5 preview: the header (trophy +
-   title + "View full leaderboard" link) and the "keep playing" footer, neither of which the full
-   leaderboard page has. */
-.hlb-card {
-    background: var(--color-surface);
-    border: 0.5px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    padding: 28px;
-}
-
-.hlb-header {
+.home-rank-row {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
     flex-wrap: wrap;
-    gap: 12px;
-    margin-bottom: 20px;
+    justify-content: space-between;
+    gap: 0 12px;
+    color: var(--home-text);
 }
 
-.hlb-title {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 18px;
-    font-weight: 700;
-    color: var(--color-text);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
+.home-rank-row b {
+    color: var(--home-ink);
 }
 
-.hlb-trophy {
-    color: var(--color-primary);
-    display: flex;
-}
-
-.hlb-trophy svg {
-    width: 26px;
-    height: 26px;
-}
-
-.hlb-view-all {
-    font-size: 15px;
-    color: var(--color-primary);
-    text-decoration: none;
-    font-weight: 600;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    white-space: nowrap;
-}
-
-.hlb-view-all:hover {
-    text-decoration: underline;
-}
-
-.hlb-table {
-    border: 0.5px solid var(--color-border);
-    border-radius: var(--radius-lg);
+.home-bar {
+    flex: 1;
+    height: 10px;
+    background: var(--home-track);
+    border-radius: 99px;
     overflow: hidden;
 }
 
-.hlb-footer {
+.home-bar-fill {
+    height: 100%;
+    background: var(--color-primary-light);
+    border-radius: 99px;
+}
+
+.home-bar-gold .home-bar-fill {
+    background: var(--home-gold);
+}
+
+.picture-card {
+    background: var(--color-surface);
+    border-radius: 24px;
+    padding: 12px;
+    box-shadow: var(--home-shadow), 0 10px 30px rgba(60, 40, 0, 0.08);
+}
+
+.picture-frame {
+    border-radius: 18px;
+    overflow: hidden;
+}
+
+.picture-squares {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+}
+
+.picture-square {
+    aspect-ratio: 1 / 1;
+    min-width: 0;
+    position: relative;
+    overflow: hidden;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
+    gap: 8px;
+    padding: 8px;
+    background: #EFE8F9;
+    color: var(--color-primary-dark);
+    text-align: center;
+    text-decoration: none;
+}
+
+/* A quarter of the picture fills its square: the image at twice the size, moved to that corner. */
+.picture-piece {
+    position: absolute;
+    inset: 0;
+    background-size: 200% 200%;
+}
+
+.picture-piece-0 { background-position: 0 0; }
+.picture-piece-1 { background-position: 100% 0; }
+.picture-piece-2 { background-position: 0 100%; }
+.picture-piece-3 { background-position: 100% 100%; }
+
+/* The hint. Slightly larger than the square so the blur's faded edge stays out of sight. */
+.picture-piece-hidden {
+    inset: -14%;
+    filter: blur(22px);
+}
+
+.picture-square-label {
+    position: relative;
+    width: 80%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 6px 6px 8px;
+    background: white;
+    border-radius: 14px;
+}
+
+.picture-square-logo {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: contain;
+}
+
+.picture-square-name {
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.picture-square-play {
+    position: relative;
+    background: var(--color-primary);
+    color: white;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    line-height: 1.2;
+    text-transform: uppercase;
+    padding: 8px 18px;
+    border-radius: 999px;
+}
+
+.picture-square-revealed {
+    background: #CFE9DD;
+}
+
+.picture-square-done {
+    position: absolute;
+    left: 8px;
+    bottom: 8px;
+    background: rgba(255, 255, 255, 0.94);
+    color: #0F6E56;
+    font-weight: 800;
+    line-height: 1.3;
+    padding: 4px 9px;
+    border-radius: 999px;
+}
+
+.picture-square-empty {
+    background: var(--home-bg);
+    border: 3px dashed #D9CDB3;
+    color: var(--home-gold-text);
+}
+
+.picture-square-empty svg {
+    width: 32px;
+    height: 32px;
+    fill: none;
+    stroke: var(--home-gold-line);
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+}
+
+/* Complete: one whole picture, no lines between the pieces. */
+.picture-complete .picture-squares {
+    gap: 0;
+}
+
+.picture-complete .picture-square-done {
+    display: none;
+}
+
+.picture-gold {
+    background: linear-gradient(135deg, #FFD766, #E0A100 45%, #FFE08A 60%, #C98A00);
+}
+
+.picture-title {
+    margin-top: 10px;
+    text-align: center;
+    font-size: 19px;
+    line-height: 1.3;
+    font-weight: 800;
+    color: var(--home-ink);
+}
+
+.picture-gold .picture-title {
+    background: white;
+    border-radius: 12px;
+    padding: 8px 12px;
+}
+
+.picture-progress {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.picture-count-row {
+    display: flex;
+    align-items: center;
     gap: 10px;
-    margin-top: 16px;
 }
 
-.hlb-footer-icon {
-    flex: 0 0 auto;
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    background: var(--color-primary-tint);
+.picture-count {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--home-ink);
+}
+
+.picture-cta {
+    background: var(--color-primary);
+    color: white;
+    font-size: 19px;
+    line-height: 1.3;
+    font-weight: 800;
+    text-align: center;
+    text-decoration: none;
+    padding: 17px 20px;
+    border-radius: 16px;
+}
+
+.picture-cta:hover {
+    background: var(--color-primary-dark);
+}
+
+/* The quieter of the two buttons (sharing, or playing on once the picture is complete). */
+.picture-cta-second {
+    background: white;
     color: var(--color-primary);
+    border: 2px solid var(--color-primary);
+    cursor: pointer;
+}
+
+.picture-cta-second:hover {
+    background: #F3F0FF;
+}
+
+.share-ready {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.share-ready[hidden],
+.share-ready [hidden] {
+    display: none;
+}
+
+.share-ready .picture-cta {
+    align-self: stretch;
+    font-size: 18px;
+    padding: 13px 18px;
+}
+
+button.picture-cta {
+    border: 2px solid var(--color-primary);
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.picture-cta.share-whatsapp {
+    background: #0B7A5E;
+}
+
+.picture-cta.share-facebook {
+    background: #1466D2;
+}
+
+.picture-note {
     display: flex;
     align-items: center;
     justify-content: center;
+    gap: 6px;
+    font-size: 17px;
+    color: var(--home-text);
 }
 
-.hlb-footer-icon svg {
-    width: 16px;
-    height: 16px;
+.picture-note svg {
+    width: 20px;
+    height: 20px;
+    flex: none;
+    fill: var(--home-gold);
+    stroke: var(--home-gold-line);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
 }
 
-#hlb-footer-message {
-    font-size: 14px;
-    color: var(--color-text-secondary);
+.picture-note-hint {
+    justify-content: flex-start;
+    background: #FFF4D6;
+    border: 2px solid var(--home-gold);
+    border-radius: 16px;
+    padding: 10px 14px;
+    line-height: 1.4;
 }
 
-@media (max-width: 640px) {
-    .hlb-card {
-        padding: 20px;
+.picture-note-hint a {
+    display: inline-block;
+    line-height: 48px;
+    font-weight: 800;
+    color: var(--color-primary);
+}
+
+/* ---------- Facebook bar ---------- */
+.facebook-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #1466D2;
+    color: white;
+    border-radius: 16px;
+    padding: 10px 12px 10px 14px;
+    font-size: 17px;
+    line-height: 1.3;
+    text-decoration: none;
+}
+
+.facebook-bar-logo {
+    width: 26px;
+    height: 26px;
+    flex: none;
+}
+
+.facebook-bar-text {
+    flex: 1;
+}
+
+.facebook-bar-more {
+    display: none;
+}
+
+.facebook-bar-like {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 48px;
+    background: white;
+    color: #0E4E9F;
+    font-weight: 800;
+    padding: 0 18px;
+    border-radius: 999px;
+}
+
+.facebook-bar-like svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* ---------- Ads: labelled, and with clear space so nobody taps one by mistake ---------- */
+.ad-block {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    margin: 8px 0;
+}
+
+.ad-label {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #6E685C;
+}
+
+.home-page .ad-space {
+    width: 300px;
+    max-width: 100%;
+    min-height: 250px;
+    margin: 0;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #F3EEE3;
+    border-color: #CFC7B4;
+    color: #6E685C;
+    font-size: 16px;
+}
+
+.home-page .ad-space.ad-image {
+    padding: 0;
+    background: none;
+}
+
+/* ---------- All games ---------- */
+.home-section {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    scroll-margin-top: 90px;
+}
+
+.home-section-head p {
+    font-size: 17px;
+    line-height: 1.4;
+    color: var(--home-text);
+}
+
+.game-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.game-card {
+    position: relative;
+    background: var(--color-surface);
+    border: 2px solid var(--color-surface);
+    border-radius: 18px;
+    box-shadow: var(--home-shadow);
+}
+
+.game-card.starred {
+    border-color: var(--home-gold);
+}
+
+.game-card-link {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 10px 12px;
+    text-decoration: none;
+}
+
+.game-card-logo {
+    width: 100%;
+    height: 96px;
+    object-fit: contain;
+}
+
+.game-card-text {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    line-height: 1.35;
+}
+
+.game-card-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 6px;
+}
+
+.game-card-name {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--home-ink);
+}
+
+.game-card-new {
+    font-size: 13px;
+    font-weight: 900;
+    text-transform: uppercase;
+    color: var(--home-ink);
+    background: var(--home-gold);
+    padding: 1px 7px;
+    border-radius: 999px;
+}
+
+.game-card-line {
+    color: var(--home-text);
+}
+
+.game-card-tag {
+    margin-top: auto;
+    font-weight: 800;
+    color: var(--color-primary);
+}
+
+.game-card.starred .game-card-tag {
+    color: var(--home-gold-text);
+}
+
+.game-card.completed .game-card-tag {
+    color: #0F6E56;
+}
+
+/* The star sits on the card, outside its link. */
+.game-card-star {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid #EFE9DC;
+    border-radius: 50%;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+    cursor: pointer;
+}
+
+.game-card-star svg {
+    width: 26px;
+    height: 26px;
+    fill: none;
+    stroke: #8C8576;
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+}
+
+.game-card-star[aria-pressed="true"] svg {
+    fill: var(--home-gold);
+    stroke: var(--home-gold-line);
+}
+
+/* Messages and the "instead of" question stay in view under the header while scrolling the cards. */
+.star-box {
+    position: sticky;
+    top: 68px;
+    z-index: 5;
+    border-radius: 16px;
+    padding: 12px 14px;
+    font-size: 17px;
+    line-height: 1.4;
+    box-shadow: 0 6px 18px rgba(60, 40, 0, 0.16);
+}
+
+.star-box-note {
+    background: #E3F5EE;
+    color: #0F4D33;
+    font-weight: 700;
+}
+
+.star-box-error {
+    background: #FDECEA;
+    color: #8C1D18;
+    font-weight: 700;
+}
+
+.star-box-ask {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: #FFF4D6;
+    border: 2px solid var(--home-gold);
+    color: #4A3A00;
+}
+
+.star-box-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.star-box button {
+    min-height: 48px;
+    padding: 10px 18px;
+    border-radius: 12px;
+    font-size: 17px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.star-box-choice {
+    background: white;
+    border: 2px solid var(--color-primary);
+    color: var(--color-primary-dark);
+}
+
+.star-box-cancel {
+    background: none;
+    border: none;
+    color: var(--home-text);
+}
+
+/* ---------- Collection, sign-up box, links ---------- */
+.home-bottom {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.collection-card[hidden] ~ #home-ad-3 {
+    order: 3; /* nothing between ads 2 and 3: move the last one below the sign-up box */
+}
+
+.collection-card {
+    background: var(--color-surface);
+    border-radius: 20px;
+    padding: 16px;
+    box-shadow: var(--home-shadow);
+}
+
+.collection-empty {
+    margin-top: 8px;
+    font-size: 17px;
+    line-height: 1.45;
+    color: var(--home-text);
+}
+
+.album {
+    margin-top: 12px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.album-picture {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--home-text);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.3;
+    cursor: pointer;
+}
+
+.album-image {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 10px;
+    background: #CFE9DD center / cover;
+}
+
+.album-picture-gold .album-image,
+#picture-dialog-img.album-picture-gold {
+    border: 4px solid #E0A100;
+}
+
+.album-more {
+    min-height: 48px;
+    margin-top: 4px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--color-primary);
+    font-size: 17px;
+    font-weight: 800;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.bests {
+    margin-top: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.best {
+    flex: 1 1 140px;
+    display: flex;
+    flex-direction: column;
+    background: #F6F2FD;
+    border-radius: 14px;
+    padding: 10px 12px;
+    line-height: 1.35;
+    color: var(--home-text);
+}
+
+.best b {
+    font-size: 24px;
+    color: var(--color-primary-dark);
+}
+
+.picture-dialog {
+    text-align: center;
+}
+
+#picture-modal-close,
+#share-modal-close {
+    width: 48px;
+    height: 48px;
+    top: 4px;
+    right: 4px;
+    font-size: 30px;
+}
+
+.picture-dialog img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border-radius: 14px;
+    margin: 28px 0 12px;
+}
+
+#share-title {
+    font-size: 22px;
+    padding: 0 40px;
+}
+
+#share-preview {
+    align-self: center;
+    width: auto;
+    max-width: 100%;
+    height: min(46vh, 420px);
+    aspect-ratio: 4 / 5;
+    margin: 12px 0 4px;
+}
+
+.signup-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: #1F1950;
+    border-radius: 20px;
+    padding: 18px;
+}
+
+.home-page .signup-card h2 {
+    font-size: 20px;
+    color: white;
+}
+
+.signup-card p {
+    font-size: 17px;
+    line-height: 1.45;
+    color: #E4E2F7;
+}
+
+.signup-card-btn {
+    margin-top: auto;
+    background: var(--home-gold);
+    color: var(--home-ink);
+    font-size: 18px;
+    line-height: 1.3;
+    font-weight: 800;
+    text-align: center;
+    text-decoration: none;
+    padding: 14px;
+    border-radius: 14px;
+}
+
+.home-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 24px;
+}
+
+.home-links a {
+    font-size: 17px;
+    line-height: 48px;
+    color: var(--color-primary);
+}
+
+.home-page .footer {
+    padding: 4px 16px;
+    gap: 0 22px;
+}
+
+.home-page .footer a {
+    font-size: 16px;
+    line-height: 48px;
+}
+
+/* ---------- Tablet and desktop ---------- */
+@media (min-width: 700px) {
+    .game-cards {
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 18px;
     }
 
-    .hlb-footer {
-        text-align: center;
+    .game-card-link {
+        flex-direction: row;
+        align-items: center;
+        gap: 14px;
+        padding: 12px 62px 12px 12px;
+    }
+
+    .game-card-star {
+        top: 50%;
+        right: 10px;
+        transform: translateY(-50%);
+        box-shadow: none;
+    }
+
+    .game-card-logo {
+        width: 110px;
+        flex: none;
+    }
+
+    .game-card-text {
+        flex: 1;
+    }
+
+    .game-card-name {
+        font-size: 20px;
+    }
+
+    .game-card-line {
+        font-size: 17px;
+    }
+
+    .facebook-bar-more {
+        display: inline;
+    }
+}
+
+/* A wide banner between sections; only where a 728px one fits. */
+@media (min-width: 800px) {
+    #home-ad-1 .ad-space:not(.ad-image),
+    #home-ad-2 .ad-space:not(.ad-image) {
+        width: 728px;
+        min-height: 90px;
+    }
+}
+
+@media (min-width: 960px) {
+    .home-page .content {
+        padding: 40px 24px 48px;
+        gap: 36px;
+    }
+
+    .home-page h2 {
+        font-size: 28px;
+    }
+
+    /* Picture on the left; greeting and rank, then progress, on the right. */
+    .home-top {
+        display: grid;
+        grid-template-columns: minmax(0, 540px) minmax(0, 1fr);
+        grid-template-rows: 1fr auto auto 1fr;
+        column-gap: 40px;
+        row-gap: 0;
+    }
+
+    .home-intro {
+        grid-column: 2;
+        grid-row: 2;
+    }
+
+    .picture-card {
+        grid-column: 1;
+        grid-row: 1 / -1;
+        border-radius: 28px;
+        padding: 16px;
+    }
+
+    .picture-progress {
+        grid-column: 2;
+        grid-row: 3;
+        margin-top: 24px;
+    }
+
+    .home-date-row {
+        justify-content: flex-start;
+    }
+
+    .home-greeting {
+        font-size: 42px;
+        line-height: 1.1;
+    }
+
+    .home-lead {
+        font-size: 19px;
+    }
+
+    .picture-square-name {
+        font-size: 19px;
+    }
+
+    .picture-cta {
+        align-self: flex-start;
+        font-size: 20px;
+        padding: 18px 28px;
+    }
+
+    .picture-note {
+        justify-content: flex-start;
+    }
+
+    .home-bottom {
+        flex-direction: row;
+        align-items: stretch;
+        justify-content: center;
+    }
+
+    .collection-card {
+        flex: 2 1 0;
+        min-width: 0;
+    }
+
+    .signup-card {
+        flex: 1 1 0;
+        min-width: 0;
+        padding: 22px;
+    }
+
+    #home-ad-3 {
+        order: 3;
+        flex: 0 0 300px;
+        margin: 0;
     }
 }

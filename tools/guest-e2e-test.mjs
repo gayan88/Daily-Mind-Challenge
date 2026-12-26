@@ -132,6 +132,8 @@ check(await tryWrite(a, `guests/${guestA.uid}`, { xp: 5000 }, true) !== 'ok', 'a
 check(await tryWrite(a, `registeredUsers/${guestA.uid}`, { username: 'x', displayName: 'x', isAdmin: false, isBanned: false, xp: 10 }) !== 'ok', 'a still-anonymous guest cannot create a member doc (rules)');
 check(await tryWrite(a, `guestNames/${nameKey}`, { uid: 'someone-else' }) !== 'ok', 'a taken guest name cannot be overwritten (rules)');
 
+check(await tryWrite(a, `guests/${guestA.uid}`, { myGames: ['sudoku', 'quilt', 'pounce', 'tally'] }, true) === 'ok', 'a guest can save their 4 starred games (rules)');
+
 // ---- 4. Profile: real rank + the save banner ------------------------------------------------------
 await a.goto(`${site}/profile`, { waitUntil: 'domcontentloaded' });
 await a.waitForFunction(() => !/Play daily/.test(document.getElementById('profile-hero-tagline')?.textContent || 'Play daily') && !document.getElementById('profile-save-banner').hidden, { timeout: 90000 }).catch(() => {});
@@ -152,7 +154,11 @@ await a.type('#signup-username', memberName);
 await a.type('#signup-displayname', 'Clever Fox 999');
 await a.type('#signup-password', 'Passw0rd1');
 await a.click('#signup-submit');
-await wait(1500);
+// The form reads the blocked-words list first. Normally instant, but on the emulators a page opened
+// after the home page can stall for ~25 s (docs/adding-a-new-game.md), so wait for the message.
+const askedAt = Date.now();
+await a.waitForFunction(() => document.getElementById('auth-error').textContent.trim() !== '', { timeout: 60000 }).catch(() => {});
+console.log(`     (sign-up form answered after ${((Date.now() - askedAt) / 1000).toFixed(1)} s)`);
 check(/guest name/.test(await a.$eval('#auth-error', (el) => el.textContent)), 'a guest-style display name is refused for members');
 await a.$eval('#signup-displayname', (el) => { el.value = ''; });
 await a.type('#signup-displayname', 'Puzzle Pro');
@@ -161,6 +167,7 @@ const memberA = await currentUser(a);
 check(memberA?.uid === guestA.uid && memberA.anonymous === false, 'the same account (uid) is now a member login');
 const m = (await fsGet(`registeredUsers/${guestA.uid}`))?.fields;
 check(m && val(m.xp) === 10 && val(m.currentStreak) === 1 && val(m.isAdmin) === false, 'member doc carries the guest XP and streak, not admin');
+check(m?.myGames?.arrayValue?.values?.map((v) => v.stringValue).join() === 'sudoku,quilt,pounce,tally', 'the starred games (myGames) are carried over to the member');
 check(!(await fsGet(`guests/${guestA.uid}`)) && !(await fsGet(`guestNames/${nameKey}`)), 'guest doc and name reservation removed');
 check(!!(await fsGet(`playerAchievements/${guestA.uid}_perfect-day`)), 'the guest-earned achievement is still there');
 const today = new Date().toLocaleDateString('en-CA');

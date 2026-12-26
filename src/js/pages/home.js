@@ -1,14 +1,18 @@
 import { loadHeaderFooter, trySession } from '../app.js';
-import { applyIcons, icon } from '../utils/icons.js';
-import { getOverallLeaderboard, findUserInLeaderboard, getXpForUids } from '../leaderboard/leaderboard-data.js';
-import { checkPlayedTodayAll, getUserLifetimeStats } from '../utils/points.js';
-import { getConfig } from '../utils/config.js';
+import { icon } from '../utils/icons.js';
 import { escapeHtml, getQueryParam, getTodayDateString } from '../utils/helpers.js';
-import { calculateOverallProgress, XP_PER_LEVEL } from '../progression/xp-service.js';
 import { calculateRankProgress } from '../progression/rank-service.js';
-import { showPlayerProfileModal } from '../leaderboard/player-profile-modal.js';
-import { syncDailyMissions, DAILY_MISSIONS } from '../progression/mission-service.js';
-import { getPlayerAchievements } from '../progression/achievement-engine.js';
+import { syncDailyMissions } from '../progression/mission-service.js';
+import { LAUNCHED_GAMES } from '../progression/game-registry.js';
+import {
+    PICTURE_SQUARES, collectionCounts, fastestTimeOfTheDay, finishedDailies, pictureState,
+    replaceGame, starGame, unstarGame,
+} from '../progression/my-games.js';
+import {
+    collectPicture, getCollection, getPicture, getUserScores, loadPlayerSlots, loadVisitorSlots, saveSlots,
+} from '../progression/picture-data.js';
+import { openShare, wireShareModal } from '../progression/share-card.js';
+import { trackEvent } from '../utils/game-events.js';
 import {
     signUpWithUsername,
     linkGuestToPassword,
@@ -218,299 +222,390 @@ function wireAuthForms() {
     });
 }
 
-/* ---------- Dashboard (rendered for every visitor, logged in or not) ---------- */
+/* ---------- The page: today's picture, all games (docs/home-page-revamp.md) ---------- */
 
-// Outlined line icons (not this app's usual emoji set, see icons.js) -- used only on the status
-// card's stat tiles, matching a monochrome-purple mockup emoji can't reproduce.
-const ICON_STAR = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
-const ICON_TROPHY = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M17 4h3a2 2 0 0 1 2 2v1a4 4 0 0 1-4 4"/><path d="M7 4H4a2 2 0 0 0-2 2v1a4 4 0 0 0 4 4"/></svg>`;
-const ICON_CHART = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="14" width="4" height="6" rx="1"/><rect x="10" y="9" width="4" height="11" rx="1"/><rect x="16" y="4" width="4" height="16" rx="1"/></svg>`;
-const ICON_MEDAL = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>`;
+// index.html already holds a complete page for a new visitor (the popular 4 games, every game's
+// link), so crawlers and slow connections see real content; the functions below personalise it.
 
-function statTile(iconSvg, label, value, valueId) {
+const el = (id) => document.getElementById(id);
+
+function greetingFor(profile) {
+    const hour = new Date().getHours();
+    const part = hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening';
+    // "Clever Fox 482" -> "Clever Fox": the number only keeps guest names unique.
+    const name = profile.kind === 'guest' ? profile.displayName.replace(/ \d+$/, '') : profile.displayName;
+    return `Good ${part}, ${name}`;
+}
+
+function leadFor({ revealedCount, complete, nextGameId }) {
+    if (complete) return "You've revealed the whole picture. Come back tomorrow for a new one!";
+    const left = PICTURE_SQUARES - revealedCount;
+    if (!nextGameId) return 'Star a game below to fill your picture.';
+    if (revealedCount === 0) return 'Solve your 4 puzzles to reveal a new picture and add it to your collection.';
+    return `${revealedCount} ${revealedCount === 1 ? 'piece' : 'pieces'} revealed. ${left} more ${left === 1 ? 'puzzle' : 'puzzles'} to see the whole picture!`;
+}
+
+function renderDate() {
+    el('home-date').textContent = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+}
+
+function renderIntro(profile, state) {
+    el('home-greeting').textContent = greetingFor(profile);
+    el('home-lead').textContent = leadFor(state);
+    const streak = profile.raw.currentStreak || 0;
+    el('home-streak').hidden = streak === 0;
+    el('home-streak').textContent = `${icon('FLAME')} ${streak} day streak`;
+}
+
+/** The player's own XP rank only: personal progress, no position against others. */
+function renderRank(xp) {
+    const rank = calculateRankProgress(xp || 0);
+    const target = rank.isMaxRank ? '' : ` / ${rank.nextThresholdXp.toLocaleString()}`;
+    el('home-rank').innerHTML = `
+        <img src="${rank.subRankImage}" alt="" class="home-rank-badge">
+        <div class="home-rank-body">
+            <div class="home-rank-row"><b>${rank.label}</b><span>${rank.xp.toLocaleString()}${target} XP</span></div>
+            <div class="home-bar"><div class="home-bar-fill" style="width: ${rank.progressPercent}%"></div></div>
+        </div>
+    `;
+    el('home-rank').hidden = false;
+}
+
+const STAR_PATH = 'M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z';
+const starSvg = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${STAR_PATH}"/></svg>`;
+
+const pictureUrl = (picture) => `/assets/pictures/${encodeURIComponent(picture.file)}`;
+const labelOf = (gameId) => LAUNCHED_GAMES[gameId].label;
+
+// Everything the page shows, so a star change can redraw it. `uid` null = no account yet.
+const view = { uid: null, profile: null, slots: [], finished: new Set(), scores: [], picture: null, collection: [] };
+
+const currentState = () => pictureState(view.slots, view.finished);
+
+/** One quarter of the picture (or a plain colour while there is none). Hidden quarters are blurred:
+ * colours and shapes, not what it is. */
+function pieceHtml(index, hidden) {
+    if (!view.picture) return '';
+    return `<span class="picture-piece picture-piece-${index}${hidden ? ' picture-piece-hidden' : ''}" style="background-image: url('${pictureUrl(view.picture)}')"></span>`;
+}
+
+function squareHtml({ gameId, revealed }, index) {
+    if (!gameId) {
+        return `
+            <a href="#all-games" class="picture-square picture-square-empty">
+                ${starSvg}
+                <span class="picture-square-name">Star a game below</span>
+            </a>`;
+    }
+    const label = labelOf(gameId);
+    if (revealed) {
+        return `
+            <a href="/${gameId}" class="picture-square picture-square-revealed" aria-label="${label}, piece revealed">
+                ${pieceHtml(index, false)}
+                <span class="picture-square-done">${label} \u2713</span>
+            </a>`;
+    }
     return `
-        <div class="status-stat-card">
-            <div class="status-stat-icon-wrap">${iconSvg}</div>
-            <div class="status-stat-label">${label}</div>
-            <div class="status-stat-value"${valueId ? ` id="${valueId}"` : ''}>${value}</div>
-        </div>
-    `;
+        <a href="/${gameId}" class="picture-square">
+            ${pieceHtml(index, true)}
+            <span class="picture-square-label">
+                <img src="/assets/images/home-tile-${gameId}.png" alt="" class="picture-square-logo">
+                <span class="picture-square-name">${label}</span>
+            </span>
+            <span class="picture-square-play">Play</span>
+        </a>`;
 }
 
-/** The highlighted callout at the bottom of the status card -- generalizes the old plain-text
- * rank row into three states: leading today, ranked but not leading, and not played yet. */
-function highlightForTodayRank(todayRank) {
-    if (todayRank === 1) {
-        return { title: "You're leading today's leaderboard", desc: 'Keep it up! Play more puzzles to stay on top.' };
+const STAR_HINT_KEY = 'dmc_star_hint';
+
+/** After the first revealed piece, once per browser: the stars choose the picture's games. */
+function renderStarHint(state) {
+    try {
+        if (state.revealedCount === 0 || state.complete || localStorage.getItem(STAR_HINT_KEY)) return;
+        localStorage.setItem(STAR_HINT_KEY, '1');
+    } catch { return; }
+    el('picture-note').classList.add('picture-note-hint');
+    el('picture-note').innerHTML = `${starSvg}<span>Your stars choose the 4 games in your picture. <a href="#all-games">Change them in All games</a></span>`;
+}
+
+function renderPicture() {
+    const state = currentState();
+    const card = document.querySelector('.picture-card');
+    card.classList.toggle('picture-complete', state.complete);
+    card.classList.toggle('picture-gold', state.goldFrame);
+    el('picture-squares').innerHTML = state.squares.map(squareHtml).join('');
+    el('picture-title').hidden = !(state.complete && view.picture);
+    el('picture-title').textContent = view.picture?.title ?? '';
+    el('picture-bar').style.width = `${(state.revealedCount / PICTURE_SQUARES) * 100}%`;
+    el('picture-count').textContent = `${state.revealedCount} of ${PICTURE_SQUARES} pieces`;
+    const cta = el('picture-cta');
+    if (state.nextGameId) {
+        cta.href = `/${state.nextGameId}`;
+        cta.textContent = `Reveal the next piece: ${labelOf(state.nextGameId)} \u2192`;
+    } else {
+        cta.href = '#all-games';
+        cta.textContent = !state.complete ? 'Star a game below \u2192'
+            : state.goldFrame ? 'Play more games \u2192' : 'Play one more for a gold frame \u2192';
     }
-    if (todayRank) {
-        return { title: `You're #${todayRank} on today's leaderboard`, desc: 'Play more puzzles to climb higher.' };
-    }
-    return { title: "You haven't played today yet", desc: 'Play a game today to join the leaderboard!' };
+
+    // Complete: sharing comes first. Part-way: a teaser card, under the next puzzle.
+    const share = el('picture-share');
+    share.hidden = !view.picture || !view.uid || state.revealedCount === 0;
+    share.textContent = state.complete ? "Share today's picture" : 'Ask a friend: can you guess it?';
+    const [first, second] = state.complete && !share.hidden ? [share, cta] : [cta, share];
+    first.classList.remove('picture-cta-second');
+    second.classList.add('picture-cta-second');
+    if (first.nextElementSibling !== second) first.parentElement.insertBefore(first, second);
 }
 
-function renderStatusCardLoggedOut() {
-    const card = document.getElementById('status-card');
-    card.innerHTML = `
-        <div class="status-welcome">Welcome to Daily Mind Challenge!</div>
-        <div class="status-row"><span class="status-icon" data-icon="STAR"></span>Pick any game below and start playing. No sign-up needed.</div>
+/** The cards are static in index.html; this marks NEW games, starred ones and today's finished ones. */
+function renderGameCards() {
+    const today = getTodayDateString();
+    document.querySelectorAll('.game-card-new').forEach((tag) => { tag.hidden = today >= tag.dataset.newUntil; });
+    document.querySelectorAll('.game-card').forEach((card) => {
+        const { game } = card.dataset;
+        const done = view.finished.has(game);
+        const starred = view.slots.includes(game);
+        card.classList.toggle('completed', done);
+        card.classList.toggle('starred', starred);
+        const tag = card.querySelector('.game-card-tag');
+        tag.textContent = done ? 'Finished today \u2713' : starred ? 'In your picture' : tag.dataset.time;
+
+        let star = card.querySelector('.game-card-star');
+        if (!star) {
+            star = document.createElement('button');
+            star.type = 'button';
+            star.className = 'game-card-star';
+            star.innerHTML = starSvg;
+            star.addEventListener('click', () => onStarTap(game));
+            card.append(star);
+        }
+        star.setAttribute('aria-pressed', String(starred));
+        star.setAttribute('aria-label', `${labelOf(game)} in my picture`);
+    });
+}
+
+/* ---------- Stars: which 4 games reveal the picture ---------- */
+
+function showStarNote(message, isError = false) {
+    el('star-box').className = `star-box ${isError ? 'star-box-error' : 'star-box-note'}`;
+    el('star-box').textContent = message;
+    el('star-box').hidden = false;
+}
+
+const joinNames = (ids) => ids.map(labelOf).join(', ').replace(/, ([^,]*)$/, ' and $1');
+
+function askWhichToReplace(gameId, options) {
+    const locked = view.slots.filter((id) => view.finished.has(id));
+    const box = el('star-box');
+    box.className = 'star-box star-box-ask';
+    box.innerHTML = `
+        <b>Put ${labelOf(gameId)} in your picture instead of:</b>
+        <div class="star-box-buttons">
+            ${options.map((id) => `<button type="button" class="star-box-choice" data-out="${id}">${labelOf(id)}</button>`).join('')}
+            <button type="button" class="star-box-cancel">Cancel</button>
+        </div>
+        ${locked.length ? `<span>${joinNames(locked)} ${locked.length > 1 ? 'are already revealed today, so they stay' : 'is already revealed today, so it stays'} until tomorrow.</span>` : ''}
     `;
-    applyIcons(card);
+    box.hidden = false;
+    box.querySelectorAll('.star-box-choice').forEach((button) => button.addEventListener('click', () => {
+        const { out } = button.dataset;
+        const { status, slots } = replaceGame(view.slots, out, gameId, view.finished);
+        if (status === 'saved') changeSlots(slots, `Saved. ${labelOf(gameId)} replaces ${labelOf(out)} in your picture.`, { game: gameId, action: 'add' });
+    }));
+    box.querySelector('.star-box-cancel').addEventListener('click', () => { box.hidden = true; });
+    box.querySelector('.star-box-choice').focus({ preventScroll: true });
 }
 
-function renderStatusCard(profile, todayRank, todayPoints, bonusApplied, totalPoints) {
-    const card = document.getElementById('status-card');
-
-    const bonusRow = bonusApplied
-        ? `<div class="status-row"><span class="status-icon" data-icon="CHECK"></span>You visited today! <strong>+login points</strong></div>`
-        : profile.kind === 'guest'
-            ? `<div class="status-row status-row-save"><span class="status-icon" data-icon="LOCK"></span><span>Your progress is saved on this browser only, for 30 days after your last visit. <a href="/?save=1">Save it for good</a> to keep your rank and streak and to win championships.</span></div>`
-            : '';
-
-    const highlight = highlightForTodayRank(todayRank);
-
-    // Same avatar/rank-label treatment as the leaderboard row/player-profile popup -- sub-rank
-    // badge + "{Rank} {Numeral}". Guests earn XP/Rank too since 2026-11-14, so this is the same for
-    // everyone.
-    const rankInfo = calculateRankProgress(profile.xp || 0);
-    const avatarImage = rankInfo.subRankImage;
-    const rankLabel = rankInfo.label;
-
-    // Same Level/XP card as the player-profile popup (leaderboard/player-profile-modal.js). +1
-    // display shift, same convention as Game Level's own cards -- see xp-service.js's own doc
-    // comment on calculateOverallLevel().
-    const levelProgress = calculateOverallProgress(profile.xp || 0);
-
-    // Streak + Total XP, right under the rank label. Total XP (not the full Level breakdown --
-    // that's already shown in the card beside the header) so the compact identity block still
-    // surfaces the one number that's a running lifetime total.
-    const streakLabel = `
-        <div class="status-streak-label">
-            <span>${icon('FLAME')} ${profile.raw.currentStreak || 0} day streak</span>
-            <span>${icon('STAR')} ${levelProgress.xp.toLocaleString()} Total XP</span>
-        </div>
-    `;
-
-    const levelCard = levelProgress ? `
-        <div class="status-level-card">
-            <div class="status-level-row">
-                <span class="status-level-title">Level ${levelProgress.level + 1}</span>
-                <span class="status-level-xp">${levelProgress.xpIntoLevel.toLocaleString()} / ${XP_PER_LEVEL.toLocaleString()} XP</span>
-            </div>
-            <div class="status-level-bar"><div class="status-level-fill" style="width:${levelProgress.progressPercent}%"></div></div>
-            <div class="status-level-caption">${levelProgress.xpToNextLevel.toLocaleString()} XP to reach Level ${levelProgress.nextLevel + 1}</div>
-        </div>
-    ` : '';
-
-    card.innerHTML = `
-        <div class="status-top-row">
-            <div class="status-header">
-                <img class="status-avatar" src="${avatarImage}" alt="">
-                <div class="status-header-text">
-                    <div class="status-welcome">${escapeHtml(profile.displayName)}</div>
-                    <div class="status-rank-label">${rankLabel}</div>
-                    ${streakLabel}
-                </div>
-            </div>
-            ${levelCard}
-        </div>
-        ${bonusRow}
-        <div class="status-stats-grid">
-            ${statTile(ICON_STAR, "Today's Points", todayPoints.toLocaleString())}
-            ${statTile(ICON_TROPHY, "Today's Rank", todayRank ? `#${todayRank}` : '&mdash;')}
-            ${statTile(ICON_CHART, 'Total Points', totalPoints.toLocaleString())}
-            ${statTile(ICON_MEDAL, 'Overall Rank', '&hellip;', 'status-overall-rank')}
-        </div>
-        <div class="status-divider"></div>
-        <div class="status-highlight">
-            <div class="status-highlight-icon-wrap">${ICON_TROPHY}</div>
-            <div>
-                <div class="status-highlight-title">${highlight.title}</div>
-                <div class="status-highlight-desc">${highlight.desc}</div>
-            </div>
-        </div>
-    `;
-    applyIcons(card);
-}
-
-/** Compact "Daily Missions" / "Achievements" summary (Phase 8's "compact summary" scope decision
- * -- full detail stays on /profile, this is just a teaser). Members and guests alike (guests earn
- * missions and achievements too since 2026-11-14). `missionResult` is whatever `syncDailyMissions()` returned in
- * renderLoggedInDashboard() below -- this function does no evaluation/awarding of its own, purely
- * display. `achievementsCount` is a plain count read (achievement-engine.js#getPlayerAchievements),
- * not a re-evaluation -- keeps this page's Firestore work light, per the same scope decision. */
-function renderWorkoutExtras(profile, missionResult, achievementsCount) {
-    const section = document.getElementById('workout-extras-section');
-    section.hidden = false;
-
-    const doneCount = DAILY_MISSIONS.filter((m) => missionResult.completedMissionIds.has(m.id)).length;
-    const missionsPercent = Math.round((doneCount / DAILY_MISSIONS.length) * 100);
-
-    document.getElementById('workout-missions').innerHTML = `
-        <div class="workout-extras-icon-wrap"><span class="workout-extras-icon" data-icon="TARGET"></span></div>
-        <div class="workout-extras-body">
-            <div class="workout-extras-title">Daily Missions</div>
-            <div class="workout-extras-subtitle">Complete your daily missions</div>
-            <div class="workout-extras-stat"><strong>${doneCount}/${DAILY_MISSIONS.length}</strong> completed</div>
-            <div class="workout-extras-progress"><div class="workout-extras-progress-fill" style="width:${missionsPercent}%"></div></div>
-        </div>
-        <a href="/profile" class="workout-extras-link">View <span data-icon="ARROW_RIGHT"></span></a>
-    `;
-    document.getElementById('workout-achievements').innerHTML = `
-        <div class="workout-extras-icon-wrap"><span class="workout-extras-icon" data-icon="GOLD_MEDAL"></span></div>
-        <div class="workout-extras-body">
-            <div class="workout-extras-title">Achievements</div>
-            <div class="workout-extras-subtitle">Badges you've earned</div>
-            <div class="workout-extras-stat"><strong>${achievementsCount}</strong> badge${achievementsCount === 1 ? '' : 's'} earned</div>
-        </div>
-        <a href="/profile" class="workout-extras-link">View <span data-icon="ARROW_RIGHT"></span></a>
-    `;
-    applyIcons(section);
-}
-
-function markTileCompleted(game, played) {
-    const tile = document.getElementById(`tile-${game}`);
-    if (!tile || !played) return;
-    tile.classList.add('completed');
-    tile.title = 'Completed today';
-}
-
-/** Gold/silver/bronze medal emoji for the top 3, a plain rank number below that. */
-function rankMarkerHtml(rank) {
-    if (rank === 1) return `<span class="hlb-medal">${icon('GOLD_MEDAL')}</span>`;
-    if (rank === 2) return `<span class="hlb-medal">${icon('SILVER_MEDAL')}</span>`;
-    if (rank === 3) return `<span class="hlb-medal">${icon('BRONZE_MEDAL')}</span>`;
-    return `<span class="hlb-rank-number">${rank}</span>`;
-}
-
-/** "You" only ever applies to a row that's already within the displayed top 5 -- this preview
- * never inserts an extra row to surface the current player if they're ranked lower than that. */
-function badgeHtml(row, uid) {
-    if (row.uid === uid) return '<span class="hlb-badge hlb-badge-you">You</span>';
-    if (row.isGuest) return '<span class="hlb-badge hlb-badge-guest">Guest</span>';
-    return '';
-}
-
-/** Sub-rank avatars for just these 5 rows -- see leaderboard-data.js#getXpForUids()'s own doc
- * comment for why this stays scoped to what's actually rendered rather than every leaderboard row. */
-async function avatarsForRows(rows) {
-    const uids = [...new Set(rows.map((r) => r.uid))];
-    const xpByUid = uids.length > 0 ? await getXpForUids(uids) : new Map();
-    return new Map(rows.map((r) => [r.uid, calculateRankProgress(xpByUid.get(r.uid) || 0).subRankImage]));
-}
-
-// Current top-5 preview rows, keyed by uid -- updated on every renderLeaderboardPreview() call so
-// the single delegated click listener below (wired once) always resolves against whatever's
-// actually on screen, not a stale snapshot from the first render.
-let previewRowsByUid = new Map();
-
-async function renderLeaderboardPreview(rows, uid) {
-    const el = document.getElementById('leaderboard-preview');
-    if (rows.length === 0) {
-        el.innerHTML = `<div class="empty-state">No scores yet today. Be the first!</div>`;
+function onStarTap(gameId) {
+    const label = labelOf(gameId);
+    if (view.slots.includes(gameId)) {
+        const { status, slots } = unstarGame(view.slots, gameId, view.finished);
+        if (status === 'locked') showStarNote(`${label} is already revealed today, so it stays until tomorrow.`);
+        else changeSlots(slots, `Saved. Star another game to fill ${label}'s place in your picture.`, { game: gameId, action: 'remove' });
         return;
     }
+    const { status, slots, options } = starGame(view.slots, gameId, view.finished);
+    if (status === 'saved') changeSlots(slots, `Saved. ${label} is now in your picture.`, { game: gameId, action: 'add' });
+    else if (status === 'choose') askWhichToReplace(gameId, options);
+    else showStarNote('Your 4 games are all revealed today. You can change them tomorrow.');
+}
 
-    const topRows = rows.slice(0, 5);
-    const avatarByUid = await avatarsForRows(topRows);
-    previewRowsByUid = new Map(topRows.map((row) => [row.uid, row]));
+// Saves run one after another, so quick taps can't be stored in the wrong order.
+let lastSave = Promise.resolve();
 
-    el.innerHTML = topRows
-        .map((row) => `
-            <div class="hlb-row hlb-row-clickable ${row.uid === uid ? 'hlb-you' : ''}" data-uid="${row.uid}" tabindex="0">
-                <div class="hlb-rank">${rankMarkerHtml(row.rank)}</div>
-                <div class="hlb-divider"></div>
-                <img class="hlb-avatar" src="${avatarByUid.get(row.uid)}" alt="" />
-                <div class="hlb-name">${escapeHtml(row.displayName)}</div>
-                ${badgeHtml(row, uid)}
-                <div class="hlb-score"><span class="hlb-score-num">${row.points.toLocaleString()}</span><span class="hlb-score-label">pts</span></div>
-            </div>
-        `)
-        .join('');
+function shareToday() {
+    openShare({
+        state: currentState(),
+        imageUrl: pictureUrl(view.picture),
+        title: view.picture.title,
+        streak: view.profile.raw.currentStreak || 0,
+    }, el('picture-share'));
+}
 
-    if (!el.dataset.clickWired) {
-        el.dataset.clickWired = '1';
-        el.addEventListener('click', (e) => {
-            const rowEl = e.target.closest('.hlb-row');
-            if (!rowEl) return;
-            const row = previewRowsByUid.get(rowEl.dataset.uid);
-            if (row) showPlayerProfileModal(row);
-        });
-        el.addEventListener('keydown', (e) => {
-            if (e.key !== 'Enter' && e.key !== ' ') return;
-            const rowEl = e.target.closest('.hlb-row');
-            if (!rowEl) return;
-            e.preventDefault();
-            const row = previewRowsByUid.get(rowEl.dataset.uid);
-            if (row) showPlayerProfileModal(row);
-        });
+/** Shows the change at once, saves it, and puts the stars back if saving fails. */
+function changeSlots(slots, message, event) {
+    const before = view.slots;
+    view.slots = slots;
+    redraw();
+    showStarNote(message);
+    lastSave = lastSave.then(async () => {
+        try {
+            await saveSlots(view.uid, slots);
+        } catch {
+            if (view.slots === slots) { view.slots = before; redraw(); }
+            showStarNote("That didn't save. Please check your connection and try again.", true);
+            return;
+        }
+        trackEvent('star_changed', { ...event, from: 'home' });
+        // A game finished earlier today can complete the picture when it is starred.
+        await collectNow().catch(() => { /* tried again on the next visit */ });
+    });
+}
+
+function redraw() {
+    if (view.profile) el('home-lead').textContent = leadFor(currentState());
+    renderPicture();
+    renderGameCards();
+}
+
+/* ---------- Collection and personal bests ---------- */
+
+const RECENT_PICTURES = 4;
+const ALBUM_PAGE = 12;
+let albumShown = RECENT_PICTURES;
+
+const formatDate = (date, options) => new Date(`${date}T12:00:00`).toLocaleDateString('en-GB', options);
+
+async function renderCollection() {
+    const card = el('collection-card');
+    const today = getTodayDateString();
+    const shown = view.collection.slice(0, albumShown);
+    const pictures = await Promise.all(shown.map((p) => getPicture(p.date).catch(() => null)));
+    const { total, thisMonth } = collectionCounts(view.collection, today);
+    const best = fastestTimeOfTheDay(view.scores, view.slots, today);
+    const more = total - shown.length;
+
+    card.innerHTML = `
+        <h2>Your collection</h2>
+        ${total ? '<div class="album" id="album"></div>' : '<p class="collection-empty">Reveal all 4 pieces and the picture is yours to keep. Your collection grows here, one picture a day.</p>'}
+        ${more > 0 ? `<button type="button" class="album-more">${albumShown === RECENT_PICTURES ? `See all ${total}` : 'Show more'}</button>` : ''}
+        ${total || best ? `<div class="bests">
+            ${total ? `<div class="best"><b>${total}</b><span>${total === 1 ? 'picture' : 'pictures'} collected \u00b7 ${thisMonth} this month</span></div>` : ''}
+            ${best ? `<div class="best"><b>${escapeHtml(best.timeTaken)}</b><span>Your fastest ${best.label}</span></div>` : ''}
+        </div>` : ''}
+    `;
+    shown.forEach((entry, i) => {
+        const picture = pictures[i];
+        const title = picture?.title ?? 'Picture of the day';
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = `album-picture${entry.goldFrame ? ' album-picture-gold' : ''}`;
+        button.innerHTML = `<span class="album-image"></span><span>${formatDate(entry.date, { day: 'numeric', month: 'short' })}</span>`;
+        button.setAttribute('aria-label', `${title}, ${formatDate(entry.date, { day: 'numeric', month: 'long' })}${entry.goldFrame ? ', gold frame' : ''}`);
+        if (picture) {
+            button.firstElementChild.style.backgroundImage = `url('${pictureUrl(picture)}')`;
+            button.addEventListener('click', () => openPicture(entry, picture, button));
+        }
+        el('album').append(button);
+    });
+    card.querySelector('.album-more')?.addEventListener('click', () => {
+        albumShown = albumShown === RECENT_PICTURES ? ALBUM_PAGE : albumShown + ALBUM_PAGE;
+        renderCollection();
+    });
+    card.hidden = false;
+}
+
+let pictureOpener = null;
+
+function openPicture(entry, picture, opener) {
+    pictureOpener = opener;
+    el('picture-dialog-img').src = pictureUrl(picture);
+    el('picture-dialog-img').classList.toggle('album-picture-gold', entry.goldFrame);
+    el('picture-dialog-title').textContent = picture.title;
+    el('picture-dialog-date').textContent = formatDate(entry.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    el('picture-modal').hidden = false;
+    el('picture-modal-close').focus();
+}
+
+function wirePictureModal() {
+    const close = () => { el('picture-modal').hidden = true; pictureOpener?.focus(); };
+    el('picture-modal-close').addEventListener('click', close);
+    el('picture-modal').addEventListener('click', (e) => { if (e.target.id === 'picture-modal') close(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !el('picture-modal').hidden) close(); });
+}
+
+/** Records today's picture once complete (or its gold frame) and refreshes the collection. Normally
+ * the game page that finished the 4th piece has done it already; this catches the rest. */
+async function collectNow() {
+    if (!view.uid) return;
+    if (await collectPicture(view.uid, currentState())) {
+        view.collection = await getCollection(view.uid);
+        await renderCollection();
     }
 }
 
-async function renderLoggedOutDashboard() {
-    renderStatusCardLoggedOut();
-
-    const leaderboardRows = await getOverallLeaderboard('today', 20);
-    await renderLeaderboardPreview(leaderboardRows, null);
-}
-
-async function renderLoggedInDashboard(uid, profile, bonusApplied) {
-    // The daily login bonus is intentionally excluded from the competitive gameScores-based
-    // leaderboard (games-only ranking, per the schema doc), but it should still count toward the
-    // player's own "today's points" -- otherwise the login toast promises points that never show up.
-    const needsBonusConfig = profile.kind === 'registered' && profile.lastLoginDate === getTodayDateString();
-
-    const isRegistered = profile.kind === 'registered';
-
-    const [leaderboardRows, playedToday, dailyRewardConfig, lifetimeStats, missionResult, achievements] = await Promise.all([
-        getOverallLeaderboard('today', 20),
-        checkPlayedTodayAll(uid),
-        needsBonusConfig ? getConfig('dailyLoginReward') : Promise.resolve(null),
-        getUserLifetimeStats(uid),
-        // Missions (Phase 7) evaluated + awarded right here, not only on /profile -- the home
-        // page is the actual "daily habit" destination (Section 24 of the progression spec), so
-        // this is the more natural place for "did I finish today's workout" to actually resolve.
-        // Safe to also run again on a later /profile visit -- syncDailyMissions() is idempotent.
-        syncDailyMissions(uid),
-        // Achievements are only *read* here (a plain count), not re-evaluated -- that heavier
-        // context-assembly stays exclusive to profile.js, per Phase 8's "compact summary" scope
-        // decision (keep the home page's Firestore work light).
-        getPlayerAchievements(uid),
-    ]);
-
-    const userRow = findUserInLeaderboard(leaderboardRows, uid);
-    const todayPoints = (userRow?.points ?? 0) + (needsBonusConfig ? dailyRewardConfig.points : 0);
-    const totalPoints = isRegistered ? profile.loginPoints + lifetimeStats.totalScore : lifetimeStats.totalScore;
-
-    // Keeps the in-memory profile in sync with any XP a mission reward just awarded -- same
-    // reasoning as app.js's login-bonus XP sync and profile.js's own mission-sync call.
-    if (missionResult) profile.xp = (profile.xp || 0) + missionResult.xpAwarded;
-
-    renderStatusCard(profile, userRow?.rank ?? null, todayPoints, bonusApplied, totalPoints);
-
-    // One key per launched game (points.js#checkPlayedTodayAll), so a new game needs no line here.
-    Object.entries(playedToday).forEach(([gameId, played]) => markTileCompleted(gameId, !!played));
-
-    renderLeaderboardPreview(leaderboardRows, uid);
-    renderWorkoutExtras(profile, missionResult, achievements.length);
-
-    // Overall Rank requires aggregating the entire all-time gameScores collection (the same
-    // unbounded-read cost leaderboard.html's All-time tab already accepts -- see its CLAUDE.md's
-    // "Known limitation") just to find this one user's position. Deliberately not awaited above
-    // so it can't slow down the rest of the dashboard; the tile shows "…" until this fills it in.
-    loadOverallRank(uid);
-}
-
-async function loadOverallRank(uid) {
-    let overallRank = null;
-    try {
-        const allTimeLeaderboardRows = await getOverallLeaderboard('all', 500);
-        overallRank = findUserInLeaderboard(allTimeLeaderboardRows, uid)?.rank ?? null;
-    } catch {
-        // leave overallRank null -- shown as an em dash below, same as "not ranked yet"
+/** Members have nothing to save; guests and visitors see why an account is worth having. */
+function renderSignupCard(profile) {
+    el('signup-card').hidden = profile?.kind === 'registered';
+    if (profile?.kind === 'guest') {
+        el('signup-card-title').textContent = 'Keep your collection safe';
+        el('signup-card-text').textContent = 'As a guest, your pictures, starred games, streak and bests live only in this browser. A free account keeps them safe for good.';
     }
-    const el = document.getElementById('status-overall-rank');
-    if (el) el.textContent = overallRank ? `#${overallRank}` : '—';
+    el('signup-card-btn').addEventListener('click', (e) => {
+        e.preventDefault();
+        if (profile) { openSaveProgressModal(); return; }
+        el('tab-signup').click();
+        openAuthModal();
+    });
+}
+
+/** The picture arrives after the page is usable; the squares show plain colours until then. */
+function loadTodaysPicture() {
+    getPicture(getTodayDateString()).then((picture) => {
+        view.picture = picture;
+        if (picture && view.slots.length) renderPicture();
+    }).catch(() => { /* plain squares: the games still work */ });
+}
+
+function renderVisitorPage() {
+    view.slots = loadVisitorSlots();
+    redraw();
+    renderSignupCard(null);
+}
+
+async function renderPlayerPage(uid, profile) {
+    view.uid = uid;
+    view.profile = profile;
+    renderSignupCard(profile);
+    renderRank(profile.xp);
+
+    // Missions are evaluated and awarded here too, not only on /profile: most players only ever see
+    // the home page. Not awaited, so it can't slow the picture down; safe to repeat.
+    syncDailyMissions(uid).then((result) => {
+        if (!result?.xpAwarded) return;
+        profile.xp = (profile.xp || 0) + result.xpAwarded;
+        renderRank(profile.xp);
+    }).catch(() => { /* evaluated again on the next visit */ });
+
+    const today = getTodayDateString();
+    view.scores = await getUserScores(uid);
+    view.slots = await loadPlayerSlots(uid, profile, view.scores, today);
+    view.finished = finishedDailies(view.scores, today);
+
+    renderIntro(profile, currentState());
+    redraw();
+    renderStarHint(currentState());
+
+    await collectPicture(uid, currentState(), today).catch(() => null); // tried again next visit
+    view.collection = await getCollection(uid);
+    await renderCollection();
+}
+
+/** "All games" in the menu opens /#all-games; the greeting above grows once the player is known, so
+ * go there again after drawing. */
+function returnToAllGames() {
+    if (window.location.hash === '#all-games') el('all-games').scrollIntoView();
 }
 
 /* ---------- Entry point ---------- */
@@ -519,23 +614,30 @@ async function init() {
     await loadHeaderFooter();
     wireModalDismiss();
     wireAuthForms();
+    renderDate();
+    wirePictureModal();
+    wireShareModal();
+    el('picture-share').addEventListener('click', shareToday);
+    loadTodaysPicture();
 
     const session = await trySession();
     activeSession = session;
 
     if (!session) {
         setLoggedOutHeaderState();
-        await renderLoggedOutDashboard();
+        renderVisitorPage();
+        returnToAllGames();
 
         // Another page redirected here because it needs a session -- open the modal right away.
         if (getQueryParam('redirect')) openAuthModal();
         return;
     }
 
-    const { uid, profile, bonusApplied } = session;
+    const { uid, profile } = session;
     if (profile.kind === 'guest' && getQueryParam('save')) openSaveProgressModal();
     else if (profile.kind === 'guest' && getQueryParam('login')) openGuestLoginModal();
-    await renderLoggedInDashboard(uid, profile, bonusApplied);
+    await renderPlayerPage(uid, profile);
+    returnToAllGames();
 }
 
 init();
