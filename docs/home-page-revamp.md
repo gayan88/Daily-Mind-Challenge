@@ -122,6 +122,12 @@ the picture and link; where there is no such sheet, WhatsApp and Facebook button
 it?"). Links also carry `utm_campaign=picture_full` or `picture_teaser`. Analytics events:
 `picture_completed`, `share`, `star_changed` (see `utils/game-events.js`).
 
+## Changes from the SIT test
+
+- 2026-12-26 (owner: empty bars look like a fault to a first-time player): the rank line is hidden until the
+  player has XP; the picture bar became 4 numbered steps, ticked from the left as pieces are revealed; a
+  first-timer's greeting line is "A new picture is hidden here every day."
+
 ## Decisions (owner, 2026-12-26)
 
 - **A. Unrevealed squares: blurred hint.** The real picture shows heavily blurred under the game logo and

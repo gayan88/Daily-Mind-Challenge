@@ -122,10 +122,6 @@
     border-radius: 99px;
 }
 
-.home-bar-gold .home-bar-fill {
-    background: var(--home-gold);
-}
-
 .picture-card {
     background: var(--color-surface);
     border-radius: 24px;
@@ -285,7 +281,37 @@
     gap: 10px;
 }
 
+.picture-steps {
+    display: flex;
+    gap: 6px;
+    flex: none;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.picture-steps li {
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: white;
+    border: 2px solid #A98A3C;
+    border-radius: 10px;
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--home-gold-text);
+}
+
+.picture-steps .done {
+    background: var(--home-gold);
+    border-color: var(--home-gold);
+    color: var(--home-ink);
+}
+
 .picture-count {
+    line-height: 1.3;
     font-size: 17px;
     font-weight: 800;
     color: var(--home-ink);
