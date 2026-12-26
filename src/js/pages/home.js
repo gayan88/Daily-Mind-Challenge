@@ -241,6 +241,7 @@ function leadFor({ revealedCount, complete, nextGameId }) {
     if (complete) return "You've revealed the whole picture. Come back tomorrow for a new one!";
     const left = PICTURE_SQUARES - revealedCount;
     if (!nextGameId) return 'Star a game below to fill your picture.';
+    if (revealedCount === 0 && !view.scores.length) return 'A new picture is hidden here every day.'; // never played
     if (revealedCount === 0) return 'Solve your 4 puzzles to reveal a new picture and add it to your collection.';
     return `${revealedCount} ${revealedCount === 1 ? 'piece' : 'pieces'} revealed. ${left} more ${left === 1 ? 'puzzle' : 'puzzles'} to see the whole picture!`;
 }
@@ -257,8 +258,10 @@ function renderIntro(profile, state) {
     el('home-streak').textContent = `${icon('FLAME')} ${streak} day streak`;
 }
 
-/** The player's own XP rank only: personal progress, no position against others. */
+/** The player's own XP rank only: personal progress, no position against others. Hidden until there is
+ * some XP: to a new player an empty bar only looks broken. */
 function renderRank(xp) {
+    if (!(xp > 0)) return;
     const rank = calculateRankProgress(xp || 0);
     const target = rank.isMaxRank ? '' : ` / ${rank.nextThresholdXp.toLocaleString()}`;
     el('home-rank').innerHTML = `
@@ -336,8 +339,15 @@ function renderPicture() {
     el('picture-squares').innerHTML = state.squares.map(squareHtml).join('');
     el('picture-title').hidden = !(state.complete && view.picture);
     el('picture-title').textContent = view.picture?.title ?? '';
-    el('picture-bar').style.width = `${(state.revealedCount / PICTURE_SQUARES) * 100}%`;
-    el('picture-count').textContent = `${state.revealedCount} of ${PICTURE_SQUARES} pieces`;
+    // One step per piece, ticked from the left: how many are done, in whatever order they were played.
+    [...el('picture-steps').children].forEach((step, i) => {
+        const done = i < state.revealedCount;
+        step.classList.toggle('done', done);
+        step.textContent = done ? '\u2713' : i + 1;
+    });
+    el('picture-count').textContent = state.complete ? 'Picture complete!'
+        : state.revealedCount === 0 ? 'Solve a puzzle to reveal your first piece'
+            : `${state.revealedCount} of ${PICTURE_SQUARES} pieces`;
     const cta = el('picture-cta');
     if (state.nextGameId) {
         cta.href = `/${state.nextGameId}`;
