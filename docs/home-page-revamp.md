@@ -137,6 +137,8 @@ it?"). Links also carry `utm_campaign=picture_full` or `picture_teaser`. Analyti
   the game cards (owner; replaces that half of decision C).
 - 2026-12-26 (owner: an automatic name means nothing to a guest): guests get a headline that follows the picture,
   from "Reveal today's picture" to "You did it!"; members keep "Good afternoon, <name>!".
+- 2026-12-26 (owner: the loose links above the footer don't match): Leaderboard, Facebook Group and Instagram moved
+  into the shared footer, so every page has them (phones hide the top menu, so this is their way to the Leaderboard).
 - 2026-12-26 (owner): a guest sees the sign-up box only once they have played; without it (and with ad 3
   off), the collection has the whole row on computers, its pictures beside its text.
 
