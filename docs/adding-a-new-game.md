@@ -137,15 +137,24 @@ Adding a game means updating each of these separately, not registering it once s
   `context.gameProgress`/`totalGamesPlayed`/`totalPoints`, which are assembled generically across
   every entry in `GAMES` -- nothing to add there either, a fourth game just makes them harder.
 
-## 5. Home page
+## 5. Home page and Today's picture
 
-- A new game tile in `src/html/index.html`, plus a new logo/tile image asset
-  (`src/assets/images/tile-<game>.png`) **and** a home-grid tile `home-tile-<game>.png`: 400×320 on
-  white, the logo trimmed and scaled to the same visual area as the other six (see
-  `src/assets/CLAUDE.md`), so the grid (3 per row on desktop since 2026-10-21) stays even.
-- `checkPlayedTodayAll()` in `src/js/utils/points.js` is **hardcoded to check exactly
-  `{wordle, sudoku, wordsearch}`** for the "completed today" tile badges — this needs the new game
-  added, or its badge never lights up.
+Since the home page revamp (`docs/home-page-revamp.md`):
+
+- **Card:** a static `.game-card#tile-<game>` with `data-game="<game>"` in `src/html/index.html` (copy an
+  existing one: logo, one-line description, "About N min", and the NEW tag with its `data-new-until`
+  date), plus `tile-<game>.png` and the home logo `home-tile-<game>.png`: 400×320 on white, the logo
+  trimmed and scaled to the same visual area as the others (see `src/assets/CLAUDE.md`).
+- **Star:** nothing to add. `home.js` puts a star on every card, and any launched game in
+  `progression/game-registry.js` can be starred, revealed and counted for the gold frame.
+- **Rules:** nothing to add, as long as the id is 2 to 20 lowercase letters (`isGameId()` in
+  `firebase/firestore.rules`).
+- **Game page:** two lines from `progression/picture-step.js`: `showPictureStep(uid, '<game>')` right after
+  the **Daily** summary popup opens (not Classic, tournaments or challenges), and `addPictureLink(mount)` on
+  the already-played screen. The popup must keep the usual names (`<x>-summary-modal`,
+  `<x>-summary-breakdown`), which is how the shared part finds its place.
+- **Tests:** add the game to `tools/picture-step-test.mjs` and `tools/picture-journey-test.mjs`, and update
+  the number of cards in `tools/home-page-test.mjs` and `tools/site-smoke-test.mjs`.
 
 ## 6. Admin panel
 

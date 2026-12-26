@@ -44,6 +44,14 @@ read-only/derived-only follow-up to Phase 3, picked back up after being deferred
   `summarizeDailyDay(playedToday)` decide `fullDay` / `flawlessDay`; every game page passes those to
   `awardDailyCompletionXp()`. Notes below that say "all 3" / "every Daily" mean "any 5" now.
   Tested by `tools/daily-day-test.mjs`.
+- **`my-games.js`** — "Today's picture" rules (`docs/home-page-revamp.md`), pure: the 4 `slots` (a
+  gameId or `''` per square, saved as `myGames`), starting 4, star / unstar / replace (games revealed
+  today are locked), `pictureState()`, fastest time and collection counts. Tested by `tools/my-games-test.mjs`.
+- **`picture-data.js`** — its Firestore side: `getUserScores()` (one query feeds the whole home page),
+- **`picture-step.js`**: Today's picture on the game pages. Each `<game>-page.js` calls `showPictureStep(uid, '<game>')` right after its **Daily** summary popup (piece revealed, or "Enjoyed X? Star it…", and records a completed picture) and `addPictureLink(mount)` on its already-played screen. Not for Classic or tournaments. Tested by `tools/picture-step-test.mjs`.
+- **`share-card.js`**: the two 1080×1350 share cards, drawn on a canvas (`makeShareCard()`), and the home page's share popup (`wireShareModal()`, `openShare()`). The card is made before the Share button shows, because iPhones only open the share sheet straight from a tap. Hidden squares are shrunk to 6×6 pixels, so a teaser never gives the picture away.
+  `loadPlayerSlots()` / `loadVisitorSlots()` / `saveSlots()`, `getPicture(date)` (with fallback),
+  `collectPicture()` (safe to repeat), `getCollection()`. Tested by `tools/picture-data-e2e-test.mjs`.
 - **`xp-service.js`** — the global XP system (Phase 3). `XP_AMOUNTS` (the constants for every
   XP-earning event, decided with the user before implementation per the spec's "don't hardcode
   thresholds blindly" instruction -- see `docs/progression-gamification-roadmap.md`'s Phase 3

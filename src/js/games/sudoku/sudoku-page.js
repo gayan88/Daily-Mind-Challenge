@@ -5,6 +5,7 @@ import { getTodayDateString, showToast, escapeHtml, getQueryParam, formatDuratio
 import { getConfig } from '../../utils/config.js';
 import { checkPlayedToday, checkPlayedTodayAll, markSharedToFacebook, markSharedWithFriends } from '../../utils/points.js';
 import { awardDailyCompletionXp } from '../../progression/xp-service.js';
+import { addPictureLink, showPictureStep } from '../../progression/picture-step.js';
 import { summarizeDailyDay } from '../../progression/progression-service.js';
 import { advanceStreakForDailyCompletion } from '../../progression/streak-service.js';
 import { playSudokuRound } from './sudoku-engine.js';
@@ -83,6 +84,7 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
     const played = await checkPlayedToday(uid, 'sudoku');
     if (played) {
         renderAlreadyPlayedDaily(mount, played);
+        addPictureLink(mount);
         return;
     }
 
@@ -137,6 +139,7 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
                 onShareCommunity: () => markSharedToFacebook(uid, 'sudoku', getTodayDateString()),
                 onShareFriends: () => markSharedWithFriends(uid, 'sudoku', getTodayDateString()),
             });
+            showPictureStep(uid, 'sudoku');
             showToast(`+${result.score.toLocaleString()} points!`);
         },
     }));

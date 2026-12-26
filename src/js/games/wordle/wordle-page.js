@@ -4,6 +4,7 @@ import { icon } from '../../utils/icons.js';
 import { showToast, escapeHtml, getQueryParam, getTodayDateString, shareUrl } from '../../utils/helpers.js';
 import { checkPlayedToday, checkPlayedTodayAll } from '../../utils/points.js';
 import { awardDailyCompletionXp } from '../../progression/xp-service.js';
+import { addPictureLink, showPictureStep } from '../../progression/picture-step.js';
 import { summarizeDailyDay } from '../../progression/progression-service.js';
 import { advanceStreakForDailyCompletion } from '../../progression/streak-service.js';
 import { getConfig } from '../../utils/config.js';
@@ -139,6 +140,7 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
     const played = await checkPlayedToday(uid, 'wordle');
     if (played) {
         renderAlreadyPlayedDaily(mount, played);
+        addPictureLink(mount);
         return;
     }
 
@@ -219,6 +221,7 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
                 onShareCommunity: () => markDailySharedToFacebook(uid, getTodayDateString()),
                 onShareFriends: () => markDailySharedWithFriends(uid, getTodayDateString()),
             });
+            showPictureStep(uid, 'wordle');
             showToast(`+${result.score.toLocaleString()} points!`);
         },
     }));

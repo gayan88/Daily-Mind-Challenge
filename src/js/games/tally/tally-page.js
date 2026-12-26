@@ -23,6 +23,7 @@ import { getQueryParam, showToast, escapeHtml, formatDuration } from '../../util
 import { getConfig } from '../../utils/config.js';
 import { checkPlayedToday, checkPlayedTodayAll, markSharedToFacebook, markSharedWithFriends } from '../../utils/points.js';
 import { awardDailyCompletionXp } from '../../progression/xp-service.js';
+import { addPictureLink, showPictureStep } from '../../progression/picture-step.js';
 import { summarizeDailyDay } from '../../progression/progression-service.js';
 import { advanceStreakForDailyCompletion } from '../../progression/streak-service.js';
 import { trackGameCompleted, watchFirstMove } from '../../utils/game-events.js';
@@ -116,6 +117,7 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
     const played = await checkPlayedToday(uid, 'tally');
     if (played) {
         await renderAlreadyPlayedDaily(mount, played);
+        addPictureLink(mount);
         return;
     }
 
@@ -180,6 +182,7 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
                 onShareCommunity: () => markSharedToFacebook(uid, 'tally', result.gameDate),
                 onShareFriends: () => markSharedWithFriends(uid, 'tally', result.gameDate),
             });
+            showPictureStep(uid, 'tally');
             showToast(`+${result.score.toLocaleString()} points!`);
         },
     }));

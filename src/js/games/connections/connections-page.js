@@ -4,6 +4,7 @@ import { icon } from '../../utils/icons.js';
 import { showToast, escapeHtml, getQueryParam, getTodayDateString } from '../../utils/helpers.js';
 import { checkPlayedToday, checkPlayedTodayAll } from '../../utils/points.js';
 import { awardDailyCompletionXp } from '../../progression/xp-service.js';
+import { addPictureLink, showPictureStep } from '../../progression/picture-step.js';
 import { summarizeDailyDay } from '../../progression/progression-service.js';
 import { advanceStreakForDailyCompletion } from '../../progression/streak-service.js';
 import { playConnectionsRound, GROUP_EMOJI } from './connections-engine.js';
@@ -102,6 +103,7 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
                 ${icon('CHECK')} You already solved today's Connections #${played.challengeId} (${mistakesLabel(played.mistakes)}, +${played.score.toLocaleString()} points). Come back tomorrow for a new puzzle!
             </div>
         `;
+        addPictureLink(mount);
         return;
     }
 
@@ -166,6 +168,7 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
                 onShareCommunity: () => markSharedToFacebook(uid, 'connections', getTodayDateString()),
                 onShareFriends: () => markSharedWithFriends(uid, 'connections', getTodayDateString()),
             });
+            showPictureStep(uid, 'connections');
             showToast(`+${result.score.toLocaleString()} points!`);
         },
     }));
