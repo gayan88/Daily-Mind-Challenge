@@ -2,7 +2,7 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebas
 import { getAuth, connectAuthEmulator } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
 import { initializeFirestore, connectFirestoreEmulator } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
 import { getAnalytics } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-analytics.js';
-import { firebaseConfig } from './firebase-config.js';
+import { firebaseConfig, IS_SIT } from './firebase-config.js';
 
 const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
@@ -11,11 +11,14 @@ export const auth = getAuth(app);
 // (some in-app webviews, private-browsing modes) -- every consumer treats a null `analytics` as
 // "tracking silently disabled" rather than a hard failure, so one unsupported browser can never
 // break session init / page rendering for that visitor.
+// On the SIT test site Analytics stays off (null), so test visits never reach the live stats.
 let analyticsInstance = null;
-try {
-    analyticsInstance = getAnalytics(app);
-} catch {
-    analyticsInstance = null;
+if (!IS_SIT) {
+    try {
+        analyticsInstance = getAnalytics(app);
+    } catch {
+        analyticsInstance = null;
+    }
 }
 export const analytics = analyticsInstance;
 
@@ -38,4 +41,21 @@ export const db = initializeFirestore(app, {
 if (typeof location !== 'undefined' && (location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
     connectFirestoreEmulator(db, 'localhost', 8080);
     connectAuthEmulator(auth, 'http://localhost:9099', { disableWarnings: true });
+}
+
+// SIT test site: a fixed label on every page and "[SIT]" in the tab title, so a test page is never
+// mistaken for the live site.
+if (IS_SIT && typeof document !== 'undefined') {
+    const markSit = () => {
+        if (!document.title.startsWith('[SIT]')) document.title = `[SIT] ${document.title}`;
+        if (document.getElementById('sit-label')) return;
+        const label = document.createElement('div');
+        label.id = 'sit-label';
+        label.textContent = 'SIT test site';
+        label.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:99999;padding:4px 10px;'
+            + 'border-radius:6px;background:#B3261E;color:#fff;font:bold 13px/1.4 sans-serif;pointer-events:none;';
+        document.body.appendChild(label);
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', markSit);
+    else markSit();
 }
