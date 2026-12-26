@@ -214,8 +214,24 @@ Numbered 3.5b so existing requirement ids don't shift. Plan, brand and decisions
 | FR-7.1 | The system shall show a ranked leaderboard of total points, filterable by game (Overall/Wordle/Sudoku/Word Search/Connections/Quilt/Pounce) and by period (Today/Week/Month/Year/All-time), presented as two dropdown selectors (Game, Period) rather than a row of tab buttons, so the control set scales past the current five games without crowding. |
 | FR-7.2 | The system shall show each player's display name, guest/registered status, and rank; guest identities shall be distinguishable from registered ones. |
 | FR-7.3 | The system shall load the leaderboard incrementally (a configurable page size, "Load More" to reveal further rows) rather than one unbounded query. |
-| FR-7.4 | The home page shall show a compact preview of the current top players, linking to the full leaderboard. |
+| FR-7.4 | The home page shall not show leaderboard positions (it shows personal progress only, FR-7a); it shall link to the full leaderboard. |
 | FR-7.5 | The leaderboard shall be viewable without a session. Each row shall show the player's sub-rank avatar (Guest badge for guests) and be clickable, opening a profile popup with name, rank (background in that rank's color), total points/XP, global rank, day streak, Overall Level progress, and earned achievement badges (registered players only; guests get a note). |
+
+### 3.7a Home Page: Today's Picture
+
+Design and decisions: `docs/home-page-revamp.md`.
+
+| ID | Requirement |
+|---|---|
+| FR-7a.1 | The home page shall show one picture a day, the same for everyone, split into 4 squares. Each square belongs to one of the player's 4 starred games; hidden squares show a blurred hint. |
+| FR-7a.2 | Finishing a starred game's Daily shall reveal its square. Classic, tournaments and challenges reveal nothing. |
+| FR-7a.3 | The starting 4 shall be the player's most played games, filled up with Sudoku, Quilt, Pounce and Wordle. Players change them with the star on each game card, or after finishing a Daily that isn't starred. A game already revealed today stays until tomorrow. |
+| FR-7a.4 | A visitor's stars shall be kept in the browser; a guest's or member's on their profile, carried over when a guest signs up. |
+| FR-7a.5 | A completed picture shall be added to the player's collection. Finishing at least one more Daily that day gives it a gold frame. |
+| FR-7a.6 | The page shall show the player's collection, pictures this month and fastest time for one of their games, never a position against other players. |
+| FR-7a.7 | The player shall be able to share a card (1080×1350): the whole picture once complete, or, with 1 to 3 pieces, a teaser whose hidden squares cannot be made out. Shared links carry `utm_source=share`. |
+| FR-7a.8 | If a day has no picture, a recent one shall be shown instead; with none at all, the squares are plain and every game stays playable. A future day's picture shall not be readable. |
+| FR-7a.9 | Text shall be at least 16 px, buttons at least 48 px tall and contrast at least 4.5:1 (small labels on ads and NEW tags excepted). |
 
 ### 3.8 Profile
 
@@ -277,6 +293,7 @@ Numbered 3.5b so existing requirement ids don't shift. Plan, brand and decisions
 | FR-12.2 | The system shall tag each analytics session with whether the visitor is a guest or a registered user, so usage can be segmented by account type. |
 | FR-12.3 | Analytics collection shall degrade gracefully (no error, simply inactive) in environments where the underlying analytics SDK is unsupported. |
 | FR-12.4 | The system shall load the Meta Pixel (`fbq`) and record a `PageView` event only for visitors who have accepted cookies; it shall never load for a visitor who has declined or not yet chosen. |
+| FR-12.5 | The system shall record in Google Analytics when a picture is completed (`picture_completed`), a card is shared (`share`) and a star is changed (`star_changed`). |
 
 ### 3.13 Advertising
 

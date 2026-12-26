@@ -132,3 +132,11 @@ Pounce (2026-10-20) keeps its scripted tests in the repo: `tools/pounce-soak-tes
 1000 boards per difficulty), `tools/pounce-browser-test.mjs` (engine), and `tools/pounce-e2e-test.mjs`,
 `pounce-e2e-modes-test.mjs`, `pounce-e2e-admin-test.mjs` against the emulators. Results:
 `docs/pounce-release-notes.md`.
+
+The home page revamp ("Today's picture", 2026-12-26) has its own scripted tests, in Chrome and WebKit
+against the emulators: `tools/my-games-test.mjs` (rules of the 4 squares), `tools/home-pictures-rules-test.mjs`
+(Firestore rules), `tools/picture-data-e2e-test.mjs` (saving), `tools/home-page-test.mjs` (the page,
+readability, share cards), `tools/picture-step-test.mjs` (the popup part and links on all 9 game pages) and
+`tools/picture-journey-test.mjs` (a guest who signs up, and a member, finish all 9 Dailies). Give
+each test a clean emulator (or clear its Firestore in between): left-over scores and pictures from one make
+others fail.
