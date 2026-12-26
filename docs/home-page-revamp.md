@@ -114,9 +114,20 @@ The row C mockups still show 9 squares; the layout carries over to 4. On phones:
 WhatsApp or Facebook. Every link is tagged (`utm_source=share`), and a share event is added so shares can
 be counted.
 
-## Open questions
+## Decisions (owner, 2026-12-26)
 
-- Teaser: flat "?" squares or a blurred hint of the picture underneath?
-- Where the daily picture is stored and how it is scheduled (like the other daily content).
+- **A. Unrevealed squares: blurred hint.** The real picture shows heavily blurred under the game logo and
+  PLAY, on the home page and on the teaser share card (colours and shapes, not what it is), so people
+  want to see the rest.
+- **B. Pictures live in the site's hosting** (like the game logos), not Firebase Storage (Storage would
+  need SIT on the paid Blaze plan, plus an upload screen and storage rules). Each monthly batch goes out
+  with one deploy (owner approval as usual). Files get random names so tomorrow's picture can't be
+  guessed; a small list in the site says which picture belongs to which date and its title.
+- **C. Personal bests: fastest time + pictures collected.** "Your fastest Sudoku: 6:42" (fastest Daily
+  time in one of the player's 4 games, a different game each day; uses the `timeTaken` already saved
+  with each score) and "14 pictures collected · 5 this month" (counted from the revamp's first day).
+- **D. Pictures: 14 ready before go-live, then a batch of about 30 each month.** The loader warns when
+  fewer than 7 days are left; if a day is ever missing, the page reuses a past picture instead of
+  breaking.
 - Guests' collection is kept with their guest progress; signing up keeps it safe for good (the reason to
   sign up).
