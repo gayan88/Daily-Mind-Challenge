@@ -16,6 +16,16 @@
       "**/node_modules/**"
     ],
     "cleanUrls": false,
+    "headers": [
+      {
+        "source": "**",
+        "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
+      },
+      {
+        "source": "**/*.@(png|webp|jpg|jpeg|gif|svg|ico)",
+        "headers": [{ "key": "Cache-Control", "value": "max-age=3600" }]
+      }
+    ],
     "rewrites": [
       { "source": "/", "destination": "/html/index.html" },
       { "source": "/leaderboard", "destination": "/html/leaderboard.html" },
