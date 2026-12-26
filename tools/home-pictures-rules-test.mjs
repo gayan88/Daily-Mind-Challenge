@@ -89,8 +89,8 @@ console.log('\n-- myGames');
 for (const [who, p, path] of [['guest', guest, `guests/${guest.uid}`], ['member', member, `registeredUsers/${member.uid}`]]) {
     const set = (myGames) => write(p.token, path, { myGames }, 'update');
     check(await set(FOUR) === 'ok', `${who} saves 4 games`);
-    check(await set(FOUR.slice(0, 3)) === 'ok', `${who} can have 3 (one unstarred)`);
-    check(await set([]) === 'ok', `${who} can have none`);
+    check(await set(['sudoku', '', 'pounce', 'wordle']) === 'ok', `${who} can have an empty square (one unstarred)`);
+    check(await set(['', '', '', '']) === 'ok', `${who} can have 4 empty squares`);
     check(await set([...FOUR, 'tally']) === 'denied', `${who}: 5 games refused`);
     check(await set(['sudoku', 'sudoku']) === 'denied', `${who}: the same game twice refused`);
     check(await set(['sudoku', 7]) === 'denied', `${who}: a number refused`);
@@ -137,6 +137,7 @@ check(await add(guest, y, {}, `${other.uid}_${y}`) === 'denied', "someone else's
 check(await add(guest, y, {}, `${guest.uid}_${today}x`) === 'denied', 'a doc id that does not match the date refused');
 check(await add(guest, y, { games: FOUR.slice(0, 3) }) === 'denied', '3 games refused');
 check(await add(guest, y, { games: ['sudoku', 'sudoku', 'quilt', 'pounce'] }) === 'denied', 'a repeated game refused');
+check(await add(guest, y, { games: ['sudoku', '', 'quilt', 'pounce'] }) === 'denied', 'an empty square refused');
 check(await add(guest, y, { games: 'abcd' }) === 'denied', 'games as text refused');
 check(await add(guest, y, { goldFrame: 'yes' }) === 'denied', 'goldFrame must be true or false');
 check(await add(guest, y, { note: 'x' }) === 'denied', 'an extra field refused');

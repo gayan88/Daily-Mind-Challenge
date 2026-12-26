@@ -154,8 +154,11 @@ await a.type('#signup-username', memberName);
 await a.type('#signup-displayname', 'Clever Fox 999');
 await a.type('#signup-password', 'Passw0rd1');
 await a.click('#signup-submit');
-// The form reads the blocked-words list first, which can take a few seconds on the emulators.
-await a.waitForFunction(() => document.getElementById('auth-error').textContent.trim() !== '', { timeout: 15000 }).catch(() => {});
+// The form reads the blocked-words list first. Normally instant, but on the emulators a page opened
+// after the home page can stall for ~25 s (docs/adding-a-new-game.md), so wait for the message.
+const askedAt = Date.now();
+await a.waitForFunction(() => document.getElementById('auth-error').textContent.trim() !== '', { timeout: 60000 }).catch(() => {});
+console.log(`     (sign-up form answered after ${((Date.now() - askedAt) / 1000).toFixed(1)} s)`);
 check(/guest name/.test(await a.$eval('#auth-error', (el) => el.textContent)), 'a guest-style display name is refused for members');
 await a.$eval('#signup-displayname', (el) => { el.value = ''; });
 await a.type('#signup-displayname', 'Puzzle Pro');

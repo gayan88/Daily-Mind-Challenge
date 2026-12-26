@@ -38,7 +38,7 @@ Every collection falls into one of six groups:
 | `createdAt` | timestamp | Server timestamp |
 | `lastLoginAt` | timestamp | Refreshed on every page load; Admin's Guest Clean-up uses it |
 | `xp`, `currentStreak`, `lastStreakDate`, `lastPerfectDayDate`, `lastFlawlessDayDate`, `perfectDayCount` | | Guest progression (since 2026-11-14), same meaning and rule bounds as on `registeredUsers`; copied onto the member doc when the guest saves their progress |
-| `myGames` | array of string | Up to 4 different starred game ids, whose Dailies reveal Today's picture. Absent until first saved; copied onto the member doc on conversion |
+| `myGames` | array of string | The 4 squares of Today's picture in order, each a starred game id or `''` (empty square). Absent until first saved; copied onto the member doc on conversion |
 
 ### `guestNames/{nameKey}`
 | Field | Type | Notes |

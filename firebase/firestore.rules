@@ -53,17 +53,18 @@ service cloud.firestore {
             return id is string && id.matches('^[a-z]{2,20}$');
         }
 
-        // `myGames`: the player's starred games, at most 4 different ones. Fewer is allowed (a
-        // square stays empty between unstarring one game and starring another). Optional field.
+        // `myGames`: the player's starred games, one per square of the picture: at most 4 places, each
+        // a game or '' (an empty square, between unstarring one game and starring another). The
+        // site ignores a repeated game, so repeats are only refused when no place is empty.
         function isValidMyGames(data) {
             let games = data.get('myGames', []);
             return games is list
                 && games.size() <= 4
-                && games.toSet().size() == games.size()
-                && (games.size() < 1 || isGameId(games[0]))
-                && (games.size() < 2 || isGameId(games[1]))
-                && (games.size() < 3 || isGameId(games[2]))
-                && (games.size() < 4 || isGameId(games[3]));
+                && (games.toSet().size() == games.size() || '' in games)
+                && (games.size() < 1 || games[0] == '' || isGameId(games[0]))
+                && (games.size() < 2 || games[1] == '' || isGameId(games[1]))
+                && (games.size() < 3 || games[2] == '' || isGameId(games[2]))
+                && (games.size() < 4 || games[3] == '' || isGameId(games[3]));
         }
 
         // Midnight UTC at the start of a "YYYY-MM-DD" date. A malformed date is an error (= deny).
@@ -761,6 +762,7 @@ service cloud.firestore {
                     && request.time < dayStart(d.date) + duration.value(8, 'd')
                     && d.games is list && d.games.size() == 4
                     && isValidMyGames({ 'myGames': d.games })
+                    && !('' in d.games)
                     && d.goldFrame is bool
                     && d.createdAt == request.time;
             }

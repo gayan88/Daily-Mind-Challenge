@@ -44,6 +44,12 @@ read-only/derived-only follow-up to Phase 3, picked back up after being deferred
   `summarizeDailyDay(playedToday)` decide `fullDay` / `flawlessDay`; every game page passes those to
   `awardDailyCompletionXp()`. Notes below that say "all 3" / "every Daily" mean "any 5" now.
   Tested by `tools/daily-day-test.mjs`.
+- **`my-games.js`** — "Today's picture" rules (`docs/home-page-revamp.md`), pure: the 4 `slots` (a
+  gameId or `''` per square, saved as `myGames`), starting 4, star / unstar / replace (games revealed
+  today are locked), `pictureState()`, fastest time and collection counts. Tested by `tools/my-games-test.mjs`.
+- **`picture-data.js`** — its Firestore side: `getUserScores()` (one query feeds the whole home page),
+  `loadPlayerSlots()` / `loadVisitorSlots()` / `saveSlots()`, `getPicture(date)` (with fallback),
+  `collectPicture()` (safe to repeat), `getCollection()`. Tested by `tools/picture-data-e2e-test.mjs`.
 - **`xp-service.js`** — the global XP system (Phase 3). `XP_AMOUNTS` (the constants for every
   XP-earning event, decided with the user before implementation per the spec's "don't hardcode
   thresholds blindly" instruction -- see `docs/progression-gamification-roadmap.md`'s Phase 3
