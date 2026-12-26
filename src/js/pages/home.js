@@ -285,14 +285,14 @@ const view = { uid: null, profile: null, slots: [], finished: new Set(), scores:
 
 const currentState = () => pictureState(view.slots, view.finished);
 
-/** One quarter of the picture (or a plain colour while there is none). Hidden quarters are blurred:
- * colours and shapes, not what it is. */
+/** One quarter of the picture (or a plain colour while there is none). Hidden quarters are blurred
+ * under a lavender tint: colours and shapes, not what it is. */
 function pieceHtml(index, hidden) {
     if (!view.picture) return '';
-    return `<span class="picture-piece picture-piece-${index}${hidden ? ' picture-piece-hidden' : ''}" style="background-image: url('${pictureUrl(view.picture)}')"></span>`;
+    return `<span class="picture-piece picture-piece-${index}${hidden ? ' picture-piece-hidden' : ''}" style="background-image: url('${pictureUrl(view.picture)}')"></span>${hidden ? '<span class="picture-tint"></span>' : ''}`;
 }
 
-function squareHtml({ gameId, revealed }, index) {
+function squareHtml({ gameId, revealed }, index, nextGameId) {
     if (!gameId) {
         return `
             <a href="#all-games" class="picture-square picture-square-empty">
@@ -309,7 +309,7 @@ function squareHtml({ gameId, revealed }, index) {
             </a>`;
     }
     return `
-        <a href="/${gameId}" class="picture-square">
+        <a href="/${gameId}" class="picture-square${gameId === nextGameId ? ' picture-square-next' : ''}">
             ${pieceHtml(index, true)}
             <span class="picture-square-label">
                 <img src="/assets/images/home-tile-${gameId}.png" alt="" class="picture-square-logo">
@@ -336,7 +336,7 @@ function renderPicture() {
     const card = document.querySelector('.picture-card');
     card.classList.toggle('picture-complete', state.complete);
     card.classList.toggle('picture-gold', state.goldFrame);
-    el('picture-squares').innerHTML = state.squares.map(squareHtml).join('');
+    el('picture-squares').innerHTML = state.squares.map((square, i) => squareHtml(square, i, state.nextGameId)).join('');
     el('picture-title').hidden = !(state.complete && view.picture);
     el('picture-title').textContent = view.picture?.title ?? '';
     // One step per piece, ticked from the left: how many are done, in whatever order they were played.
