@@ -770,7 +770,7 @@
     }
 }
 
-/* Desktop: three per row (6 games = two even rows). A lone tile on a last row sits in the middle
+/* Desktop: three per row (9 games = three even rows). A lone tile on a last row sits in the middle
    column instead of spanning, so it stays the same size as the rest. */
 @media (min-width: 1024px) {
     .game-grid {

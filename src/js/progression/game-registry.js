@@ -97,10 +97,10 @@ export const GAMES = {
             tournament: ['pounce-tournament', 'pounce-tournament-bonus'],
         },
     },
-    // Hidden until the joint launch with Tally and Bygone (docs/next-three-games-plan.md, SH-4).
+    // Launched 2027-01-01 together with Tally and Bygone (docs/next-three-games-plan.md, SH-4).
     waypoint: {
         label: 'Waypoint',
-        launched: false,
+        launched: true,
         logo: '/assets/images/tile-waypoint.png',
         scoreTypes: ['waypoint', 'waypoint-classic', 'waypoint-tournament', 'waypoint-tournament-bonus'],
         modes: {
@@ -109,10 +109,10 @@ export const GAMES = {
             tournament: ['waypoint-tournament', 'waypoint-tournament-bonus'],
         },
     },
-    // Hidden until the joint launch (docs/next-three-games-plan.md, SH-4).
+    // Launched 2027-01-01 together with Waypoint (docs/next-three-games-plan.md, SH-4).
     tally: {
         label: 'Tally',
-        launched: false,
+        launched: true,
         logo: '/assets/images/tile-tally.png',
         scoreTypes: ['tally', 'tally-classic', 'tally-tournament', 'tally-tournament-bonus'],
         modes: {
@@ -123,7 +123,7 @@ export const GAMES = {
     },
     bygone: {
         label: 'Bygone',
-        launched: false,
+        launched: true,
         logo: '/assets/images/tile-bygone.png',
         scoreTypes: ['bygone', 'bygone-classic', 'bygone-tournament', 'bygone-tournament-bonus'],
         modes: {
