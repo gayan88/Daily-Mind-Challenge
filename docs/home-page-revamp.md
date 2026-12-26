@@ -130,6 +130,8 @@ it?"). Links also carry `utm_campaign=picture_full` or `picture_teaser`. Analyti
 - 2026-12-26 (owner's layout): the 4 steps fill the row with "1 of 4" at the end, purple when done; both buttons
   are full width: "Play <game> to reveal the next piece →" and "Ask a friend: Can you guess the picture?"; the
   note reads "Your daily picture uses your favourite games."; the rank line moved below the note.
+- 2026-12-26 (owner chose from 3 mock-ups): hidden squares are a softer blur under a lavender tint, and the next
+  game's square has a purple outline. Check the tint against the real pictures in HR-11.
 
 - 2026-12-26: caching setting in `firebase.json`, so returning players never get the new page with the old code
   (deployment document, "headers"). **It must be live at least an hour before HR-11's go-live.**
