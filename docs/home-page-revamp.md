@@ -122,6 +122,12 @@ the picture and link; where there is no such sheet, WhatsApp and Facebook button
 it?"). Links also carry `utm_campaign=picture_full` or `picture_teaser`. Analytics events:
 `picture_completed`, `share`, `star_changed` (see `utils/game-events.js`).
 
+## Changes from the SIT test
+
+- 2026-12-26 (owner: empty bars look like a fault to a first-time player): the rank line is hidden until the
+  player has XP; the picture bar became 4 numbered steps, ticked from the left as pieces are revealed; a
+  first-timer's greeting line is "A new picture is hidden here every day."
+
 ## Decisions (owner, 2026-12-26)
 
 - **A. Unrevealed squares: blurred hint.** The real picture shows heavily blurred under the game logo and
@@ -177,7 +183,7 @@ pictures (the Christmas test picture and plain test images, never shown on live)
 | HR-07 | **Game pages (all 9).** After finishing a game that isn't starred: "Enjoyed Tally? Star it to put it in your picture, instead of: …" or "Not now". After solving a Daily: "Back to your picture" link. Shared component, one line per game page | HR-05 | Works on all 9 game pages; nothing changes for Classic or tournaments | ✅ 2026-12-26 |
 | HR-08 | **Share cards.** "I revealed today's picture" and "Can you guess today's picture?" (blurred hint), 1080×1350, made in the browser. One-tap share to WhatsApp and Facebook on phones; links tagged `utm_source=share`. Analytics events: picture completed, share, star changed | HR-06 | Both cards correct; share works on iPhone and Android sizes | ✅ 2026-12-26 |
 | HR-09 | **Finish and check.** Desktop layout pass (picture left, wide ad banners, 300×250 beside the collection), readability pass, full run as new visitor, guest, guest who signs up, and member, across all 9 games. Remove the old home page's unused styles from `components.css`. Docs: functional spec, database design, `adding-a-new-game.md` (home card and star) | HR-08 | All checks pass; before/after screenshots | ✅ 2026-12-26 |
-| HR-10 | **SIT.** Merge `feature/home-revamp` into `develop` and `sit`, copy placeholder pictures to SIT, deploy SIT. Owner tests on their phone; fixes from the feedback | HR-09, owner approval | Owner happy with the SIT version | ⬜ |
+| HR-10 | **SIT.** Merge `feature/home-revamp` into `develop` and `sit`, copy placeholder pictures to SIT, deploy SIT. Owner tests on their phone; fixes from the feedback | HR-09, owner approval | Owner happy with the SIT version | 🔄 on SIT 2026-12-26, owner phone test open |
 | HR-11 | **Pictures and go-live (parked until here).** Claude writes 14 prompts; owner makes them in ChatGPT; Claude checks each against the 2×2 grid, sizes them, gives them random names and loads `dailyPictures` with a tool that warns when fewer than 7 days are left. Delete the placeholders (`src/assets/pictures/placeholder-*.webp`, `tools/load-sit-placeholder-pictures.mjs`). Copy to SIT for a last look, then `sit` into `master` and deploy live (owner approval). After that: a batch of about 30 each month | HR-10; owner makes the 14 pictures | Revamp live with 14 days of pictures; monthly routine written down | ⬜ |
 
 Order: HR-01 to HR-11 in sequence (HR-07 may run before HR-06).
