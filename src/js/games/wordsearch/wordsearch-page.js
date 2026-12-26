@@ -5,6 +5,7 @@ import { getTodayDateString, showToast, escapeHtml, stringToSeed, getQueryParam 
 import { getConfig } from '../../utils/config.js';
 import { checkPlayedToday, checkPlayedTodayAll, markSharedToFacebook, markSharedWithFriends } from '../../utils/points.js';
 import { awardDailyCompletionXp } from '../../progression/xp-service.js';
+import { addPictureLink, showPictureStep } from '../../progression/picture-step.js';
 import { summarizeDailyDay } from '../../progression/progression-service.js';
 import { advanceStreakForDailyCompletion } from '../../progression/streak-service.js';
 import { playWordSearchRound } from './wordsearch-engine.js';
@@ -76,6 +77,7 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
     const played = await checkPlayedToday(uid, 'wordsearch');
     if (played) {
         renderAlreadyPlayedDaily(mount, played);
+        addPictureLink(mount);
         return;
     }
 
@@ -133,6 +135,7 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
                 onShareCommunity: () => markSharedToFacebook(uid, 'wordsearch', getTodayDateString()),
                 onShareFriends: () => markSharedWithFriends(uid, 'wordsearch', getTodayDateString()),
             });
+            showPictureStep(uid, 'wordsearch');
             showToast(`+${result.score.toLocaleString()} points!`);
         },
     }));
