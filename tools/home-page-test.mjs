@@ -215,7 +215,7 @@ async function run(name, launch) {
         // Missions finished by these games may have just earned XP: hidden, or real XP, but never 0.
         check(!/(^|\s)0 \/ /.test(await text(page, '#home-rank')) && await text(page, '#signup-card h2') === 'Keep your collection safe', `${name} guest: never an empty rank bar; sign-up box`);
         check(await album(page) === 'Today,?,?,?' && await page.$$eval('.album-today .picture-piece-hidden', (e) => e.length) === 1, `${name} guest: collection starts with today's picture (3 of 4 clear) and 3 places to fill`);
-        check(/Reveal all 4/.test(await text(page, '#collection-card')) && /6:42/.test(await text(page, '.best')), `${name} guest: empty collection explained, fastest time shown`);
+        check(/Reveal all 4/.test(await text(page, '#collection-card')) && !/6:42|fastest/.test(await text(page, '#collection-card')), `${name} guest: empty collection explained, no game times in it`);
         check(await page.$$eval('#picture-squares .picture-piece:not(.picture-piece-hidden)', (e) => e.length) === 3, `${name} guest: 3 clear pieces`);
         check(/Your stars choose/.test(await text(page, '#picture-note')), `${name} guest: one-time star hint after the first piece`);
         await look(page, 'guest');
@@ -296,7 +296,7 @@ async function run(name, launch) {
         await page.reload({ waitUntil: 'domcontentloaded' });
         await ready(page);
         const month = [0, 1, 2, 3, 4, 5, 6].filter((n) => day(n).slice(0, 7) === day(0).slice(0, 7)).length;
-        check(new RegExp(`7\\s*pictures collected · ${month} this month`).test(await text(page, '.bests')), `${name} member: counts (${(await text(page, '.best')).replace(/\s+/g, ' ')})`);
+        check(new RegExp(`7\\s*pictures collected · ${month} this month`).test(await text(page, '.collection-count')), `${name} member: counts (${(await text(page, '.collection-count')).replace(/\s+/g, ' ')})`);
         check(await page.$$eval('.album-picture', (e) => e.length) === 4, `${name} member: 4 newest shown`);
         await look(page, 'member');
         await page.click('.album-more');

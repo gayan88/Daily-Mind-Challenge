@@ -228,7 +228,7 @@ Design and decisions: `docs/home-page-revamp.md`.
 | FR-7a.3 | The starting 4 shall be the player's most played games, filled up with Sudoku, Quilt, Pounce and Wordle. Players change them with the star on each game card, or after finishing a Daily that isn't starred. A game already revealed today stays until tomorrow. |
 | FR-7a.4 | A visitor's stars shall be kept in the browser; a guest's or member's on their profile, carried over when a guest signs up. |
 | FR-7a.5 | A completed picture shall be added to the player's collection. Finishing at least one more Daily that day gives it a gold frame. |
-| FR-7a.6 | The page shall show the player's collection (until 4 pictures are collected: with today's unfinished picture and empty places to fill), pictures this month and fastest time for one of their games, never a position against other players. |
+| FR-7a.6 | The page shall show the player's collection (until 4 pictures are collected: with today's unfinished picture and empty places to fill) and pictures this month, never a position against other players. |
 | FR-7a.7 | The player shall be able to share a card (1080×1350): the whole picture once complete, or, with 1 to 3 pieces, a teaser whose hidden squares cannot be made out. Shared links carry `utm_source=share`. |
 | FR-7a.8 | If a day has no picture, a recent one shall be shown instead; with none at all, the squares are plain and every game stays playable. A future day's picture shall not be readable. |
 | FR-7a.9 | Text shall be at least 16 px, buttons at least 48 px tall and contrast at least 4.5:1 (small labels on ads and NEW tags excepted). |
