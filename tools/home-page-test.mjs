@@ -152,6 +152,7 @@ async function run(name, launch) {
     const uidOf = (page) => page.evaluate(async () => (await import('/js/api/firebase-init.js')).auth.currentUser.uid);
     const squares = (page) => page.$$eval('#picture-squares a', (els) => els.map((a) => a.getAttribute('href')).join());
     const next = (page) => page.$$eval('.picture-square-next', (e) => e.map((a) => a.getAttribute('href')).join());
+    const album = (page) => page.$$eval('#album > *', (e) => e.map((a) => a.innerText.trim()).join());
     const star = (page, game) => page.click(`#tile-${game} .game-card-star`);
     const box = (page) => page.$eval('#star-box', (el) => (el.hidden ? '' : el.innerText.trim()));
     const text = (page, sel) => page.$eval(sel, (el) => el.innerText.trim());
@@ -213,8 +214,9 @@ async function run(name, launch) {
         check(/Finished today/.test(await text(page, '#tile-quilt .game-card-tag')) && await text(page, '#tile-pounce .game-card-tag') === 'In your picture' && /About/.test(await text(page, '#tile-wordle .game-card-tag')), `${name} guest: card labels`);
         // Missions finished by these games may have just earned XP: hidden, or real XP, but never 0.
         check(!/(^|\s)0 \/ /.test(await text(page, '#home-rank')) && await text(page, '#signup-card h2') === 'Keep your collection safe', `${name} guest: never an empty rank bar; sign-up box`);
-        check(/Your first|Reveal all 4/.test(await text(page, '#collection-card')) && /6:42/.test(await text(page, '.best')), `${name} guest: empty collection explained, fastest time shown`);
-        check(await page.$$eval('.picture-piece:not(.picture-piece-hidden)', (e) => e.length) === 3, `${name} guest: 3 clear pieces`);
+        check(await album(page) === 'Today,?,?,?' && await page.$$eval('.album-today .picture-piece-hidden', (e) => e.length) === 1, `${name} guest: collection starts with today's picture (3 of 4 clear) and 3 places to fill`);
+        check(/Reveal all 4/.test(await text(page, '#collection-card')) && /6:42/.test(await text(page, '.best')), `${name} guest: empty collection explained, fastest time shown`);
+        check(await page.$$eval('#picture-squares .picture-piece:not(.picture-piece-hidden)', (e) => e.length) === 3, `${name} guest: 3 clear pieces`);
         check(/Your stars choose/.test(await text(page, '#picture-note')), `${name} guest: one-time star hint after the first piece`);
         await look(page, 'guest');
         await shareCard(page, 'guest', [3]);
@@ -255,6 +257,7 @@ async function run(name, launch) {
         const page = await newContext();
         await withAccount(page, null, []);
         check(await text(page, '#home-lead') === 'A new picture is hidden here every day.' && !(await page.isVisible('#home-rank')) && await page.$$eval('.home-bar', (e) => e.length) === 0, `${name} new guest: short greeting line, no rank line, no bars`);
+        check(await album(page) === 'Today,?,?,?' && await page.$$eval('.album-today .picture-piece-hidden', (e) => e.length) === 4, `${name} new guest: collection shows today's hidden picture and 3 places to fill`);
         await look(page, 'newguest');
     };
     const member = async () => {
@@ -275,6 +278,9 @@ async function run(name, launch) {
         check(await page.evaluate(() => window.gaEvents.filter((e) => e.name === 'picture_completed').length) === 1, `${name} member: picture completed event sent once`);
         check(await page.$$eval('#picture-share, #picture-cta', (e) => e.map((b) => b.id).join()) === 'picture-share,picture-cta' && /^Share/.test(await text(page, '#picture-share')), `${name} member: Share is the main button`);
         await shareCard(page, 'member', []);
+        check(await album(page) === `${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })},?,?,?`, `${name} member: first collected picture, then 3 places to fill (${await album(page)})`);
+        await page.setViewportSize(SIZES.desktop);
+        await (await page.$('#collection-card')).screenshot({ path: `${out}/col-${name}-first.png` });
         // Give them a past, then look again: 7 pictures, one of them on a day with no picture of its own.
         const uid = await uidOf(page);
         await Promise.all([1, 2, 3, 4, 5, 6].map((n) => seed(`playerPictures/${uid}_${day(n)}`, { uid, date: day(n), games: ['sudoku', 'quilt', 'pounce', 'wordle'], goldFrame: n === 2 })));
