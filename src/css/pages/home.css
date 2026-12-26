@@ -1056,6 +1056,34 @@ button.picture-cta {
         flex: 1 1 0;
         min-width: 0;
         padding: 22px;
+        justify-content: center; /* as tall as the collection: no gap above the button */
+        gap: 14px;
+    }
+
+    .signup-card-btn {
+        margin-top: 4px;
+    }
+
+    /* No sign-up box and no ad: the collection has the row, its pictures beside its text. */
+    .collection-card:not([hidden]):has(~ #home-ad-3[hidden]):has(~ .signup-card[hidden]) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+        grid-template-rows: repeat(4, auto) 1fr;
+        column-gap: 28px;
+        justify-items: start;
+        padding: 24px;
+    }
+
+    .collection-card:has(~ #home-ad-3[hidden]):has(~ .signup-card[hidden]) .album {
+        grid-column: 2;
+        grid-row: 1 / 6;
+        justify-self: stretch;
+        align-self: start;
+        margin-top: 0;
+    }
+
+    .collection-card:has(~ #home-ad-3[hidden]):has(~ .signup-card[hidden]) .bests {
+        justify-self: stretch;
     }
 
     #home-ad-3 {

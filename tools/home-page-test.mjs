@@ -219,6 +219,12 @@ async function run(name, launch) {
         check(await page.$$eval('#picture-squares .picture-piece:not(.picture-piece-hidden)', (e) => e.length) === 3, `${name} guest: 3 clear pieces`);
         check(/Your stars choose/.test(await text(page, '#picture-note')), `${name} guest: one-time star hint after the first piece`);
         await look(page, 'guest');
+        // The two boxes are equally tall: nothing in the sign-up box may be far from the next thing.
+        const gap = await page.evaluate(() => { const [a, b] = ['signup-card-text', 'signup-card-btn'].map((id) => document.getElementById(id).getBoundingClientRect()); return b.top - a.bottom; });
+        check(gap < 30, `${name} guest: no empty gap in the sign-up box (${Math.round(gap)}px)`);
+        const ad = await page.evaluateHandle(() => { const e = document.getElementById('home-ad-3'); e.hidden = true; return e; });
+        await (await page.$('.home-bottom')).screenshot({ path: `${out}/col-${name}-guest.png` });
+        await ad.evaluate((e) => { e.hidden = false; });
         await shareCard(page, 'guest', [3]);
         // Stars: locked, choose, cancel, replace, unstar, fill, and the reload.
         await star(page, 'sudoku');
@@ -258,7 +264,10 @@ async function run(name, launch) {
         await withAccount(page, null, []);
         check(await text(page, '#home-lead') === 'A new picture is hidden here every day.' && !(await page.isVisible('#home-rank')) && await page.$$eval('.home-bar', (e) => e.length) === 0, `${name} new guest: short greeting line, no rank line, no bars`);
         check(await album(page) === 'Today,?,?,?' && await page.$$eval('.album-today .picture-piece-hidden', (e) => e.length) === 4, `${name} new guest: collection shows today's hidden picture and 3 places to fill`);
+        check(!(await page.isVisible('#signup-card')), `${name} new guest: no sign-up box before the first puzzle`);
         await look(page, 'newguest');
+        await page.evaluate(() => { document.getElementById('home-ad-3').hidden = true; });
+        await (await page.$('.home-bottom')).screenshot({ path: `${out}/col-${name}-newguest.png` });
     };
     const member = async () => {
         const page = await newContext();

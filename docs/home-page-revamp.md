@@ -134,6 +134,8 @@ it?"). Links also carry `utm_campaign=picture_full` or `picture_teaser`. Analyti
   game's square has a purple outline. Check the tint against the real pictures in HR-11.
 - 2026-12-26 (owner: an empty collection doesn't look good): until 4 pictures are collected, the row shows today's
   picture as far as it is revealed ("Today") and dashed "?" places to fill; a lone fastest time is one small line.
+- 2026-12-26 (owner): a guest sees the sign-up box only once they have played; without it (and with ad 3
+  off), the collection has the whole row on computers, its pictures beside its text.
 
 - 2026-12-26: caching setting in `firebase.json`, so returning players never get the new page with the old code
   (deployment document, "headers"). **It must be live at least an hour before HR-11's go-live.**
