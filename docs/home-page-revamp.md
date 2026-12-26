@@ -133,7 +133,8 @@ it?"). Links also carry `utm_campaign=picture_full` or `picture_teaser`. Analyti
 - 2026-12-26 (owner chose from 3 mock-ups): hidden squares are a softer blur under a lavender tint, and the next
   game's square has a purple outline. Check the tint against the real pictures in HR-11.
 - 2026-12-26 (owner: an empty collection doesn't look good): until 4 pictures are collected, the row shows today's
-  picture as far as it is revealed ("Today") and dashed "?" places to fill; a lone fastest time is one small line.
+  picture as far as it is revealed ("Today") and dashed "?" places to fill; no fastest time on the page, neither here nor on
+  the game cards (owner; replaces that half of decision C).
 - 2026-12-26 (owner): a guest sees the sign-up box only once they have played; without it (and with ad 3
   off), the collection has the whole row on computers, its pictures beside its text.
 
@@ -153,6 +154,7 @@ it?"). Links also carry `utm_campaign=picture_full` or `picture_teaser`. Analyti
 - **C. Personal bests: fastest time + pictures collected.** "Your fastest Sudoku: 6:42" (fastest Daily
   time in one of the player's 4 games, a different game each day; uses the `timeTaken` already saved
   with each score) and "14 pictures collected · 5 this month" (counted from the revamp's first day).
+  *Fastest time dropped by the owner after the SIT test, 2026-12-26.*
 - **D. Pictures: 14 ready before go-live, then a batch of about 30 each month.** The loader warns when
   fewer than 7 days are left; if a day is ever missing, the page reuses a past picture instead of
   breaking.

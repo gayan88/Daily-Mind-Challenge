@@ -108,7 +108,7 @@ async function run(name, launch) {
     const home = async (page, who) => {
         await page.goto(`${site}/`, { waitUntil: 'domcontentloaded' });
         await page.waitForFunction(() => /^Good /.test(document.getElementById('home-greeting').textContent), null, { timeout: 90000 });
-        await page.waitForSelector('#collection-card .best', { timeout: 60000 });
+        await page.waitForSelector('#collection-card .collection-count', { timeout: 60000 });
         const seen = await page.evaluate(() => ({
             count: document.getElementById('picture-count').textContent,
             gold: document.querySelector('.picture-card').matches('.picture-complete.picture-gold'),

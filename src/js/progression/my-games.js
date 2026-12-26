@@ -1,12 +1,12 @@
 // "Today's picture" rules (home page revamp, docs/home-page-revamp.md), with no Firestore or DOM:
 // which 4 games reveal the player's picture, what the stars may change, what is revealed today,
-// and the two personal bests. Tested by tools/my-games-test.mjs. Reads and writes: picture-data.js.
+// and the collection's counts. Tested by tools/my-games-test.mjs. Reads and writes: picture-data.js.
 //
 // `slots` everywhere below = the picture's 4 squares in order (top-left, top-right, bottom-left,
 // bottom-right), each a gameId or EMPTY. A square keeps its place when a game is unstarred, so
 // pieces already revealed never move. This is exactly what is saved as `myGames`.
 import { LAUNCHED_GAMES } from './game-registry.js';
-import { addDaysToDateString, daysSinceEpoch } from '../utils/helpers.js';
+import { addDaysToDateString } from '../utils/helpers.js';
 
 export const PICTURE_SQUARES = 4;
 export const EMPTY = '';
@@ -110,29 +110,6 @@ export function replaceGame(slots, outId, inId, finished) {
     if (!slots.includes(outId) || slots.includes(inId)) return { status: 'same', slots };
     if (finished.has(outId)) return { status: 'locked', slots };
     return { status: 'saved', slots: withSlot(slots, slots.indexOf(outId), inId) };
-}
-
-/** "6:42" or "1:02:03" (gameScores.timeTaken) -> seconds; null for anything else. */
-export function parseDuration(text) {
-    if (typeof text !== 'string' || !/^(\d+:)?\d{1,2}:\d{2}$/.test(text)) return null;
-    return text.split(':').reduce((total, part) => total * 60 + Number(part), 0);
-}
-
-/**
- * "Your fastest Sudoku: 6:42": the fastest solved Daily in one of the player's 4 games, a different
- * game each day. Games without a time yet are skipped; null when there are none.
- */
-export function fastestTimeOfTheDay(scores, slots, today, games = LAUNCHED_GAMES) {
-    const bests = slots.filter((id) => id !== EMPTY).flatMap((gameId) => {
-        const type = dailyTypeOf(games[gameId]);
-        const times = scores
-            .filter((s) => s.gameType === type && s.won !== false)
-            .map((s) => ({ gameId, label: games[gameId].label, seconds: parseDuration(s.timeTaken), timeTaken: s.timeTaken }))
-            .filter((t) => t.seconds > 0)
-            .sort((a, b) => a.seconds - b.seconds);
-        return times.slice(0, 1);
-    });
-    return bests.length ? bests[daysSinceEpoch(today) % bests.length] : null;
 }
 
 /** "14 pictures collected · 5 this month". `pictures` = the player's playerPictures docs. */

@@ -1,11 +1,11 @@
 import { loadHeaderFooter, trySession } from '../app.js';
 import { icon } from '../utils/icons.js';
-import { escapeHtml, getQueryParam, getTodayDateString } from '../utils/helpers.js';
+import { getQueryParam, getTodayDateString } from '../utils/helpers.js';
 import { calculateRankProgress } from '../progression/rank-service.js';
 import { syncDailyMissions } from '../progression/mission-service.js';
 import { LAUNCHED_GAMES } from '../progression/game-registry.js';
 import {
-    PICTURE_SQUARES, collectionCounts, fastestTimeOfTheDay, finishedDailies, pictureState,
+    PICTURE_SQUARES, collectionCounts, finishedDailies, pictureState,
     replaceGame, starGame, unstarGame,
 } from '../progression/my-games.js';
 import {
@@ -478,7 +478,7 @@ function redraw() {
     if (!el('collection-card').hidden) renderCollection(); // today's picture is in it too
 }
 
-/* ---------- Collection and personal bests ---------- */
+/* ---------- Collection ---------- */
 
 const RECENT_PICTURES = 4;
 const ALBUM_PAGE = 12;
@@ -513,7 +513,6 @@ async function renderCollection() {
     const shown = view.collection.slice(0, albumShown);
     const pictures = await Promise.all(shown.map((p) => getPicture(p.date).catch(() => null)));
     const { total, thisMonth } = collectionCounts(view.collection, today);
-    const best = fastestTimeOfTheDay(view.scores, view.slots, today);
     const more = total - shown.length;
 
     card.innerHTML = `
@@ -521,10 +520,7 @@ async function renderCollection() {
         ${total ? '' : '<p class="collection-empty">Reveal all 4 pieces to keep today\'s picture. A new one comes every day.</p>'}
         <div class="album" id="album"></div>
         ${more > 0 ? `<button type="button" class="album-more">${albumShown === RECENT_PICTURES ? `See all ${total}` : 'Show more'}</button>` : ''}
-        ${total || best ? `<div class="bests">
-            ${total ? `<div class="best"><b>${total}</b><span>${total === 1 ? 'picture' : 'pictures'} collected \u00b7 ${thisMonth} this month</span></div>` : ''}
-            ${best ? `<div class="best"><b>${escapeHtml(best.timeTaken)}</b><span>Your fastest ${best.label}</span></div>` : ''}
-        </div>` : ''}
+        ${total ? `<div class="collection-count"><b>${total}</b><span>${total === 1 ? 'picture' : 'pictures'} collected \u00b7 ${thisMonth} this month</span></div>` : ''}
     `;
     shown.forEach((entry, i) => {
         const picture = pictures[i];
@@ -582,7 +578,7 @@ function renderSignupCard(profile) {
     el('signup-card').hidden = Boolean(profile); // a player's: see showSignupCard()
     if (profile?.kind === 'guest') {
         el('signup-card-title').textContent = 'Keep your collection safe';
-        el('signup-card-text').textContent = 'As a guest, your pictures, starred games, streak and bests live only in this browser. A free account keeps them safe for good.';
+        el('signup-card-text').textContent = 'As a guest, your pictures, starred games and streak live only in this browser. A free account keeps them safe for good.';
     }
     el('signup-card-btn').addEventListener('click', (e) => {
         e.preventDefault();

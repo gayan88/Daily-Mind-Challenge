@@ -2,7 +2,7 @@
 // No emulators needed.   node tools/my-games-test.mjs
 import {
     cleanSlots, startingSlots, finishedDailies, pictureState, starGame, unstarGame, replaceGame,
-    parseDuration, fastestTimeOfTheDay, collectionCounts, resolveSlots,
+    collectionCounts, resolveSlots,
 } from '../src/js/progression/my-games.js';
 import { GAMES } from '../src/js/progression/game-registry.js';
 
@@ -72,15 +72,7 @@ same(pick({ local: { slots: POPULAR, since: TODAY, chosen: false }, scores: [s('
 same(pick({ local: { slots: LOCAL, since: TODAY, chosen: true }, scores: [s('bygone', '2027-01-15')] }).slots, LOCAL, 'stars changed before logging in are kept');
 same(pick({ scores: [s('bygone')] }), { slots: ['bygone', 'sudoku', 'quilt', 'pounce'], save: true }, 'otherwise the starting 4, saved once');
 
-console.log('-- personal bests');
-same(['6:42', '0:09', '1:02:03', '', null, 402, '6:4', 'x'].map(parseDuration), [402, 9, 3723, null, null, null, null, null], 'times are read; anything else is ignored');
-const hist = [s('sudoku', '2027-01-01', { timeTaken: '10:05' }), s('sudoku', '2027-01-02', { timeTaken: '9:58' }), s('sudoku-classic', 't', { timeTaken: '1:00' }),
-    s('wordle', '2027-01-03', { timeTaken: '1:30' }), s('wordle', '2027-01-04', { timeTaken: '0:20', won: false }), s('tally', '2027-01-04', { timeTaken: '0:30' })];
-const d1 = fastestTimeOfTheDay(hist, POPULAR, '2027-01-20');
-const d2 = fastestTimeOfTheDay(hist, POPULAR, '2027-01-21');
-same([d1, d2].map((b) => `${b.label} ${b.timeTaken}`).sort(), ['Sudoku 9:58', 'Wordle 1:30'], 'fastest solved Daily, a different one of the 4 each day (no Classic, lost or unstarred games)');
-same(fastestTimeOfTheDay([], POPULAR, TODAY), null, 'no times yet');
-same(fastestTimeOfTheDay(hist, ['', 'sudoku', '', ''], TODAY).timeTaken, '9:58', 'empty squares are skipped');
+console.log('-- collection counts');
 same(collectionCounts([{ date: '2027-01-20' }, { date: '2027-01-02' }, { date: '2026-12-31' }], TODAY), { total: 3, thisMonth: 2 }, 'collected in all and this month');
 
 console.log(failures ? `\n${failures} check(s) failed` : '\nAll checks passed');
