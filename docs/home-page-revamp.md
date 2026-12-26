@@ -122,6 +122,28 @@ the picture and link; where there is no such sheet, WhatsApp and Facebook button
 it?"). Links also carry `utm_campaign=picture_full` or `picture_teaser`. Analytics events:
 `picture_completed`, `share`, `star_changed` (see `utils/game-events.js`).
 
+## Game pages (owner, 2026-12-26)
+
+The game pages get the home page's look and lead back to the picture. **Sudoku first (tried on SIT), then
+the other 8.** They go live after the home page, as a separate step. Shared code:
+`progression/game-page.js` + `picture-step.js`, styles in `components.css` ("Game pages"); a page opts in
+with `<body class="game-page">`. Pages without it keep the old look.
+
+- **While playing:** cream background; a strip with the small picture ("Solve this to reveal a piece",
+  "0 of 4") linking home (asks first if a puzzle is started); name, number and "How to play" on one row;
+  Daily / Classic / Tournament on one row; the instruction moves under the number keys. In Classic the
+  strip says "Solve the Daily to reveal a piece"; for a game that isn't starred it only shows progress.
+- **Popup after the Daily:** the picture with the new piece, "Next piece: Quilt" as the one main button,
+  "See your picture"; points and the two share bonuses are folded under one line each. Classic and
+  Tournament keep their old popup.
+- **Daily tab once finished:** the picture, the next game and "Play Classic Sudoku".
+- **Ads:** the former top ad is now under the puzzle, the other one between How to play and the FAQ.
+- The "save your progress" card waits until the popup is closed.
+- **Known, not fixed here:** all 9 game pages call `awardDailyCompletionXp()` and the streak only for
+  members, so guests get no XP or streak for a Daily and never see that card, unlike `guest-play.md`.
+
+Tested by `tools/game-page-test.mjs`.
+
 ## Changes from the SIT test
 
 - 2026-12-26 (owner: empty bars look like a fault to a first-time player): the rank line is hidden until the

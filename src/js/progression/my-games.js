@@ -11,6 +11,9 @@ import { addDaysToDateString } from '../utils/helpers.js';
 export const PICTURE_SQUARES = 4;
 export const EMPTY = '';
 
+/** Said to the player, by number of pieces revealed (home page headline, game pages). */
+export const PROGRESS_LINES = ["Reveal today's picture", 'Good start! 3 pieces to go', 'Halfway there!', 'Just 1 piece to go!', 'You did it!'];
+
 /** The most popular games, for the squares a player's own history can't fill. */
 export const POPULAR_GAMES = ['sudoku', 'quilt', 'pounce', 'wordle'];
 

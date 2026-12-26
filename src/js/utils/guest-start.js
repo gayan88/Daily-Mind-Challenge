@@ -78,7 +78,8 @@ export function renderAutoGuestBar(mount, displayName) {
         bar.remove();
     });
     bar.querySelector('a').addEventListener('click', clearNewAutoGuest);
-    mount.parentElement.insertBefore(bar, mount);
+    // On pages with the new look it goes under the puzzle, which stays as high as possible.
+    mount.parentElement.insertBefore(bar, document.body.classList.contains('game-page') ? mount.nextSibling : mount);
     window.addEventListener('dmc:guest-daily-complete', clearNewAutoGuest, { once: true });
 }
 

@@ -41,9 +41,22 @@ function showCard(profile) {
     markShown();
 }
 
+/** On pages with the new look, not over the popup (its main button is the next game) but once it is
+ * closed. A player who goes straight on to the next game sees it another time. */
+function afterPopup(show) {
+    const open = () => document.querySelector('.game-page .modal-overlay[id$="-summary-modal"]');
+    if (!open()) { show(); return; }
+    const observer = new MutationObserver(() => {
+        if (open()) return;
+        observer.disconnect();
+        show();
+    });
+    observer.observe(document.body, { childList: true });
+}
+
 export function initSaveProgressNudge(profile) {
     window.addEventListener('dmc:guest-daily-complete', () => {
         if (shownToday()) return;
-        setTimeout(() => showCard(profile), SHOW_DELAY_MS);
+        setTimeout(() => afterPopup(() => showCard(profile)), SHOW_DELAY_MS);
     });
 }
