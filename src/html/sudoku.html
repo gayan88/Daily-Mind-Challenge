@@ -22,17 +22,23 @@
     <link rel="stylesheet" href="/css/components.css">
     <link rel="stylesheet" href="/css/pages/sudoku.css">
 </head>
-<body>
+<body class="game-page">
     <div id="site-header"></div>
 
     <div class="content">
-        <div class="ad-space" data-ad-slot="sudoku-top">Google AdSense - Ad Space (300x250)</div>
-
-        <div class="section">
-            <h1 class="section-title">Sudoku</h1>
-            <div class="sudoku-mode-tabs">
-                <button class="sudoku-mode-tab active" data-mode="daily" type="button">Daily Challenge</button>
-                <button class="sudoku-mode-tab" data-mode="classic" type="button">Classic Sudoku</button>
+        <div class="section game-section">
+            <a href="/" class="picture-strip" id="picture-strip">
+                <span class="picture-strip-mini" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+                <span class="picture-strip-text"><b>Today's picture</b><span>See your picture</span></span>
+                <span class="picture-strip-count"></span>
+            </a>
+            <div class="game-title-row">
+                <h1>Sudoku <span id="game-label"></span></h1>
+                <a href="#how-to-play">How to play</a>
+            </div>
+            <div class="game-tabs">
+                <button class="sudoku-mode-tab active" data-mode="daily" type="button">Daily</button>
+                <button class="sudoku-mode-tab" data-mode="classic" type="button">Classic</button>
                 <button class="sudoku-mode-tab" data-mode="tournament" type="button">Tournament</button>
             </div>
             <div class="game-container">
@@ -42,9 +48,12 @@
             </div>
         </div>
 
-        <div class="ad-space" data-ad-slot="sudoku-bottom">Google AdSense - Ad Space (300x250)</div>
+        <div class="ad-block">
+            <span class="ad-label">Advertisement</span>
+            <div class="ad-space" data-ad-slot="sudoku-top">Google AdSense - Ad Space (300x250)</div>
+        </div>
 
-        <div class="section">
+        <div class="section" id="how-to-play">
             <div class="card htp-card">
                 <div class="htp-banner">
                     <img src="/assets/images/tile-sudoku.png" alt="Sudoku" class="htp-logo">
@@ -229,6 +238,11 @@
                     </div>
                 </div>
             </div>
+        </div>
+
+        <div class="ad-block">
+            <span class="ad-label">Advertisement</span>
+            <div class="ad-space" data-ad-slot="sudoku-bottom">Google AdSense - Ad Space (300x250)</div>
         </div>
 
         <div class="section">
