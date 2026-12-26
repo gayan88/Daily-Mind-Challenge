@@ -193,6 +193,7 @@ async function run(name, launch) {
         check(await page.$$eval('.picture-piece-hidden', (els) => els.length === 4 && els.every((e) => /blur/.test(getComputedStyle(e).filter))), `${name} visitor: 4 blurred hints`);
         check(await next(page) === '/sudoku', `${name} visitor: the next game's square is outlined`);
         check(!(await page.isVisible('#picture-share')), `${name} visitor: nothing to share yet`);
+        check(await page.$$eval('#site-footer a', (e) => ['/leaderboard', 'https://www.facebook.com/groups/playdailymindchallenge', 'https://www.instagram.com/playdailymindchallenge'].every((h) => e.some((a) => a.getAttribute('href') === h))), `${name} visitor: Leaderboard, Facebook Group and Instagram are in the footer`);
         await look(page, 'visitor');
         await star(page, 'tally');
         await page.click('.star-box-choice[data-out="quilt"]');
