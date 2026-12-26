@@ -1,6 +1,7 @@
 {
   "projects": {
     "default": "playdailymindchallenge",
-    "old": "daily-mind-challenge"
+    "old": "daily-mind-challenge",
+    "sit": "playdailymindchallenge-sit"
   }
 }
