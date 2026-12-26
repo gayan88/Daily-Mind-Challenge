@@ -128,6 +128,9 @@ it?"). Links also carry `utm_campaign=picture_full` or `picture_teaser`. Analyti
   player has XP; the picture bar became 4 numbered steps, ticked from the left as pieces are revealed; a
   first-timer's greeting line is "A new picture is hidden here every day."
 
+- 2026-12-26: caching setting in `firebase.json`, so returning players never get the new page with the old code
+  (deployment document, "headers"). **It must be live at least an hour before HR-11's go-live.**
+
 ## Decisions (owner, 2026-12-26)
 
 - **A. Unrevealed squares: blurred hint.** The real picture shows heavily blurred under the game logo and
