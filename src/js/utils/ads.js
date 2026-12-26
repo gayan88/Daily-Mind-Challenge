@@ -57,6 +57,7 @@ export async function applyAdSlots(root = document) {
         const slot = slots?.[slotId] || defaultSlotSettings();
 
         el.hidden = !slot.enabled;
+        el.closest('.ad-block')?.toggleAttribute('hidden', !slot.enabled); // its "Advertisement" label too
         if (!slot.enabled) return;
 
         if (slot.type === 'image' && slot.imageUrl) {
