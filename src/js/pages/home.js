@@ -234,7 +234,7 @@ function greetingFor(profile) {
     const part = hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening';
     // "Clever Fox 482" -> "Clever Fox": the number only keeps guest names unique.
     const name = profile.kind === 'guest' ? profile.displayName.replace(/ \d+$/, '') : profile.displayName;
-    return `Good ${part}, ${name}`;
+    return `Good ${part}, ${name}!`;
 }
 
 function leadFor({ revealedCount, complete, nextGameId }) {
@@ -243,7 +243,7 @@ function leadFor({ revealedCount, complete, nextGameId }) {
     if (!nextGameId) return 'Star a game below to fill your picture.';
     if (revealedCount === 0 && !view.scores.length) return 'A new picture is hidden here every day.'; // never played
     if (revealedCount === 0) return 'Solve your 4 puzzles to reveal a new picture and add it to your collection.';
-    return `${revealedCount} ${revealedCount === 1 ? 'piece' : 'pieces'} revealed. ${left} more ${left === 1 ? 'puzzle' : 'puzzles'} to see the whole picture!`;
+    return `You've uncovered ${revealedCount} ${revealedCount === 1 ? 'piece' : 'pieces'}. Solve ${left} more ${left === 1 ? 'puzzle' : 'puzzles'} to reveal today's complete picture.`;
 }
 
 function renderDate() {
@@ -345,13 +345,11 @@ function renderPicture() {
         step.classList.toggle('done', done);
         step.textContent = done ? '\u2713' : i + 1;
     });
-    el('picture-count').textContent = state.complete ? 'Picture complete!'
-        : state.revealedCount === 0 ? 'Solve a puzzle to reveal your first piece'
-            : `${state.revealedCount} of ${PICTURE_SQUARES} pieces`;
+    el('picture-count').textContent = `${state.revealedCount} of ${PICTURE_SQUARES}`;
     const cta = el('picture-cta');
     if (state.nextGameId) {
         cta.href = `/${state.nextGameId}`;
-        cta.textContent = `Reveal the next piece: ${labelOf(state.nextGameId)} \u2192`;
+        cta.textContent = `Play ${labelOf(state.nextGameId)} to reveal ${state.revealedCount === 0 ? 'your first' : 'the next'} piece \u2192`;
     } else {
         cta.href = '#all-games';
         cta.textContent = !state.complete ? 'Star a game below \u2192'
@@ -361,7 +359,7 @@ function renderPicture() {
     // Complete: sharing comes first. Part-way: a teaser card, under the next puzzle.
     const share = el('picture-share');
     share.hidden = !view.picture || !view.uid || state.revealedCount === 0;
-    share.textContent = state.complete ? "Share today's picture" : 'Ask a friend: can you guess it?';
+    share.textContent = state.complete ? "Share today's picture" : 'Ask a friend: Can you guess the picture?';
     const [first, second] = state.complete && !share.hidden ? [share, cta] : [cta, share];
     first.classList.remove('picture-cta-second');
     second.classList.add('picture-cta-second');
