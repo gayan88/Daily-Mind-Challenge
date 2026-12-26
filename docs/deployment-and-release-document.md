@@ -54,7 +54,7 @@ Every change goes **`feature/<name>` → `develop` → `sit` → `master`**.
 |---|---|---|---|
 | `feature/<name>` (e.g. `feature/launch-day`, `feature/home-revamp`) | Until merged into `develop`, then deleted | Local Firebase emulators | Build and test one change |
 | `develop` | Always | Local emulators | Finished features combined and checked together |
-| `sit` | Always | The SIT Firebase project (own web address and database; **to be set up in the first week of January 2027**) | Test on real phones and desktops before going live |
+| `sit` | Always | SIT test site <https://playdailymindchallenge-sit.web.app> (Firebase project `playdailymindchallenge-sit`, own database) | Test on real phones and desktops before going live |
 | `master` | Always | Live: `dailymindchallenge.com` (project `playdailymindchallenge`) | Exactly what is live. **Deploy to live only from `master`** |
 
 Rules:
@@ -66,10 +66,29 @@ Rules:
   and is then merged down into `sit` and `develop` so they don't lose it.
 - Nothing is pushed or deployed without the owner's approval for that change.
 - No GitHub Actions: pushing a branch never deploys anything.
-- SIT must never use the live database. The SIT site will have its own Firebase settings, AdSense,
-  Meta Pixel and Analytics switched off, and `noindex` so search engines skip it.
-- Until the SIT project exists, `sit` is a branch only, and the 1 Jan 2027 launch goes out from
-  `feature/launch-day` → `master` as planned (`docs/launch-tracker.md`).
+- The 1 Jan 2027 launch goes out from `feature/launch-day` → `master` as planned
+  (`docs/launch-tracker.md`); SIT is used from the next change onwards.
+
+### The SIT test site (set up 2026-12-26)
+
+- **Project:** `playdailymindchallenge-sit` (alias `sit` in `.firebaserc`), free Spark plan,
+  Firestore `(default)` in `asia-southeast1` like live. Owner and Claude's Firebase account have access.
+- **Same code, other database:** `src/js/api/firebase-config.js` picks the SIT project when the page
+  is served from `playdailymindchallenge-sit.*` (`IS_SIT`), the live project everywhere else. On SIT,
+  Analytics and the Meta Pixel never load, every page shows a red "SIT test site" label and "[SIT]"
+  in the tab title. The AdSense slots are placeholders today, so nothing ad-related runs on SIT.
+- **Deploy:** check out `sit`, then `node tools/deploy-sit.mjs` (hosting + rules + indexes) or
+  `node tools/deploy-sit.mjs hosting`. It refuses any other branch, uncommitted changes, or a
+  config without the SIT switch, and serves every page with `X-Robots-Tag: noindex, nofollow`.
+  Never `firebase deploy --project sit` by hand (that would skip the noindex header).
+- **Content:** `node tools/copy-content-to-sit.mjs [collection ...]` copies Daily puzzles, Classic
+  pools, tournaments, Bygone events and `config` from live to SIT (about 15,300 writes for a full
+  copy; the free plan allows 20,000 a day). Player data is never copied. Full copy done 2026-12-26.
+- **Players on SIT** are test accounts only (guests and sign-ups made on the SIT site). To use the
+  SIT Admin page, register on SIT and set `isAdmin: true` on that `registeredUsers` doc in the SIT
+  console.
+- **Sign-in:** Authentication → Sign-in method → Anonymous and Email/Password enabled in the SIT
+  console (owner, one-time).
 
 History: until 2026-12-26 the live code was on `next-three-games` (renamed to `master`); the old
 `main` and the unused `Develop` (August 2026) were removed.
