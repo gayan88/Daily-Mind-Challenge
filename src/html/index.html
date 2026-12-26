@@ -36,7 +36,6 @@
                 </div>
                 <h1 class="home-greeting" id="home-greeting">Reveal today's picture</h1>
                 <p class="home-lead" id="home-lead">A new picture is hidden here every day. No sign-up needed.</p>
-                <div class="home-rank" id="home-rank" hidden></div>
             </div>
 
             <section class="picture-card" aria-label="Today's picture">
@@ -70,14 +69,15 @@
             <div class="picture-progress" id="picture-progress">
                 <div class="picture-count-row">
                     <ol class="picture-steps" id="picture-steps" aria-hidden="true"><li>1</li><li>2</li><li>3</li><li>4</li></ol>
-                    <span class="picture-count" id="picture-count">Solve a puzzle to reveal your first piece</span>
+                    <span class="picture-count" id="picture-count">0 of 4</span>
                 </div>
-                <a href="/sudoku" class="picture-cta" id="picture-cta">Reveal the next piece: Sudoku &rarr;</a>
+                <a href="/sudoku" class="picture-cta" id="picture-cta">Play Sudoku to reveal your first piece &rarr;</a>
                 <button type="button" class="picture-cta picture-cta-second" id="picture-share" hidden></button>
                 <div class="picture-note" id="picture-note">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z"/></svg>
-                    <span>Your picture uses your starred games</span>
+                    <span>Your daily picture uses your favourite games.</span>
                 </div>
+                <div class="home-rank" id="home-rank" hidden></div>
             </div>
         </div>
 

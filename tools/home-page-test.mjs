@@ -185,7 +185,7 @@ async function run(name, launch) {
         await page.waitForSelector('#signup-card:not([hidden])', { timeout: 90000 });
         check(await text(page, 'h1') === "Reveal today's picture", `${name} visitor: greeting`);
         check(await page.$$eval('#picture-squares a', (els) => els.map((a) => a.getAttribute('href')).join()) === '/sudoku,/quilt,/pounce,/wordle', `${name} visitor: the popular 4 in the picture`);
-        check(await text(page, '#picture-count') === 'Solve a puzzle to reveal your first piece' && await page.$$eval('#picture-steps li', (e) => e.map((s) => s.textContent).join('')) === '1234' && await page.$eval('#picture-cta', (a) => a.getAttribute('href')) === '/sudoku', `${name} visitor: 0 of 4, first game next`);
+        check(await text(page, '#picture-count') === '0 of 4' && await text(page, '#picture-cta') === 'Play Sudoku to reveal your first piece \u2192' && await page.$$eval('#picture-steps li', (e) => e.map((s) => s.textContent).join('')) === '1234' && await page.$eval('#picture-cta', (a) => a.getAttribute('href')) === '/sudoku', `${name} visitor: 0 of 4, first game next`);
         check(await page.$$eval('#game-grid .game-card a', (els) => els.length) === 9, `${name} visitor: all 9 games are linked`);
         check(await page.$eval('#home-rank', (el) => el.hidden) && await page.evaluate(() => !document.querySelector('.hlb-card, #leaderboard-preview')), `${name} visitor: no rank line, no leaderboard`);
         await page.waitForSelector('.picture-piece-hidden', { state: 'attached', timeout: 30000 });
@@ -205,8 +205,8 @@ async function run(name, launch) {
         await withAccount(page, null, ['sudoku', 'quilt', 'tally']);
         // Most played first: the 3 games just played (a tie, so in the usual order), then popular.
         check(await page.$$eval('#picture-squares a', (els) => els.map((a) => a.getAttribute('href')).join()) === '/sudoku,/quilt,/tally,/pounce', `${name} guest: played games first, then popular`);
-        check(await text(page, '#picture-count') === '3 of 4 pieces' && await page.$$eval('#picture-steps li', (e) => e.map((s) => s.textContent).join('')) === '\u2713\u2713\u27134' && /Pounce/.test(await text(page, '#picture-cta')), `${name} guest: 3 of 4, Pounce next`);
-        check(!/\d/.test(await text(page, 'h1')) && /3 pieces revealed\. 1 more puzzle /.test(await text(page, '#home-lead')), `${name} guest: greeting (${await text(page, 'h1')}) and progress line`);
+        check(await text(page, '#picture-count') === '3 of 4' && await page.$$eval('#picture-steps li', (e) => e.map((s) => s.textContent).join('')) === '\u2713\u2713\u27134' && await text(page, '#picture-cta') === 'Play Pounce to reveal the next piece \u2192', `${name} guest: 3 of 4, Pounce next`);
+        check(!/\d/.test(await text(page, 'h1')) && /uncovered 3 pieces\. Solve 1 more puzzle to /.test(await text(page, '#home-lead')), `${name} guest: greeting (${await text(page, 'h1')}) and progress line`);
         check(/Finished today/.test(await text(page, '#tile-quilt .game-card-tag')) && await text(page, '#tile-pounce .game-card-tag') === 'In your picture' && /About/.test(await text(page, '#tile-wordle .game-card-tag')), `${name} guest: card labels`);
         // Missions finished by these games may have just earned XP: hidden, or real XP, but never 0.
         check(!/(^|\s)0 \/ /.test(await text(page, '#home-rank')) && await text(page, '#signup-card h2') === 'Keep your collection safe', `${name} guest: never an empty rank bar; sign-up box`);
@@ -257,10 +257,10 @@ async function run(name, launch) {
     const member = async () => {
         const page = await newContext();
         await withAccount(page, `m${name}${Date.now() % 1e7}`, ['sudoku', 'quilt', 'pounce', 'wordle', 'bygone']);
-        check(await text(page, '#picture-count') === 'Picture complete!' && await page.$$eval('#picture-steps li', (e) => e.map((s) => s.textContent).join('')) === '\u2713\u2713\u2713\u2713' && await page.$eval('.picture-card', (e) => e.matches('.picture-complete.picture-gold')), `${name} member: picture complete, gold frame`);
+        check(await text(page, '#picture-count') === '4 of 4' && await page.$$eval('#picture-steps li', (e) => e.map((s) => s.textContent).join('')) === '\u2713\u2713\u2713\u2713' && await page.$eval('.picture-card', (e) => e.matches('.picture-complete.picture-gold')), `${name} member: picture complete, gold frame`);
         check(/Novice/.test(await text(page, '#home-rank')) && /[1-9]\d* \/ 500 XP/.test(await text(page, '#home-rank')), `${name} member: rank line shows real XP`);
         check(await text(page, '#picture-title') === 'Snowy village at dusk', `${name} member: title shown once complete`);
-        check(/^Good (morning|afternoon|evening), Margaret$/.test(await text(page, 'h1')) && !(await page.isVisible('#signup-card')), `${name} member: greeting, no sign-up box`);
+        check(/^Good (morning|afternoon|evening), Margaret!$/.test(await text(page, 'h1')) && !(await page.isVisible('#signup-card')), `${name} member: greeting, no sign-up box`);
         const collected = await page.waitForFunction(async () => {
             const { auth } = await import('/js/api/firebase-init.js');
             const { getCollection } = await import('/js/progression/picture-data.js');

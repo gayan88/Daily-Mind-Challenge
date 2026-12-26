@@ -283,31 +283,31 @@
 
 .picture-steps {
     display: flex;
-    gap: 6px;
-    flex: none;
+    gap: 8px;
+    flex: 1;
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
 .picture-steps li {
-    width: 38px;
-    height: 38px;
+    flex: 1;
+    height: 46px;
     display: flex;
     align-items: center;
     justify-content: center;
     background: white;
-    border: 2px solid #A98A3C;
+    border: 1px solid #D5D0C4;
     border-radius: 10px;
-    font-size: 17px;
+    font-size: 19px;
     font-weight: 800;
-    color: var(--home-gold-text);
+    color: var(--home-ink);
 }
 
 .picture-steps .done {
-    background: var(--home-gold);
-    border-color: var(--home-gold);
-    color: var(--home-ink);
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: white;
 }
 
 .picture-count {
@@ -318,6 +318,7 @@
 }
 
 .picture-cta {
+    text-wrap: balance;
     background: var(--color-primary);
     color: white;
     font-size: 19px;
@@ -379,7 +380,6 @@ button.picture-cta {
 .picture-note {
     display: flex;
     align-items: center;
-    justify-content: center;
     gap: 6px;
     font-size: 17px;
     color: var(--home-text);
@@ -396,7 +396,6 @@ button.picture-cta {
 }
 
 .picture-note-hint {
-    justify-content: flex-start;
     background: #FFF4D6;
     border: 2px solid var(--home-gold);
     border-radius: 16px;
@@ -934,7 +933,7 @@ button.picture-cta {
         font-size: 28px;
     }
 
-    /* Picture on the left; greeting and rank, then progress, on the right. */
+    /* Picture on the left; greeting, then progress and rank, on the right. */
     .home-top {
         display: grid;
         grid-template-columns: minmax(0, 540px) minmax(0, 1fr);
@@ -979,13 +978,8 @@ button.picture-cta {
     }
 
     .picture-cta {
-        align-self: flex-start;
         font-size: 20px;
         padding: 18px 28px;
-    }
-
-    .picture-note {
-        justify-content: flex-start;
     }
 
     .home-bottom {

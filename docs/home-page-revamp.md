@@ -127,6 +127,9 @@ it?"). Links also carry `utm_campaign=picture_full` or `picture_teaser`. Analyti
 - 2026-12-26 (owner: empty bars look like a fault to a first-time player): the rank line is hidden until the
   player has XP; the picture bar became 4 numbered steps, ticked from the left as pieces are revealed; a
   first-timer's greeting line is "A new picture is hidden here every day."
+- 2026-12-26 (owner's layout): the 4 steps fill the row with "1 of 4" at the end, purple when done; both buttons
+  are full width: "Play <game> to reveal the next piece →" and "Ask a friend: Can you guess the picture?"; the
+  note reads "Your daily picture uses your favourite games."; the rank line moved below the note.
 
 - 2026-12-26: caching setting in `firebase.json`, so returning players never get the new page with the old code
   (deployment document, "headers"). **It must be live at least an hour before HR-11's go-live.**
