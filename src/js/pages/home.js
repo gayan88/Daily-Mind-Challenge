@@ -1,11 +1,16 @@
 import { loadHeaderFooter, trySession } from '../app.js';
 import { icon } from '../utils/icons.js';
-import { getQueryParam, getTodayDateString } from '../utils/helpers.js';
+import { escapeHtml, getQueryParam, getTodayDateString } from '../utils/helpers.js';
 import { calculateRankProgress } from '../progression/rank-service.js';
 import { syncDailyMissions } from '../progression/mission-service.js';
 import { LAUNCHED_GAMES } from '../progression/game-registry.js';
-import { PICTURE_SQUARES, finishedDailies, pictureState } from '../progression/my-games.js';
-import { collectPicture, getUserScores, loadPlayerSlots, loadVisitorSlots } from '../progression/picture-data.js';
+import {
+    PICTURE_SQUARES, collectionCounts, fastestTimeOfTheDay, finishedDailies, pictureState,
+    replaceGame, starGame, unstarGame,
+} from '../progression/my-games.js';
+import {
+    collectPicture, getCollection, getPicture, getUserScores, loadPlayerSlots, loadVisitorSlots, saveSlots,
+} from '../progression/picture-data.js';
 import {
     signUpWithUsername,
     linkGuestToPassword,
@@ -265,57 +270,258 @@ function renderRank(xp) {
 }
 
 const STAR_PATH = 'M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z';
+const starSvg = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${STAR_PATH}"/></svg>`;
 
-function squareHtml({ gameId, revealed }) {
+const pictureUrl = (picture) => `/assets/pictures/${encodeURIComponent(picture.file)}`;
+const labelOf = (gameId) => LAUNCHED_GAMES[gameId].label;
+
+// Everything the page shows, so a star change can redraw it. `uid` null = no account yet.
+const view = { uid: null, profile: null, slots: [], finished: new Set(), scores: [], picture: null, collection: [] };
+
+const currentState = () => pictureState(view.slots, view.finished);
+
+/** One quarter of the picture (or a plain colour while there is none). Hidden quarters are blurred:
+ * colours and shapes, not what it is. */
+function pieceHtml(index, hidden) {
+    if (!view.picture) return '';
+    return `<span class="picture-piece picture-piece-${index}${hidden ? ' picture-piece-hidden' : ''}" style="background-image: url('${pictureUrl(view.picture)}')"></span>`;
+}
+
+function squareHtml({ gameId, revealed }, index) {
     if (!gameId) {
         return `
             <a href="#all-games" class="picture-square picture-square-empty">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${STAR_PATH}"/></svg>
+                ${starSvg}
                 <span class="picture-square-name">Star a game below</span>
             </a>`;
     }
-    const { label } = LAUNCHED_GAMES[gameId];
+    const label = labelOf(gameId);
     if (revealed) {
         return `
-            <a href="/${gameId}" class="picture-square picture-square-revealed">
+            <a href="/${gameId}" class="picture-square picture-square-revealed" aria-label="${label}, piece revealed">
+                ${pieceHtml(index, false)}
                 <span class="picture-square-done">${label} \u2713</span>
             </a>`;
     }
     return `
         <a href="/${gameId}" class="picture-square">
-            <img src="/assets/images/home-tile-${gameId}.png" alt="" class="picture-square-logo">
-            <span class="picture-square-name">${label}</span>
+            ${pieceHtml(index, true)}
+            <span class="picture-square-label">
+                <img src="/assets/images/home-tile-${gameId}.png" alt="" class="picture-square-logo">
+                <span class="picture-square-name">${label}</span>
+            </span>
             <span class="picture-square-play">Play</span>
         </a>`;
 }
 
-function renderPicture(state) {
+const STAR_HINT_KEY = 'dmc_star_hint';
+
+/** After the first revealed piece, once per browser: the stars choose the picture's games. */
+function renderStarHint(state) {
+    try {
+        if (state.revealedCount === 0 || state.complete || localStorage.getItem(STAR_HINT_KEY)) return;
+        localStorage.setItem(STAR_HINT_KEY, '1');
+    } catch { return; }
+    el('picture-note').classList.add('picture-note-hint');
+    el('picture-note').innerHTML = `${starSvg}<span>Your stars choose the 4 games in your picture. <a href="#all-games">Change them in All games</a></span>`;
+}
+
+function renderPicture() {
+    const state = currentState();
+    const card = document.querySelector('.picture-card');
+    card.classList.toggle('picture-complete', state.complete);
+    card.classList.toggle('picture-gold', state.goldFrame);
     el('picture-squares').innerHTML = state.squares.map(squareHtml).join('');
+    el('picture-title').hidden = !(state.complete && view.picture);
+    el('picture-title').textContent = view.picture?.title ?? '';
     el('picture-bar').style.width = `${(state.revealedCount / PICTURE_SQUARES) * 100}%`;
     el('picture-count').textContent = `${state.revealedCount} of ${PICTURE_SQUARES} pieces`;
     const cta = el('picture-cta');
     if (state.nextGameId) {
         cta.href = `/${state.nextGameId}`;
-        cta.textContent = `Reveal the next piece: ${LAUNCHED_GAMES[state.nextGameId].label} \u2192`;
+        cta.textContent = `Reveal the next piece: ${labelOf(state.nextGameId)} \u2192`;
     } else {
         cta.href = '#all-games';
-        cta.textContent = state.complete ? 'Picture complete! Play another game \u2192' : 'Star a game below \u2192';
+        cta.textContent = !state.complete ? 'Star a game below \u2192'
+            : state.goldFrame ? 'Play more games \u2192' : 'Play one more for a gold frame \u2192';
     }
 }
 
 /** The cards are static in index.html; this marks NEW games, starred ones and today's finished ones. */
-function renderGameCards(slots, finished) {
+function renderGameCards() {
     const today = getTodayDateString();
     document.querySelectorAll('.game-card-new').forEach((tag) => { tag.hidden = today >= tag.dataset.newUntil; });
     document.querySelectorAll('.game-card').forEach((card) => {
         const { game } = card.dataset;
-        const done = finished.has(game);
-        const starred = slots.includes(game);
+        const done = view.finished.has(game);
+        const starred = view.slots.includes(game);
         card.classList.toggle('completed', done);
         card.classList.toggle('starred', starred);
         const tag = card.querySelector('.game-card-tag');
         tag.textContent = done ? 'Finished today \u2713' : starred ? 'In your picture' : tag.dataset.time;
+
+        let star = card.querySelector('.game-card-star');
+        if (!star) {
+            star = document.createElement('button');
+            star.type = 'button';
+            star.className = 'game-card-star';
+            star.innerHTML = starSvg;
+            star.addEventListener('click', () => onStarTap(game));
+            card.append(star);
+        }
+        star.setAttribute('aria-pressed', String(starred));
+        star.setAttribute('aria-label', `${labelOf(game)} in my picture`);
     });
+}
+
+/* ---------- Stars: which 4 games reveal the picture ---------- */
+
+function showStarNote(message, isError = false) {
+    el('star-box').className = `star-box ${isError ? 'star-box-error' : 'star-box-note'}`;
+    el('star-box').textContent = message;
+    el('star-box').hidden = false;
+}
+
+const joinNames = (ids) => ids.map(labelOf).join(', ').replace(/, ([^,]*)$/, ' and $1');
+
+function askWhichToReplace(gameId, options) {
+    const locked = view.slots.filter((id) => view.finished.has(id));
+    const box = el('star-box');
+    box.className = 'star-box star-box-ask';
+    box.innerHTML = `
+        <b>Put ${labelOf(gameId)} in your picture instead of:</b>
+        <div class="star-box-buttons">
+            ${options.map((id) => `<button type="button" class="star-box-choice" data-out="${id}">${labelOf(id)}</button>`).join('')}
+            <button type="button" class="star-box-cancel">Cancel</button>
+        </div>
+        ${locked.length ? `<span>${joinNames(locked)} ${locked.length > 1 ? 'are already revealed today, so they stay' : 'is already revealed today, so it stays'} until tomorrow.</span>` : ''}
+    `;
+    box.hidden = false;
+    box.querySelectorAll('.star-box-choice').forEach((button) => button.addEventListener('click', () => {
+        const { out } = button.dataset;
+        const { status, slots } = replaceGame(view.slots, out, gameId, view.finished);
+        if (status === 'saved') changeSlots(slots, `Saved. ${labelOf(gameId)} replaces ${labelOf(out)} in your picture.`);
+    }));
+    box.querySelector('.star-box-cancel').addEventListener('click', () => { box.hidden = true; });
+    box.querySelector('.star-box-choice').focus({ preventScroll: true });
+}
+
+function onStarTap(gameId) {
+    const label = labelOf(gameId);
+    if (view.slots.includes(gameId)) {
+        const { status, slots } = unstarGame(view.slots, gameId, view.finished);
+        if (status === 'locked') showStarNote(`${label} is already revealed today, so it stays until tomorrow.`);
+        else changeSlots(slots, `Saved. Star another game to fill ${label}'s place in your picture.`);
+        return;
+    }
+    const { status, slots, options } = starGame(view.slots, gameId, view.finished);
+    if (status === 'saved') changeSlots(slots, `Saved. ${label} is now in your picture.`);
+    else if (status === 'choose') askWhichToReplace(gameId, options);
+    else showStarNote('Your 4 games are all revealed today. You can change them tomorrow.');
+}
+
+// Saves run one after another, so quick taps can't be stored in the wrong order.
+let lastSave = Promise.resolve();
+
+/** Shows the change at once, saves it, and puts the stars back if saving fails. */
+function changeSlots(slots, message) {
+    const before = view.slots;
+    view.slots = slots;
+    redraw();
+    showStarNote(message);
+    lastSave = lastSave.then(async () => {
+        try {
+            await saveSlots(view.uid, slots);
+        } catch {
+            if (view.slots === slots) { view.slots = before; redraw(); }
+            showStarNote("That didn't save. Please check your connection and try again.", true);
+            return;
+        }
+        // A game finished earlier today can complete the picture when it is starred.
+        await collectNow().catch(() => { /* tried again on the next visit */ });
+    });
+}
+
+function redraw() {
+    if (view.profile) el('home-lead').textContent = leadFor(currentState());
+    renderPicture();
+    renderGameCards();
+}
+
+/* ---------- Collection and personal bests ---------- */
+
+const RECENT_PICTURES = 4;
+const ALBUM_PAGE = 12;
+let albumShown = RECENT_PICTURES;
+
+const formatDate = (date, options) => new Date(`${date}T12:00:00`).toLocaleDateString('en-GB', options);
+
+async function renderCollection() {
+    const card = el('collection-card');
+    const today = getTodayDateString();
+    const shown = view.collection.slice(0, albumShown);
+    const pictures = await Promise.all(shown.map((p) => getPicture(p.date).catch(() => null)));
+    const { total, thisMonth } = collectionCounts(view.collection, today);
+    const best = fastestTimeOfTheDay(view.scores, view.slots, today);
+    const more = total - shown.length;
+
+    card.innerHTML = `
+        <h2>Your collection</h2>
+        ${total ? '<div class="album" id="album"></div>' : '<p class="collection-empty">Reveal all 4 pieces and the picture is yours to keep. Your collection grows here, one picture a day.</p>'}
+        ${more > 0 ? `<button type="button" class="album-more">${albumShown === RECENT_PICTURES ? `See all ${total}` : 'Show more'}</button>` : ''}
+        ${total || best ? `<div class="bests">
+            ${total ? `<div class="best"><b>${total}</b><span>${total === 1 ? 'picture' : 'pictures'} collected \u00b7 ${thisMonth} this month</span></div>` : ''}
+            ${best ? `<div class="best"><b>${escapeHtml(best.timeTaken)}</b><span>Your fastest ${best.label}</span></div>` : ''}
+        </div>` : ''}
+    `;
+    shown.forEach((entry, i) => {
+        const picture = pictures[i];
+        const title = picture?.title ?? 'Picture of the day';
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = `album-picture${entry.goldFrame ? ' album-picture-gold' : ''}`;
+        button.innerHTML = `<span class="album-image"></span><span>${formatDate(entry.date, { day: 'numeric', month: 'short' })}</span>`;
+        button.setAttribute('aria-label', `${title}, ${formatDate(entry.date, { day: 'numeric', month: 'long' })}${entry.goldFrame ? ', gold frame' : ''}`);
+        if (picture) {
+            button.firstElementChild.style.backgroundImage = `url('${pictureUrl(picture)}')`;
+            button.addEventListener('click', () => openPicture(entry, picture, button));
+        }
+        el('album').append(button);
+    });
+    card.querySelector('.album-more')?.addEventListener('click', () => {
+        albumShown = albumShown === RECENT_PICTURES ? ALBUM_PAGE : albumShown + ALBUM_PAGE;
+        renderCollection();
+    });
+    card.hidden = false;
+}
+
+let pictureOpener = null;
+
+function openPicture(entry, picture, opener) {
+    pictureOpener = opener;
+    el('picture-dialog-img').src = pictureUrl(picture);
+    el('picture-dialog-img').classList.toggle('album-picture-gold', entry.goldFrame);
+    el('picture-dialog-title').textContent = picture.title;
+    el('picture-dialog-date').textContent = formatDate(entry.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    el('picture-modal').hidden = false;
+    el('picture-modal-close').focus();
+}
+
+function wirePictureModal() {
+    const close = () => { el('picture-modal').hidden = true; pictureOpener?.focus(); };
+    el('picture-modal-close').addEventListener('click', close);
+    el('picture-modal').addEventListener('click', (e) => { if (e.target.id === 'picture-modal') close(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !el('picture-modal').hidden) close(); });
+}
+
+/** Records today's picture once complete (or its gold frame) and refreshes the collection. Normally
+ * the game page that finished the 4th piece has done it already; this catches the rest. */
+async function collectNow() {
+    if (!view.uid) return;
+    if (await collectPicture(view.uid, currentState())) {
+        view.collection = await getCollection(view.uid);
+        await renderCollection();
+    }
 }
 
 /** Members have nothing to save; guests and visitors see why an account is worth having. */
@@ -333,14 +539,23 @@ function renderSignupCard(profile) {
     });
 }
 
+/** The picture arrives after the page is usable; the squares show plain colours until then. */
+function loadTodaysPicture() {
+    getPicture(getTodayDateString()).then((picture) => {
+        view.picture = picture;
+        if (picture && view.slots.length) renderPicture();
+    }).catch(() => { /* plain squares: the games still work */ });
+}
+
 function renderVisitorPage() {
-    const slots = loadVisitorSlots();
-    renderPicture(pictureState(slots, new Set()));
-    renderGameCards(slots, new Set());
+    view.slots = loadVisitorSlots();
+    redraw();
     renderSignupCard(null);
 }
 
 async function renderPlayerPage(uid, profile) {
+    view.uid = uid;
+    view.profile = profile;
     renderSignupCard(profile);
     renderRank(profile.xp);
 
@@ -353,17 +568,23 @@ async function renderPlayerPage(uid, profile) {
     }).catch(() => { /* evaluated again on the next visit */ });
 
     const today = getTodayDateString();
-    const scores = await getUserScores(uid);
-    const slots = await loadPlayerSlots(uid, profile, scores, today);
-    const finished = finishedDailies(scores, today);
-    const state = pictureState(slots, finished);
+    view.scores = await getUserScores(uid);
+    view.slots = await loadPlayerSlots(uid, profile, view.scores, today);
+    view.finished = finishedDailies(view.scores, today);
 
-    renderIntro(profile, state);
-    renderPicture(state);
-    renderGameCards(slots, finished);
+    renderIntro(profile, currentState());
+    redraw();
+    renderStarHint(currentState());
 
-    // Normally collected by the game page that finished the 4th piece; this catches the rest.
-    collectPicture(uid, state, today).catch(() => { /* tried again on the next visit */ });
+    await collectPicture(uid, currentState(), today).catch(() => null); // tried again next visit
+    view.collection = await getCollection(uid);
+    await renderCollection();
+}
+
+/** "All games" in the menu opens /#all-games; the greeting above grows once the player is known, so
+ * go there again after drawing. */
+function returnToAllGames() {
+    if (window.location.hash === '#all-games') el('all-games').scrollIntoView();
 }
 
 /* ---------- Entry point ---------- */
@@ -373,6 +594,8 @@ async function init() {
     wireModalDismiss();
     wireAuthForms();
     renderDate();
+    wirePictureModal();
+    loadTodaysPicture();
 
     const session = await trySession();
     activeSession = session;
@@ -380,6 +603,7 @@ async function init() {
     if (!session) {
         setLoggedOutHeaderState();
         renderVisitorPage();
+        returnToAllGames();
 
         // Another page redirected here because it needs a session -- open the modal right away.
         if (getQueryParam('redirect')) openAuthModal();
@@ -390,6 +614,7 @@ async function init() {
     if (profile.kind === 'guest' && getQueryParam('save')) openSaveProgressModal();
     else if (profile.kind === 'guest' && getQueryParam('login')) openGuestLoginModal();
     await renderPlayerPage(uid, profile);
+    returnToAllGames();
 }
 
 init();

@@ -148,6 +148,7 @@
     aspect-ratio: 1 / 1;
     min-width: 0;
     position: relative;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -160,12 +161,40 @@
     text-decoration: none;
 }
 
-.picture-square-logo {
-    width: 76%;
-    height: 46%;
-    object-fit: contain;
+/* A quarter of the picture fills its square: the image at twice the size, moved to that corner. */
+.picture-piece {
+    position: absolute;
+    inset: 0;
+    background-size: 200% 200%;
+}
+
+.picture-piece-0 { background-position: 0 0; }
+.picture-piece-1 { background-position: 100% 0; }
+.picture-piece-2 { background-position: 0 100%; }
+.picture-piece-3 { background-position: 100% 100%; }
+
+/* The hint. Slightly larger than the square so the blur's faded edge stays out of sight. */
+.picture-piece-hidden {
+    inset: -14%;
+    filter: blur(22px);
+}
+
+.picture-square-label {
+    position: relative;
+    width: 80%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 6px 6px 8px;
     background: white;
-    border-radius: 10px;
+    border-radius: 14px;
+}
+
+.picture-square-logo {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: contain;
 }
 
 .picture-square-name {
@@ -174,6 +203,7 @@
 }
 
 .picture-square-play {
+    position: relative;
     background: var(--color-primary);
     color: white;
     font-weight: 800;
@@ -213,6 +243,34 @@
     stroke: var(--home-gold-line);
     stroke-width: 1.8;
     stroke-linejoin: round;
+}
+
+/* Complete: one whole picture, no lines between the pieces. */
+.picture-complete .picture-squares {
+    gap: 0;
+}
+
+.picture-complete .picture-square-done {
+    display: none;
+}
+
+.picture-gold {
+    background: linear-gradient(135deg, #FFD766, #E0A100 45%, #FFE08A 60%, #C98A00);
+}
+
+.picture-title {
+    margin-top: 10px;
+    text-align: center;
+    font-size: 19px;
+    line-height: 1.3;
+    font-weight: 800;
+    color: var(--home-ink);
+}
+
+.picture-gold .picture-title {
+    background: white;
+    border-radius: 12px;
+    padding: 8px 12px;
 }
 
 .picture-progress {
@@ -266,6 +324,22 @@
     stroke: var(--home-gold-line);
     stroke-width: 1.5;
     stroke-linejoin: round;
+}
+
+.picture-note-hint {
+    justify-content: flex-start;
+    background: #FFF4D6;
+    border: 2px solid var(--home-gold);
+    border-radius: 16px;
+    padding: 10px 14px;
+    line-height: 1.4;
+}
+
+.picture-note-hint a {
+    display: inline-block;
+    line-height: 48px;
+    font-weight: 800;
+    color: var(--color-primary);
 }
 
 /* ---------- Facebook bar ---------- */
@@ -452,6 +526,97 @@
     color: #0F6E56;
 }
 
+/* The star sits on the card, outside its link. */
+.game-card-star {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid #EFE9DC;
+    border-radius: 50%;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+    cursor: pointer;
+}
+
+.game-card-star svg {
+    width: 26px;
+    height: 26px;
+    fill: none;
+    stroke: #8C8576;
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+}
+
+.game-card-star[aria-pressed="true"] svg {
+    fill: var(--home-gold);
+    stroke: var(--home-gold-line);
+}
+
+/* Messages and the "instead of" question stay in view under the header while scrolling the cards. */
+.star-box {
+    position: sticky;
+    top: 68px;
+    z-index: 5;
+    border-radius: 16px;
+    padding: 12px 14px;
+    font-size: 17px;
+    line-height: 1.4;
+    box-shadow: 0 6px 18px rgba(60, 40, 0, 0.16);
+}
+
+.star-box-note {
+    background: #E3F5EE;
+    color: #0F4D33;
+    font-weight: 700;
+}
+
+.star-box-error {
+    background: #FDECEA;
+    color: #8C1D18;
+    font-weight: 700;
+}
+
+.star-box-ask {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: #FFF4D6;
+    border: 2px solid var(--home-gold);
+    color: #4A3A00;
+}
+
+.star-box-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.star-box button {
+    min-height: 48px;
+    padding: 10px 18px;
+    border-radius: 12px;
+    font-size: 17px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.star-box-choice {
+    background: white;
+    border: 2px solid var(--color-primary);
+    color: var(--color-primary-dark);
+}
+
+.star-box-cancel {
+    background: none;
+    border: none;
+    color: var(--home-text);
+}
+
 /* ---------- Collection, sign-up box, links ---------- */
 .home-bottom {
     display: flex;
@@ -468,6 +633,103 @@
     border-radius: 20px;
     padding: 16px;
     box-shadow: var(--home-shadow);
+}
+
+.collection-empty {
+    margin-top: 8px;
+    font-size: 17px;
+    line-height: 1.45;
+    color: var(--home-text);
+}
+
+.album {
+    margin-top: 12px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.album-picture {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--home-text);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.3;
+    cursor: pointer;
+}
+
+.album-image {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 10px;
+    background: #CFE9DD center / cover;
+}
+
+.album-picture-gold .album-image,
+#picture-dialog-img.album-picture-gold {
+    border: 4px solid #E0A100;
+}
+
+.album-more {
+    min-height: 48px;
+    margin-top: 4px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--color-primary);
+    font-size: 17px;
+    font-weight: 800;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.bests {
+    margin-top: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.best {
+    flex: 1 1 140px;
+    display: flex;
+    flex-direction: column;
+    background: #F6F2FD;
+    border-radius: 14px;
+    padding: 10px 12px;
+    line-height: 1.35;
+    color: var(--home-text);
+}
+
+.best b {
+    font-size: 24px;
+    color: var(--color-primary-dark);
+}
+
+.picture-dialog {
+    text-align: center;
+}
+
+#picture-modal-close {
+    width: 48px;
+    height: 48px;
+    top: 4px;
+    right: 4px;
+    font-size: 30px;
+}
+
+.picture-dialog img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border-radius: 14px;
+    margin: 28px 0 12px;
 }
 
 .signup-card {
@@ -537,11 +799,18 @@
         flex-direction: row;
         align-items: center;
         gap: 14px;
-        padding: 12px;
+        padding: 12px 62px 12px 12px;
+    }
+
+    .game-card-star {
+        top: 50%;
+        right: 10px;
+        transform: translateY(-50%);
+        box-shadow: none;
     }
 
     .game-card-logo {
-        width: 120px;
+        width: 110px;
         flex: none;
     }
 
