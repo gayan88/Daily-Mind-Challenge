@@ -172,8 +172,29 @@
 /* The hint. Slightly larger than the square so the blur's faded edge stays out of sight. */
 .picture-piece-hidden {
     inset: -14%;
-    filter: blur(22px);
+    filter: blur(13px) saturate(1.35);
 }
+
+/* Over the hint, so all hidden squares match whatever the picture's colours are. */
+.picture-tint {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(145deg, rgba(226, 217, 255, 0.5), rgba(190, 174, 247, 0.5));
+}
+
+/* The game the main button offers next. The outer corners follow the frame. */
+.picture-square-next::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 4px solid var(--color-primary);
+    pointer-events: none;
+}
+
+.picture-square-next:nth-child(1)::after { border-top-left-radius: 18px; }
+.picture-square-next:nth-child(2)::after { border-top-right-radius: 18px; }
+.picture-square-next:nth-child(3)::after { border-bottom-left-radius: 18px; }
+.picture-square-next:nth-child(4)::after { border-bottom-right-radius: 18px; }
 
 .picture-square-label {
     position: relative;
