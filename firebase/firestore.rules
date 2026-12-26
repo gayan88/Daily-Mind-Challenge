@@ -47,6 +47,37 @@ service cloud.firestore {
                 && (perfectDayCountDelta == 0 || perfectDayCountDelta == 1);
         }
 
+        // "Today's picture" (docs/home-page-revamp.md). A game id is only checked for its shape, not
+        // against a list, so a new game needs no change here (the site ignores ids it doesn't know).
+        function isGameId(id) {
+            return id is string && id.matches('^[a-z]{2,20}$');
+        }
+
+        // `myGames`: the player's starred games, at most 4 different ones. Fewer is allowed (a
+        // square stays empty between unstarring one game and starring another). Optional field.
+        function isValidMyGames(data) {
+            let games = data.get('myGames', []);
+            return games is list
+                && games.size() <= 4
+                && games.toSet().size() == games.size()
+                && (games.size() < 1 || isGameId(games[0]))
+                && (games.size() < 2 || isGameId(games[1]))
+                && (games.size() < 3 || isGameId(games[2]))
+                && (games.size() < 4 || isGameId(games[3]));
+        }
+
+        // Midnight UTC at the start of a "YYYY-MM-DD" date. A malformed date is an error (= deny).
+        function dayStart(date) {
+            return timestamp.date(int(date.split('-')[0]), int(date.split('-')[1]), int(date.split('-')[2]));
+        }
+
+        // True once `date` has begun somewhere on Earth. The site uses each player's local date, and
+        // the first places to reach a date (UTC+14) do so 14 hours before midnight UTC.
+        function dateHasBegun(date) {
+            return date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+                && request.time >= dayStart(date) - duration.value(14, 'h');
+        }
+
         // Guests (Firebase Anonymous Auth). Created on the first "Play now" tap with an automatic
         // name ("Clever Fox 482") that must be reserved in guestNames in the same batch, so no two
         // guests ever share a name. They earn progression on this doc (same bounded fields as a
@@ -64,7 +95,8 @@ service cloud.firestore {
                 && request.resource.data.nameKey == request.resource.data.displayName.lower().replace(' ', '-')
                 && getAfter(/databases/$(database)/documents/guestNames/$(request.resource.data.nameKey)).data.uid == request.auth.uid;
             allow update: if isSignedIn() && request.auth.uid == uid
-                && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastLoginAt', 'updatedAt', 'xp', 'currentStreak', 'lastStreakDate', 'lastPerfectDayDate', 'lastFlawlessDayDate', 'perfectDayCount'])
+                && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastLoginAt', 'updatedAt', 'xp', 'currentStreak', 'lastStreakDate', 'lastPerfectDayDate', 'lastFlawlessDayDate', 'perfectDayCount', 'myGames'])
+                && isValidMyGames(request.resource.data)
                 && isValidProgressionChange();
             allow delete: if isSignedIn() && (request.auth.uid == uid || isAdmin());
         }
@@ -100,6 +132,7 @@ service cloud.firestore {
                     && d.get('xp', 0) == guest.get('xp', 0)
                     && d.get('currentStreak', 0) == guest.get('currentStreak', 0)
                     && d.get('perfectDayCount', 0) == guest.get('perfectDayCount', 0)
+                    && isValidMyGames(d)
                     && d.username is string
                     && d.displayName is string
                     && d.displayName.size() <= 24;
@@ -133,7 +166,8 @@ service cloud.firestore {
                 // of distinct flawless (all 3 games won) days, incremented at most once per day
                 // alongside lastFlawlessDayDate (see xp-service.js#awardDailyCompletionXp()).
                 let perfectDayCountDelta = request.resource.data.get('perfectDayCount', 0) - resource.data.get('perfectDayCount', 0);
-                return changed.hasOnly(['displayName', 'email', 'updatedAt', 'loginPoints', 'lastLoginDate', 'currentStreak', 'lastStreakDate', 'xp', 'lastPerfectDayDate', 'lastFlawlessDayDate', 'perfectDayCount'])
+                return changed.hasOnly(['displayName', 'email', 'updatedAt', 'loginPoints', 'lastLoginDate', 'currentStreak', 'lastStreakDate', 'xp', 'lastPerfectDayDate', 'lastFlawlessDayDate', 'perfectDayCount', 'myGames'])
+                    && isValidMyGames(request.resource.data)
                     && pointsDelta >= 0 && pointsDelta <= 100
                     && xpDelta >= 0 && xpDelta <= 300
                     && (streakDelta == 0 || streakDelta == 1 || request.resource.data.get('currentStreak', 0) == 1)
@@ -691,6 +725,45 @@ service cloud.firestore {
                 && request.resource.data.get('at', '') is string && request.resource.data.get('at', '').size() <= 30
                 && request.resource.data.savedAt == request.time;
             allow delete: if isAdmin();
+        }
+
+        // The hidden picture of each day, id = "YYYY-MM-DD": { file, title }. The image itself is a
+        // public file with a random name, so this doc is what keeps tomorrow's picture secret: a
+        // date can only be read once it has begun somewhere, and players can't list the collection
+        // (a list would show future dates). Read one date at a time.
+        match /dailyPictures/{date} {
+            allow get: if isAdmin() || dateHasBegun(date);
+            allow list: if isAdmin();
+            allow write: if isAdmin();
+        }
+
+        // A player's collection: one doc per completed picture, id = {uid}_{date}, private to them.
+        // `games` = the 4 games whose Dailies revealed it. Up to 7 days late is allowed, so a
+        // picture finished just before midnight is still collected on the next visit. The only
+        // later change is `goldFrame` false -> true (more than the 4 games played that day).
+        match /playerPictures/{pictureId} {
+            allow get: if isAdmin() || (isSignedIn() && pictureId.split('_')[0] == request.auth.uid);
+            allow list: if isAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);
+            allow create: if isPlayerNonBanned() && isValidNewPicture(request.resource.data);
+            allow update: if isPlayerNonBanned()
+                && resource.data.uid == request.auth.uid
+                && resource.data.goldFrame == false
+                && request.resource.data.goldFrame == true
+                && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['goldFrame']);
+            allow delete: if isAdmin();
+
+            function isValidNewPicture(d) {
+                return d.keys().hasOnly(['uid', 'date', 'games', 'goldFrame', 'createdAt'])
+                    && d.uid == request.auth.uid
+                    && d.date is string
+                    && pictureId == request.auth.uid + '_' + d.date
+                    && dateHasBegun(d.date)
+                    && request.time < dayStart(d.date) + duration.value(8, 'd')
+                    && d.games is list && d.games.size() == 4
+                    && isValidMyGames({ 'myGames': d.games })
+                    && d.goldFrame is bool
+                    && d.createdAt == request.time;
+            }
         }
 
         match /config/{configId} {

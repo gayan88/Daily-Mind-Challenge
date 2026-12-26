@@ -15,9 +15,9 @@ This is a **document database**, not relational — there are no foreign keys, j
 ER diagram in the SQL sense. "Relationships" are expressed by convention: documents reference each
 other by storing another document's ID as a plain string field (most commonly a Firebase Auth
 `uid`), and related reads are done as separate, explicit queries, not database-level joins. There
-are **29 top-level collections** (plus one subcollection, `wordleChallenges/{id}/completions`).
+are **52 top-level collections** (plus one subcollection, `wordleChallenges/{id}/completions`).
 
-Every collection falls into one of five groups:
+Every collection falls into one of six groups:
 
 | Group | Collections |
 |---|---|
@@ -25,6 +25,7 @@ Every collection falls into one of five groups:
 | Scoring | `gameScores` |
 | Per-game content (×6 games) | `{game}DailyWords\|Puzzles`, `{game}ClassicPuzzles`, `{game}Tournaments`, `{game}TournamentAttempts`, plus Wordle's `wordleChallenges` + `completions` subcollection and `wordleDailyAttempts`/`connectionsDailyAttempts` |
 | Progression | `playerAchievements`, `championshipWinTallies`, `periodResults`, `playerMissions` |
+| Today's picture | `dailyPictures`, `playerPictures` |
 | Platform | `config` |
 
 ## 2. Accounts
@@ -37,6 +38,7 @@ Every collection falls into one of five groups:
 | `createdAt` | timestamp | Server timestamp |
 | `lastLoginAt` | timestamp | Refreshed on every page load; Admin's Guest Clean-up uses it |
 | `xp`, `currentStreak`, `lastStreakDate`, `lastPerfectDayDate`, `lastFlawlessDayDate`, `perfectDayCount` | | Guest progression (since 2026-11-14), same meaning and rule bounds as on `registeredUsers`; copied onto the member doc when the guest saves their progress |
+| `myGames` | array of string | Up to 4 different starred game ids, whose Dailies reveal Today's picture. Absent until first saved; copied onto the member doc on conversion |
 
 ### `guestNames/{nameKey}`
 | Field | Type | Notes |
@@ -61,6 +63,7 @@ Design and rules: `docs/guest-play.md`.
 | `lastStreakDate` | string (`YYYY-MM-DD`) | Separate from `lastLoginDate` — streak advances on gameplay, not login |
 | `lastPerfectDayDate` / `lastFlawlessDayDate` | string (`YYYY-MM-DD`) | "Completed all" vs. "completed and won all" Daily Challenges for a day |
 | `perfectDayCount` | number | Lifetime count of flawless days (Triple Threat achievement) |
+| `myGames` | array of string | Starred games, same as on `guests` |
 
 ### `usernames/{usernameLower}`
 | Field | Type | Notes |
@@ -120,6 +123,15 @@ existing puzzle's date.
 | `championshipWinTallies` | `{uid}_{gameId}_{periodType}` | `{ uid, gameId, periodType, count }` — a plain running win count, bounded to advance by exactly +1 per write |
 | `periodResults` | `{gameId}_{periodType}_{periodKey}` | `{ gameId, periodType, periodKey, winnerUid, winnerDisplayName, points, claimed }` — one per finalized Championship period, global (not scoped to a player) |
 | `playerMissions` | `{uid}_{missionId}_{periodKey}` | `{ uid, missionId, periodType, periodKey, xpAwarded, completedAt }` — create-only, one per completed mission per period |
+
+### Today's picture (home page revamp)
+
+| Collection | Doc ID | Shape |
+|---|---|---|
+| `dailyPictures` | `{YYYY-MM-DD}` | `{ file, title }`: which image file (random name, in site hosting) is that day's picture. Admin-only writes. Players can read one date at a time, only once that date has begun somewhere on Earth (UTC+14), and can't list the collection, so future pictures stay hidden |
+| `playerPictures` | `{uid}_{YYYY-MM-DD}` | `{ uid, date, games, goldFrame, createdAt }`: one per completed picture (the player's collection), readable only by the player and admins. `games` = the 4 games that revealed it. Create-only, up to 7 days late, except `goldFrame` may go once from false to true |
+
+Design: `docs/home-page-revamp.md`. Rules test: `tools/home-pictures-rules-test.mjs`.
 
 ## 6. Platform
 

@@ -1,7 +1,7 @@
 # Home page revamp: "Today's picture"
 
-> Decided with the owner on 2026-12-24 to 26. Build **after the 1 Jan 2027 launch**, in sessions HR-01 to HR-11
-> (see Build sessions), on branch `feature/home-revamp`.
+> Decided with the owner on 2026-12-24 to 26. Built in sessions HR-01 to HR-11 (see Build sessions) on
+> branch `feature/home-revamp`; started 2026-12-26 (owner), before the 1 Jan 2027 launch. **Goes live after that launch.**
 > Mockup (private canvas): https://claude.ai/artifact/KFqrmaLFQXSiGeFhzXzQos. **Row D (Option 1) is the final
 > layout** (phone and desktop). Rows A, B and C are earlier ideas, kept for comparison; the share cards
 > are on row C.
@@ -137,8 +137,8 @@ be counted.
 ## Build sessions (Claude Code)
 
 Split on 2026-12-26. Each session is one Claude Code sitting with one clear result. Start one by saying,
-for example, *"Run session HR-03 from home-page-revamp.md"*. Building starts **after the 1 Jan 2027
-launch**. The real pictures are **parked until the end** (HR-11): until then the page uses placeholder
+for example, *"Run session HR-03 from home-page-revamp.md"*. Building started on
+2026-12-26, on its own branch, so the 1 Jan 2027 launch is not affected. The real pictures are **parked until the end** (HR-11): until then the page uses placeholder
 pictures (the Christmas test picture and plain test images, never shown on live).
 
 **Rules for every session**
@@ -155,7 +155,7 @@ pictures (the Christmas test picture and plain test images, never shown on live)
 
 | Session | Work | Needs first | Ends with | Status |
 |---|---|---|---|---|
-| HR-01 | **Data and rules.** Branch `feature/home-revamp`. `myGames` (4 game ids) on `guests` and `registeredUsers`; `playerPictures/{uid}_{date}` (create-only, own uid: date, the 4 games, played-more bonus); `dailyPictures/{date}` (file, title; readable only from its own date, so future pictures can't be found; admin-only writes). Sign-up keeps `myGames` (the uid stays the same, so collection docs carry over). Database design doc updated | 1 Jan launch done | Rules tests on the emulators: own-only writes, no future-picture reads, field limits | ⬜ |
+| HR-01 | **Data and rules.** Branch `feature/home-revamp`. `myGames` (4 game ids) on `guests` and `registeredUsers`; `playerPictures/{uid}_{date}` (own uid: date, the 4 games, gold frame; create-only, up to 7 days late, but the gold frame can be added later because it is earned after the 4th piece); `dailyPictures/{date}` (file, title; readable only from its own date, so future pictures can't be found; admin-only writes). Sign-up keeps `myGames` (the uid stays the same, so collection docs carry over). Database design doc updated | — | Rules tests on the emulators: own-only writes, no future-picture reads, field limits (`tools/home-pictures-rules-test.mjs`) | ✅ 2026-12-26 |
 | HR-02 | **Logic, no screens.** `my-games` service: starting 4 (most played Dailies, last 30 days, then Sudoku, Quilt, Pounce, Wordle), star and replace rules (revealed-today games locked), save and load. Reveal state from today's Dailies. Picture of the day with fallback to a past picture. Collection record when the 4th piece is revealed. Bests: fastest `timeTaken` in one of the 4 (a different game each day), pictures collected (total and this month) | HR-01 | Unit tests for each rule, including new visitor, fewer than 4 played, unlaunched games, a missing picture day | ⬜ |
 | HR-03 | **Page frame.** New `index.html` and `home.js` in Option 1 order: greeting with XP rank line, picture area (placeholder), thin Facebook bar, ads home-1/2/3 relabelled "Advertisement" and kept away from buttons, All games area, collection area, sign-up box, new footer. Leaderboard preview and rank tiles removed. H1, title, meta and plain links to every game kept for Google. `launch-switch-test.mjs` updated for the new cards | HR-02 | Page renders for a new visitor, a guest and a member; launch test passes | ⬜ |
 | HR-04 | **Today's picture.** 2×2 squares: revealed shows the picture, unrevealed shows the **blurred hint** under the game logo and PLAY. "2 of 4 pieces", "Reveal the next piece: <game> →", completed state, gold frame when more than the 4 were played | HR-03 | Every state on phone and desktop (0–4 revealed, completed, gold frame, missing picture) | ⬜ |
