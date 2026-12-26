@@ -116,7 +116,7 @@ async function run(name, launch) {
             collected: document.querySelectorAll('.album-picture-gold').length,
             signup: !document.getElementById('signup-card').hidden,
         }));
-        check(seen.count === 'Picture complete!' && seen.gold && seen.done === 9 && seen.collected === 1 && !seen.signup, `${name} ${who}: home shows all 9 finished, a gold picture in the collection, no sign-up box (${JSON.stringify(seen)})`);
+        check(seen.count === '4 of 4' && seen.gold && seen.done === 9 && seen.collected === 1 && !seen.signup, `${name} ${who}: home shows all 9 finished, a gold picture in the collection, no sign-up box (${JSON.stringify(seen)})`);
         check(page.errors.length === 0, `${name} ${who}: no page errors${page.errors.length ? `: ${page.errors.slice(0, 3).join(' | ')}` : ''}`);
     };
     const none = /^Back to your picture$/;
