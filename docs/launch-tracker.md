@@ -19,25 +19,26 @@
 |---|---|---|---|
 | 5 | Final live check: Dailies for the next 30 days, Classic pools, tournaments, badges, no console errors | Claude, once items 2–3 are done | ✅ content 2026-12-23 (after Blaze upgrade): each game has 1,000 Dailies 2027-01-01 → 2029-09-26 (1 and 31 Jan checked), Classic pools (Waypoint 1,500, Tally 1,500, Bygone 1,100 docs), 5 active tournaments each. Quota errors cleared and tournament names fixed 2026-12-24 (0 of 12 reads failed); quick recheck 31 Dec |
 | 6 | Approve the launch | Owner | ⬜ |
-| 7 | On `next-three-games`: `git merge --ff-only launch-day` (rebase `launch-day` first if `next-three-games` moved), `firebase deploy --only hosting,firestore:rules`, IndexNow for the three pages, confirm 9 games on the home page | Claude | ⬜ |
+| 7 | On `master`: `git merge --ff-only feature/launch-day` (rebase `feature/launch-day` first if `master` moved), then bring `develop` and `sit` up to `master`, `firebase deploy --only hosting,firestore:rules`, IndexNow for the three pages, confirm 9 games on the home page | Claude | ⬜ |
 | 8 | Google Search Console → Request indexing for `/waypoint`, `/tally`, `/bygone` | Owner | ⬜ |
 | 9 | Launch posts (Facebook page + groups, using the share images); log in the marketing plan | Claude writes, owner posts | ⬜ |
-| 10 | Merge `next-three-games` into `main`; update the folder CLAUDE.md files that still say "hidden" | Claude | ⬜ |
+| 10 | Update the folder CLAUDE.md files that still say "hidden" | Claude | ⬜ |
 | 11 | Back up the OneDrive reference folder (only if the owner asks) | Claude | ⬜ |
 | 12 | Tidy docs: move the useful steps of `content-loading-checklist.md` into `content-creation-guide.md`, then delete it and this tracker (update `docs/README.md`) | Claude, after launch | ⬜ |
 
 ## Things to know
 
-- **Deploy only from `next-three-games`** until it's merged into `main` (a deploy from `main` would remove
-  the three games and their rules). Nothing is pushed to GitHub yet.
-- Branch `launch-day` = `next-three-games` + one commit that switches the games on (9-game home page,
-  sitemap, no `noindex`, site text). Tests pass on both branches.
+- **Branches restructured 2026-12-26** (see "Branches and release flow" in
+  `deployment-and-release-document.md`): `next-three-games` became `master` (= what is live),
+  `develop` and `sit` were made from it, and `launch-day` became `feature/launch-day` (rebased onto
+  `master`, launch test passes). **Deploy only from `master`.**
+- Branch `feature/launch-day` = `master` + one commit that switches the games on (9-game home page,
+  sitemap, no `noindex`, site text).
 - Firebase project moved to the **Blaze** plan on 2026-12-23 (the free daily read quota ran out while
   loading content, and every game stopped loading until the upgrade).
 - Admin fix deployed 2026-12-24 (hosting only, from `next-three-games`): Classic lists start closed in
   every game.
 - Cookie banner fix deployed 2026-12-24 (hosting only, from `next-three-games`): on phones the banner covered
-  half the screen; now a slim bar (147 px). Made on branch `fix-cookie-banner` from `main`, merged into
-  `next-three-games`; `main` gets it when `next-three-games` is merged after launch.
+  half the screen; now a slim bar (147 px). Now in `master`.
 - Docs tidied 2026-12-24: finished spot-check sheets, `tally-options.md` and `game-pipeline.md` removed.
 - Also coming up (not launch): Saturday marketing-tracker update 26 Dec; marketing goal review 31 Jan 2027.

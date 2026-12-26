@@ -46,6 +46,34 @@ Covered in full in the root `README.md` — summary: create a Firebase project, 
 - **`cleanUrls: false`** — deliberately off, not just left at its default. It was briefly `true` (auto-stripping `.html` from any raw filename URL) but that redirect triggers off the *requested* URL's own suffix regardless of `rewrites` — which broke Google Search Console's site-verification file (`src/google9a4fa05185ef4666.html`, see "Google Search Console verification file" below), since Google needs that exact `.html` URL to return 200 directly, not a 301. Turning it off cost nothing: every real clean URL on this site (`/wordle`, `/connections`, etc.) already works purely through the explicit `rewrites` above, independent of this flag — nothing on the site ever links to a raw `/html/*.html` path for `cleanUrls` to have been helping with in the first place.
 - Every path referenced from inside `src/` (asset `<link>`/`<script>` tags, nav `<a href>`s, `fetch()` calls for partials) is **root-relative** (`/css/...`, not `../css/...`) — this only resolves correctly because the site is served from a domain root. See `src/html/CLAUDE.md` for the one exception (JS `import` statements, which resolve against the importing script's own location and were never affected).
 
+## Branches and release flow (adopted 2026-12-26)
+
+Every change goes **`feature/<name>` → `develop` → `sit` → `master`**.
+
+| Branch | Lives | Runs on | Purpose |
+|---|---|---|---|
+| `feature/<name>` (e.g. `feature/launch-day`, `feature/home-revamp`) | Until merged into `develop`, then deleted | Local Firebase emulators | Build and test one change |
+| `develop` | Always | Local emulators | Finished features combined and checked together |
+| `sit` | Always | The SIT Firebase project (own web address and database; **to be set up in the first week of January 2027**) | Test on real phones and desktops before going live |
+| `master` | Always | Live: `dailymindchallenge.com` (project `playdailymindchallenge`) | Exactly what is live. **Deploy to live only from `master`** |
+
+Rules:
+
+- A feature branch starts from `develop` and goes back into `develop`. Changes move up one step at a
+  time (`develop` → `sit` → `master`), so features that aren't ready can wait on `develop` while
+  others go live.
+- An urgent live fix starts from `master` as `feature/fix-<name>`, goes into `master` once approved,
+  and is then merged down into `sit` and `develop` so they don't lose it.
+- Nothing is pushed or deployed without the owner's approval for that change.
+- No GitHub Actions: pushing a branch never deploys anything.
+- SIT must never use the live database. The SIT site will have its own Firebase settings, AdSense,
+  Meta Pixel and Analytics switched off, and `noindex` so search engines skip it.
+- Until the SIT project exists, `sit` is a branch only, and the 1 Jan 2027 launch goes out from
+  `feature/launch-day` → `master` as planned (`docs/launch-tracker.md`).
+
+History: until 2026-12-26 the live code was on `next-three-games` (renamed to `master`); the old
+`main` and the unused `Develop` (August 2026) were removed.
+
 ## Deploying
 
 ```bash
@@ -199,7 +227,7 @@ documented path.
 code defect would need to be corrected manually (direct document edits via the Firestore Console
 or a one-off script), not via a database-level rollback.
 
-**Git:** every deploy corresponds to a specific commit on `main`; reverting to a known-good commit
+**Git:** every deploy corresponds to a specific commit on `master`; reverting to a known-good commit
 and redeploying from it is the fallback if a rollback needs to also revert source, not just the
 currently-live Hosting release.
 
@@ -212,6 +240,6 @@ the owner's explicit instruction for that specific change — every deploy in th
 has been a single-person decision, consistent with its current scale and team size of one.
 
 **Recommendation, not yet adopted:** if the team grows beyond a single owner/operator, the lowest-
-friction next step is GitHub branch protection on `main` (require at least one review before
-merge) plus treating "merged to `main`" as the approval gate for the next deploy, rather than
+friction next step is GitHub branch protection on `master` (require at least one review before
+merge) plus treating "merged to `master`" as the approval gate for the next deploy, rather than
 introducing a heavier formal sign-off process the team's size doesn't yet warrant.
