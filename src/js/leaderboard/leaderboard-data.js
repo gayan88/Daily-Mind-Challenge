@@ -4,35 +4,24 @@ import {
     query,
     where,
     documentId,
+    orderBy,
+    limit,
     getDoc,
     getDocs,
 } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
 import { db } from '../api/firebase-init.js';
-import { getTodayDateString, getDateDaysAgo } from '../utils/helpers.js';
+import { addDaysToDateString, getTodayDateString, getDateDaysAgo, getISOWeekMonday } from '../utils/helpers.js';
 import { GAMES, UNLAUNCHED_SCORE_TYPES } from '../progression/game-registry.js';
 
 // Rolling windows (last N days including today), not calendar-aligned weeks/months/years --
 // simpler than computing calendar boundaries and avoids timezone edge cases.
 const PERIOD_WINDOW_DAYS = { week: 6, month: 29, year: 364 };
 
-/** Firestore `where` constraints for a given period ('today' | 'week' | 'month' | 'year' | 'all').
- * Filters on `scoreDate`, not `gameDate` -- `gameDate` doubles as a deterministic doc-ID key for
- * many modes (Tournament, Classic, Challenge a Friend) and isn't always a real calendar date, so
- * it can't be used to filter by when a score was actually earned. `scoreDate` is always the real
- * date, set on every gameScores doc regardless of gameType (see each game's data.js). */
-function periodConstraints() {
-    return {
-        today: () => [where('scoreDate', '==', getTodayDateString())],
-        week: () => [where('scoreDate', '>=', getDateDaysAgo(PERIOD_WINDOW_DAYS.week))],
-        month: () => [where('scoreDate', '>=', getDateDaysAgo(PERIOD_WINDOW_DAYS.month))],
-        year: () => [where('scoreDate', '>=', getDateDaysAgo(PERIOD_WINDOW_DAYS.year))],
-        all: () => [],
-    };
-}
-
-function constraintsFor(period) {
-    const builder = periodConstraints()[period];
-    return builder ? builder() : periodConstraints().today();
+/** The first `scoreDate` of a period ('today' | 'week' | 'month' | 'year'), null for 'all'. On `scoreDate`,
+ * not `gameDate`: that is also a document key and isn't always a date (Classic, runs, challenges). */
+function firstDate(period) {
+    if (period === 'all') return null;
+    return PERIOD_WINDOW_DAYS[period] ? getDateDaysAgo(PERIOD_WINDOW_DAYS[period]) : getTodayDateString();
 }
 
 /** Every gameType a given game can score under -- each game writes multiple gameTypes depending
@@ -65,13 +54,43 @@ function rank(rows) {
     return rows;
 }
 
-/** Shared aggregation: sums a gameScores query's docs per user (excluding banned users), sorted
+// This week's and last week's scores of everyone, read once per page: the community cards need them all,
+// and "Today" and "Last 7 days" are inside them.
+let recentPromise = null;
+
+function loadRecent() {
+    recentPromise ??= getDocs(query(
+        collection(db, 'gameScores'),
+        where('scoreDate', '>=', addDaysToDateString(getISOWeekMonday(getTodayDateString()), -7))
+    )).then((snap) => snap.docs.map((d) => d.data())).catch((err) => { recentPromise = null; throw err; });
+    return recentPromise;
+}
+
+/** The scores for the community cards (community.js): launched games only, nobody banned. */
+export async function getRecentScores() {
+    const [scores, bannedUids] = await Promise.all([loadRecent(), getBannedUids()]);
+    return scores.filter((s) => !bannedUids.has(s.userId) && !UNLAUNCHED_SCORE_TYPES.has(s.gameType));
+}
+
+async function scoresFor(period, gameTypes = null) {
+    const from = firstDate(period);
+    if (period === 'today' || period === 'week') {
+        return (await loadRecent()).filter((s) => s.scoreDate >= from && (!gameTypes || gameTypes.includes(s.gameType)));
+    }
+    const snap = await getDocs(query(
+        collection(db, 'gameScores'),
+        ...(gameTypes ? [where('gameType', 'in', gameTypes)] : []),
+        ...(from ? [where('scoreDate', '>=', from)] : [])
+    ));
+    return snap.docs.map((d) => d.data());
+}
+
+/** Shared aggregation: sums gameScores records per user (excluding banned users), sorted
  * highest-first. Used by every function below -- the two named-period leaderboards and Phase 6's
  * explicit-date-range version (progression/championship-service.js). */
-function aggregateScores(snap, bannedUids, { skipUnlaunched = false } = {}) {
+function aggregateScores(scores, bannedUids, { skipUnlaunched = false } = {}) {
     const totals = new Map();
-    snap.docs.forEach((d) => {
-        const data = d.data();
+    scores.forEach((data) => {
         if (bannedUids.has(data.userId)) return;
         if (skipUnlaunched && UNLAUNCHED_SCORE_TYPES.has(data.gameType)) return;
         const entry = totals.get(data.userId) || {
@@ -94,10 +113,9 @@ function aggregateScores(snap, bannedUids, { skipUnlaunched = false } = {}) {
 
 /** Overall leaderboard for a period: sum of that period's gameScores per user, across all game types. */
 export async function getOverallLeaderboard(period = 'today', limitCount = 50) {
-    const q = query(collection(db, 'gameScores'), ...constraintsFor(period));
-    const [snap, bannedUids] = await Promise.all([getDocs(q), getBannedUids()]);
+    const [scores, bannedUids] = await Promise.all([scoresFor(period), getBannedUids()]);
     // Test plays of a hidden game (launched: false) don't count on Overall.
-    return rank(aggregateScores(snap, bannedUids, { skipUnlaunched: true }).slice(0, limitCount));
+    return rank(aggregateScores(scores, bannedUids, { skipUnlaunched: true }).slice(0, limitCount));
 }
 
 /** Leaderboard for a single game (wordle | sudoku | wordsearch) over a period -- sums across every
@@ -107,9 +125,8 @@ export async function getOverallLeaderboard(period = 'today', limitCount = 50) {
  * per gameScores doc. */
 export async function getGameLeaderboard(game, period = 'today', limitCount = 50) {
     const gameTypes = GAME_TYPES[game] || [game];
-    const q = query(collection(db, 'gameScores'), where('gameType', 'in', gameTypes), ...constraintsFor(period));
-    const [snap, bannedUids] = await Promise.all([getDocs(q), getBannedUids()]);
-    return rank(aggregateScores(snap, bannedUids).slice(0, limitCount));
+    const [scores, bannedUids] = await Promise.all([scoresFor(period, gameTypes), getBannedUids()]);
+    return rank(aggregateScores(scores, bannedUids).slice(0, limitCount));
 }
 
 /** Same aggregation as getGameLeaderboard(), but for an explicit [startDate, endDate] range
@@ -127,7 +144,7 @@ export async function getGameScoresForDateRange(game, startDate, endDate) {
         where('scoreDate', '<=', endDate)
     );
     const [snap, bannedUids] = await Promise.all([getDocs(q), getBannedUids()]);
-    return aggregateScores(snap, bannedUids);
+    return aggregateScores(snap.docs.map((d) => d.data()), bannedUids);
 }
 
 /** Same aggregation as getGameScoresForDateRange(), but across every game (no `gameType` filter at
@@ -141,40 +158,43 @@ export async function getOverallScoresForDateRange(startDate, endDate) {
         where('scoreDate', '<=', endDate)
     );
     const [snap, bannedUids] = await Promise.all([getDocs(q), getBannedUids()]);
-    return aggregateScores(snap, bannedUids, { skipUnlaunched: true });
+    return aggregateScores(snap.docs.map((d) => d.data()), bannedUids, { skipUnlaunched: true });
 }
 
 export function findUserInLeaderboard(rows, uid) {
     return rows.find((row) => row.uid === uid) || null;
 }
 
-/** Batched XP lookup for a set of uids -- used to show each leaderboard row's real sub-rank
- * avatar (progression/rank-service.js#calculateRankProgress()) without reading a doc per row on
- * every page load; callers should only pass uids for rows actually rendered (a page of
- * `leaderboard-page.js`'s pagination, or `home.js`'s top-5 preview), not every aggregated row up
- * to FETCH_CAP. Since 2026-11-14 guests earn XP/Rank too, so both `registeredUsers` and `guests`
- * are checked (uids are distinct across the two). Firestore caps `in` queries at 10 values, same
- * chunking as championship-service.js#fetchExistingPeriodIds(). A uid with no doc (or no `xp`
- * field yet) is simply absent from the returned Map -- callers treat that as 0 XP. */
-export async function getXpForUids(uids) {
-    const xpByUid = new Map();
-    for (let i = 0; i < uids.length; i += 10) {
-        const chunk = uids.slice(i, i + 10);
-        if (chunk.length === 0) continue;
-        const [members, guests] = await Promise.all([
-            getDocs(query(collection(db, 'registeredUsers'), where(documentId(), 'in', chunk))),
-            getDocs(query(collection(db, 'guests'), where(documentId(), 'in', chunk))),
-        ]);
-        [...members.docs, ...guests.docs].forEach((d) => xpByUid.set(d.id, d.data().xp || 0));
-    }
-    return xpByUid;
+/** Badges earned since `since` ("YYYY-MM-DD"), newest first, for the good news: [{ uid, achievementId, date }]. */
+export async function getRecentBadges(since) {
+    const [y, m, d] = since.split('-').map(Number);
+    const snap = await getDocs(query(
+        collection(db, 'playerAchievements'),
+        where('earnedAt', '>=', new Date(y, m - 1, d)),
+        orderBy('earnedAt', 'desc'),
+        limit(100)
+    ));
+    return snap.docs.map((badge) => {
+        const { uid, achievementId, earnedAt } = badge.data();
+        const at = earnedAt.toDate();
+        return { uid, achievementId, date: `${at.getFullYear()}-${String(at.getMonth() + 1).padStart(2, '0')}-${String(at.getDate()).padStart(2, '0')}` };
+    });
+}
+
+/** The streaks of these players: [{ uid, days, date }] (`date` = the last day played). A player is in
+ * `registeredUsers` or `guests`; Firestore allows 10 values in an `in` query. */
+export async function getStreaks(uids) {
+    const chunks = Array.from({ length: Math.ceil(uids.length / 10) }, (_, i) => uids.slice(i * 10, i * 10 + 10));
+    const snaps = await Promise.all(chunks.flatMap((chunk) => ['registeredUsers', 'guests']
+        .map((name) => getDocs(query(collection(db, name), where(documentId(), 'in', chunk))))));
+    return snaps.flatMap((snap) => snap.docs)
+        .map((d) => ({ uid: d.id, days: d.data().currentStreak || 0, date: d.data().lastStreakDate || '' }));
 }
 
 /** Single player's summary (xp, currentStreak, loginPoints) -- used by player-profile-modal.js,
  * which only ever needs one clicked player's data at a time. Members first, then guests (who earn
  * XP and streaks since 2026-11-14, but no login points). A uid with neither doc (e.g. a seeded test
- * user) resolves to all zeros rather than throwing -- same "missing doc is just 0" treatment as
- * getXpForUids(). */
+ * user) resolves to all zeros rather than throwing. */
 export async function getRegisteredUserSummary(uid) {
     let snap = await getDoc(doc(db, 'registeredUsers', uid));
     if (!snap.exists()) snap = await getDoc(doc(db, 'guests', uid));

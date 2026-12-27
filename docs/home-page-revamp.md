@@ -170,9 +170,28 @@ other 8).
 
 Settings, About, Privacy Policy, Terms, Cookie Consent and the 404 page have the same look through
 `<body class="plain-page">` (`components.css`, "Plain pages"); a guest who opens Settings gets "Save my
-progress". Tested by `tools/plain-pages-test.mjs`. **Still in the old look:** Profile and Leaderboard (owner:
-later, after these). Admin and Stats have the new colours only, through `<body class="admin-page">` (top of
+progress". Tested by `tools/plain-pages-test.mjs`. **Still in the old look:** Profile. Admin and Stats have the new colours only, through `<body class="admin-page">` (top of
 `admin.css`); their layout and sizes are unchanged. Tested by `tools/admin-colours-test.mjs`.
+
+## Leaderboard page (owner, 2026-12-27)
+
+What the players did together comes first, the points last. A card with nothing to show stays hidden.
+
+1. **Solved together this week:** everyone's solved puzzles against a goal, a round number just above last week's.
+2. **My week** (players only): puzzles solved, days played, the best Daily time in their most solved game, and "N
+   more puzzles than last week!" only when true. With one puzzle or none: a friendly line and the next puzzle.
+3. **Stars of the week:** most days played, most games tried, fastest Sudoku (Daily), most puzzles solved. With enough
+   players each gets one star at most; when someone gives way for that, the card says "One star per player".
+   Until every star has someone, last week's stars are shown.
+4. **Good news:** badges earned since last Monday (one line per player and day) and running streaks of 3 days or
+   more. Reaching a rank isn't listed: its date isn't saved.
+5. **Points:** the last 7 days first, by game and period. Top 5, then top 10. A player below that sees their own
+   points and no position; the player popup shows none either.
+6. **Champions:** the newest finalized day, week and month.
+
+Admin's "Leaderboard Page Size" setting is gone with the long list. Calculations: `src/js/leaderboard/community.js`
+(tested by `tools/leaderboard-test.mjs`); the page: `tools/leaderboard-page-test.mjs`. Idea for later: a "Well done"
+button (needs new database rules and protection against misuse).
 
 ## Changes from the SIT test
 

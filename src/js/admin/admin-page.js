@@ -66,11 +66,6 @@ const CONFIG_FORMS = [
         fields: [{ key: 'size', type: 'number', label: 'Challenges per page (Load More)' }],
     },
     {
-        id: 'leaderboardPageSize',
-        title: 'Leaderboard Page Size',
-        fields: [{ key: 'size', type: 'number', label: 'Rows per page (Load More)' }],
-    },
-    {
         id: 'challengeAttemptsPageSize',
         title: 'Challenge Attempts Page Size',
         fields: [{ key: 'size', type: 'number', label: 'Attempts per page (Load More)' }],

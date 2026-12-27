@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/png" href="/assets/images/logo-header.png">
     <title>Daily Puzzle Leaderboard – Daily Mind Challenge</title>
-    <meta name="description" content="See who leads the rankings in all nine games, from Wordle to Bygone. Filter by game and by Today, Week, Month, Year or All-time.">
+    <meta name="description" content="See what our players solved together this week, the stars of the week, new badges and streaks, and the points in all nine games.">
     <link rel="canonical" href="https://dailymindchallenge.com/leaderboard">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://dailymindchallenge.com/leaderboard">
@@ -22,35 +22,41 @@
     <link rel="stylesheet" href="/css/components.css">
     <link rel="stylesheet" href="/css/pages/leaderboard.css">
 </head>
-<body>
+<body class="plain-page">
     <div id="site-header"></div>
 
     <div class="content">
-        <div class="section">
-            <h1 class="section-title">Leaderboard</h1>
+        <h1 class="section-title">Leaderboard</h1>
+        <div class="loading-text" id="lb-loading">Loading&hellip;</div>
+        <div id="lb-community" hidden>
+            <section class="card" id="lb-together" hidden></section>
+            <section class="card" id="lb-my-week" hidden></section>
+            <section class="card" id="lb-stars" hidden></section>
+            <section class="card" id="lb-news" hidden></section>
+        </div>
+        <section class="card">
+            <h2>Points</h2>
             <div class="lb-filters">
-                <div class="lb-filter">
+                <div>
                     <label for="lb-game-select">Game</label>
                     <select id="lb-game-select">
-                        <option value="overall">Overall</option>
+                        <option value="overall">All games</option>
                     </select>
                 </div>
-                <div class="lb-filter">
+                <div>
                     <label for="lb-period-select">Period</label>
                     <select id="lb-period-select">
                         <option value="today">Today</option>
-                        <option value="week">Week</option>
-                        <option value="month">Month</option>
-                        <option value="year">Year</option>
-                        <option value="all">All-time</option>
+                        <option value="week" selected>Last 7 days</option>
+                        <option value="month">Last 30 days</option>
+                        <option value="year">Last 12 months</option>
+                        <option value="all">All time</option>
                     </select>
                 </div>
             </div>
-            <div class="lb-your-rank" id="lb-your-rank" hidden></div>
-            <div class="leaderboard-table" id="leaderboard-full">
-                <div class="loading-text">Loading&hellip;</div>
-            </div>
-        </div>
+            <div id="lb-points"><div class="loading-text">Loading&hellip;</div></div>
+        </section>
+        <section class="card" id="lb-champions" hidden></section>
     </div>
 
     <div id="site-footer"></div>

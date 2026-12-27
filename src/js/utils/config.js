@@ -25,10 +25,6 @@ export const CONFIG_DEFAULTS = {
         size: 15,
         description: 'Challenges shown per page in "Browse" on wordle.html (Load More fetches this many at a time)',
     },
-    leaderboardPageSize: {
-        size: 20,
-        description: 'Rows shown per page on leaderboard.html (Load More reveals this many more at a time)',
-    },
     challengeAttemptsPageSize: {
         size: 10,
         description: 'Attempts shown per page in a Challenge a Friend\'s "More Info" detail view (Load More fetches this many at a time)',
