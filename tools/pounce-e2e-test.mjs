@@ -156,7 +156,7 @@ await page.waitForFunction(() => /Pounce/.test(document.querySelector('.content'
 await wait(3000);
 const profText = await page.$eval('.content', (el) => el.innerText);
 check(/Pounce/.test(profText) && !/pounce-/.test(profText) && !/undefined/.test(profText), 'profile: shows "Pounce" (no raw gameType / undefined)');
-const cafe = await page.$$eval('#profile-cafe .cafe-cat-name', (els) => els.map((e) => e.textContent));
+const cafe = await page.$$eval('#profile-cafe .cafe-grid b', (els) => els.map((e) => e.textContent));
 check(cafe.length === 1 && cafe[0] === adoptedName, `profile: Cat Café shows the adopted cat (${cafe.join(', ')} vs ${adoptedName})`);
 await page.screenshot({ path: `${out}/e7-profile.png`, fullPage: true });
 

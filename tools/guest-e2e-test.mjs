@@ -132,10 +132,10 @@ check(await tryWrite(a, `guests/${guestA.uid}`, { myGames: ['sudoku', 'quilt', '
 
 // ---- 4. Profile: real rank + the save banner ------------------------------------------------------
 await a.goto(`${site}/profile`, { waitUntil: 'domcontentloaded' });
-await a.waitForFunction(() => !/Play daily/.test(document.getElementById('profile-hero-tagline')?.textContent || 'Play daily') && !document.getElementById('profile-save-banner').hidden, { timeout: 90000 }).catch(() => {});
-check(!/Play daily/.test(await a.$eval('#profile-hero-tagline', (el) => el.textContent)), `profile shows the guest's real rank (${await a.$eval('#profile-hero-tagline', (el) => el.textContent)})`);
-await a.waitForFunction(() => document.querySelectorAll('#profile-missions > *').length > 0, { timeout: 60000 }).catch(() => {});
-check(await a.$eval('#profile-missions-guest-note', (el) => el.hidden), 'missions are open to guests (no "sign up" lock note)');
+await a.waitForSelector('#profile-missions:not([hidden])', { timeout: 90000 }).catch(() => {});
+const hero = await a.$eval('#profile-hero', (el) => el.innerText.replace(/\s+/g, ' '));
+check(/Playing as a guest .*XP to Novice II/.test(hero) && await a.$('#profile-hero a[href="/?save=1"]'), `profile shows the guest's own rank and the way to save it (${hero})`);
+check((await a.$$('#profile-missions li')).length === 5, 'missions are open to guests');
 await a.screenshot({ path: `${out}/g3-profile-guest.png`, fullPage: true });
 
 // ---- 5. Save progress: guest -> member, same uid, everything carried over -------------------------

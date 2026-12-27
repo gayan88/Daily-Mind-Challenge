@@ -1,5 +1,6 @@
 import {
     doc,
+    getDoc,
     runTransaction,
     serverTimestamp,
 } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
@@ -142,4 +143,9 @@ export async function awardAchievementXp(uid) {
         const user = snap.data();
         tx.update(ref, { xp: (user.xp || 0) + XP_AMOUNTS.ACHIEVEMENT_UNLOCK, updatedAt: serverTimestamp() });
     });
+}
+
+/** The player's XP as saved now, for a page that has just given some. */
+export async function getXp(uid) {
+    return (await getDoc(profileDocRef(uid))).data()?.xp || 0;
 }

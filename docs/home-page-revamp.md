@@ -170,8 +170,8 @@ other 8).
 
 Settings, About, Privacy Policy, Terms, Cookie Consent and the 404 page have the same look through
 `<body class="plain-page">` (`components.css`, "Plain pages"); a guest who opens Settings gets "Save my
-progress". Tested by `tools/plain-pages-test.mjs`. **Still in the old look:** Profile. Admin and Stats have the new colours only, through `<body class="admin-page">` (top of
-`admin.css`); their layout and sizes are unchanged. Tested by `tools/admin-colours-test.mjs`.
+progress". Tested by `tools/plain-pages-test.mjs`. Admin and Stats have the new colours only, through
+`<body class="admin-page">` (top of `admin.css`); their layout and sizes are unchanged. Tested by `tools/admin-colours-test.mjs`.
 
 ## Leaderboard page (owner, 2026-12-27)
 
@@ -192,6 +192,23 @@ What the players did together comes first, the points last. A card with nothing 
 Admin's "Leaderboard Page Size" setting is gone with the long list. Calculations: `src/js/leaderboard/community.js`
 (tested by `tools/leaderboard-test.mjs`); the page: `tools/leaderboard-page-test.mjs`. Idea for later: a "Well done"
 button (needs new database rules and protection against misuse).
+
+## Profile page (owner, 2026-12-27)
+
+Order, the same for guests and members (`src/js/pages/profile.js`, `src/css/pages/profile.css`):
+
+1. **Me:** rank picture, name, XP to the next rank; puzzles solved, day streak and pictures (guests see these
+   three from their 2nd solved puzzle). Members get "Edit" (opens Settings), guests "Save my progress".
+   "See all ranks" unfolds the 10 ranks.
+2. **My pictures:** the home page's album (`progression/album.js`, shared): the 4 newest, "See all". Until
+   today's picture is finished it comes first, with the button to its next piece.
+3. **My badges:** one per game, 25 / 100 / 300 solved, most solved first; each opens its game.
+4. **Today's missions:** 3, "See all 5".
+5. Closed until tapped: **Special badges** (earned, then "Next to earn"), **Cat Café**, **Points and recent games**.
+
+Layout only: the points, XP, rank and badge rules did not change. A visit still gives missions, badges and
+championships that are due, now one at a time: together, their XP writes to the same profile could fail each
+other, and a badge's 250 XP was then lost. Test: `tools/profile-page-test.mjs`.
 
 ## Changes from the SIT test
 

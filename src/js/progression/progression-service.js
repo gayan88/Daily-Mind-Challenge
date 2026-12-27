@@ -42,7 +42,7 @@ export function calculateGameProgress(lifetimePoints) {
 }
 
 /**
- * Buckets a { [gameType]: { score, count } } map (from points.js#getUserScoreByGameType) into
+ * Buckets a { [gameType]: { score, count } } map (from points.js#sumByGameType) into
  * per-game lifetime Points + Level/progress + "modes played" counts, using the Game Registry --
  * the one place that knows which gameTypes belong to which game. This is the generic engine
  * described by the progression spec: it has no Wordle/Sudoku/Word Search-specific logic of its

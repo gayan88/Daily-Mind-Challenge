@@ -5,21 +5,6 @@ import { db } from '../api/firebase-init.js';
 import { profileDocRef } from '../auth/profile-ref.js';
 import { getTodayDateString, isConsecutiveDay } from '../utils/helpers.js';
 
-// Streak "badges" at these counts aren't real yet (the Achievement Engine is Phase 5) -- for
-// Phase 4 this only drives a visual highlight (see getStreakMilestoneTier()), by explicit product
-// decision, so there's nothing here to migrate once Phase 5 adds real badges for the same numbers.
-const MILESTONES = [7, 30, 100, 365];
-
-/** Highest milestone `streak` has reached, or null below the first one -- profile.js uses this to
- * pick an escalating visual style for the streak line, not to gate anything functional. */
-export function getStreakMilestoneTier(streak) {
-    let tier = null;
-    for (const milestone of MILESTONES) {
-        if (streak >= milestone) tier = milestone;
-    }
-    return tier;
-}
-
 /**
  * Advances the player's streak on their first completed Daily Challenge of the day. Phase 4 of
  * the progression spec redefines "streak day" from simply logging in (the previous behavior,

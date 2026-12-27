@@ -158,3 +158,26 @@ export async function shareUrl(url, text = '', title = document.title) {
     window.open(fbUrl, '_blank', 'noopener,noreferrer,width=600,height=500');
     return true;
 }
+
+/** "Today", "Yesterday", "Friday", then "18 Dec". */
+export function dayName(date, today) {
+    if (date >= today) return 'Today';
+    if (date === addDaysToDateString(today, -1)) return 'Yesterday';
+    const [y, m, d] = date.split('-').map(Number);
+    return new Date(y, m - 1, d).toLocaleDateString('en-GB', date > addDaysToDateString(today, -7) ? { weekday: 'long' } : { day: 'numeric', month: 'short' });
+}
+
+/** "1 puzzle", "2,140 points". */
+export const plural = (n, word) => `${n.toLocaleString()} ${word}${n === 1 ? '' : 's'}`;
+
+/** `card`'s .row-more button shows its hidden <li>s, one tap away. The focus moves on, since the button disappears. */
+export function wireMore(card, focusable = '') {
+    card.querySelector('.row-more')?.addEventListener('click', (e) => {
+        const hidden = [...card.querySelectorAll('li[hidden]')];
+        hidden.forEach((li) => { li.hidden = false; });
+        e.target.remove();
+        const next = focusable ? hidden[0].querySelector(focusable) : hidden[0];
+        if (!focusable) next.tabIndex = -1;
+        next.focus({ preventScroll: true });
+    });
+}
