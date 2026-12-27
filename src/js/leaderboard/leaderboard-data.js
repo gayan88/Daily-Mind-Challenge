@@ -181,14 +181,14 @@ export async function getRecentBadges(since) {
     });
 }
 
-/** The streaks of these players: [{ uid, days, date }] (`date` = the last day played). A player is in
+/** These players' XP and streak: [{ uid, xp, days, date }] (`date` = the last day of the streak). A player is in
  * `registeredUsers` or `guests`; Firestore allows 10 values in an `in` query. */
-export async function getStreaks(uids) {
+export async function getPlayers(uids) {
     const chunks = Array.from({ length: Math.ceil(uids.length / 10) }, (_, i) => uids.slice(i * 10, i * 10 + 10));
     const snaps = await Promise.all(chunks.flatMap((chunk) => ['registeredUsers', 'guests']
         .map((name) => getDocs(query(collection(db, name), where(documentId(), 'in', chunk))))));
     return snaps.flatMap((snap) => snap.docs)
-        .map((d) => ({ uid: d.id, days: d.data().currentStreak || 0, date: d.data().lastStreakDate || '' }));
+        .map((d) => ({ uid: d.id, xp: d.data().xp || 0, days: d.data().currentStreak || 0, date: d.data().lastStreakDate || '' }));
 }
 
 /** Single player's summary (xp, currentStreak, loginPoints) -- used by player-profile-modal.js,

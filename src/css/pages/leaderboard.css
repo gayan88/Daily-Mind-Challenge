@@ -76,11 +76,15 @@
     background: var(--color-primary-tint);
 }
 
+.lb-list .is-you + .is-you {
+    margin-top: 6px;
+}
+
 .lb-list img,
 .lb-icon {
     flex: none;
-    width: 48px;
-    height: 48px;
+    width: 52px;
+    height: 52px;
     object-fit: contain;
 }
 
@@ -92,7 +96,6 @@
     font-size: 24px;
 }
 
-.is-you .lb-icon,
 .is-you .lb-place {
     background: white;
 }
@@ -168,7 +171,8 @@
     cursor: pointer;
 }
 
-.lb-row b {
+.lb-row b,
+.lb-mine b {
     flex: 1;
 }
 
@@ -182,6 +186,15 @@
     background: var(--home-track);
     font-weight: 700;
     color: var(--home-text);
+}
+
+/* The rank picture; a little larger than its circle, to leave its dark edge out. */
+.lb-face {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #123A1C center / 116%;
 }
 
 .lb-more {
@@ -200,10 +213,10 @@
 
 .plain-page .card .lb-mine {
     display: flex;
-    justify-content: space-between;
+    align-items: center;
     gap: 12px;
     margin-top: 14px;
-    padding: 12px 14px;
+    padding: 8px 14px;
     border-radius: 14px;
     background: var(--color-primary-tint);
 }
