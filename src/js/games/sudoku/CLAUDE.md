@@ -37,4 +37,4 @@ All three modes share the app's "v1-pragmatic, not fully cheat-proof" points phi
 
 ## Page look (since 2026-12-26)
 
-Sudoku is the first page with the new game page look (`progression/game-page.js`, `docs/home-page-revamp.md` "Game pages"): picture strip, one-row tabs, picture-first popup and a "done" screen on the Daily tab. `sudoku-page.js` only calls `initGamePage()` and its `setMode` / `setLabel` / `renderDailyDone`.
+Sudoku is the first page with the new game page look (`progression/game-page.js`, `docs/home-page-revamp.md` "Game pages"): badge bar, one-row tabs, the week / My Sudoku card, picture-first popup and a "done" screen on the Daily tab. `sudoku-page.js` only calls `initGamePage()` and its `setLabel` / `renderDailyDone` / `refresh`. The Expert / Master / Grand Master badges are earned by puzzles solved (25 / 100 / 300).

@@ -1,7 +1,7 @@
 // LAUNCHED_GAMES, not GAMES: a hidden game (launched: false) gets no achievements yet and doesn't
 // count toward the "all games" tiers -- see game-registry.js.
 import { LAUNCHED_GAMES as GAMES } from './game-registry.js';
-import { DAILIES_FOR_FULL_DAY } from './progression-service.js';
+import { DAILIES_FOR_FULL_DAY, PUZZLE_BADGE_GAMES, PUZZLE_BADGES } from './progression-service.js';
 
 /**
  * Generic achievement definitions (Section 17 of the progression spec: Game/Event -> Achievement
@@ -290,8 +290,19 @@ export const ACHIEVEMENTS = [
     // renderAchievements() for why: without it, every not-yet-reached tier in a family would show
     // the exact same "in progress" number simultaneously (e.g. Level 16 showing as "in progress"
     // toward Expert *and* Master *and* Grand Master at once), instead of just the next one up.
-    ...Object.entries(GAMES).flatMap(([gameId, game]) =>
-        LEVEL_TIERS.map(({ suffix, label, rawLevel }) => ({
+    // Games in PUZZLE_BADGE_GAMES earn the same badges by puzzles solved instead.
+    ...Object.entries(GAMES).flatMap(([gameId, game]) => (PUZZLE_BADGE_GAMES.includes(gameId)
+        ? PUZZLE_BADGES.map(({ suffix, label, puzzles }) => ({
+            id: `${gameId}-${suffix}`,
+            category: 'game',
+            label: `${game.label} ${label}`,
+            description: `Solve ${puzzles} ${game.label} puzzles.`,
+            evaluate: (ctx) => (ctx.gameProgress[gameId]?.solved || 0) >= puzzles,
+            progress: (ctx) => Math.min(ctx.gameProgress[gameId]?.solved || 0, puzzles),
+            target: puzzles,
+            family: `${gameId}-level`,
+        }))
+        : LEVEL_TIERS.map(({ suffix, label, rawLevel }) => ({
             id: `${gameId}-${suffix}`,
             category: 'game',
             label: `${game.label} ${label}`,
@@ -300,7 +311,7 @@ export const ACHIEVEMENTS = [
             progress: (ctx) => Math.min((ctx.gameProgress[gameId]?.level || 0) + 1, rawLevel + 1),
             target: rawLevel + 1,
             family: `${gameId}-level`,
-        }))
+        })))
     ),
 
     // Per-game Championship win tiers (Daily/Weekly/Monthly x each game). No evaluate() -- awarded

@@ -14,7 +14,8 @@
 
 ## To decide
 
-- How the 3 badges are earned. *Proposal:* puzzles solved in any mode: 25 / 100 / 300.
+- ~~How the 3 badges are earned.~~ **Decided 2026-12-27: puzzles solved in any mode, 25 / 100 / 300.** Built
+  for Sudoku; the other games follow with their new page. A badge gives 250 XP, so 750 per game at most.
 - What points, XP, Level and Rank are each for, and whether players need all four.
 - The "all games" badges, which use the same levels (`ALL_GAMES_TIERS`).
 
