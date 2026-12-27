@@ -187,7 +187,7 @@
 }
 
 .stats-table tbody tr:nth-child(even) td {
-    background: #FBFAFE;
+    background: var(--color-bg);
 }
 
 .stats-table tr.stats-game-row td {
@@ -233,7 +233,7 @@
 
 .stats-tag.new {
     background: var(--color-pounce-tint);
-    color: var(--color-pounce-dark);
+    color: var(--home-gold-text);
 }
 
 .stats-dots {

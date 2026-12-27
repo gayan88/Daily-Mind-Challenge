@@ -1806,10 +1806,11 @@
     cursor: default;
 }
 
-/* ---------- Warm look shared by the home page, game pages and plain pages (docs/home-page-revamp.md) ---------- */
+/* ---------- Warm look shared by the home page, game pages, plain pages and Admin/Stats (docs/home-page-revamp.md) ---------- */
 .home-page,
 .game-page,
-.plain-page {
+.plain-page,
+.admin-page {
     --home-bg: #FBF7EF;
     --home-ink: #1C1B3A;
     --home-text: #4A4640;
