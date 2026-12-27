@@ -5,12 +5,14 @@
 // own code does the rest). From the repo root:
 //   PATH="/opt/homebrew/opt/openjdk/bin:$PATH" firebase emulators:exec --only firestore,auth,hosting \
 //     --project playdailymindchallenge "node tools/game-looks-test.mjs <screenshot-dir> [chrome|webkit] [game,game]"
+import { readFileSync } from 'node:fs';
 import { chromium, webkit } from 'playwright';
 import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildPatchwork, generatePuzzle } from '../src/js/games/quilt/quilt-generator.js';
 
+const PICTURES = JSON.parse(readFileSync(new URL('./daily-pictures.json', import.meta.url)));
 const out = process.argv[2] ?? '.';
 const only = process.argv[3];
 const site = 'http://127.0.0.1:5002';
@@ -45,7 +47,7 @@ for (const [col, puzzle] of Object.entries(daily)) {
     await put(`${col}/_meta`, { totalCount: 1, firstDate: today, lastDate: today });
     await put(`${col}/${today}`, { challengeNumber: 1, ...puzzle });
 }
-await put(`dailyPictures/${today}`, { file: 'placeholder-1.webp', title: 'Snowy village' });
+await put(`dailyPictures/${today}`, { file: PICTURES[0].file, title: 'Snowy village' });
 for (const difficulty of ['easy', 'medium', 'hard']) {
     await put(`wordsearchClassicPuzzles/${difficulty}`, { theme: 'In the garden', words, difficulty });
     await put(`connectionsClassicPuzzles/${difficulty}`, { groups, difficulty });
