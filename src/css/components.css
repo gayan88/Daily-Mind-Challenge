@@ -2390,3 +2390,62 @@
     margin-top: 12px;
     font-weight: 700;
 }
+
+.faq-question h3 {
+    font: inherit;
+}
+
+/* More daily puzzles, at the end of a game page: plain links, so search engines follow them too. */
+.more-games h2 {
+    font-size: 22px;
+    line-height: 1.25;
+    font-weight: 800;
+    text-align: center;
+    color: var(--home-ink);
+}
+
+.more-games p {
+    margin: 4px 0 14px;
+    text-align: center;
+    color: var(--home-text);
+}
+
+.more-games-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+}
+
+.more-game {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 14px 8px 8px;
+    background: var(--color-surface);
+    border-radius: 16px;
+    box-shadow: var(--home-shadow);
+    line-height: 1.35;
+    color: var(--home-text);
+    text-decoration: none;
+}
+
+.more-game img {
+    flex: none;
+    width: 80px;
+    height: 64px;
+    object-fit: contain;
+}
+
+.more-game b {
+    display: block;
+    font-size: 17px;
+    color: var(--home-ink);
+}
+
+.more-game:hover b {
+    color: var(--color-primary);
+}
+
+@media (min-width: 640px) {
+    .more-games-list { grid-template-columns: 1fr 1fr; }
+}

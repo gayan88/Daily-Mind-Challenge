@@ -148,6 +148,10 @@ with `<body class="game-page">`. Pages without it keep the old look.
 - **Daily tab once finished:** the picture, the next game, "Play Classic Sudoku" and "New Sudoku in
   5h 20m"; the card stays below it.
 - **Ads:** the former top ad is now under the puzzle, the other one between How to play and the FAQ.
+- **For search engines** (owner, 2026-12-27; all in the static HTML): "More daily puzzles" after the FAQ,
+  linking every other launched game (the page had no such link before; add a new game to it at launch),
+  real headings ("How to play Sudoku", each FAQ question), and game information (JSON-LD: free browser
+  game, breadcrumb). Next ideas: yesterday's solution, then a beginner's guide per game.
 - The "save your progress" card waits until the popup is closed.
 - **Known, not fixed here:** all 9 game pages call `awardDailyCompletionXp()` and the streak only for
   members, so guests get no XP or streak for a Daily and never see that card, unlike `guest-play.md`.

@@ -225,7 +225,27 @@ async function run(name, launch) {
         await page.waitForSelector('#game-mount :text("Play now")', { timeout: 45000 });
         check(await text(page, '#badge-bar') === 'Your Sudoku badge' && await page.isHidden('#journey-card') && /Rules/.test(await text(page, '#how-to-play')), `${name}: without a session: Play now, badge and How to play are there`);
     };
-    await Promise.all([starred, lastPiece, notStarred, regular, bot].map((f) => f().catch((e) => check(false, `${name} ${f.name}: ${e.message.split('\n').slice(0, 2).join(' ')}`))));
+    // What search engines read: the page as served, before any script runs.
+    const search = async () => {
+        const page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false })).newPage();
+        await page.goto(`${site}/sudoku`, { waitUntil: 'load' });
+        const { LAUNCHED_GAMES } = await import('../src/js/progression/game-registry.js');
+        const links = await page.$$eval('.more-game', (e) => e.map((a) => a.getAttribute('href').slice(1)));
+        check(links.sort().join() === Object.keys(LAUNCHED_GAMES).filter((id) => id !== 'sudoku').sort().join(), `${name}: More daily puzzles links to every other launched game`);
+        const levels = await page.$$eval('.content h1, .content h2, .content h3', (e) => e.map((h) => +h.tagName[1]));
+        check(levels.filter((l) => l === 1).length === 1 && levels.every((l, i) => i === 0 ? l === 1 : l <= levels[i - 1] + 1) && await page.$$eval('.faq-question h3', (e) => e.length) === 20, `${name}: one main heading, the rest in order (${levels.length})`);
+        const data = JSON.parse(await page.textContent('script[type="application/ld+json"]'))['@graph'];
+        const url = await page.getAttribute('link[rel=canonical]', 'href');
+        check(data[0].url === url && data[1].itemListElement[1].item === url && data[0].description === await page.getAttribute('meta[name=description]', 'content'), `${name}: game information matches the page`);
+        for (const width of [320, 390, 1280]) {
+            await page.setViewportSize({ width, height: 844 });
+            const wrong = await readable(page, '.more-games');
+            check(!wrong, `${name}: More daily puzzles on a ${width} px screen ${wrong}`);
+            await page.locator('.more-games').screenshot({ path: `${out}/game-${name}-more-${width}.png` });
+        }
+        await page.locator('.faq-card').screenshot({ path: `${out}/game-${name}-faq.png` });
+    };
+    await Promise.all([search, starred, lastPiece, notStarred, regular, bot].map((f) => f().catch((e) => check(false, `${name} ${f.name}: ${e.message.split('\n').slice(0, 2).join(' ')}`))));
     check(!errors.length, `${name}: no page errors ${errors.slice(0, 3).join(' | ')}`);
     await browser.close();
 }
