@@ -137,7 +137,7 @@ Design: `docs/home-page-revamp.md`. Rules test: `tools/home-pictures-rules-test.
 
 ### `config/{docId}`
 One document per admin-editable setting group (`dailyLoginReward`, `challengeExpiration`,
-`myChallengesPageSize`, `browseChallengesPageSize`, `leaderboardPageSize`,
+`myChallengesPageSize`, `browseChallengesPageSize`,
 `challengeAttemptsPageSize`, `sudokuTournamentSettings`, `wordsearchTournamentSettings`, `quiltTournamentSettings`, `pounceTournamentSettings`,
 `cookieConsent`, `wordValidationAPI`, `profanityList`, `ads`). Publicly readable, admin-write-only.
 Each doc's shape is specific to its setting (see `src/js/utils/config.js#CONFIG_DEFAULTS`).

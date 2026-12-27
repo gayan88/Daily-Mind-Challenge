@@ -453,148 +453,6 @@
     color: var(--color-danger);
 }
 
-/* ---------- Leaderboard rows ----------
-   Shared by the home page's top-5 preview (its own .hlb-card wrapper, see pages/home.css) and
-   leaderboard.html's full paginated table (.leaderboard-table wrapper, same row classes) -- both
-   want the identical medal/badge/score treatment, so the row-level styling lives here once. */
-.leaderboard-table {
-    width: 100%;
-    background: var(--color-surface);
-    border: 0.5px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-}
-
-.hlb-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 10px 20px;
-    border-bottom: 0.5px solid var(--color-border);
-}
-
-.hlb-row:last-child {
-    border-bottom: none;
-}
-
-.hlb-you {
-    background: var(--color-primary-tint);
-}
-
-.hlb-row-clickable {
-    cursor: pointer;
-}
-
-.hlb-row-clickable:hover,
-.hlb-row-clickable:focus-visible {
-    background: var(--color-bg);
-}
-
-.hlb-row-clickable.hlb-you:hover,
-.hlb-row-clickable.hlb-you:focus-visible {
-    background: var(--color-primary-tint);
-    filter: brightness(0.97);
-}
-
-.hlb-rank {
-    flex: 0 0 40px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.hlb-medal {
-    font-size: 22px;
-    line-height: 1;
-}
-
-.hlb-rank-number {
-    font-size: 16px;
-    font-weight: 700;
-    color: var(--color-text);
-}
-
-.hlb-divider {
-    flex: 0 0 auto;
-    width: 1px;
-    height: 18px;
-    background: var(--color-border-strong);
-}
-
-.hlb-avatar {
-    flex: 0 0 auto;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    object-fit: cover;
-    background: var(--color-primary-tint);
-}
-
-.hlb-name {
-    flex: 0 1 auto;
-    min-width: 0;
-    font-size: 16px;
-    font-weight: 700;
-    color: var(--color-text);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.hlb-badge {
-    flex: 0 0 auto;
-    padding: 2px 10px;
-    border-radius: 999px;
-    background: var(--color-primary-tint);
-    color: var(--color-primary);
-    font-size: 12px;
-    font-weight: 600;
-    white-space: nowrap;
-}
-
-.hlb-score {
-    margin-left: auto;
-    flex: 0 0 auto;
-    display: flex;
-    align-items: baseline;
-    gap: 6px;
-}
-
-.hlb-score-num {
-    font-size: 20px;
-    font-weight: 700;
-    color: var(--color-primary);
-}
-
-.hlb-score-label {
-    font-size: 13px;
-    color: var(--color-text-secondary);
-}
-
-@media (max-width: 640px) {
-    .hlb-row {
-        padding: 8px 14px;
-        gap: 10px;
-    }
-
-    .hlb-name {
-        font-size: 15px;
-    }
-
-    .hlb-avatar {
-        width: 26px;
-        height: 26px;
-    }
-
-    .hlb-medal {
-        font-size: 20px;
-    }
-
-    .hlb-score-num {
-        font-size: 18px;
-    }
-}
-
 /* ---------- Footer ---------- */
 .footer {
     display: flex;
@@ -1201,7 +1059,7 @@
     color: var(--color-text);
 }
 
-/* ---------- Player profile popup (leaderboard-page.js / home.js, click any row) ----------
+/* ---------- Player profile popup (leaderboard-page.js, click any row) ----------
    Header background color is set inline per-open (the clicked player's main-rank accent color, or
    a fixed neutral for guests -- see player-profile-modal.js). The dialog itself stays padding-free
    so the header can bleed full-width/rounded-top behind it; every section below supplies its own
@@ -1263,20 +1121,10 @@
 }
 
 .player-profile-rank-label {
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 600;
     color: rgba(255, 255, 255, 0.9);
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
-}
-
-.player-profile-rank-pill {
-    margin-top: 4px;
-    padding: 6px 16px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.85);
-    color: var(--color-text);
-    font-size: 13px;
-    font-weight: 700;
 }
 
 /* Stats/level/achievements sit on the dialog's own light surface, overlapping up into the colored
@@ -1292,20 +1140,20 @@
 
 .player-profile-stats {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     gap: 10px;
     background: var(--color-surface);
     border-radius: var(--radius-lg);
-    padding: 16px;
+    padding: 16px 8px;
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
     margin-bottom: 14px;
 }
 
 .player-profile-stat {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 8px;
-    text-align: left;
+    gap: 4px;
 }
 
 .player-profile-stat-icon {
@@ -1315,14 +1163,14 @@
 }
 
 .player-profile-stat-value {
-    font-size: 17px;
+    font-size: 19px;
     font-weight: 700;
     color: var(--color-text);
     line-height: 1.2;
 }
 
 .player-profile-stat-label {
-    font-size: 12px;
+    font-size: 16px;
     color: var(--color-text-secondary);
 }
 
@@ -1348,7 +1196,7 @@
 }
 
 .player-profile-level-xp {
-    font-size: 13px;
+    font-size: 16px;
     font-weight: 600;
     color: var(--color-text-secondary);
 }
@@ -1368,7 +1216,7 @@
 
 .player-profile-level-caption {
     margin-top: 8px;
-    font-size: 12px;
+    font-size: 16px;
     color: var(--color-text-muted);
 }
 
@@ -1381,7 +1229,7 @@
 }
 
 .player-profile-badges-title {
-    font-size: 15px;
+    font-size: 17px;
     font-weight: 700;
     color: var(--color-text);
     margin-bottom: 14px;
@@ -1400,7 +1248,7 @@
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 14px 8px;
-    max-height: 130px;
+    max-height: 170px;
     overflow-x: hidden;
     overflow-y: auto;
     padding-right: 4px;
@@ -1415,7 +1263,7 @@
 }
 
 .player-profile-badge-label {
-    font-size: 11px;
+    font-size: 16px;
     font-weight: 600;
     color: var(--color-text);
     line-height: 1.25;

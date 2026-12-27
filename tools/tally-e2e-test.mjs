@@ -176,9 +176,9 @@ async function run(browserType, name, launchOptions) {
     await page.waitForSelector('#lb-game-select option[value="pounce"]', { timeout: 60000 }).catch(() => {});
     check(!!(await page.$('#lb-game-select option[value="tally"]')) === LAUNCHED, LAUNCHED ? 'leaderboard: Tally in the picker (launched)' : 'leaderboard: Tally not in the picker (hidden)');
     await page.goto(`${site}/leaderboard?game=tally`, { waitUntil: 'domcontentloaded' });
-    await page.waitForFunction((n) => document.querySelector('.content')?.innerText.includes(n), guestName, { timeout: 60000 }).catch(() => {});
-    const lbText = await page.textContent('.content');
-    check(lbText.includes(guestName) && lbText.includes(String(expected + 30)), `leaderboard ?game=tally: guest listed with ${expected + 30} points`);
+    await page.waitForSelector('#lb-points .is-you', { timeout: 60000 }).catch(() => {});
+    const lbText = await page.textContent('#lb-points .is-you').catch(() => '');
+    check(lbText.includes('You') && lbText.includes(String(expected + 30)), `leaderboard ?game=tally: guest listed with ${expected + 30} points`);
     await page.screenshot({ path: `${out}/tally-${name}-e5-leaderboard.png`, fullPage: true });
 
     // 8. Profile: the recent activity row reads "Tally" (no raw gameType / undefined).

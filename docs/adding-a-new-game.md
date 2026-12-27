@@ -111,7 +111,7 @@ Adding a game means updating each of these separately, not registering it once s
   own copy. Forgetting this means the new game's Tournament/Classic scores silently don't count
   on its own leaderboard tab (only on "Overall", which has no `gameType` filter at all) **and**
   don't show up in its own Level/progress on the profile page.
-- Add a new tab button in `src/html/leaderboard.html`.
+- The Leaderboard page needs nothing: its game list and cards read this registry.
 
 ## 4.5. Achievements
 
