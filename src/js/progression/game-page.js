@@ -1,21 +1,22 @@
 import { getUserScores, getPicture, loadPlayerSlots } from './picture-data.js';
-import { PROGRESS_LINES, PICTURE_SQUARES, pictureState } from './my-games.js';
-import { timeToNextDaily, weekOf } from './game-journey.js';
+import { PICTURE_SQUARES, pictureState } from './my-games.js';
+import { badgeProgress, gameNumbers, solvedCount, timeToNextDaily, weekOf } from './game-journey.js';
 import { GAMES, LAUNCHED_GAMES, isGameLaunched } from './game-registry.js';
 import { checkPlayedTodayAll } from '../utils/points.js';
 import { escapeHtml, getTodayDateString } from '../utils/helpers.js';
 
 // The new game page look (docs/home-page-revamp.md, "Game pages"), shared by every game that uses it.
-// A page opts in with <body class="game-page"> and the #picture-strip markup (see sudoku.html):
-//   const picture = initGamePage({ uid, profile, gameId, isPlaying });
-//   picture.setMode('daily'); picture.setLabel('#117'); picture.renderDailyDone(mount, {...});
+// A page opts in with <body class="game-page"> and the #badge-bar and #journey-card markup (see
+// sudoku.html), and its game must be in progression-service.js#PUZZLE_BADGE_GAMES:
+//   const page = initGamePage({ uid, profile, gameId });
+//   page.setLabel('#117'); page.renderDailyDone(mount, {...}); page.refresh(); // after a Classic
 // The popup after a Daily is picture-step.js#showPictureStep(), as on the older pages. Styles:
 // components.css ("Game pages").
 
 export const isGamePage = () => document.body.classList.contains('game-page');
 
-// What the strip and the "done" screen show. `slots` / `scores` null = not loaded (yet).
-const view = { gameId: null, mode: 'daily', slots: null, finished: new Set(), picture: null, scores: null };
+// What the page shows. `slots` / `scores` null = not loaded (yet).
+const view = { gameId: null, slots: null, finished: new Set(), picture: null, scores: null };
 
 /** The 2x2 picture: revealed pieces, and the game's logo on the others. `justRevealed` fades in. */
 export function pictureHtml(state, picture, justRevealed = null) {
@@ -42,41 +43,57 @@ export function nextButtonHtml(state) {
 /** The quieter link under it; nothing when the main button already goes there. */
 export const seePictureHtml = (state) => (state && !state.complete ? '<a href="/" class="picture-see">See your picture</a>' : '');
 
-function drawStrip() {
-    const strip = document.getElementById('picture-strip');
-    if (!strip || !view.slots) return;
-    const state = pictureState(view.slots, view.finished);
-    const { gameId, mode } = view;
-    const reveals = view.slots.includes(gameId) && !view.finished.has(gameId);
-    strip.querySelector('b').textContent = state.complete ? 'You revealed the whole picture!'
-        : !reveals ? PROGRESS_LINES[state.revealedCount]
-            : mode === 'daily' ? 'Solve this to reveal a piece' : 'Solve the Daily to reveal a piece';
-    strip.querySelector('.picture-strip-count').textContent = `${state.revealedCount} of ${PICTURE_SQUARES}`;
-    strip.querySelectorAll('.picture-strip-mini > span').forEach((square, i) => {
-        const { gameId: id, revealed } = state.squares[i];
-        square.className = reveals && id === gameId ? 'picture-strip-next' : '';
-        square.innerHTML = revealed && view.picture
-            ? `<span class="picture-piece picture-piece-${i}" style="background-image: url('/assets/pictures/${encodeURIComponent(view.picture.file)}')"></span>` : '';
-    });
+/** The bar above the puzzle: the badge they hold (faded before the first one) and the way to the next. */
+function badgeBarHtml(solved, gameId) {
+    const { current, next, left, percent } = badgeProgress(solved);
+    const { label } = GAMES[gameId];
+    const shown = current ?? next;
+    const image = (badge, cls) => `<img src="/assets/images/achievements/${gameId}-${badge.suffix}.png" alt="" class="${cls}">`;
+    // "Grand Master" is too long to repeat beside "Sudoku Master" on a phone; its badge is right there.
+    const goal = !next ? `${solved.toLocaleString()} solved` : next.label.length > 8 ? `${left} to go` : `${left} to ${next.label}`;
+    return `
+        ${image(shown, current ? 'badge-now' : 'badge-now badge-locked')}
+        <div class="badge-bar-body">
+            <div class="badge-bar-text"><b>${current ? `${label} ${current.label}` : 'Your first badge'}</b><span>${goal}</span></div>
+            <div class="badge-bar-track" role="progressbar" aria-valuenow="${percent}" aria-valuemin="0" aria-valuemax="100" aria-label="${next ? `${left} more puzzles to ${label} ${next.label}` : 'Every badge earned'}"><i style="width: ${percent}%"></i></div>
+        </div>
+        ${current && next ? image(next, 'badge-next badge-locked') : ''}`;
 }
 
-/** Called by the popup once it has read the player's latest state, so the strip follows it. */
-export function updateGamePagePicture({ slots, finished, scores }) {
-    Object.assign(view, { slots, finished, scores: scores ?? view.scores });
-    drawStrip();
+/** This week and "My Sudoku", under the puzzle (beside it on a computer). `scores` null = loading. */
+function journeyHtml(scores, gameId) {
+    const { label } = GAMES[gameId];
+    const { solved, flawless, fastest } = gameNumbers(scores ?? [], gameId);
+    const numbers = [[solved.toLocaleString(), solved === 1 ? 'puzzle solved' : 'puzzles solved'], [flawless.toLocaleString(), 'without mistakes'], ...(fastest ? [[fastest, 'fastest Daily']] : [])];
+    const rest = !scores ? '' : solved === 0
+        ? `<p>Solve your first ${label} to start your week</p>`
+        : `<h3>My ${label}</h3><div class="journey-numbers">${numbers.map(([n, text]) => `<span><b>${n}</b>${text}</span>`).join('')}</div>`;
+    return weekHtml(scores, gameId) + rest;
+}
+
+function drawProgress() {
+    const { gameId, scores } = view;
+    const card = document.getElementById('journey-card');
+    card.innerHTML = journeyHtml(scores, gameId);
+    card.hidden = false;
+    if (scores) document.getElementById('badge-bar').innerHTML = badgeBarHtml(solvedCount(scores, gameId), gameId);
+}
+
+/** Called by the popup once it has read the player's latest state, so the page behind it follows. */
+export function updateGamePage({ slots, finished, scores }) {
+    Object.assign(view, { slots, finished });
+    if (scores) { view.scores = scores; drawProgress(); }
 }
 
 const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
-/** Seven circles, filled on the days they played this game. A missed day simply stays empty. While the
- * scores load, only today (just finished) is filled and there is no number yet, so nothing moves. */
+/** Seven circles, filled on the days they played this game. A missed day simply stays empty. */
 function weekHtml(scores, gameId) {
-    const today = getTodayDateString();
-    const week = weekOf(scores ?? [{ gameType: GAMES[gameId].modes.daily[0], scoreDate: today }], gameId, today);
+    const week = weekOf(scores ?? [], gameId, getTodayDateString());
     const days = week.filter((d) => d.played).length;
     return `
         <div class="game-week">
-            <div class="game-week-head"><h3>This week</h3><b>${scores ? `${days} ${days === 1 ? 'day' : 'days'}` : ''}</b></div>
+            <div class="game-week-head"><h3>This week</h3><b>${days ? `${days} ${days === 1 ? 'day' : 'days'}` : ''}</b></div>
             <ol>${week.map((d, i) => `
                 <li class="${d.played ? 'played' : ''}${d.today ? ' today' : ''}${d.future ? ' future' : ''}" aria-label="${DAY_NAMES[i]}${d.played ? ', played' : ''}">
                     <span aria-hidden="true">${d.played ? '\u2713' : ''}</span><span aria-hidden="true">${DAY_NAMES[i][0]}</span>
@@ -99,44 +116,43 @@ function startCountdown(box, label) {
     tick();
 }
 
-export function initGamePage({ uid, profile, gameId, isPlaying = () => false }) {
+export function initGamePage({ uid, profile, gameId }) {
     view.gameId = gameId;
-    const strip = document.getElementById('picture-strip');
-    const mount = document.getElementById('game-mount');
-    let touched = false; // a move was made on the puzzle that is open now
-    mount.addEventListener('click', () => { touched = true; });
-    strip.addEventListener('click', (e) => {
-        if (touched && isPlaying() && !window.confirm("Leave this puzzle? What you've filled in won't be saved.")) e.preventDefault();
-    });
+    drawProgress(); // an empty week keeps the card's place while the scores load
 
     const loaded = (async () => {
-        if (!isGameLaunched(gameId)) return;
-        const [played, picture, slots] = await Promise.all([
+        const [scores, played, picture] = await Promise.all([
+            getUserScores(uid),
             checkPlayedTodayAll(uid),
             getPicture(getTodayDateString()).catch(() => null),
-            (async () => loadPlayerSlots(uid, profile, profile.raw.myGames ? [] : await getUserScores(uid)))(),
         ]);
         view.picture = picture;
-        // The popup may have been faster (updateGamePagePicture): its state is newer.
+        // The popup may have been faster (updateGamePage): its state is newer.
+        view.scores ??= scores;
+        drawProgress();
+        if (!isGameLaunched(gameId)) return;
+        const slots = await loadPlayerSlots(uid, profile, scores);
         if (!view.slots) Object.assign(view, { slots, finished: new Set(Object.keys(played).filter((id) => played[id])) });
-        drawStrip();
         if (picture) new Image().src = `/assets/pictures/${encodeURIComponent(picture.file)}`; // ready for the popup
-    })().catch((err) => console.warn('game page picture:', err)); // the strip keeps its plain text
+    })().catch((err) => {
+        console.warn('game page:', err);
+        if (!view.scores) document.getElementById('journey-card').hidden = true;
+    });
 
     return {
-        setMode(mode) {
-            view.mode = mode;
-            touched = false;
-            strip.hidden = false;
-            drawStrip();
+        /** Reads the scores again, after a finished Classic or Tournament puzzle. */
+        async refresh() {
+            try {
+                view.scores = await getUserScores(uid);
+                drawProgress();
+            } catch { /* keeps the last numbers */ }
         },
         /** The small text beside the game's name: "#117", "Easy". */
         setLabel(text) { document.getElementById('game-label').textContent = text; },
-        /** The Daily tab once today's is finished: the picture, the next game, this week and the time
-         * to the next puzzle. */
+        /** The Daily tab once today's is finished: the picture, the next game and the time to the
+         * next puzzle. */
         async renderDailyDone(target, { title, moreLabel, onMore }) {
-            strip.hidden = true; // the same picture, larger, is right below
-            const draw = (loading = false) => {
+            const draw = () => {
                 const state = view.slots ? pictureState(view.slots, view.finished) : null;
                 target.innerHTML = `
                     <div class="daily-done picture-step-back">
@@ -144,18 +160,15 @@ export function initGamePage({ uid, profile, gameId, isPlaying = () => false }) 
                         <h2>${escapeHtml(title)}</h2>
                         ${nextButtonHtml(state)}
                         ${seePictureHtml(state)}
-                        ${view.scores || loading ? weekHtml(view.scores, gameId) : ''}
                         <button type="button" class="picture-second">${escapeHtml(moreLabel)}</button>
                         <div class="game-countdown"></div>
                     </div>`;
                 target.querySelector('.picture-second').addEventListener('click', onMore);
                 startCountdown(target.querySelector('.game-countdown'), GAMES[gameId].label);
             };
-            draw(true);
+            draw();
             const box = target.firstElementChild;
-            await Promise.all([loaded, (async () => {
-                view.scores ??= await getUserScores(uid).catch(() => null); // without it: no week
-            })()]);
+            await loaded;
             if (box.isConnected) draw(); // unless the player already moved on to another tab
         },
     };

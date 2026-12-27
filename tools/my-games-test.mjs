@@ -4,7 +4,9 @@ import {
     cleanSlots, startingSlots, finishedDailies, pictureState, starGame, unstarGame, replaceGame,
     collectionCounts, resolveSlots,
 } from '../src/js/progression/my-games.js';
-import { praiseFor, solvedCount, timeToNextDaily, weekOf } from '../src/js/progression/game-journey.js';
+import { badgeProgress, gameNumbers, isFastestDaily, praiseFor, solvedCount, timeToNextDaily, weekOf } from '../src/js/progression/game-journey.js';
+import { ACHIEVEMENTS } from '../src/js/progression/achievement-registry.js';
+import { getGameProgressByGame } from '../src/js/progression/progression-service.js';
 import { GAMES } from '../src/js/progression/game-registry.js';
 
 let failures = 0;
@@ -80,7 +82,7 @@ console.log('-- game pages: praise, week, next puzzle');
 same([1, 2, 3, 4, 10, 11, 12, 13, 21, 22, 25, 50, 101, 111, 150].map((n) => praiseFor('Sudoku', n)), [
     'Your first Sudoku!', "That's your 2nd Sudoku!", "That's your 3rd Sudoku!", "That's your 4th Sudoku!", 'Your 10th Sudoku. Well done!',
     "That's your 11th Sudoku!", "That's your 12th Sudoku!", "That's your 13th Sudoku!", "That's your 21st Sudoku!", "That's your 22nd Sudoku!",
-    'Your 25th Sudoku. Well done!', 'Your 50th Sudoku. Well done!', "That's your 101st Sudoku!", "That's your 111th Sudoku!", 'Your 150th Sudoku. Well done!',
+    "You're now a Sudoku Expert!", 'Your 50th Sudoku. Well done!', "That's your 101st Sudoku!", "That's your 111th Sudoku!", 'Your 150th Sudoku. Well done!',
 ], 'numbers read correctly');
 same([praiseFor('Sudoku', 7, 'No mistakes!'), praiseFor('Sudoku', 10, 'No mistakes!'), praiseFor('Sudoku', 0, 'No mistakes!'), praiseFor('Sudoku', 0)], ['No mistakes!', 'Your 10th Sudoku. Well done!', 'No mistakes!', ''], 'a round number first, then what was good, nothing if unknown');
 const own = [s('sudoku'), s('sudoku-classic', 'token1', { scoreDate: '2027-01-18' }), s('sudoku-tournament', 't_0', { scoreDate: '2027-01-17', passed: true }), s('sudoku-tournament', 't_1', { scoreDate: '2027-01-17', passed: false }), s('sudoku-tournament-bonus', 't', { scoreDate: '2027-01-19' }), s('quilt', '2027-01-19')];
@@ -88,6 +90,21 @@ same(solvedCount(own, 'sudoku'), 3, 'solved in every mode; failed tournament puz
 const week = weekOf(own, 'sudoku', TODAY); // 20 Jan 2027 is a Wednesday
 same([week[0].date, week.map((d) => +d.played).join(''), week.map((d) => +d.today).join(''), week.map((d) => +d.future).join('')], ['2027-01-18', '1010000', '0010000', '0001111'], 'the week runs Monday to Sunday');
 same([[18, 40, 0], [23, 30, 30], [23, 59, 59], [0, 0, 0]].map((t) => timeToNextDaily(new Date(2027, 0, 20, ...t))), ['5h 20m', '30m', '1m', '24h 0m'], 'time to midnight');
+
+same([praiseFor('Sudoku', 7, 'No mistakes!', true), praiseFor('Sudoku', 100, '', true), praiseFor('Sudoku', 300)], ['Your fastest Daily yet!', "You're now a Sudoku Master!", "You're now a Sudoku Grand Master!"], 'a new badge, then the fastest Daily, come before "No mistakes!"');
+
+console.log('-- game pages: badges and numbers');
+const at = (n) => { const b = badgeProgress(n); return [b.current?.label ?? null, b.next?.label ?? null, b.left, b.percent]; };
+same([0, 24, 25, 99, 100, 299, 300, 512].map(at), [[null, 'Expert', 25, 0], [null, 'Expert', 1, 96], ['Expert', 'Master', 75, 25], ['Expert', 'Master', 1, 99], ['Master', 'Grand Master', 200, 33], ['Master', 'Grand Master', 1, 99], ['Grand Master', null, 0, 100], ['Grand Master', null, 0, 100]], 'badge held, next badge, puzzles left, bar');
+const timed = [s('sudoku', TODAY, { timeTaken: '6:15', errors: 0 }), s('sudoku', '2027-01-19', { timeTaken: '6:42', errors: 2 }), s('sudoku', '2027-01-18', { timeTaken: '1:02:03' }), s('sudoku-classic', 'x', { scoreDate: TODAY, timeTaken: '1:10', errors: 0 }), s('quilt', TODAY, { timeTaken: '0:20', errors: 0 })];
+same(gameNumbers(timed, 'sudoku'), { solved: 4, flawless: 2, fastest: '6:15' }, 'numbers: every mode, but the fastest is a Daily');
+same(gameNumbers([], 'sudoku'), { solved: 0, flawless: 0, fastest: null }, 'numbers for a new player');
+same([isFastestDaily(timed, 'sudoku', TODAY), isFastestDaily(timed, 'sudoku', '2027-01-19'), isFastestDaily(timed.slice(0, 1), 'sudoku', TODAY), isFastestDaily([timed[1], s('sudoku', TODAY, { timeTaken: '6:42' })], 'sudoku', TODAY)], [true, false, false, false], 'a new fastest Daily: beats earlier ones; not the first one, not a tie');
+const earned = (solved) => ACHIEVEMENTS.filter((a) => a.family === 'sudoku-level' && a.evaluate({ gameProgress: { sudoku: { solved, level: 0 } } })).map((a) => a.id);
+same([24, 25, 100, 300].map((n) => earned(n).length), [0, 1, 2, 3], 'the profile page gives the same badges at the same numbers');
+same(ACHIEVEMENTS.find((a) => a.id === 'sudoku-expert').description, 'Solve 25 Sudoku puzzles.', 'its description');
+check(ACHIEVEMENTS.find((a) => a.id === 'quilt-expert').description === 'Reach Level 25 in Quilt.', 'the other games keep their rule');
+same(getGameProgressByGame({ sudoku: { score: 100, count: 2, solved: 2 }, 'sudoku-tournament': { score: 40, count: 2, solved: 1 }, 'sudoku-tournament-bonus': { score: 50, count: 1, solved: 1 } }).sudoku.solved, 3, 'and counts solved puzzles the same way');
 
 console.log(failures ? `\n${failures} check(s) failed` : '\nAll checks passed');
 process.exit(failures ? 1 : 0);

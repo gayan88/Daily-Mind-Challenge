@@ -59,7 +59,7 @@ function renderNoPuzzlesSeeded(mount) {
     mount.innerHTML = `<div class="empty-state">Today's Sudoku isn't ready yet &mdash; check back soon.</div>`;
 }
 
-// The page's picture part (progression/game-page.js), set in init() once there is a player.
+// The page's shared part (progression/game-page.js), set in init() once there is a player.
 let gamePage = null;
 
 function renderAlreadyPlayedDaily(mount, played) {
@@ -196,6 +196,7 @@ async function playClassicRound(mount, uid, profile, difficulty, setActiveRound)
             });
             if (!result) return;
             trackGameCompleted('sudoku-classic');
+            gamePage.refresh();
 
             showSudokuSummaryModal({
                 title: 'Solved!',
@@ -371,6 +372,7 @@ async function playSudokuTournamentRound(mount, uid, profile, tournament, setAct
                 showToast("Couldn't save this puzzle's result");
                 return;
             }
+            gamePage.refresh();
             trackGameCompleted('sudoku-tournament');
 
             if (updated.currentPuzzleIndex >= numPuzzles) {
@@ -410,7 +412,6 @@ function wireModeTabs(uid, profile, initialMode) {
             tab.classList.toggle('active', tab.dataset.mode === mode);
             tab.setAttribute('aria-pressed', String(tab.dataset.mode === mode));
         });
-        gamePage.setMode(mode);
         gamePage.setLabel('');
         mount.innerHTML = `<div class="loading-text">Loading&hellip;</div>`;
         if (mode === 'daily') {
@@ -422,7 +423,7 @@ function wireModeTabs(uid, profile, initialMode) {
         }
     }
 
-    gamePage = initGamePage({ uid, profile, gameId: 'sudoku', isPlaying: () => activeRound !== null });
+    gamePage = initGamePage({ uid, profile, gameId: 'sudoku' });
     tabs.forEach((tab) => tab.addEventListener('click', () => render(tab.dataset.mode)));
     render(initialMode);
 }

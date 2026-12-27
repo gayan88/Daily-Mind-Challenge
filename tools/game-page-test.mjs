@@ -52,9 +52,11 @@ async function run(name, launch) {
     const open = async (page) => {
         await page.goto(`${site}/sudoku`, { waitUntil: 'domcontentloaded' });
         await page.waitForSelector('#game-mount .sudoku-grid', { timeout: 45000 });
-        await page.waitForFunction(() => document.querySelector('.picture-strip-count').textContent, null, { timeout: 45000 });
+        await page.waitForSelector('#badge-bar i', { state: 'attached', timeout: 45000 }); // the player's own bar, not the static one
     };
     const solve = async (page) => {
+        await page.click('#game-mount .sudoku-cell >> nth=78');
+        await page.waitForTimeout(2200); // so there is a time to record
         for (const [cell, digit] of [[78, 1], [79, 7], [80, 9]]) {
             await page.click(`#game-mount .sudoku-cell >> nth=${cell}`);
             await page.click(`#game-mount .sudoku-key >> nth=${digit - 1}`);
@@ -82,8 +84,8 @@ async function run(name, launch) {
     const starred = async () => {
         const page = await newPage({ width: 390, height: 844 }, ['sudoku', 'quilt', 'pounce', 'wordle']);
         await open(page);
-        check(/^Solve this to reveal a piece.*0 of 4$/.test(await text(page, '#picture-strip')), `${name}: the strip says what this puzzle does`);
-        check(await page.$$eval('.picture-strip-mini > span', (e) => e.map((s) => +s.classList.contains('picture-strip-next')).join('')) === '1000', `${name}: this game's square is marked`);
+        check(await text(page, '#badge-bar') === 'Your first badge 25 to Expert' && await page.$('#badge-bar .badge-now.badge-locked'), `${name}: new player: the first badge, faded, and how far it is`);
+        check(/^This week M T W T F S S Solve your first Sudoku to start your week$/.test(await text(page, '#journey-card')), `${name}: new player: an empty week and an invitation, no zeros`);
         check(await text(page, 'h1') === 'Sudoku #1', `${name}: title and puzzle number`);
         const fits = await page.$eval('.sudoku-clear-btn', (e) => Math.round(e.getBoundingClientRect().bottom));
         const grid = await page.$eval('#game-mount .sudoku-grid', (e) => Math.round(e.getBoundingClientRect().top));
@@ -98,19 +100,12 @@ async function run(name, launch) {
         await page.setViewportSize({ width: 390, height: 844 });
 
         await page.click('[data-mode="classic"]');
-        check(/Solve the Daily to reveal a piece/.test(await text(page, '#picture-strip')) && await text(page, 'h1') === 'Sudoku Classic', `${name}: Classic says that only the Daily counts`);
+        check(await text(page, 'h1') === 'Sudoku Classic' && await page.isVisible('#badge-bar'), `${name}: Classic opens`);
         await page.click('[data-mode="tournament"]');
         await page.waitForSelector('#game-mount .empty-state, #game-mount .sudoku-tournament-list');
         check(await text(page, 'h1') === 'Sudoku', `${name}: Tournament opens`);
         await page.click('[data-mode="daily"]');
         await page.waitForSelector('#game-mount .sudoku-grid');
-        // Leaving a started puzzle asks first.
-        await page.click('#game-mount .sudoku-cell >> nth=78');
-        let asked = false;
-        page.once('dialog', (d) => { asked = true; d.dismiss(); });
-        await page.click('#picture-strip');
-        check(asked && page.url().endsWith('/sudoku'), `${name}: leaving a started puzzle through the strip asks first`);
-
         await solve(page);
         check(/^You revealed a piece! Your first Sudoku! Next piece: Quilt → See your picture$/.test(await text(page, '.picture-step')), `${name}: popup: ${await text(page, '.picture-step')}`);
         check(await page.$$eval('.picture-step .picture-piece-new', (e) => e.length === 1 && /placeholder-1/.test(e[0].style.backgroundImage)), `${name}: popup shows the new piece of the picture`);
@@ -133,16 +128,15 @@ async function run(name, launch) {
         await page.screenshot({ path: `${out}/game-${name}-popup-open.png` });
         check(await page.$$eval('.sudoku-summary-line, .sudoku-share-option-desc', (e) => e.every((x) => parseFloat(getComputedStyle(x).fontSize) >= 16)), `${name}: the opened details are readable`);
         await page.click('.modal-close');
-        await page.waitForSelector('.game-week-head b:not(:empty)');
-        check(/^Today's Sudoku is done! Next piece: Quilt → See your picture This week 1 day (✓ )?M .*Play Classic Sudoku New Sudoku in (\d+h )?\d+m$/.test(await text(page, '.daily-done')) && await page.isHidden('#picture-strip'), `${name}: closing the popup shows the done screen`);
+        await page.waitForSelector('.daily-done .picture-next');
+        check(await text(page, '#badge-bar') === 'Your first badge 24 to Expert' && /My Sudoku 1 puzzle solved 1 without mistakes \d:\d\d fastest Daily$/.test(await text(page, '#journey-card')), `${name}: bar and card count the puzzle just solved: ${await text(page, '#journey-card')}`);
+        check(/^Today's Sudoku is done! Next piece: Quilt → See your picture Play Classic Sudoku New Sudoku in (\d+h )?\d+m$/.test(await text(page, '.daily-done')), `${name}: closing the popup shows the done screen`);
         await page.waitForSelector('#save-progress-nudge', { timeout: 5000 }).then(() => true, () => false).then((ok) => check(ok, `${name}: the "save your progress" card comes after closing it`));
         await page.click('.save-nudge-later').catch(() => {});
 
         await page.reload({ waitUntil: 'domcontentloaded' });
-        await page.waitForSelector('.daily-done .game-week', { timeout: 45000 });
-        const first = await page.$eval('.daily-done', (e) => e.offsetHeight);
         await page.waitForSelector('.game-week-head b:not(:empty)', { timeout: 45000 });
-        check(Math.abs(await page.$eval('.daily-done', (e) => e.offsetHeight) - first) <= 60, `${name}: the done screen barely moves while it loads`);
+        await page.waitForFunction(() => /Next piece/.test(document.querySelector('.daily-done')?.innerText ?? ''), null, { timeout: 45000 });
         bad = await readable(page, '.game-section');
         check(!bad, `${name}: done screen after a reload, readable ${bad}`);
         const week = await page.$$eval('.game-week li', (e) => e.map((li) => `${+li.classList.contains('played')}${+li.classList.contains('today')}`));
@@ -158,7 +152,7 @@ async function run(name, launch) {
         check(ready === 'Play the new Sudoku →', `${name}: past midnight it offers the new puzzle`);
         await page.evaluate(() => { window.Date = window.realDate; });
         await page.click('.picture-second');
-        check(await page.isVisible('.sudoku-difficulty-picker') && /Good start! 3 pieces to go.*1 of 4/.test(await text(page, '#picture-strip')), `${name}: Play Classic opens, with progress in the strip`);
+        check(await page.isVisible('.sudoku-difficulty-picker'), `${name}: Play Classic opens`);
         await page.click('[data-mode="daily"]');
         await page.waitForSelector('.daily-done .picture-next');
         await page.click('.picture-next');
@@ -169,7 +163,14 @@ async function run(name, launch) {
         const page = await newPage({ width: 1280, height: 900 }, ['wordle', 'quilt', 'pounce', 'sudoku']);
         for (const g of ['wordle', 'quilt', 'pounce']) await score(page, g);
         await open(page);
-        check(/3 of 4/.test(await text(page, '#picture-strip')) && await page.$$eval('.picture-strip-mini .picture-piece', (e) => e.length) === 3, `${name}: strip shows the 3 revealed pieces`);
+        const beside = await page.evaluate(() => { const c = document.getElementById('journey-card').getBoundingClientRect(); const g = document.querySelector('#game-mount .sudoku-grid').getBoundingClientRect(); return c.left > g.right && c.top < g.bottom && c.right <= innerWidth; });
+        check(beside, `${name}: on a computer the card is beside the puzzle`);
+        for (const width of [1120, 1119, 768]) {
+            await page.setViewportSize({ width, height: 900 });
+            const bad = await readable(page, '.game-section');
+            check(!bad, `${name}: fits a ${width} px window ${bad}`);
+        }
+        await page.setViewportSize({ width: 1280, height: 900 });
         await page.screenshot({ path: `${out}/game-${name}-desktop.png` });
         await solve(page);
         check(await text(page, '.picture-step') === "You revealed the whole picture! Snowy village Your first Sudoku! See today's picture", `${name}: 4th piece: ${await text(page, '.picture-step')}`);
@@ -180,7 +181,7 @@ async function run(name, launch) {
         await score(page, 'quilt');
         await score(page, 'sudoku-classic'); // so today's Daily is the 2nd Sudoku
         await open(page);
-        check(/^Good start! 3 pieces to go.*1 of 4$/.test(await text(page, '#picture-strip')), `${name}: not starred: the strip only shows progress`);
+        check(await text(page, '#badge-bar') === 'Your first badge 24 to Expert', `${name}: a Classic puzzle counts for the badge`);
         await solve(page);
         check(/^Solved! .*Enjoyed Sudoku\?.*instead of: Tally Pounce Wordle Not now.*Next piece: Tally →/.test(await text(page, '.picture-step')), `${name}: not starred: offered in the popup`);
         await page.screenshot({ path: `${out}/game-${name}-offer.png` });
@@ -188,14 +189,43 @@ async function run(name, launch) {
         await page.waitForFunction(() => /^Saved\. You revealed a piece!/.test(document.querySelector('.picture-step').innerText.trim()), null, { timeout: 30000 });
         check(/No mistakes! Next piece: Pounce →/.test(await text(page, '.picture-step')), `${name}: starring it reveals its piece at once`);
     };
+    // A regular player with 24 puzzles: today's Daily, their fastest, earns the first badge.
+    const regular = async () => {
+        const page = await newPage({ width: 390, height: 844 }, ['sudoku', 'quilt', 'pounce', 'wordle']);
+        const uid = await page.evaluate(async () => (await import('/js/api/firebase-init.js')).auth.currentUser.uid);
+        const add = (id, data) => put(`gameScores/${uid}_${id}`, { userId: uid, displayName: 'x', score: 60, errors: 1, timeTaken: '9:30', scoreDate: '2026-01-05', ...data });
+        await Promise.all([
+            ...Array.from({ length: 22 }, (_, i) => add(`sudoku-classic_t${i}`, { gameType: 'sudoku-classic', gameDate: `t${i}`, timeTaken: '0:01' })),
+            add('sudoku_2026-01-05', { gameType: 'sudoku', gameDate: '2026-01-05' }),
+            add('sudoku_2026-01-06', { gameType: 'sudoku', gameDate: '2026-01-06', timeTaken: '10:05', errors: 0 }),
+        ]);
+        await open(page);
+        check(await text(page, '#badge-bar') === 'Your first badge 1 to Expert' && /24 puzzles solved 1 without mistakes 9:30 fastest Daily$/.test(await text(page, '#journey-card')), `${name}: past puzzles count: ${await text(page, '#journey-card')}`);
+        await solve(page);
+        check(/You're now a Sudoku Expert!/.test(await text(page, '.picture-step')), `${name}: the 25th puzzle: "You're now a Sudoku Expert!"`);
+        check(await text(page, '#badge-bar') === 'Sudoku Expert 75 to Master' && !await page.$('.badge-now.badge-locked') && await page.isVisible('.badge-next.badge-locked'), `${name}: the badge is in colour, Master is next`);
+        await page.click('.modal-close');
+        await page.waitForSelector('.daily-done .picture-next');
+        await page.evaluate(() => document.getElementById('save-progress-nudge')?.remove());
+        for (const width of [320, 360, 390]) {
+            await page.setViewportSize({ width, height: 844 });
+            const bad = await readable(page, '.game-section');
+            check(!bad, `${name}: badge bar and card on a ${width} px phone ${bad}`);
+        }
+        await page.screenshot({ path: `${out}/game-${name}-expert.png`, fullPage: false });
+        await page.goto(`${site}/profile`, { waitUntil: 'domcontentloaded' });
+        await page.waitForSelector('[data-tooltip*="Sudoku Expert"], [data-tooltip*="Solve 25 Sudoku puzzles"]', { timeout: 45000 });
+        const res = await fetch(`http://127.0.0.1:8080/v1/projects/playdailymindchallenge/databases/(default)/documents/playerAchievements/${uid}_sudoku-expert`, { headers: { Authorization: 'Bearer owner' } });
+        check(res.ok, `${name}: the profile page gives the same badge`);
+    };
     // A crawler (no automatic guest) still gets a real page.
     const bot = async () => {
         const page = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
         await page.goto(`${site}/sudoku`, { waitUntil: 'domcontentloaded' });
         await page.waitForSelector('#game-mount :text("Play now")', { timeout: 45000 });
-        check(await text(page, '#picture-strip') === "Today's picture See your picture" && /Rules/.test(await text(page, '#how-to-play')), `${name}: without a session: Play now, strip and How to play are there`);
+        check(await text(page, '#badge-bar') === 'Your Sudoku badge' && await page.isHidden('#journey-card') && /Rules/.test(await text(page, '#how-to-play')), `${name}: without a session: Play now, badge and How to play are there`);
     };
-    await Promise.all([starred, lastPiece, notStarred, bot].map((f) => f().catch((e) => check(false, `${name} ${f.name}: ${e.message.split('\n').slice(0, 2).join(' ')}`))));
+    await Promise.all([starred, lastPiece, notStarred, regular, bot].map((f) => f().catch((e) => check(false, `${name} ${f.name}: ${e.message.split('\n').slice(0, 2).join(' ')}`))));
     check(!errors.length, `${name}: no page errors ${errors.slice(0, 3).join(' | ')}`);
     await browser.close();
 }

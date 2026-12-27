@@ -1912,60 +1912,138 @@
     margin-right: auto;
 }
 
-.picture-strip {
+.badge-bar {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 8px 12px 8px 8px;
+    gap: 10px;
+    min-height: 64px;
+    padding: 6px 12px 6px 8px;
     background: var(--color-surface);
     border-radius: 16px;
     box-shadow: var(--home-shadow), 0 6px 18px rgba(60, 40, 0, 0.07);
-    color: var(--home-ink);
-    text-decoration: none;
 }
 
-.picture-strip[hidden] {
-    display: none;
-}
-
-.picture-strip-mini {
+.badge-now {
     flex: none;
-    width: 48px;
-    height: 48px;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 2px;
-    border-radius: 10px;
+    width: 52px;
+    height: 52px;
+    object-fit: contain;
+}
+
+.badge-next {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+}
+
+.badge-locked {
+    filter: grayscale(1);
+    opacity: 0.4;
+}
+
+.badge-bar-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.badge-bar-text {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 8px;
+    line-height: 1.25;
+    color: var(--home-text);
+}
+
+.badge-bar-text b {
+    color: var(--home-ink);
+}
+
+.badge-bar-track {
+    height: 10px;
+    margin-top: 7px;
+    background: #E4DEF9;
+    border-radius: 99px;
     overflow: hidden;
 }
 
-.picture-strip-mini > span {
-    position: relative;
-    background: #CFC6F5;
-}
-
-.picture-strip-mini .picture-strip-next {
-    box-shadow: inset 0 0 0 3px var(--color-primary);
-}
-
-.picture-strip-text {
-    flex: 1;
-    min-width: 0;
-    line-height: 1.3;
-}
-
-.picture-strip-text b,
-.picture-strip-text span {
+.badge-bar-track i {
     display: block;
+    height: 100%;
+    background: var(--color-primary);
+    border-radius: 99px;
+    transition: width 0.6s ease-out;
 }
 
-.picture-strip-text span {
-    color: var(--color-primary);
+/* Small phones: the words need the room more than the next badge does. */
+@media (max-width: 374px) {
+    .badge-next { display: none; }
 }
 
-.picture-strip-count {
-    flex: none;
+.journey-card {
+    margin-top: 16px;
+    padding: 14px 16px 16px;
+    background: var(--color-surface);
+    border-radius: 20px;
+    box-shadow: var(--home-shadow), 0 10px 30px rgba(60, 40, 0, 0.08);
+    color: var(--home-text);
+}
+
+.journey-card h3 {
+    font-size: 17px;
     font-weight: 800;
+    color: var(--home-ink);
+}
+
+.journey-card > h3 {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid #E8DFCC;
+}
+
+.journey-card > p {
+    margin-top: 12px;
+    text-align: center;
+}
+
+.journey-numbers {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.journey-numbers span {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 8px 4px;
+    background: var(--home-bg);
+    border-radius: 14px;
+    text-align: center;
+    line-height: 1.2;
+}
+
+.journey-numbers b {
+    display: block;
+    font-size: 25px;
+    line-height: 1.3;
+    color: var(--home-ink);
+}
+
+/* On a computer the card sits beside the puzzle. */
+@media (min-width: 1120px) {
+    .game-play {
+        position: relative;
+        min-height: 340px;
+    }
+
+    .journey-card {
+        position: absolute;
+        top: 0;
+        left: calc(100% + 24px);
+        width: min(330px, calc(50vw - 278px));
+        margin: 0;
+    }
 }
 
 .game-title-row {
@@ -2119,6 +2197,8 @@
 }
 
 .daily-done {
+    max-width: none;
+    margin: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -2138,7 +2218,7 @@
     color: var(--home-ink);
 }
 
-/* Smaller than in the popup, so the week fits on the same screen. */
+/* Smaller than in the popup, so the card below starts on the same screen. */
 .daily-done .day-picture {
     width: 160px;
     height: 160px;
@@ -2254,23 +2334,10 @@
     font-weight: 800;
 }
 
-.game-week {
-    width: 100%;
-    margin: 4px 0 8px;
-    padding-top: 14px;
-    border-top: 1px solid #E8DFCC;
-}
-
 .game-week-head {
     display: flex;
     justify-content: space-between;
     margin-bottom: 8px;
-}
-
-.game-week-head h3 {
-    font-size: 17px;
-    font-weight: 800;
-    color: var(--home-ink);
 }
 
 .game-week-head b {

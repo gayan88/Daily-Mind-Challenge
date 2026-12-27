@@ -129,20 +129,24 @@ the other 8.** They go live after the home page, as a separate step. Shared code
 `progression/game-page.js` + `picture-step.js`, styles in `components.css` ("Game pages"); a page opts in
 with `<body class="game-page">`. Pages without it keep the old look.
 
-- **While playing:** cream background; a strip with the small picture ("Solve this to reveal a piece",
-  "0 of 4") linking home (asks first if a puzzle is started); name, number and "How to play" on one row;
-  Daily / Classic / Tournament on one row; the instruction moves under the number keys. In Classic the
-  strip says "Solve the Daily to reveal a piece"; for a game that isn't starred it only shows progress.
+- **While playing** (owner's design, 2026-12-27; it replaced a strip with the small picture): cream
+  background; a **badge bar** on top: the badge the player holds, a progress bar and the next badge
+  ("Your first badge, 25 to Expert"; "Sudoku Expert, 70 to Master"); name, number and "How to play" on one
+  row; Daily / Classic / Tournament on one row; the whole board on the first screen of a common phone.
+- **The card** under the puzzle (beside it on a computer), always there: This week (seven circles, any
+  mode) and My Sudoku: puzzles solved, without mistakes, fastest **Daily** (Classic doesn't count, an
+  easy one would nearly always win). A new player sees an invitation instead of zeros.
+- **Badges by puzzles solved:** 25 / 100 / 300, any mode, past ones included, the same on the profile
+  page (`progression-service.js#PUZZLE_BADGES`). A game joins `PUZZLE_BADGE_GAMES` when it gets this look.
 - **Popup after the Daily:** the picture with the new piece, "Next piece: Quilt" as the one main button,
   "See your picture"; points and the two share bonuses are folded under one line each. Classic and
   Tournament keep their old popup.
-- **Praise in the popup** (owner, 2026-12-27; `progression/game-journey.js`): one good, true line. The
-  first and round-number puzzles come first ("Your 10th Sudoku. Well done!"), then what was good about
-  this round ("No mistakes!", passed by the page as `feat`), else "That's your 12th Sudoku!".
-- **Daily tab once finished:** the picture, the next game, **this week** (seven circles, Monday to
-  Sunday, any mode counts), "Play Classic Sudoku" and "New Sudoku in 5h 20m".
-- **Later, with the new points rules** (`points-system-revamp.md`): the player's badge beside the game's
-  name, and the badge with a progress bar in the popup and on the finished screen.
+- **Praise in the popup** (`progression/game-journey.js`): one good, true line. In this order: the first
+  puzzle, a new badge ("You're now a Sudoku Expert!"), a round number ("Your 10th Sudoku. Well done!"),
+  "Your fastest Daily yet!", what was good about this round ("No mistakes!", passed by the page as
+  `feat`), else "That's your 12th Sudoku!". Nothing is said about a slower day.
+- **Daily tab once finished:** the picture, the next game, "Play Classic Sudoku" and "New Sudoku in
+  5h 20m"; the card stays below it.
 - **Ads:** the former top ad is now under the puzzle, the other one between How to play and the FAQ.
 - The "save your progress" card waits until the popup is closed.
 - **Known, not fixed here:** all 9 game pages call `awardDailyCompletionXp()` and the streak only for
