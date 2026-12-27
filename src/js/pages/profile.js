@@ -1,23 +1,29 @@
 import { initShell } from '../app.js';
-import { icon } from '../utils/icons.js';
-import { updateRegisteredProfile } from '../auth/user-profile.js';
-import { containsBlockedWord } from '../utils/profanity.js';
-import { getUserScoreByGameType, getUserGameHistory } from '../utils/points.js';
-import { showToast, escapeHtml } from '../utils/helpers.js';
-import { getGameProgressByGame } from '../progression/progression-service.js';
-import { getStreakMilestoneTier } from '../progression/streak-service.js';
-import { ACHIEVEMENTS } from '../progression/achievement-registry.js';
-import { syncPlayerAchievements } from '../progression/achievement-engine.js';
-import { claimChampionshipAchievements, getChampionshipTallies } from '../progression/championship-service.js';
-import { DAILY_MISSIONS, syncDailyMissions } from '../progression/mission-service.js';
-import { calculateRankProgress, MAIN_RANKS } from '../progression/rank-service.js';
-import { looksLikeGuestName } from '../utils/guest-names.js';
-import { getAdoptedCats } from '../games/pounce/pounce-cafe-data.js';
 import { catSvg } from '../games/pounce/pounce-cats.js';
+import { getAdoptedCats } from '../games/pounce/pounce-cafe-data.js';
+import { syncPlayerAchievements } from '../progression/achievement-engine.js';
+import { ACHIEVEMENTS } from '../progression/achievement-registry.js';
+import { FIRST_PICTURES, MORE_PICTURES, fillAlbum, wirePictureModal } from '../progression/album.js';
+import { claimChampionshipAchievements, getChampionshipTallies } from '../progression/championship-service.js';
+import { badgeProgress, solvedCount } from '../progression/game-journey.js';
+import { nextButtonHtml } from '../progression/game-page.js';
+import { LAUNCHED_GAMES } from '../progression/game-registry.js';
+import { DAILY_MISSIONS, syncDailyMissions } from '../progression/mission-service.js';
+import { finishedDailies, pictureState } from '../progression/my-games.js';
+import { getCollection, getPicture, getUserScores, loadPlayerSlots } from '../progression/picture-data.js';
+import { getGameProgressByGame, isSolvedPuzzle } from '../progression/progression-service.js';
+import { MAIN_RANKS, calculateRankProgress } from '../progression/rank-service.js';
+import { getXp } from '../progression/xp-service.js';
+import { dayName, escapeHtml, getTodayDateString, plural, wireMore } from '../utils/helpers.js';
+import { icon } from '../utils/icons.js';
+import { sumByGameType } from '../utils/points.js';
 
-// Every gameType any gameScores doc can be written under, across all 9 game/mode data files --
-// GAME_LABELS used to only know the three Daily Challenge ones, so a Classic/Tournament/Challenge
-// row fell back to showing its raw gameType string instead of a real label.
+// The profile (docs/home-page-revamp.md, "Profile page"): who the player is, their pictures, one badge per
+// game, today's missions; everything else folded. The same for guests and members, except that a guest
+// gets "Save my progress" and can't win championships. A visit also awards missions, badges and
+// championships that are due (award()).
+
+// What each kind of score is called under "Recent games".
 const GAME_LABELS = {
     wordle: 'Wordle',
     'wordle-tournament': 'Wordle Tournament',
@@ -56,629 +62,243 @@ const GAME_LABELS = {
     'bygone-tournament-bonus': 'Odyssey Bonus',
 };
 
-/** Avatar (a Rank badge image -- see progression/rank-service.js), name, current-rank tagline and
- * streak. Originally member-only; since 2026-11-14 guests earn XP/Rank/Streak too, so this is the
- * same for everyone (guests also get the "save your progress" banner, see init()). */
-function renderHero(profile) {
-    const avatarEl = document.getElementById('profile-avatar');
-    const taglineEl = document.getElementById('profile-hero-tagline');
 
-    const progress = calculateRankProgress(profile.xp);
-    avatarEl.src = progress.subRankImage;
-    avatarEl.alt = `${progress.label} rank badge`;
-    avatarEl.title = progress.label;
-    taglineEl.textContent = progress.label;
+const el = (id) => document.getElementById(id);
+const today = getTodayDateString();
+const number = (n) => n.toLocaleString();
 
-    document.getElementById('profile-name-display').textContent = profile.displayName;
-
-    const streakEl = document.getElementById('profile-streak');
-    {
-        const streak = profile.raw.currentStreak || 0;
-        streakEl.innerHTML = `${icon('FLAME')} ${streak} day streak`;
-        // Milestone (7/30/100/365 days) is a visual-only highlight for now -- Achievements
-        // (Phase 5) will turn these into real badges later; see progression/streak-service.js.
-        streakEl.className = 'profile-hero-streak';
-        const tier = getStreakMilestoneTier(streak);
-        if (tier) streakEl.classList.add(`profile-hero-streak-tier-${tier}`);
-        streakEl.hidden = false;
-    }
+function show(id, html) {
+    el(id).innerHTML = html;
+    el(id).hidden = false;
 }
 
-/** The progress bar under the hero -- back to *sub-rank* progress (1,000 XP wide, e.g. "Novice I"
- * -> "Novice II"), flanked by the current and next sub-rank's badge + label, with a large
- * centered "current / 1,000 XP" readout. (This briefly showed *main*-rank progress instead, back
- * when there was a separate side panel already showing sub-rank progress -- now that the side
- * panel is gone in favor of the flatter "All Ranks" strip below, sub-rank is the single progress
- * bar again, since it's the more frequently-moving, immediately actionable number.) Registered-
- * only, same as the rest of this page's progression UI -- guests have no XP/Rank to show progress
- * toward. */
-function renderRankCard(profile, isRegistered) {
-    const cardEl = document.getElementById('profile-rank-card');
-    if (!isRegistered) {
-        cardEl.hidden = true;
-        return;
-    }
-    cardEl.hidden = false;
+const barHtml = (percent, label) => `<span class="profile-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}" aria-label="${escapeHtml(label)}"><i style="width: ${percent}%"></i></span>`;
 
-    const progress = calculateRankProgress(profile.xp);
-    // At max rank there's no "next" sub-rank -- reuse the current (Legend X) badge/label on both
-    // sides rather than leaving the right-hand side broken/empty.
-    const nextLabel = progress.isMaxRank ? progress.label : progress.nextLabel;
+/** Three numbers side by side: [[number, words]]. */
+const numbersHtml = (numbers) => `<div class="journey-numbers">${numbers.map(([n, words]) => `<span><b>${number(n)}</b>${words}</span>`).join('')}</div>`;
 
-    document.getElementById('profile-rank-current-icon').src = progress.subRankImage;
-    document.getElementById('profile-rank-current-icon').alt = progress.label;
-    document.getElementById('profile-rank-current-label').textContent = progress.label;
-    document.getElementById('profile-rank-next-icon').src = progress.nextSubRankImage;
-    document.getElementById('profile-rank-next-icon').alt = nextLabel;
-    document.getElementById('profile-rank-next-label').textContent = nextLabel;
-    document.getElementById('profile-rank-bar-fill').style.width = `${progress.progressPercent}%`;
-    document.getElementById('profile-rank-xp-big').innerHTML = `${progress.xpIntoSubRank.toLocaleString()} <span class="rank-progress-xp-big-muted">/ ${progress.subRankWidth.toLocaleString()} XP</span>`;
-    document.getElementById('profile-rank-next').textContent = progress.isMaxRank
-        ? 'Max rank reached!'
-        : `${progress.xpToNextSubRank.toLocaleString()} XP to reach ${progress.nextLabel}`;
-}
+const foldHtml = (title, summary, body) => `
+    <details class="summary-fold card-fold">
+        <summary><span>${title}</span><span class="summary-fold-total">${summary}</span></summary>
+        <div>${body}</div>
+    </details>`;
 
-/** "All Ranks" -- a compact horizontal strip of all 10 main ranks (built generically from
- * rank-service.js#MAIN_RANKS, no game/rank hardcoded here beyond what that registry already
- * holds), replacing the earlier vertical ladder + separate Current/Next Rank boxes --
- * that took up a lot of vertical space for what's fundamentally the same 10 icons. Each rank's
- * name/XP threshold is a native `title` tooltip ("hover to see details") rather than always-on
- * text, keeping the strip dense. The player's current tier gets a highlighted ring and a small
- * "Current" marker underneath. Registered-only, same as the rest of this page's progression UI. */
-function renderRankPanel(profile, isRegistered) {
-    const panelEl = document.getElementById('profile-rank-panel');
-    if (!isRegistered) {
-        panelEl.hidden = true;
-        return;
-    }
-    panelEl.hidden = false;
+/* ---------- Name, rank, numbers ---------- */
 
-    const progress = calculateRankProgress(profile.xp);
-
-    document.getElementById('rank-strip').innerHTML = MAIN_RANKS.map((r) => {
-        const isCurrent = r.tier === progress.mainRank.tier;
-        // A custom CSS tooltip (data-tooltip + :hover/:focus in profile.css), not the native
-        // `title` attribute -- browser-native title tooltips have an inconsistent hover delay
-        // (and render poorly/not at all in some browsers), so hovering just changed the cursor
-        // to "?" without ever actually showing the text.
-        return `
-            <div class="rank-strip-item ${isCurrent ? 'rank-strip-item-current' : ''}" data-tooltip="${r.name} — ${r.totalXpToComplete.toLocaleString()} XP total, sub-ranks I–X" tabindex="0">
-                <img class="rank-strip-icon" src="${r.image}" alt="${r.name}">
-                <div class="rank-strip-name">${r.name}</div>
-                <div class="rank-strip-current-marker">${isCurrent ? '▲<br>Current' : ''}</div>
-            </div>
-        `;
+function ranksHtml(current) {
+    return MAIN_RANKS.map((rank, i) => {
+        const from = i ? MAIN_RANKS[i - 1].totalXpToComplete : 0;
+        const here = rank.tier === current.tier;
+        return `<li class="${here ? 'is-you' : ''}"><img src="${rank.image}" alt="" loading="lazy"><span class="row-text"><b>${rank.name}</b>${here ? 'You are here' : `From ${number(from)} XP`}</span></li>`;
     }).join('');
 }
 
-/**
- * The bottom stat row -- redesigned from 3 plain tiles to 4 icon-circle tiles with subtitles.
- * "Games mastered" (a narrow count of just `category: 'game'` achievements) was replaced with a
- * general "Achievements" tile (the count of *all* distinct achievements earned, any category) per
- * explicit product direction -- the old label/caption ("Completed all levels in a game") didn't
- * match how this app's achievements actually work anyway (games don't have discrete "levels" to
- * complete). "Total XP" is new here too -- previously only shown inline in the hero. Total
- * Points/Games Played are unchanged in meaning, just restyled. XP/Achievements are
- * registered-player-only concepts (Section 4), so guests get a 2-tile row instead of 4.
- */
-function renderStats(isRegistered, totalPoints, totalXp, gamesPlayedCount, achievementsEarnedCount) {
-    const el = document.getElementById('profile-stats');
-    el.classList.toggle('profile-stats-two', !isRegistered);
-
-    const registeredTiles = isRegistered ? `
-        <div class="profile-stat-tile">
-            <div class="profile-stat-icon profile-stat-icon-xp">${icon('STAR')}</div>
-            <div class="profile-stat-value">${totalXp.toLocaleString()}</div>
-            <div class="profile-stat-label">Total XP</div>
-            <div class="profile-stat-subtitle">Used for levels and ranks</div>
-        </div>
-        <div class="profile-stat-tile">
-            <div class="profile-stat-icon profile-stat-icon-games">${icon('TARGET')}</div>
-            <div class="profile-stat-value">${gamesPlayedCount}</div>
-            <div class="profile-stat-label">Games Played</div>
-            <div class="profile-stat-subtitle">Across all games</div>
-        </div>
-        <div class="profile-stat-tile">
-            <div class="profile-stat-icon profile-stat-icon-achievements">${icon('GOLD_MEDAL')}</div>
-            <div class="profile-stat-value">${achievementsEarnedCount}</div>
-            <div class="profile-stat-label">Achievements</div>
-            <div class="profile-stat-subtitle">Badges earned</div>
-        </div>
-    ` : `
-        <div class="profile-stat-tile">
-            <div class="profile-stat-icon profile-stat-icon-games">${icon('TARGET')}</div>
-            <div class="profile-stat-value">${gamesPlayedCount}</div>
-            <div class="profile-stat-label">Games Played</div>
-            <div class="profile-stat-subtitle">Across all games</div>
-        </div>
-    `;
-
-    el.innerHTML = `
-        <div class="profile-stat-tile">
-            <div class="profile-stat-icon profile-stat-icon-points">${icon('TROPHY')}</div>
-            <div class="profile-stat-value">${totalPoints.toLocaleString()}</div>
-            <div class="profile-stat-label">Total Points</div>
-            <div class="profile-stat-subtitle">Your leaderboard points</div>
-        </div>
-        ${registeredTiles}
-    `;
-}
-
-const MODE_META = {
-    daily: { label: 'Daily', icon: 'SUN' },
-    classic: { label: 'Classic', icon: 'PLAY' },
-    tournament: { label: 'Tournament', icon: 'TROPHY' },
-    challenges: { label: 'Challenges', icon: 'PEOPLE' },
-};
-
-/** Per-game Level + Points + progress-to-next-level + modes played -- Phase 1/2 of the
- * progression spec. Purely a read/derive of existing gameScores data; no new Firestore writes or
- * fields. Only lists games from the registry (the 3 real games) -- no placeholder/"coming soon"
- * entries for unbuilt games, per explicit product direction.
- *
- * Level/progress/modes are a registered-player-only "persistent progression profile" (Section 4
- * of the spec) -- guests still earn real Points per game (shown as-is), but see a locked card
- * instead of a Level, consistent with "registration unlocks progression, not a requirement to
- * play" rather than guests being blocked from playing or earning Points at all.
- */
-// How many game cards to reveal at once -- generic regardless of how many games the registry
-// ever grows to hold (Section 28 of the progression spec: never hardcode a specific game count).
-const GAMES_PAGE_SIZE = 3;
-
-// `g.level`/`g.nextLevel` are progression-service.js's raw 0-indexed values (0 at 0 points) --
-// achievement-registry.js's GAME_MASTER_LEVEL/ALL_ROUNDER_LEVEL thresholds compare against that
-// same raw number, so it's left untouched there. Displaying "Level 1" instead of "Level 0" for a
-// brand-new player is purely cosmetic, so the +1 is applied only here, at render time.
-function gameProgressCardHtml(g, isRegistered) {
-    if (!isRegistered) {
-        return `
-            <div class="game-progress-card game-progress-card-guest">
-                <img class="game-progress-logo" src="${g.logo}" alt="${g.label}">
-                <div class="game-progress-body">
-                    <div class="game-progress-top-row">
-                        <div class="game-progress-name">${g.label}</div>
-                        <div class="game-progress-level game-progress-level-locked">${icon('LOCK')}</div>
-                    </div>
-                    <div class="game-progress-points">${g.lifetimePoints.toLocaleString()} Points</div>
-                </div>
+function renderHero(profile, scores, pictures) {
+    const isGuest = profile.kind === 'guest';
+    const rank = calculateRankProgress(profile.xp);
+    const solved = scores.filter(isSolvedPuzzle).length;
+    const streak = profile.raw.currentStreak || 0;
+    const goal = rank.isMaxRank ? 'You reached the highest rank!' : `${number(rank.xpToNextSubRank)} XP to ${rank.nextLabel}`;
+    const open = el('profile-hero').querySelector('details')?.open;
+    show('profile-hero', `
+        <div class="profile-who">
+            <span class="rank-face" role="img" aria-label="${rank.label}" style="background-image: url('${rank.subRankImage}')"></span>
+            <div>
+                <h1>${escapeHtml(profile.displayName)}</h1>
+                <p>${isGuest ? 'Playing as a guest' : rank.label}</p>
             </div>
-        `;
+            ${isGuest ? '' : '<a class="profile-edit" href="/settings">Edit</a>'}
+        </div>
+        ${barHtml(rank.progressPercent, goal)}
+        <p class="profile-center">${goal}</p>
+        ${isGuest && solved < 2 ? '' : numbersHtml([[solved, solved === 1 ? 'puzzle solved' : 'puzzles solved'], [streak, 'day streak'], [pictures, pictures === 1 ? 'picture' : 'pictures']])}
+        ${isGuest ? '<a class="btn primary" href="/?save=1">Save my progress</a><p class="profile-center">Keep it for good, on any device.</p>' : ''}
+        <details class="profile-ranks"${open ? ' open' : ''}>
+            <summary>See all ranks</summary>
+            <p>You earn XP with every Daily, mission and badge. Each rank has 10 steps, from I to X.</p>
+            <ul class="row-list">${ranksHtml(rank.mainRank)}</ul>
+        </details>`);
+}
+
+/* ---------- My pictures ---------- */
+
+function renderPictures(collection, state, picture) {
+    let shown = FIRST_PICTURES;
+    const collectedToday = collection.some((p) => p.date === today);
+    async function draw() {
+        const card = el('profile-pictures');
+        const entries = collection.slice(0, shown);
+        // Off the page until its pictures are known, so the row doesn't jump.
+        const album = document.createElement('div');
+        album.className = 'album';
+        await fillAlbum(album, entries, collectedToday ? null : { state, picture, href: '/' });
+        const more = entries.length < collection.length ? `<button type="button" class="row-more">${shown === FIRST_PICTURES ? `See all ${collection.length}` : 'Show more'}</button>` : '';
+        show('profile-pictures', `<h2>My pictures</h2>${more}${collection.length < FIRST_PICTURES && state.nextGameId ? nextButtonHtml(state) : ''}`);
+        card.querySelector('h2').after(album);
+        card.querySelector('.row-more')?.addEventListener('click', async () => {
+            const next = entries.length;
+            shown = shown === FIRST_PICTURES ? MORE_PICTURES : shown + MORE_PICTURES;
+            await draw();
+            card.querySelectorAll('.album-picture')[next]?.focus({ preventScroll: true });
+        });
     }
-
-    const modeChips = Object.entries(g.modes)
-        .map(([key, count]) => {
-            const meta = MODE_META[key];
-            return `<span class="mode-chip">${icon(meta.icon)} ${meta.label} <strong>${count}</strong></span>`;
-        })
-        .join('');
-
-    return `
-        <div class="game-progress-card">
-            <img class="game-progress-logo" src="${g.logo}" alt="${g.label}">
-            <div class="game-progress-body">
-                <div class="game-progress-top-row">
-                    <div class="game-progress-name">${g.label}</div>
-                    <div class="game-progress-level">Level ${g.level + 1}</div>
-                </div>
-                <div class="game-progress-points">${g.lifetimePoints.toLocaleString()} Points</div>
-                <div class="progress-bar"><div class="progress-bar-fill" style="width: ${g.progressPercent}%"></div></div>
-                <div class="game-progress-next">${g.pointsToNextLevel.toLocaleString()} Points to Level ${g.nextLevel + 1}</div>
-                <div class="game-progress-modes">${modeChips}</div>
-            </div>
-        </div>
-    `;
+    return draw();
 }
 
-function renderGameProgress(progressByGame, isRegistered) {
-    const el = document.getElementById('profile-game-progress');
-    const guestNote = document.getElementById('profile-games-guest-note');
-    guestNote.hidden = isRegistered;
+/* ---------- My badges: one per game ---------- */
 
-    // Highest lifetime Points first -- a plain sort, so this keeps working correctly (and still
-    // shows the player's best games up front) however many games the registry eventually holds.
-    const sortedGames = Object.values(progressByGame).sort((a, b) => b.lifetimePoints - a.lifetimePoints);
-    let visibleCount = GAMES_PAGE_SIZE;
-
-    function renderVisible() {
-        document.getElementById('game-progress-load-more')?.remove();
-        el.innerHTML = sortedGames.slice(0, visibleCount).map((g) => gameProgressCardHtml(g, isRegistered)).join('');
-
-        if (visibleCount < sortedGames.length) {
-            el.insertAdjacentHTML(
-                'afterend',
-                `<button class="btn game-progress-load-more" id="game-progress-load-more" type="button">Load More</button>`
-            );
-            document.getElementById('game-progress-load-more').addEventListener('click', () => {
-                visibleCount += GAMES_PAGE_SIZE;
-                renderVisible();
-            });
-        }
-    }
-
-    renderVisible();
-}
-
-/** Today's Daily Missions (Phase 7 of the progression spec) -- registered players only, "silent"
- * surfacing like Achievements/Championships: `init()` below already evaluated + awarded XP for
- * any newly-completed mission via `mission-service.js#syncDailyMissions()` before this renders,
- * so this is purely display. `context`/`completedMissionIds` come straight from that call --
- * nothing here re-derives anything. */
-function renderMissions(context, completedMissionIds, isRegistered) {
-    const el = document.getElementById('profile-missions');
-    const guestNote = document.getElementById('profile-missions-guest-note');
-    guestNote.hidden = isRegistered;
-
-    if (!isRegistered) {
-        el.innerHTML = '';
-        return;
-    }
-
-    const ICON_VARIANTS = ['variant-0', 'variant-1', 'variant-2', 'variant-3', 'variant-4'];
-
-    el.innerHTML = DAILY_MISSIONS.map((m, i) => {
-        const done = completedMissionIds.has(m.id);
-        const current = m.progress(context);
-        const percent = Math.min(100, Math.round((current / m.target) * 100));
-        return `
-            <div class="mission-card ${done ? 'mission-card-done' : ''}">
-                <div class="mission-icon-circle ${ICON_VARIANTS[i % ICON_VARIANTS.length]}">${done ? icon('CHECK') : icon('TARGET')}</div>
-                <div class="mission-body">
-                    <div class="mission-top-row">
-                        <div class="mission-label">${m.label}</div>
-                        <div class="mission-reward">+${m.xp} XP</div>
-                    </div>
-                    <div class="mission-progress">${done ? 'Complete!' : `<strong>${current.toLocaleString()}</strong> <span class="mission-progress-muted">/ ${m.target.toLocaleString()}</span>`}</div>
-                    <div class="progress-bar"><div class="progress-bar-fill" style="width: ${percent}%"></div></div>
-                </div>
-            </div>
-        `;
-    }).join('');
-}
-
-const ACHIEVEMENT_CATEGORY_ICON = {
-    game: 'TROPHY',
-    streak: 'FLAME',
-    global: 'STAR',
-    championship: 'GOLD_MEDAL',
-};
-
-/** Inner content for an achievement's icon slot -- most achievements just use their category's
- * emoji, but a few (achievement-registry.js's `CUSTOM_IMAGES`) have real illustrated badge art
- * instead. Callers add an `-image` modifier class to the wrapper when this returns an `<img>`, so
- * the generic colored-circle tint (meant for a single emoji glyph) doesn't double up behind
- * artwork that's already a complete, full-color badge illustration. */
-function achievementIconContent(a) {
-    return a.image
-        ? `<img src="${a.image}" alt="" class="achievement-icon-image">`
-        : icon(ACHIEVEMENT_CATEGORY_ICON[a.category]);
-}
-
-/** Compact icon-strip item (Completed / Not Started tiers) -- a tooltip-on-hover badge, same
- * custom-CSS-tooltip mechanism as the "All Ranks" strip elsewhere on this page (the native `title`
- * attribute doesn't reliably show text across browsers). Always shows the achievement's own icon
- * (not a generic lock) -- `locked` just desaturates it via CSS grayscale, so a Not Started item
- * still hints at *what* it is, not just that it's inaccessible. Every achievement is a one-time,
- * create-once badge now (even Championships -- each win-count milestone is its own separate
- * achievement id, see achievement-registry.js's own doc comment), so there's no accumulating
- * count to show here anymore. */
-function achievementStripItemHtml(a, locked) {
-    const tooltip = `${a.label} — ${a.description}`;
-    const iconClass = a.image ? 'achievement-strip-icon achievement-strip-icon-image' : 'achievement-strip-icon';
-    return `
-        <div class="achievement-strip-item ${locked ? 'achievement-strip-item-locked' : ''}" data-tooltip="${escapeHtml(tooltip)}" tabindex="0">
-            <div class="${iconClass}">${achievementIconContent(a)}</div>
-        </div>
-    `;
-}
-
-/** Detailed row (In Progress tier only) -- icon, label/description, and a live "current / target"
- * progress bar, using each achievement's own `progress()`/`target` (see achievement-registry.js's
- * own doc comment for which achievements have one at all -- `daily-mind-champion` and
- * `perfect-day` never appear in this tier, since "did I ever have one" has no cumulative fraction
- * to show; Championship tiers DO appear here, via `context.championshipTallies`). */
-function achievementProgressRowHtml(a, current) {
-    const percent = Math.round((current / a.target) * 100);
-    const iconClass = a.image ? 'achievement-progress-icon achievement-progress-icon-image' : 'achievement-progress-icon';
-    return `
-        <div class="achievement-progress-row">
-            <div class="${iconClass}">${achievementIconContent(a)}</div>
-            <div class="achievement-progress-body">
-                <div class="achievement-progress-top-row">
-                    <div class="achievement-progress-label">${a.label}</div>
-                    <div class="achievement-progress-fraction">${current.toLocaleString()} <span class="achievement-progress-fraction-muted">/ ${a.target.toLocaleString()}</span></div>
-                </div>
-                <div class="achievement-progress-description">${a.description}</div>
-                <div class="progress-bar"><div class="progress-bar-fill" style="width: ${percent}%"></div></div>
-            </div>
-        </div>
-    `;
-}
-
-/** Every achievement in the registry, grouped by *status* -- Completed / In Progress / Not Started
- * -- rather than by category, per a user-supplied mockup: this scales better as the registry
- * grows (Championships alone are 45 of 67 achievements today, and only grow with every future
- * game), since it surfaces what's actually actionable (In Progress) instead of mixing earned and
- * locked together within a category. Completed and Not Started get the compact icon-strip
- * treatment (a wall of full detail cards for 60+ achievements, most of them either already done or
- * not yet begun, doesn't earn its space); In Progress gets the rich row treatment (icon, live
- * "current/target" bar), sorted furthest-along-first so the closest wins surface at the top.
- * Earned achievements are "silent" surfacing (no toast/popup): a badge just appears here the next
- * time this page is visited after it's earned. Registered-only, same as the rest of this page's
- * progression UI. `earnedCounts` is a Map of achievementId -> count -- every achievement is
- * create-once now (count always 1 when present, see achievement-registry.js), so this is really
- * just an earned/not-earned lookup. `context` is the same object passed to
- * `syncPlayerAchievements()` -- needed here too, to evaluate each unearned achievement's own
- * `progress()` against current data (including `context.championshipTallies`, which is what lets
- * an unearned Championship tier show real "12 / 30"-style progress despite having no `evaluate()`
- * of its own). */
-function renderAchievements(earnedCounts, context, isRegistered) {
-    const el = document.getElementById('profile-achievements');
-    const guestNote = document.getElementById('profile-achievements-guest-note');
-    guestNote.hidden = isRegistered;
-
-    if (!isRegistered) {
-        el.innerHTML = '';
-        return;
-    }
-
-    const completed = [];
-    const inProgress = [];
-    const notStarted = [];
-
-    // Tiered families (e.g. Wordle Daily Champion 1/7/30/50/100) all share one underlying progress
-    // number, so every unearned sibling would otherwise show "in progress" at once. Only the
-    // lowest-order not-yet-earned member of each family is allowed to surface as "in progress" --
-    // the rest are deferred to "not started" until it's actually earned.
-    const byFamily = new Map();
-    ACHIEVEMENTS.forEach((a) => {
-        if (!a.family) return;
-        if (!byFamily.has(a.family)) byFamily.set(a.family, []);
-        byFamily.get(a.family).push(a);
-    });
-    const familyNextUnearned = new Map();
-    byFamily.forEach((members, family) => {
-        const sorted = [...members].sort((x, y) => (x.familyOrder ?? x.target) - (y.familyOrder ?? y.target));
-        const next = sorted.find((a) => !(earnedCounts.get(a.id) > 0));
-        if (next) familyNextUnearned.set(family, next.id);
-    });
-
-    ACHIEVEMENTS.forEach((a) => {
-        if (earnedCounts.get(a.id) > 0) {
-            completed.push(a);
-            return;
-        }
-        const isNextInFamily = !a.family || familyNextUnearned.get(a.family) === a.id;
-        const current = (isNextInFamily && a.progress) ? a.progress(context) : 0;
-        if (current > 0) {
-            inProgress.push({ a, current });
-        } else {
-            notStarted.push({ a });
-        }
-    });
-
-    inProgress.sort((x, y) => (y.current / y.a.target) - (x.current / x.a.target));
-
-    const totalCount = ACHIEVEMENTS.length;
-    const unlockedPercent = totalCount ? Math.round((completed.length / totalCount) * 100) : 0;
-
-    const summaryHtml = `
-        <div class="achievements-summary">
-            <div class="achievements-summary-text">
-                <span class="achievements-summary-count">${completed.length} / ${totalCount}</span>
-                <span class="achievements-summary-label">Achievements Unlocked</span>
-            </div>
-            <div class="progress-bar achievements-summary-bar"><div class="progress-bar-fill" style="width: ${unlockedPercent}%"></div></div>
-        </div>
-    `;
-
-    const completedHtml = completed.length ? `
-        <div class="achievements-status-group">
-            <div class="achievements-status-title">Completed <span class="achievements-status-count">${completed.length}</span></div>
-            <div class="achievement-strip">${completed.map((a) => achievementStripItemHtml(a, false)).join('')}</div>
-        </div>
-    ` : '';
-
-    const inProgressHtml = inProgress.length ? `
-        <div class="achievements-status-group">
-            <div class="achievements-status-title">In Progress <span class="achievements-status-count">${inProgress.length}</span></div>
-            <div class="achievement-progress-list">${inProgress.map(({ a, current }) => achievementProgressRowHtml(a, current)).join('')}</div>
-        </div>
-    ` : '';
-
-    const notStartedHtml = notStarted.length ? `
-        <div class="achievements-status-group">
-            <div class="achievements-status-title">Not Started <span class="achievements-status-count">${notStarted.length}</span></div>
-            <div class="achievement-strip">${notStarted.map(({ a }) => achievementStripItemHtml(a, true)).join('')}</div>
-        </div>
-    ` : '';
-
-    el.innerHTML = summaryHtml + completedHtml + inProgressHtml + notStartedHtml;
-}
-
-const CAFE_PREVIEW = 12;
-
-function formatCafeDate(date) {
-    const [y, m, d] = date.split('-').map(Number);
-    return new Date(y, m - 1, d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
-}
-
-/**
- * Pounce's Cat Café: one cat per solved Daily Pounce, newest first (games/pounce/pounce-cafe-data.js).
- * Guests collect cats too -- like points, it only needs the Daily played. Shows the first
- * CAFE_PREVIEW and a "Show all" toggle.
- */
-function renderCafe(adopted) {
-    const el = document.getElementById('profile-cafe');
-    if (adopted.length === 0) {
-        el.innerHTML = `
-            <div class="cafe-empty">
-                <div class="cafe-empty-cat" aria-hidden="true">${catSvg({ coat: 'ginger', eyes: 'sleepy' })}</div>
-                <div>No cats yet. Every Daily Pounce you solve adopts a new cat for your caf&eacute;.</div>
-                <a class="btn primary" href="/pounce">Play today's Pounce</a>
-            </div>
-        `;
-        return;
-    }
-    const card = ({ date, cat }) => `
-        <div class="cafe-cat" title="${escapeHtml(cat.description)}">
-            <div class="cafe-cat-art" aria-hidden="true">${catSvg(cat)}</div>
-            <div class="cafe-cat-name">${escapeHtml(cat.name)}</div>
-            <div class="cafe-cat-date">${formatCafeDate(date)}</div>
-        </div>
-    `;
-    el.innerHTML = `
-        <div class="cafe-summary">${adopted.length} cat${adopted.length === 1 ? '' : 's'} adopted &mdash; one for every Daily Pounce you've solved.</div>
-        <div class="cafe-grid" role="list">${adopted.slice(0, CAFE_PREVIEW).map(card).join('')}</div>
-        ${adopted.length > CAFE_PREVIEW ? '<button class="btn cafe-more" type="button">Show all cats</button>' : ''}
-    `;
-    el.querySelector('.cafe-more')?.addEventListener('click', (e) => {
-        el.querySelector('.cafe-grid').innerHTML = adopted.map(card).join('');
-        e.currentTarget.remove();
-    });
-}
-
-function renderHistory(history) {
-    const el = document.getElementById('profile-history');
-    if (history.length === 0) {
-        el.innerHTML = `<div class="empty-state">No games played yet — head to the home page to get started!</div>`;
-        return;
-    }
-    el.innerHTML = history
-        .map((entry) => {
-            // `gameDate` is a real calendar date only for Daily Challenge docs -- Classic/
-            // Tournament/Challenge modes repurpose it as a deterministic key (a tournament id, a
-            // {tournamentId}_{puzzleIndex} pair, etc.), so `scoreDate` (always a real date,
-            // regardless of mode) is shown instead when present. `timeTaken` only exists on
-            // Daily/Classic docs -- Tournament docs track different fields entirely (wordAttempts,
-            // puzzleResults, raw errors/timeTakenSeconds), so it's omitted rather than shown as
-            // the literal text "undefined" when absent.
-            const date = entry.scoreDate || entry.gameDate;
-            const timeSuffix = entry.timeTaken ? ` (${entry.timeTaken})` : '';
+function renderBadges(scores) {
+    const games = Object.entries(LAUNCHED_GAMES)
+        .map(([id, { label }]) => ({ id, label, solved: solvedCount(scores, id) }))
+        .sort((a, b) => b.solved - a.solved);
+    show('profile-badges', `
+        <h2>My badges</h2>
+        <p>Solve puzzles in a game to earn its next badge.</p>
+        <div class="profile-games">${games.map(({ id, label, solved }) => {
+            const { current, next, percent } = badgeProgress(solved);
+            const count = next ? `${number(solved)} of ${next.puzzles}` : `${number(solved)} solved`;
             return `
-                <div class="history-row">
-                    <div class="history-game">${GAME_LABELS[entry.gameType] || entry.gameType}</div>
-                    <div class="history-detail">${date} — ${entry.score.toLocaleString()} pts${timeSuffix}</div>
-                </div>
-            `;
-        })
-        .join('');
+            <a href="/${id}">
+                <img src="/assets/images/achievements/${id}-${(current ?? next).suffix}.png" alt="${current ? `${label} ${current.label}` : 'No badge yet'}"${current ? '' : ' class="badge-locked"'}>
+                <b>${label}</b>
+                ${barHtml(percent, next ? `${count} puzzles for ${label} ${next.label}` : count)}
+                <span>${count}</span>
+            </a>`;
+        }).join('')}</div>`);
+}
+
+/* ---------- Today's missions ---------- */
+
+const FIRST_MISSIONS = 3;
+
+function renderMissions({ context, completedMissionIds }) {
+    show('profile-missions', `
+        <h2>Today's missions</h2>
+        <ul class="row-list">${DAILY_MISSIONS.map((m, i) => {
+            const done = completedMissionIds.has(m.id);
+            return `
+            <li${i >= FIRST_MISSIONS ? ' hidden' : ''}>
+                <span class="mission-tick${done ? ' done' : ''}" aria-hidden="true">${done ? '\u2713' : ''}</span>
+                <span class="row-text"><b>${m.label}</b>${done ? 'Done' : `${number(m.progress(context))} of ${number(m.target)}`}</span>
+                <strong>+${m.xp} XP</strong>
+            </li>`;
+        }).join('')}</ul>
+        <button class="row-more" type="button">See all ${DAILY_MISSIONS.length}</button>`);
+    wireMore(el('profile-missions'));
+}
+
+/* ---------- Special badges: everything but the games' own ---------- */
+
+const BADGE_ICON = { streak: 'FLAME', global: 'STAR', championship: 'GOLD_MEDAL' };
+
+const badgeImage = (a, locked) => (a.image
+    ? `<img src="${a.image}" alt="" loading="lazy"${locked ? ' class="badge-locked"' : ''}>`
+    : `<span class="row-icon${locked ? ' badge-locked' : ''}" aria-hidden="true">${icon(BADGE_ICON[a.category])}</span>`);
+
+/** The earned ones, then the next of each kind with how far it is. A championship is only listed once
+ * the player has won one: "Win 7 times" means little before that. */
+function renderSpecial(earnedIds, context) {
+    const special = ACHIEVEMENTS.filter((a) => a.category !== 'game');
+    const earned = special.filter((a) => earnedIds.has(a.id));
+    const step = (a) => a.familyOrder ?? a.target;
+    const isNext = (a) => !a.family || !special.some((b) => b.family === a.family && !earnedIds.has(b.id) && step(b) < step(a));
+    const next = special
+        .filter((a) => !earnedIds.has(a.id) && isNext(a))
+        .map((a) => ({ a, current: a.progress?.(context) ?? 0 }))
+        .filter(({ a, current }) => current > 0 || a.category !== 'championship')
+        .sort((x, y) => (y.current / (y.a.target ?? 1)) - (x.current / (x.a.target ?? 1)));
+    show('profile-special', foldHtml('Special badges', earned.length ? `${earned.length} earned` : '', `
+        ${earned.length ? `<ul class="profile-earned">${earned.map((a) => `<li>${badgeImage(a, false)}<b>${escapeHtml(a.label)}</b></li>`).join('')}</ul>` : ''}
+        ${next.length ? `<h3>Next to earn</h3>
+        <ul class="row-list">${next.map(({ a, current }) => `
+            <li>${badgeImage(a, true)}<span class="row-text"><b>${escapeHtml(a.label)}</b>${escapeHtml(a.description)}${a.progress ? `${barHtml(Math.round((current / a.target) * 100), a.label)}${number(current)} of ${number(a.target)}` : ''}</span></li>`).join('')}</ul>` : ''}`));
+}
+
+/* ---------- Cat Café: one cat per solved Daily Pounce ---------- */
+
+const FIRST_CATS = 12;
+
+function renderCafe(cats) {
+    const dateOf = (date) => new Date(`${date}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    show('profile-cafe', foldHtml('Cat Caf&eacute;', cats.length ? plural(cats.length, 'cat') : '', cats.length ? `
+        <p>One cat for every Daily Pounce you solved.</p>
+        <ul class="cafe-grid">${cats.map(({ date, cat }, i) => `
+            <li${i >= FIRST_CATS ? ' hidden' : ''}><span class="cafe-cat-art" role="img" aria-label="${escapeHtml(cat.description)}">${catSvg(cat)}</span><b>${escapeHtml(cat.name)}</b>${dateOf(date)}</li>`).join('')}</ul>
+        ${cats.length > FIRST_CATS ? '<button class="row-more" type="button">Show all cats</button>' : ''}` : `
+        <div class="cafe-empty"><span class="cafe-cat-art" aria-hidden="true">${catSvg({ coat: 'ginger', eyes: 'sleepy' })}</span>
+        <p>Every Daily Pounce you solve brings a new cat to your caf&eacute;.</p></div>
+        <a class="btn primary" href="/pounce">Play Pounce</a>`));
+    wireMore(el('profile-cafe'));
+}
+
+/* ---------- Points and recent games ---------- */
+
+const RECENT_GAMES = 10;
+
+function renderHistory(scores, progress, totalPoints, xp) {
+    const time = (s) => s.createdAt?.toMillis?.() ?? 0;
+    const recent = [...scores].sort((a, b) => time(b) - time(a)).slice(0, RECENT_GAMES);
+    const played = Object.entries(progress)
+        .filter(([id, g]) => LAUNCHED_GAMES[id] && g.lifetimePoints > 0)
+        .sort((a, b) => b[1].lifetimePoints - a[1].lifetimePoints);
+    show('profile-history', foldHtml('Points and recent games', '', `
+        ${numbersHtml([[totalPoints, totalPoints === 1 ? 'point' : 'points'], [xp, 'XP'], [scores.length, scores.length === 1 ? 'game played' : 'games played']])}
+        ${recent.length ? `<h3>Points by game</h3>
+        <ul class="row-list">${played.map(([, g]) => `<li><img src="${g.logo}" alt="" loading="lazy"><span class="row-text"><b>${g.label}</b>Level ${g.level + 1}</span><strong>${number(g.lifetimePoints)}</strong></li>`).join('')}</ul>
+        <h3>Recent games</h3>
+        <ul class="row-list">${recent.map((s) => `<li><span class="row-text"><b>${GAME_LABELS[s.gameType] ?? 'Game'}</b>${[s.scoreDate ? dayName(s.scoreDate, today) : '', s.timeTaken || ''].filter(Boolean).join(', ')}</span><strong>+${number(s.score)}</strong></li>`).join('')}</ul>` : '<p class="profile-center">Your games show here once you play.</p>'}`));
+}
+
+/* ---------- The page ---------- */
+
+/** Gives what is due (championships, missions, badges, each with its XP) and returns it. */
+async function award(uid, profile, { byGameType, totalPoints, progress }) {
+    if (profile.kind === 'registered') await claimChampionshipAchievements(uid); // only members can win one
+    const missions = await syncDailyMissions(uid);
+    const context = {
+        gameProgress: progress,
+        totalPoints,
+        totalGamesPlayed: Object.values(byGameType).reduce((sum, v) => sum + v.count, 0),
+        currentStreak: profile.raw.currentStreak || 0,
+        hasPerfectDay: !!profile.raw.lastPerfectDayDate,
+        hasFlawlessDay: !!profile.raw.lastFlawlessDayDate,
+        perfectDayCount: profile.raw.perfectDayCount || 0,
+        championshipTallies: await getChampionshipTallies(uid),
+    };
+    const earned = await syncPlayerAchievements(uid, context);
+    profile.xp = await getXp(uid);
+    return { missions, context, earnedIds: new Set(earned.map((a) => a.achievementId)) };
 }
 
 async function init() {
     const { uid, profile } = await initShell();
+    wirePictureModal();
 
-    // "Edit Profile" (a pencil icon button in the card's corner) now opens a modal to change the
-    // display name, instead of toggling an inline field -- reuses the same .modal-overlay
-    // component the home page's sign-in modal uses. The underlying rename logic below is
-    // unchanged, only how the field is shown/hidden.
-    const editModalEl = document.getElementById('edit-profile-modal');
-    document.getElementById('edit-profile-btn').addEventListener('click', () => {
-        editModalEl.hidden = false;
-    });
-    document.getElementById('edit-profile-modal-close').addEventListener('click', () => {
-        editModalEl.hidden = true;
-    });
-    editModalEl.addEventListener('click', (e) => {
-        if (e.target === editModalEl) editModalEl.hidden = true;
-    });
-
-    const nameInput = document.getElementById('display-name-input');
-    const saveBtn = document.getElementById('save-name-btn');
-    nameInput.value = profile.displayName;
-
-    if (profile.kind === 'guest') {
-        nameInput.disabled = true;
-        saveBtn.disabled = true;
-        saveBtn.title = 'Guests get an automatic name. Save your progress (sign up) to choose your own.';
-    } else {
-        saveBtn.addEventListener('click', async () => {
-            const name = nameInput.value.trim();
-            if (!name) {
-                showToast('Display name cannot be empty');
-                return;
-            }
-            if (await containsBlockedWord(name)) {
-                showToast('That display name isn\'t allowed. Please choose another.');
-                return;
-            }
-            if (looksLikeGuestName(name)) {
-                showToast('That display name looks like a guest name. Please choose another.');
-                return;
-            }
-            await updateRegisteredProfile(uid, { displayName: name });
-            document.getElementById('profile-name-display').textContent = name;
-            editModalEl.hidden = true;
-            showToast('Display name updated');
-        });
-    }
-
-    const [{ byGameType, totalScore, gamesPlayedCount }, history, adoptedCats] = await Promise.all([
-        getUserScoreByGameType(uid),
-        getUserGameHistory(uid, 20),
+    const [scores, collection, picture, cats] = await Promise.all([
+        getUserScores(uid),
+        getCollection(uid).catch(() => []),
+        getPicture(today).catch(() => null),
         getAdoptedCats(uid).catch(() => []),
     ]);
+    const { byGameType, totalScore } = sumByGameType(scores);
+    const totalPoints = totalScore + (profile.kind === 'registered' ? profile.loginPoints || 0 : 0);
+    const progress = getGameProgressByGame(byGameType);
 
-    const isRegistered = profile.kind === 'registered';
-    const totalPoints = isRegistered ? profile.loginPoints + totalScore : totalScore;
-    const gameProgress = getGameProgressByGame(byGameType);
+    renderHero(profile, scores, collection.length);
+    renderBadges(scores);
+    const slots = await loadPlayerSlots(uid, profile, scores, today);
+    await renderPictures(collection, pictureState(slots, finishedDailies(scores, today)), picture);
 
-    // Guests: the "save your progress" banner. Everything below (missions, achievements, levels)
-    // now runs for guests too (2026-11-14); only championships stay members-only (a guest can't be
-    // crowned -- championship-service.js#topRegisteredPlayer -- so there's nothing to claim).
-    document.getElementById('profile-save-banner').hidden = isRegistered;
-
-    let earnedCounts = new Map();
-    let missionContext = null;
-    let completedMissionIds = new Set();
-    let achievementContext = null;
-    {
-        // Claiming (Phase 6) happens before syncing (Phase 5) so a championship win claimed just
-        // now shows up in the same render, not only on the next visit.
-        if (isRegistered) await claimChampionshipAchievements(uid);
-
-        const missionResult = await syncDailyMissions(uid);
-        missionContext = missionResult.context;
-        completedMissionIds = missionResult.completedMissionIds;
-        // Keeps the in-memory profile in sync with any XP a mission reward just awarded -- same
-        // reasoning as app.js's login-bonus XP sync (see there for the full rationale).
-        profile.xp = (profile.xp || 0) + missionResult.xpAwarded;
-
-        const championshipTallies = await getChampionshipTallies(uid);
-        const totalGamesPlayed = Object.values(byGameType).reduce((sum, v) => sum + (v.count || 0), 0);
-
-        achievementContext = {
-            gameProgress,
-            totalPoints,
-            totalGamesPlayed,
-            currentStreak: profile.raw.currentStreak || 0,
-            hasPerfectDay: !!profile.raw.lastPerfectDayDate,
-            hasFlawlessDay: !!profile.raw.lastFlawlessDayDate,
-            perfectDayCount: profile.raw.perfectDayCount || 0,
-            championshipTallies,
-        };
-        const earned = await syncPlayerAchievements(uid, achievementContext);
-        earnedCounts = new Map(earned.map((a) => [a.achievementId, a.count || 1]));
+    try {
+        const { missions, context, earnedIds } = await award(uid, profile, { byGameType, totalPoints, progress });
+        renderHero(profile, scores, collection.length); // the XP may have grown
+        renderMissions(missions);
+        renderSpecial(earnedIds, context);
+    } catch (err) {
+        console.warn('profile:', err); // given on the next visit; the rest of the page still works
     }
-    // Total distinct achievements earned, any category -- replaces the old narrower
-    // "games mastered" (category: 'game' only) count on the stat tile, per explicit product
-    // direction (see renderStats()'s own doc comment for the full reasoning).
-    const achievementsEarnedCount = earnedCounts.size;
-
-    // Rendered after all of the above, not at the top of init(), so the rank card's Overall
-    // Level/XP reflects any mission reward just awarded this visit rather than the value loaded
-    // at session-start.
-    renderHero(profile);
-    // `true` = show full progression. These renderers still accept false (the old locked guest
-    // view), but since 2026-11-14 every player -- guest or member -- has real progression.
-    const hasProgression = true;
-    renderRankCard(profile, hasProgression);
-    renderRankPanel(profile, hasProgression);
-    renderStats(hasProgression, totalPoints, profile.xp || 0, gamesPlayedCount, achievementsEarnedCount);
-    renderGameProgress(gameProgress, hasProgression);
-    renderMissions(missionContext, completedMissionIds, hasProgression);
-    renderAchievements(earnedCounts, achievementContext, hasProgression);
-    renderCafe(adoptedCats);
-    renderHistory(history);
+    renderCafe(cats);
+    renderHistory(scores, progress, totalPoints, profile.xp || 0);
 }
 
 init();

@@ -37,7 +37,7 @@ read-only/derived-only follow-up to Phase 3, picked back up after being deferred
   `calculateGameLevel(points)` / `calculateGameProgress(points)` (the 5,000-points-per-level
   formula plus next-level threshold/points-remaining/progress %, per Section 6/7 of the spec),
   and `getGameProgressByGame(byGameType)`, which buckets a `{ [gameType]: { score, count } }` map
-  (from `utils/points.js#getUserScoreByGameType`) into per-game progress *and* per-mode play
+  (from `utils/points.js#sumByGameType`) into per-game progress *and* per-mode play
   counts, using the registry. Level is always derived from Points at call time, never stored, so
   the two can never drift apart.
 - **"Any 5 Dailies" (2026-12-06, D10):** `progression-service.js#DAILIES_FOR_FULL_DAY` (5) and
@@ -141,10 +141,7 @@ read-only/derived-only follow-up to Phase 3, picked back up after being deferred
   don't earn XP/Rank (Section 4) -- shown instead of defaulting them into "Novice," which would
   misrepresent it as a real rank.
 
-- **`streak-service.js`** — the Streak (Phase 4). `getStreakMilestoneTier(streak)` (pure; returns
-  the highest of `[7, 30, 100, 365]` reached, or `null` — drives a visual-only highlight on
-  `profile.js`, since the Achievement Engine that would turn these into real badges is Phase 5,
-  not built yet) and `advanceStreakForDailyCompletion(uid)` (the one Firestore-writing function,
+- **`streak-service.js`** — the Streak (Phase 4). `advanceStreakForDailyCompletion(uid)` (the one Firestore-writing function,
   called from each game's Daily Challenge completion handler, right alongside
   `xp-service.js#awardDailyCompletionXp()`). **Redefines what "streak day" means**: before Phase
   4, `currentStreak` advanced on login (`utils/points.js#applyDailyLoginBonus()`); as of Phase 4 it
@@ -413,3 +410,4 @@ would start treating it as a real, scoreable game.
 (`'wordle-tournament': 'Wordle Tournament'`, etc.) for its Recent Activity row labels. That's a
 **different shape and purpose** from this registry (per-mode display label vs. per-game
 Points aggregation) and was deliberately left alone rather than merged into `GAMES` here.
+- **`album.js`** — the picture album (pieces, tints, "See all", the large picture popup), shared by the home page and the Profile.

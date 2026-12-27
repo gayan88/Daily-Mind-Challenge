@@ -11,6 +11,7 @@ import {
 import {
     collectPicture, getCollection, getPicture, getUserScores, loadPlayerSlots, loadVisitorSlots, saveSlots,
 } from '../progression/picture-data.js';
+import { FIRST_PICTURES, MORE_PICTURES, fillAlbum, pictureUrl, pieceHtml, wirePictureModal } from '../progression/album.js';
 import { openShare, wireShareModal } from '../progression/share-card.js';
 import { trackEvent } from '../utils/game-events.js';
 import {
@@ -259,20 +260,12 @@ function renderRank(xp) {
 const STAR_PATH = 'M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z';
 const starSvg = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${STAR_PATH}"/></svg>`;
 
-const pictureUrl = (picture) => `/assets/pictures/${encodeURIComponent(picture.file)}`;
 const labelOf = (gameId) => LAUNCHED_GAMES[gameId].label;
 
 // Everything the page shows, so a star change can redraw it. `uid` null = no account yet.
 const view = { uid: null, profile: null, slots: [], finished: new Set(), scores: [], picture: null, collection: [] };
 
 const currentState = () => pictureState(view.slots, view.finished);
-
-/** One quarter of the picture (or a plain colour while there is none). Hidden quarters are blurred
- * under a lavender tint: colours and shapes, not what it is. */
-function pieceHtml(index, hidden) {
-    if (!view.picture) return '';
-    return `<span class="picture-piece picture-piece-${index}${hidden ? ' picture-piece-hidden' : ''}" style="background-image: url('${pictureUrl(view.picture)}')"></span>${hidden ? '<span class="picture-tint"></span>' : ''}`;
-}
 
 function squareHtml({ gameId, revealed }, index, nextGameId) {
     if (!gameId) {
@@ -286,13 +279,13 @@ function squareHtml({ gameId, revealed }, index, nextGameId) {
     if (revealed) {
         return `
             <a href="/${gameId}" class="picture-square picture-square-revealed" aria-label="${label}, piece revealed">
-                ${pieceHtml(index, false)}
+                ${pieceHtml(view.picture, index, false)}
                 <span class="picture-square-done">${label} \u2713</span>
             </a>`;
     }
     return `
         <a href="/${gameId}" class="picture-square${gameId === nextGameId ? ' picture-square-next' : ''}">
-            ${pieceHtml(index, true)}
+            ${pieceHtml(view.picture, index, true)}
             <span class="picture-square-label">
                 <img src="/assets/images/home-tile-${gameId}.png" alt="" class="picture-square-logo">
                 <span class="picture-square-name">${label}</span>
@@ -462,38 +455,12 @@ function redraw() {
 
 /* ---------- Collection ---------- */
 
-const RECENT_PICTURES = 4;
-const ALBUM_PAGE = 12;
-let albumShown = RECENT_PICTURES;
-
-const formatDate = (date, options) => new Date(`${date}T12:00:00`).toLocaleDateString('en-GB', options);
-
-/** A new collection: today's picture as far as it is revealed, and "?" places still to fill, so the
- * first row never looks empty. From 4 collected pictures on, the row is full without them. */
-function addWaitingPictures(album, collectedToday) {
-    if (!collectedToday) {
-        const state = currentState();
-        const link = document.createElement('a');
-        link.href = '#picture-squares';
-        link.className = 'album-picture';
-        link.setAttribute('aria-label', `Today's picture, ${state.revealedCount} of ${PICTURE_SQUARES} pieces`);
-        link.innerHTML = `<span class="album-image album-today">${state.squares.map(({ revealed }, i) => `<span>${pieceHtml(i, !revealed)}</span>`).join('')}</span><span>Today</span>`;
-        album.prepend(link);
-    }
-    while (album.children.length < RECENT_PICTURES) {
-        const place = document.createElement('span');
-        place.className = 'album-image album-place';
-        place.setAttribute('aria-hidden', 'true');
-        place.textContent = '?';
-        album.append(place);
-    }
-}
+let albumShown = FIRST_PICTURES;
 
 async function renderCollection() {
     const card = el('collection-card');
     const today = getTodayDateString();
     const shown = view.collection.slice(0, albumShown);
-    const pictures = await Promise.all(shown.map((p) => getPicture(p.date).catch(() => null)));
     const { total, thisMonth } = collectionCounts(view.collection, today);
     const more = total - shown.length;
 
@@ -501,48 +468,16 @@ async function renderCollection() {
         <h2>Your collection</h2>
         ${total ? '' : '<p class="collection-empty">Reveal all 4 pieces to keep today\'s picture. A new one comes every day.</p>'}
         <div class="album" id="album"></div>
-        ${more > 0 ? `<button type="button" class="album-more">${albumShown === RECENT_PICTURES ? `See all ${total}` : 'Show more'}</button>` : ''}
+        ${more > 0 ? `<button type="button" class="album-more">${albumShown === FIRST_PICTURES ? `See all ${total}` : 'Show more'}</button>` : ''}
         ${total ? `<div class="collection-count"><b>${total}</b><span>${total === 1 ? 'picture' : 'pictures'} collected \u00b7 ${thisMonth} this month</span></div>` : ''}
     `;
-    shown.forEach((entry, i) => {
-        const picture = pictures[i];
-        const title = picture?.title ?? 'Picture of the day';
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = `album-picture${entry.goldFrame ? ' album-picture-gold' : ''}`;
-        button.innerHTML = `<span class="album-image"></span><span>${formatDate(entry.date, { day: 'numeric', month: 'short' })}</span>`;
-        button.setAttribute('aria-label', `${title}, ${formatDate(entry.date, { day: 'numeric', month: 'long' })}${entry.goldFrame ? ', gold frame' : ''}`);
-        if (picture) {
-            button.firstElementChild.style.backgroundImage = `url('${pictureUrl(picture)}')`;
-            button.addEventListener('click', () => openPicture(entry, picture, button));
-        }
-        el('album').append(button);
-    });
-    if (total < RECENT_PICTURES) addWaitingPictures(el('album'), view.collection.some((p) => p.date === today));
+    const collectedToday = view.collection.some((p) => p.date === today);
+    await fillAlbum(el('album'), shown, collectedToday ? null : { state: currentState(), picture: view.picture, href: '#picture-squares' });
     card.querySelector('.album-more')?.addEventListener('click', () => {
-        albumShown = albumShown === RECENT_PICTURES ? ALBUM_PAGE : albumShown + ALBUM_PAGE;
+        albumShown = albumShown === FIRST_PICTURES ? MORE_PICTURES : albumShown + MORE_PICTURES;
         renderCollection();
     });
     card.hidden = false;
-}
-
-let pictureOpener = null;
-
-function openPicture(entry, picture, opener) {
-    pictureOpener = opener;
-    el('picture-dialog-img').src = pictureUrl(picture);
-    el('picture-dialog-img').classList.toggle('album-picture-gold', entry.goldFrame);
-    el('picture-dialog-title').textContent = picture.title;
-    el('picture-dialog-date').textContent = formatDate(entry.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-    el('picture-modal').hidden = false;
-    el('picture-modal-close').focus();
-}
-
-function wirePictureModal() {
-    const close = () => { el('picture-modal').hidden = true; pictureOpener?.focus(); };
-    el('picture-modal-close').addEventListener('click', close);
-    el('picture-modal').addEventListener('click', (e) => { if (e.target.id === 'picture-modal') close(); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !el('picture-modal').hidden) close(); });
 }
 
 /** Records today's picture once complete (or its gold frame) and refreshes the collection. Normally

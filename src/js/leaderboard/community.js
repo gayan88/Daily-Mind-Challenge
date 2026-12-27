@@ -5,7 +5,7 @@
 import { LAUNCHED_GAMES } from '../progression/game-registry.js';
 import { dailyTimes } from '../progression/game-journey.js';
 import { isPuzzle, isSolvedPuzzle } from '../progression/progression-service.js';
-import { addDaysToDateString, getISOWeekMonday } from '../utils/helpers.js';
+import { addDaysToDateString, getISOWeekMonday, plural } from '../utils/helpers.js';
 
 const gameOf = new Map(Object.entries(LAUNCHED_GAMES).flatMap(([id, game]) => game.scoreTypes.map((type) => [type, id])));
 
@@ -57,8 +57,6 @@ export function myWeek(scores, uid, today) {
         .sort((a, b) => b.count - a.count)[0] ?? null;
     return { solved, days: daysIn(week), best, more: before > 0 ? Math.max(0, solved - before) : 0 };
 }
-
-const plural = (n, word) => `${n.toLocaleString()} ${word}${n === 1 ? '' : 's'}`;
 
 // Each star: what it is for, a player's result (null = doesn't count; one day or one game is not "most"
 // yet), and the words shown. A higher `value` is better.
@@ -146,12 +144,4 @@ export function goodNews({ badges, streaks, known, achievements, today }) {
         .slice(0, STREAK_NEWS)
         .map((s) => ({ ...s, kind: 'streak' }));
     return [...badgeNews, ...streakNews].sort((a, b) => b.date.localeCompare(a.date)).slice(0, NEWS_LIMIT);
-}
-
-/** "Today", "Yesterday", "Friday", then "18 Dec". */
-export function dayName(date, today) {
-    if (date >= today) return 'Today';
-    if (date === addDaysToDateString(today, -1)) return 'Yesterday';
-    const [y, m, d] = date.split('-').map(Number);
-    return new Date(y, m - 1, d).toLocaleDateString('en-GB', date > addDaysToDateString(today, -7) ? { weekday: 'long' } : { day: 'numeric', month: 'short' });
 }

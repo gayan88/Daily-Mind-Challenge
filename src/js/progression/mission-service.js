@@ -179,7 +179,9 @@ export async function syncDailyMissions(uid) {
 
     const newlyCompleted = DAILY_MISSIONS.filter((m) => !claimedIds.has(m.id) && m.evaluate(context));
 
-    const results = await Promise.all(newlyCompleted.map(async (mission) => {
+    // One at a time: they all add XP to the same profile doc, and writes made together can fail each other.
+    let xpAwarded = 0;
+    for (const mission of newlyCompleted) {
         const missionRef = doc(db, 'playerMissions', missionDocId(uid, mission.id, today));
         const userRef = profileDocRef(uid);
         try {
@@ -197,16 +199,15 @@ export async function syncDailyMissions(uid) {
                 });
                 tx.update(userRef, { xp: (userSnap.data().xp || 0) + mission.xp });
             });
-            return mission.xp;
+            xpAwarded += mission.xp;
         } catch {
             // Lost a race (e.g. two tabs open) -- already awarded, harmless no-op.
-            return 0;
         }
-    }));
+    }
 
     return {
         context,
         completedMissionIds: new Set([...claimedIds, ...newlyCompleted.map((m) => m.id)]),
-        xpAwarded: results.reduce((sum, xp) => sum + xp, 0),
+        xpAwarded,
     };
 }

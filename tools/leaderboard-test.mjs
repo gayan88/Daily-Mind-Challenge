@@ -1,6 +1,7 @@
 // Unit tests for the Leaderboard page's calculations: src/js/leaderboard/community.js. No emulators.
 //   node tools/leaderboard-test.mjs
-import { dayName, goodNews, myWeek, starsOfTheWeek, together, weeklyGoal, weeksOf } from '../src/js/leaderboard/community.js';
+import { goodNews, myWeek, starsOfTheWeek, together, weeklyGoal, weeksOf } from '../src/js/leaderboard/community.js';
+import { dayName } from '../src/js/utils/helpers.js';
 import { ACHIEVEMENTS } from '../src/js/progression/achievement-registry.js';
 
 let failures = 0;

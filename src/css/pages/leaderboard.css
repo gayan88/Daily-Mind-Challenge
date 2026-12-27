@@ -4,10 +4,6 @@
     margin-bottom: 16px;
 }
 
-#lb-champions {
-    padding: 4px 20px;
-}
-
 .lb-center {
     margin-top: 10px;
     text-align: center;
@@ -48,80 +44,6 @@
     color: #6B4700;
 }
 
-.plain-page .card .lb-list {
-    list-style: none;
-    margin: 6px 0 0;
-    padding: 0;
-    line-height: 1.35;
-}
-
-.lb-list li {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 10px 0;
-    border-bottom: 1px solid #EFE8DA;
-}
-
-.lb-list li:last-child {
-    border-bottom: 0;
-}
-
-.lb-list .is-you {
-    margin: 0 -10px;
-    padding-left: 10px;
-    padding-right: 10px;
-    border-bottom-color: transparent;
-    border-radius: 14px;
-    background: var(--color-primary-tint);
-}
-
-.lb-list .is-you + .is-you {
-    margin-top: 6px;
-}
-
-.lb-list img,
-.lb-icon {
-    flex: none;
-    width: 52px;
-    height: 52px;
-    object-fit: contain;
-}
-
-.lb-icon {
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    background: var(--home-track);
-    font-size: 24px;
-}
-
-.is-you .lb-place {
-    background: white;
-}
-
-.lb-text {
-    flex: 1;
-    min-width: 0;
-}
-
-.lb-text b {
-    display: block;
-}
-
-.lb-list b,
-.lb-mine b {
-    min-width: 0;
-    overflow-wrap: anywhere;
-    color: var(--home-ink);
-}
-
-.lb-list strong,
-.lb-mine strong {
-    flex: none;
-    color: var(--home-ink);
-}
-
 .lb-filters {
     display: flex;
     gap: 10px;
@@ -151,7 +73,7 @@
     color: var(--home-ink);
 }
 
-.lb-list li:has(.lb-row) {
+.row-list li:has(.lb-row) {
     padding-top: 0;
     padding-bottom: 0;
 }
@@ -188,27 +110,8 @@
     color: var(--home-text);
 }
 
-/* The rank picture; a little larger than its circle, to leave its dark edge out. */
-.lb-face {
-    flex: none;
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    background: #123A1C center / 116%;
-}
-
-.lb-more {
-    display: block;
-    min-height: 48px;
-    margin: 4px auto -8px;
-    padding: 0 16px;
-    border: 0;
-    background: none;
-    font-size: 17px;
-    font-weight: 700;
-    text-decoration: underline;
-    color: var(--color-primary);
-    cursor: pointer;
+.is-you .lb-place {
+    background: white;
 }
 
 .plain-page .card .lb-mine {
@@ -221,25 +124,7 @@
     background: var(--color-primary-tint);
 }
 
-.lb-champions {
-    margin: 0;
-    padding: 0;
-    border: 0;
-}
-
-.lb-champions summary {
-    font-size: 19px;
-    font-weight: 800;
-}
-
-.lb-champions .summary-fold-total {
-    font-size: 16px;
-    font-weight: 400;
-    color: var(--home-text);
-}
-
-.lb-champions h3 {
-    margin: 8px 0 0;
-    font-size: 17px;
+.lb-mine b,
+.lb-mine strong {
     color: var(--home-ink);
 }
