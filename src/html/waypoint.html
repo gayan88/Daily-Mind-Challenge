@@ -23,34 +23,101 @@
     <link rel="stylesheet" href="/css/base.css">
     <link rel="stylesheet" href="/css/components.css">
     <link rel="stylesheet" href="/css/pages/waypoint.css">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": [
+        "VideoGame",
+        "WebApplication"
+      ],
+      "@id": "https://dailymindchallenge.com/waypoint#game",
+      "name": "Daily Waypoint",
+      "url": "https://dailymindchallenge.com/waypoint",
+      "description": "Play Waypoint free: a daily path puzzle. Draw one line through every square, passing the numbered pins in order. Plus Classic and the Expedition.",
+      "image": "https://dailymindchallenge.com/assets/images/fb-share-waypoint.png",
+      "genre": "Puzzle",
+      "applicationCategory": "GameApplication",
+      "operatingSystem": "Any",
+      "gamePlatform": "Web browser",
+      "playMode": "SinglePlayer",
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Daily Mind Challenge",
+        "url": "https://dailymindchallenge.com/",
+        "logo": "https://dailymindchallenge.com/assets/images/logo-header.png"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Daily Mind Challenge",
+          "item": "https://dailymindchallenge.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Waypoint",
+          "item": "https://dailymindchallenge.com/waypoint"
+        }
+      ]
+    }
+  ]
+}
+    </script>
 </head>
-<body>
+<body class="game-page">
     <div id="site-header"></div>
 
     <div class="content">
-        <div class="ad-space" data-ad-slot="waypoint-top">Google AdSense - Ad Space (300x250)</div>
-
-        <div class="section">
-            <div class="section-title">Waypoint</div>
-            <div class="waypoint-mode-tabs" role="tablist" aria-label="Game mode">
-                <button class="waypoint-mode-tab active" data-mode="daily" role="tab" aria-selected="true" type="button">Daily Challenge</button>
+        <div class="section game-section">
+            <div class="badge-bar" id="badge-bar">
+                <img src="/assets/images/achievements/waypoint-expert.png" alt="" class="badge-now badge-locked">
+                <div class="badge-bar-body">
+                    <div class="badge-bar-text"><b>Your Waypoint badge</b></div>
+                    <div class="badge-bar-track"></div>
+                </div>
+            </div>
+            <div class="game-title-row">
+                <h1>Waypoint <span id="game-label"></span></h1>
+                <a href="#how-to-play">How to play</a>
+            </div>
+            <div class="game-tabs" role="tablist" aria-label="Game mode">
+                <button class="waypoint-mode-tab active" data-mode="daily" role="tab" aria-selected="true" type="button">Daily</button>
                 <button class="waypoint-mode-tab" data-mode="classic" role="tab" aria-selected="false" type="button">Classic</button>
                 <button class="waypoint-mode-tab" data-mode="tournament" role="tab" aria-selected="false" type="button">Expedition</button>
             </div>
-            <div class="game-container waypoint-game-container">
-                <div id="game-mount">
-                    <div class="loading-text">Loading&hellip;</div>
+            <div class="game-play">
+                <div class="game-container waypoint-game-container">
+                    <div id="game-mount">
+                        <div class="loading-text">Loading&hellip;</div>
+                    </div>
                 </div>
+                <div class="journey-card" id="journey-card" hidden></div>
             </div>
         </div>
 
-        <div class="ad-space" data-ad-slot="waypoint-bottom">Google AdSense - Ad Space (300x250)</div>
+        <div class="ad-block">
+            <span class="ad-label">Advertisement</span>
+            <div class="ad-space" data-ad-slot="waypoint-top">Google AdSense - Ad Space (300x250)</div>
+        </div>
 
-        <div class="section">
+        <div class="section" id="how-to-play">
             <div class="card htp-card">
                 <div class="htp-banner">
                     <img src="/assets/images/tile-waypoint.png" alt="Waypoint" class="htp-logo">
-                    <h2>How to Play</h2>
+                    <h2>How to play Waypoint</h2>
                 </div>
 
                 <div class="htp-row">
@@ -58,7 +125,7 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3"/><path d="m9 14 2 2 4-4"/></svg>
                     </span>
                     <div class="htp-row-body">
-                        <div class="htp-row-title">Rules</div>
+                        <h3 class="htp-row-title">Rules</h3>
                         <p>Plan the route. Draw <strong>one line</strong> that starts on pin <strong>1</strong>, passes the numbered pins <strong>in order</strong>, ends on the <strong>last pin</strong> and fills <strong>every cell</strong> of the grid. The line moves up, down, left or right (never diagonally), never crosses itself and can't go through a <strong>wall</strong>. Each board has exactly one route.</p>
                     </div>
                     <div class="htp-visual" aria-hidden="true">
@@ -73,7 +140,7 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51z"/></svg>
                     </span>
                     <div class="htp-row-body">
-                        <div class="htp-row-title">Controls</div>
+                        <h3 class="htp-row-title">Controls</h3>
                         <p><strong>Press on 1</strong> (or the end of your line) and <strong>drag</strong> through the cells. <strong>Drag back</strong> along the line to take cells off it, or <strong>tap</strong> any cell on the line to cut it back to there and carry on. <strong>Undo</strong> (or Ctrl+Z / &#8984;Z) steps back; <strong>Clear line</strong> starts again. On a keyboard: Enter starts on 1, the arrow keys draw, Backspace takes a cell off.</p>
                     </div>
                 </div>
@@ -85,7 +152,7 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
                     </span>
                     <div class="htp-row-body">
-                        <div class="htp-row-title">Route Tips &amp; True North</div>
+                        <h3 class="htp-row-title">Route Tips &amp; True North</h3>
                         <p>Stuck? A <strong>Route Tip</strong> keeps the part of your line that's right, draws the next stretch towards the next pin and tells you in one sentence why that step is forced. Tips are unlimited but cost 3 points each in scored modes. Finish with no tips and without clearing your line for the <strong>True North</strong> bonus.</p>
                     </div>
                 </div>
@@ -97,7 +164,7 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M17 4h3a2 2 0 0 1 2 2v1a4 4 0 0 1-4 4"/><path d="M7 4H4a2 2 0 0 0-2 2v1a4 4 0 0 0 4 4"/></svg>
                     </span>
                     <div class="htp-row-body">
-                        <div class="htp-row-title">Game Modes</div>
+                        <h3 class="htp-row-title">Game Modes</h3>
                         <div class="htp-modes">
                             <div class="htp-mode-item">
                                 <span class="htp-mode-icon">
@@ -137,7 +204,7 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5.73.73 1.28 1.5 1.5 2.5"/></svg>
                     </span>
                     <div class="htp-row-body">
-                        <div class="htp-row-title">Tips &amp; Strategy</div>
+                        <h3 class="htp-row-title">Tips &amp; Strategy</h3>
                         <ul class="htp-tips-list">
                             <li>Look at the corners first: a corner cell has only two ways in, so the line must use both of them (unless the route starts or ends there).</li>
                             <li>Any cell with only two open neighbours left must be passed straight through using both &mdash; draw those short pieces in your head before you start.</li>
@@ -151,109 +218,153 @@
             </div>
         </div>
 
+        <div class="ad-block">
+            <span class="ad-label">Advertisement</span>
+            <div class="ad-space" data-ad-slot="waypoint-bottom">Google AdSense - Ad Space (300x250)</div>
+        </div>
+
         <div class="section">
             <div class="card faq-card">
-                <div class="faq-title">Waypoint FAQ</div>
+                <h2 class="faq-title">Waypoint FAQ</h2>
 
                 <details class="faq-item">
-                    <summary class="faq-question">What is Waypoint?</summary>
+                    <summary class="faq-question"><h3>What is Waypoint?</h3></summary>
                     <p class="faq-answer">Waypoint is a daily path puzzle. You draw a single line that visits every cell of a grid exactly once, passing numbered map pins in order from 1 to the last pin.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">Is there a new Waypoint every day?</summary>
+                    <summary class="faq-question"><h3>Is there a new Waypoint every day?</h3></summary>
                     <p class="faq-answer">Yes &mdash; one Daily Challenge board unlocks for everyone each calendar day, at your local midnight.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">What are the rules, exactly?</summary>
+                    <summary class="faq-question"><h3>What are the rules, exactly?</h3></summary>
                     <p class="faq-answer">The line starts on pin 1, reaches every pin in number order, ends on the highest pin and covers every cell once. It moves between side-by-side cells only (no diagonals) and never crosses a wall or itself.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">How do I draw the line?</summary>
+                    <summary class="faq-question"><h3>How do I draw the line?</h3></summary>
                     <p class="faq-answer">Press on pin 1 and drag through the cells. You can lift your finger and carry on later from the end of the line. On a keyboard, press Enter to start on 1 and use the arrow keys.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">How do I fix a mistake?</summary>
+                    <summary class="faq-question"><h3>How do I fix a mistake?</h3></summary>
                     <p class="faq-answer">Drag back along the line to take cells off it, tap any cell on the line to cut it back to that point, or use Undo. Clear line removes the whole line, but it costs you the True North bonus.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">Why won't the line go where I drag it?</summary>
+                    <summary class="faq-question"><h3>Why won't the line go where I drag it?</h3></summary>
                     <p class="faq-answer">That move breaks a rule &mdash; for example it reaches a pin too early, goes through a wall or crosses the line. The cell gives a little shake and a short message tells you which rule it was.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">Does every board have only one solution?</summary>
+                    <summary class="faq-question"><h3>Does every board have only one solution?</h3></summary>
                     <p class="faq-answer">Yes. Every board is checked by a solver before it's published to make sure there is exactly one route, so you never need to guess.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">What are the walls?</summary>
+                    <summary class="faq-question"><h3>What are the walls?</h3></summary>
                     <p class="faq-answer">A thick dark line between two cells is a wall: the route can't pass through it. Walls appear on Hard boards and on the last boards of an Expedition.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">How do Route Tips work?</summary>
+                    <summary class="faq-question"><h3>How do Route Tips work?</h3></summary>
                     <p class="faq-answer">A tip keeps the correct part of your line (cutting back anything that has gone off the route), draws the next stretch towards the next pin, highlights it and explains in one sentence why the first step is forced. Tips are unlimited and cost 3 points each in scored modes.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">What is True North?</summary>
+                    <summary class="faq-question"><h3>What is True North?</h3></summary>
                     <p class="faq-answer">Solving a board without any Route Tips and without pressing Clear line. It earns a 5-point bonus. Undo and dragging back don't count against it.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">How is Daily Challenge scoring calculated?</summary>
+                    <summary class="faq-question"><h3>How is Daily Challenge scoring calculated?</h3></summary>
                     <p class="faq-answer">10 points for solving, a speed bonus (10 within 1 minute, 8 within 2, 6 within 4, otherwise 5), minus 3 per Route Tip (never below 5), plus 5 for True North.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">Can I replay the Daily Challenge?</summary>
+                    <summary class="faq-question"><h3>Can I replay the Daily Challenge?</h3></summary>
                     <p class="faq-answer">The Daily Challenge scores once per day. After you solve it, the page shows your finished route until the next board unlocks. Classic has unlimited boards.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">Does the timer start as soon as the board loads?</summary>
+                    <summary class="faq-question"><h3>Does the timer start as soon as the board loads?</h3></summary>
                     <p class="faq-answer">No &mdash; in the Daily Challenge and Classic the timer starts with your first move, so you can study the board first. In an Expedition the clock starts as soon as each board appears.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">What's the difference between Daily, Classic and the Expedition?</summary>
+                    <summary class="faq-question"><h3>What's the difference between Daily, Classic and the Expedition?</h3></summary>
                     <p class="faq-answer">Daily is one shared 7&times;7 board per day. Classic lets you play as often as you like at Easy, Medium or Hard. The Expedition is five timed boards in a row, growing from 5&times;5 to 8&times;8.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">How does the Expedition work?</summary>
+                    <summary class="faq-question"><h3>How does the Expedition work?</h3></summary>
                     <p class="faq-answer">You play five boards, each with three minutes on the clock. A solved board banks 30 points and a board that runs out of time banks 10. Finishing the Expedition earns its bonus, with 25 more if you solved all five.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">How are Classic points worked out?</summary>
+                    <summary class="faq-question"><h3>How are Classic points worked out?</h3></summary>
                     <p class="faq-answer">The same way as the Daily Challenge, scaled by difficulty: Easy &times;0.8, Medium &times;1 and Hard &times;1.3.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">Do I need an account to play?</summary>
+                    <summary class="faq-question"><h3>Do I need an account to play?</h3></summary>
                     <p class="faq-answer">No &mdash; guests can play and earn points too. A free account also unlocks streaks, XP, Rank and Achievements.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">Can I share my result without spoiling the board?</summary>
+                    <summary class="faq-question"><h3>Can I share my result without spoiling the board?</h3></summary>
                     <p class="faq-answer">Yes &mdash; the share text shows your time, tips and score, never the route.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">Does Waypoint work on mobile?</summary>
+                    <summary class="faq-question"><h3>Does Waypoint work on mobile?</h3></summary>
                     <p class="faq-answer">Yes &mdash; it's built for touch. The page doesn't scroll while your finger is on the board, so you can draw freely, and the 8&times;8 boards fit a small phone screen.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">Can I play with a keyboard or screen reader?</summary>
+                    <summary class="faq-question"><h3>Can I play with a keyboard or screen reader?</h3></summary>
                     <p class="faq-answer">Yes. The board is one focusable control: Enter starts on 1, the arrow keys draw from the end of the line, Backspace takes a cell off, and each move is announced.</p>
                 </details>
+            </div>
+        </div>
+
+        <div class="section more-games">
+            <h2>More daily puzzles</h2>
+            <p>All free, with a new puzzle in every game each day.</p>
+            <div class="more-games-list">
+                <a href="/sudoku" class="more-game">
+                    <img src="/assets/images/home-tile-sudoku.png" alt="" width="400" height="320" loading="lazy">
+                    <span><b>Sudoku</b>Fill the 9×9 grid</span>
+                </a>
+                <a href="/quilt" class="more-game">
+                    <img src="/assets/images/home-tile-quilt.png" alt="" width="400" height="320" loading="lazy">
+                    <span><b>Quilt</b>Solve it, reveal a picture</span>
+                </a>
+                <a href="/pounce" class="more-game">
+                    <img src="/assets/images/home-tile-pounce.png" alt="" width="400" height="320" loading="lazy">
+                    <span><b>Pounce</b>Place the cats, none touching</span>
+                </a>
+                <a href="/wordle" class="more-game">
+                    <img src="/assets/images/home-tile-wordle.png" alt="" width="400" height="320" loading="lazy">
+                    <span><b>Wordle</b>Guess the word in 6 tries</span>
+                </a>
+                <a href="/wordsearch" class="more-game">
+                    <img src="/assets/images/home-tile-wordsearch.png" alt="" width="400" height="320" loading="lazy">
+                    <span><b>Word Search</b>Find the hidden words</span>
+                </a>
+                <a href="/connections" class="more-game">
+                    <img src="/assets/images/home-tile-connections.png" alt="" width="400" height="320" loading="lazy">
+                    <span><b>Connections</b>Sort 16 words into 4 groups</span>
+                </a>
+                <a href="/tally" class="more-game">
+                    <img src="/assets/images/home-tile-tally.png" alt="" width="400" height="320" loading="lazy">
+                    <span><b>Tally</b>Join numbers to hit the target</span>
+                </a>
+                <a href="/bygone" class="more-game">
+                    <img src="/assets/images/home-tile-bygone.png" alt="" width="400" height="320" loading="lazy">
+                    <span><b>Bygone</b>Put six events on the timeline</span>
+                </a>
             </div>
         </div>
     </div>

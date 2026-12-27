@@ -16,6 +16,7 @@ import { getTodayDateString } from './helpers.js';
 import { getConfig } from './config.js';
 import { XP_AMOUNTS, awardShareXp } from '../progression/xp-service.js';
 import { LAUNCHED_GAMES } from '../progression/game-registry.js';
+import { isSolvedPuzzle } from '../progression/progression-service.js';
 
 function gameScoreDocId(uid, gameType, date) {
     return `${uid}_${gameType}_${date}`;
@@ -129,11 +130,11 @@ export async function getUserScoreByGameType(uid) {
     const byGameType = {};
     let totalScore = 0;
     snap.docs.forEach((d) => {
-        const { gameType, score, won, passed } = d.data();
+        const { gameType, score } = d.data();
         if (!byGameType[gameType]) byGameType[gameType] = { score: 0, count: 0, solved: 0 };
         byGameType[gameType].score += score;
         byGameType[gameType].count += 1;
-        if (won !== false && passed !== false) byGameType[gameType].solved += 1; // same rule as game-journey.js
+        if (isSolvedPuzzle(d.data())) byGameType[gameType].solved += 1;
         totalScore += score;
     });
     return { byGameType, totalScore, gamesPlayedCount: snap.size };

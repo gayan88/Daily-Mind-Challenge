@@ -61,7 +61,7 @@ await page.waitForSelector('#pounce-round-mount .pn-cell', { timeout: 5000 }).ca
     await page.screenshot({ path: `${out}/e-fail.png`, fullPage: true });
     process.exit(1);
 });
-check(await page.$eval('.pounce-title', (el) => el.textContent.trim()) === 'Daily Pounce #1', 'daily: title "Daily Pounce #1"');
+check(await page.$eval('h1', (el) => el.textContent.trim()) === 'Pounce #1', 'daily: title "Pounce #1"');
 const today = await page.evaluate(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; });
 const pdoc = await fsGet(`pounceDailyPuzzles/${today}`);
 const size = val(pdoc.fields.size);
@@ -92,8 +92,9 @@ await page.waitForSelector('#pounce-summary-modal', { timeout: 60000 }).catch(as
     process.exit(1);
 });
 await wait(600);
+check(await page.$eval('.pounce-summary-title', (el) => el.textContent) === 'Every cat found its spot!', 'summary: title');
+await page.evaluate(() => { document.querySelectorAll('.summary-fold').forEach((d) => { d.open = true; }); }); // points and sharing start folded
 const modal = await page.$eval('#pounce-summary-modal', (el) => el.innerText);
-check(modal.includes('Every cat found its spot!'), 'summary: title');
 check(/You adopted .+!/.test(modal), `summary: adopted cat caption (${(modal.match(/You adopted [^\n]+/) || [''])[0]})`);
 const adoptedName = (modal.match(/You adopted (\S+) the/) || [])[1];
 check(modal.includes('−5'), 'summary: hisses & tips line shows −5 (1 hiss −2, 1 tip −3)');
@@ -124,8 +125,9 @@ await page.click('#pounce-summary-close');
 
 // 6. Already played.
 await page.goto(`${site}/pounce`, { waitUntil: 'domcontentloaded' });
-await page.waitForSelector('.pounce-played-board', { timeout: 60000 });
-check(await page.$eval('#game-mount', (el) => el.textContent.includes('You already solved today')), 'replay: already-played message');
+await page.waitForSelector('.pounce-played-board', { state: 'attached', timeout: 60000 });
+await page.click('.daily-done-fold summary');
+check(await page.$eval('#game-mount', (el) => el.textContent.includes("Today's Pounce is done!")), 'replay: done screen');
 check(await page.$$eval('.pounce-played-board .pn-cat', (els) => els.length) === size, 'replay: solved board shows every cat');
 await page.screenshot({ path: `${out}/e4-already-played.png`, fullPage: true });
 

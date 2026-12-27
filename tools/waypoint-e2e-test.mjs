@@ -70,7 +70,7 @@ async function run(browserType, name, launchOptions) {
     check(await page.$$eval('#htp-waypoint-example .wp-pin', (els) => els.length) === 8, 'How to Play example shows 8 pins');
     check(await page.$$eval('#htp-waypoint-example .wp-cell.wp-on', (els) => els.length) === 25, 'How to Play example route covers all 25 cells');
     check(await page.$$eval('.faq-item', (els) => els.length) === 20, 'FAQ has 20 questions');
-    check(await page.$$eval('.waypoint-mode-tab', (els) => els.map((e) => e.textContent.trim()).join('|')) === 'Daily Challenge|Classic|Expedition', 'three mode tabs');
+    check(await page.$$eval('.waypoint-mode-tab', (els) => els.map((e) => e.textContent.trim()).join('|')) === 'Daily|Classic|Expedition', 'three mode tabs');
     await page.screenshot({ path: `${out}/${name}-e1-signed-out.png`, fullPage: true });
 
     // 2. Play now: an instant guest, straight into the Daily.
@@ -83,7 +83,7 @@ async function run(browserType, name, launchOptions) {
     });
     const guestName = (await page.textContent('.user-name-text').catch(() => '')).trim();
     check(new URL(page.url()).pathname === '/waypoint', 'Play now stays on /waypoint');
-    check((await page.textContent('.waypoint-title')).trim() === 'Daily Waypoint #1', 'daily: title "Daily Waypoint #1"');
+    check((await page.textContent('h1')).trim() === 'Waypoint #1', 'daily: title "Waypoint #1"');
     check(await page.$$eval('#waypoint-round-mount .wp-cell', (els) => els.length) === 49, 'daily: 7x7 board');
 
     const today = await page.evaluate(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; });
@@ -143,6 +143,7 @@ async function run(browserType, name, launchOptions) {
         navigator.canShare = () => true;
     });
     const popup = context.waitForEvent('page', { timeout: 10000 }).catch(() => null);
+    await page.evaluate(() => { document.querySelectorAll('.summary-fold').forEach((d) => { d.open = true; }); }); // points and sharing start folded
     await page.click('#waypoint-share-community-btn');
     (await popup)?.close().catch(() => {});
     await page.waitForFunction((t) => new RegExp(`Total Score\\s*\\+${t}`).test(document.querySelector('#waypoint-summary-modal')?.innerText || ''), expected + 20, { timeout: 30000 }).catch(() => {});
@@ -161,9 +162,10 @@ async function run(browserType, name, launchOptions) {
 
     // 6. Already played: the finished route, then the other tabs.
     await page.reload({ waitUntil: 'domcontentloaded' });
-    await page.waitForSelector('#waypoint-played-board .wp-static', { timeout: 60000 }).catch(() => {});
-    check((await page.textContent('#game-mount')).includes('You already solved today'), 'reload: already-played message');
-    check(await page.$$eval('#waypoint-played-board .wp-cell.wp-on', (els) => els.length) === 49, 'reload: solved board drawn');
+    await page.waitForSelector('.waypoint-played-board', { state: 'attached', timeout: 60000 }).catch(() => {});
+    await page.click('.daily-done-fold summary');
+    check((await page.textContent('#game-mount')).includes("Today's Waypoint is done!"), 'reload: done screen');
+    check(await page.$$eval('.waypoint-played-board .wp-cell.wp-on', (els) => els.length) === 49, 'reload: solved board drawn');
     await page.screenshot({ path: `${out}/${name}-e4-already-played.png`, fullPage: true });
 
     await page.click('.waypoint-mode-tab[data-mode="classic"]');
@@ -173,7 +175,7 @@ async function run(browserType, name, launchOptions) {
     await page.waitForSelector('.waypoint-title:text("Expedition")');
     check(await page.$eval('.waypoint-mode-tab[data-mode="tournament"]', (el) => el.getAttribute('aria-selected')) === 'true', 'Expedition tab selected');
     await page.goto(`${site}/waypoint?tab=classic`, { waitUntil: 'domcontentloaded' });
-    await page.waitForSelector('.waypoint-title:text("Classic Waypoint")', { timeout: 60000 }).catch(() => {});
+    await page.waitForSelector('h1:has-text("Waypoint Classic")', { timeout: 60000 }).catch(() => {});
     check(await page.$eval('.waypoint-mode-tab.active', (el) => el.dataset.mode).catch(() => '') === 'classic', '?tab=classic opens Classic');
 
     // 7. Hidden game: not in the leaderboard picker, but its own leaderboard lists the guest.

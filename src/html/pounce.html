@@ -22,34 +22,101 @@
     <link rel="stylesheet" href="/css/base.css">
     <link rel="stylesheet" href="/css/components.css">
     <link rel="stylesheet" href="/css/pages/pounce.css">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": [
+        "VideoGame",
+        "WebApplication"
+      ],
+      "@id": "https://dailymindchallenge.com/pounce#game",
+      "name": "Daily Pounce",
+      "url": "https://dailymindchallenge.com/pounce",
+      "description": "Play Pounce free online — a daily cat logic puzzle. Give every row, column and colour region one cat, with no two cats touching. A new board every day.",
+      "image": "https://dailymindchallenge.com/assets/images/fb-share-pounce.png",
+      "genre": "Puzzle",
+      "applicationCategory": "GameApplication",
+      "operatingSystem": "Any",
+      "gamePlatform": "Web browser",
+      "playMode": "SinglePlayer",
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Daily Mind Challenge",
+        "url": "https://dailymindchallenge.com/",
+        "logo": "https://dailymindchallenge.com/assets/images/logo-header.png"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Daily Mind Challenge",
+          "item": "https://dailymindchallenge.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Pounce",
+          "item": "https://dailymindchallenge.com/pounce"
+        }
+      ]
+    }
+  ]
+}
+    </script>
 </head>
-<body>
+<body class="game-page">
     <div id="site-header"></div>
 
     <div class="content">
-        <div class="ad-space" data-ad-slot="pounce-top">Google AdSense - Ad Space (300x250)</div>
-
-        <div class="section">
-            <h1 class="section-title">Pounce</h1>
-            <div class="pounce-mode-tabs">
-                <button class="pounce-mode-tab active" data-mode="daily" type="button">Daily Challenge</button>
+        <div class="section game-section">
+            <div class="badge-bar" id="badge-bar">
+                <img src="/assets/images/achievements/pounce-expert.png" alt="" class="badge-now badge-locked">
+                <div class="badge-bar-body">
+                    <div class="badge-bar-text"><b>Your Pounce badge</b></div>
+                    <div class="badge-bar-track"></div>
+                </div>
+            </div>
+            <div class="game-title-row">
+                <h1>Pounce <span id="game-label"></span></h1>
+                <a href="#how-to-play">How to play</a>
+            </div>
+            <div class="game-tabs">
+                <button class="pounce-mode-tab active" data-mode="daily" type="button">Daily</button>
                 <button class="pounce-mode-tab" data-mode="classic" type="button">Classic</button>
                 <button class="pounce-mode-tab" data-mode="tournament" type="button">Nine Lives Run</button>
             </div>
-            <div class="game-container">
-                <div id="game-mount">
-                    <div class="loading-text">Loading&hellip;</div>
+            <div class="game-play">
+                <div class="game-container">
+                    <div id="game-mount">
+                        <div class="loading-text">Loading&hellip;</div>
+                    </div>
                 </div>
+                <div class="journey-card" id="journey-card" hidden></div>
             </div>
         </div>
 
-        <div class="ad-space" data-ad-slot="pounce-bottom">Google AdSense - Ad Space (300x250)</div>
+        <div class="ad-block">
+            <span class="ad-label">Advertisement</span>
+            <div class="ad-space" data-ad-slot="pounce-top">Google AdSense - Ad Space (300x250)</div>
+        </div>
 
-        <div class="section">
+        <div class="section" id="how-to-play">
             <div class="card htp-card">
                 <div class="htp-banner">
                     <img src="/assets/images/tile-pounce.png" alt="Pounce" class="htp-logo">
-                    <h2>How to Play</h2>
+                    <h2>How to play Pounce</h2>
                 </div>
 
                 <div class="htp-row">
@@ -57,7 +124,7 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3"/><path d="m9 14 2 2 4-4"/></svg>
                     </span>
                     <div class="htp-row-body">
-                        <div class="htp-row-title">Rules</div>
+                        <h3 class="htp-row-title">Rules</h3>
                         <p>Every cat wants its own nap spot. Place cats so that <strong>every row</strong>, <strong>every column</strong> and <strong>every colour region</strong> holds exactly one cat. Cats don't share: no two cats may <strong>touch</strong>, not even diagonally. Each board has exactly one solution, and you can always reach it by logic.</p>
                     </div>
                     <div class="htp-visual" aria-hidden="true">
@@ -72,7 +139,7 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51z"/></svg>
                     </span>
                     <div class="htp-row-body">
-                        <div class="htp-row-title">Controls</div>
+                        <h3 class="htp-row-title">Controls</h3>
                         <p><strong>Tap</strong> a cell once to mark it &#10005; (no cat here), and again to place a cat. <strong>Long-press</strong> places a cat straight away, or turn on <em>Tap places 🐱</em>. <strong>Drag</strong> across cells to cross out many at once. A right cat stays put; a wrong one hisses, hops off and leaves a &#10005;. <strong>Undo</strong> (or Ctrl+Z / &#8984;Z) steps back. On a keyboard: arrow keys move, Space taps, Enter places a cat, X marks &#10005;.</p>
                     </div>
                 </div>
@@ -84,7 +151,7 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 9h.01M15 9h.01M8 14s1.5 2 4 2 4-2 4-2"/></svg>
                     </span>
                     <div class="htp-row-body">
-                        <div class="htp-row-title">Dogs, Pawprints &amp; Whisker Tips</div>
+                        <h3 class="htp-row-title">Dogs, Pawprints &amp; Whisker Tips</h3>
                         <p>A <strong>sleeping dog</strong> 🐶 marks a cell no cat will nap on. On Hard boards a <strong>pawprint</strong> 🐾 with a number tells you how many cats touch that cell (including diagonally). Stuck? A <strong>Whisker Tip</strong> highlights the cells that matter and explains the next step in plain words &mdash; it never just gives away a cat. Solve with no hisses and no tips for a <strong>Purrfect</strong> bonus.</p>
                     </div>
                 </div>
@@ -96,7 +163,7 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M17 4h3a2 2 0 0 1 2 2v1a4 4 0 0 1-4 4"/><path d="M7 4H4a2 2 0 0 0-2 2v1a4 4 0 0 0 4 4"/></svg>
                     </span>
                     <div class="htp-row-body">
-                        <div class="htp-row-title">Game Modes</div>
+                        <h3 class="htp-row-title">Game Modes</h3>
                         <div class="htp-modes">
                             <div class="htp-mode-item">
                                 <span class="htp-mode-icon">
@@ -136,7 +203,7 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5.73.73 1.28 1.5 1.5 2.5"/></svg>
                     </span>
                     <div class="htp-row-body">
-                        <div class="htp-row-title">Tips &amp; Strategy</div>
+                        <h3 class="htp-row-title">Tips &amp; Strategy</h3>
                         <ul class="htp-tips-list">
                             <li>Start with the smallest regions &mdash; a region with only two or three spots has very few choices.</li>
                             <li>Every time you place a cat, cross out its row, its column, its region and the eight cells around it. (Auto-&#10005; can do this for you.)</li>
@@ -150,109 +217,153 @@
             </div>
         </div>
 
+        <div class="ad-block">
+            <span class="ad-label">Advertisement</span>
+            <div class="ad-space" data-ad-slot="pounce-bottom">Google AdSense - Ad Space (300x250)</div>
+        </div>
+
         <div class="section">
             <div class="card faq-card">
-                <div class="faq-title">Pounce FAQ</div>
+                <h2 class="faq-title">Pounce FAQ</h2>
 
                 <details class="faq-item">
-                    <summary class="faq-question">What is Pounce?</summary>
+                    <summary class="faq-question"><h3>What is Pounce?</h3></summary>
                     <p class="faq-answer">Pounce is a daily logic puzzle about cats looking for nap spots. It's in the Star Battle family of puzzles: place one cat in every row, column and colour region, with no two cats touching.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">Is there a new Pounce every day?</summary>
+                    <summary class="faq-question"><h3>Is there a new Pounce every day?</h3></summary>
                     <p class="faq-answer">Yes &mdash; one Daily Challenge board unlocks for everyone each calendar day.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">What are the rules, exactly?</summary>
+                    <summary class="faq-question"><h3>What are the rules, exactly?</h3></summary>
                     <p class="faq-answer">Each row, each column and each coloured region must contain exactly one cat, and no two cats may be next to each other horizontally, vertically or diagonally.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">How do I place a cat?</summary>
+                    <summary class="faq-question"><h3>How do I place a cat?</h3></summary>
                     <p class="faq-answer">Tap a cell twice (the first tap marks &#10005;), long-press it, or switch on "Tap places 🐱" so one tap places a cat. On a keyboard, press Enter on the selected cell.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">What happens if I place a cat in the wrong spot?</summary>
+                    <summary class="faq-question"><h3>What happens if I place a cat in the wrong spot?</h3></summary>
                     <p class="faq-answer">The cat hisses, hops off and leaves a &#10005; behind. It counts as a hiss, which lowers your score a little, but you can always keep going &mdash; you can't fail the Daily Challenge.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">Does every board have only one solution?</summary>
+                    <summary class="faq-question"><h3>Does every board have only one solution?</h3></summary>
                     <p class="faq-answer">Yes. Every board is checked by a solver before it's published, and it's also checked to be solvable step by step with logic alone &mdash; no guessing needed.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">What are the dogs?</summary>
+                    <summary class="faq-question"><h3>What are the dogs?</h3></summary>
                     <p class="faq-answer">A sleeping dog marks a cell no cat will nap on. Dogs appear from Medium boards up, and they still belong to their colour region.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">What do the pawprint numbers mean?</summary>
+                    <summary class="faq-question"><h3>What do the pawprint numbers mean?</h3></summary>
                     <p class="faq-answer">A pawprint shows how many cats touch that cell, counting all eight neighbours (diagonals too). A pawprint cell never holds a cat itself. Pawprints appear on Hard boards.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">How do Whisker Tips work?</summary>
+                    <summary class="faq-question"><h3>How do Whisker Tips work?</h3></summary>
                     <p class="faq-answer">A tip finds the next logical step, highlights the cells involved and explains it in a sentence &mdash; for example, which row a region is locked into. If you've crossed out a spot where a cat belongs, the tip clears that mark first. Each tip costs 3 points in scored modes.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">What is a Purrfect solve?</summary>
+                    <summary class="faq-question"><h3>What is a Purrfect solve?</h3></summary>
                     <p class="faq-answer">Solving a board with no hisses and no Whisker Tips. It earns a 5-point bonus. Using Auto-&#10005; doesn't cost you the Purrfect bonus.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">How is Daily Challenge scoring calculated?</summary>
+                    <summary class="faq-question"><h3>How is Daily Challenge scoring calculated?</h3></summary>
                     <p class="faq-answer">10 points for solving, a speed bonus (10 within 2 minutes, 8 within 4, 6 within 8, otherwise 5), minus 2 per hiss and 3 per tip (never below 5), plus 5 for a Purrfect solve.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">Does the timer start as soon as the board loads?</summary>
+                    <summary class="faq-question"><h3>Does the timer start as soon as the board loads?</h3></summary>
                     <p class="faq-answer">No &mdash; in the Daily Challenge and Classic the timer starts with your first touch of the board, so you can study it first.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">What is the Cat Café?</summary>
+                    <summary class="faq-question"><h3>What is the Cat Café?</h3></summary>
                     <p class="faq-answer">Every Daily Challenge you solve adopts a cat with its own name, coat and look. Everyone who solves the same day adopts the same cat, and your collection grows on your profile.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">What's the difference between Daily, Classic and the Nine Lives Run?</summary>
+                    <summary class="faq-question"><h3>What's the difference between Daily, Classic and the Nine Lives Run?</h3></summary>
                     <p class="faq-answer">Daily is one shared board per day. Classic lets you play as often as you like at Easy, Medium or Hard. The Nine Lives Run is five timed boards with nine lives shared across the whole run.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">How does the Nine Lives Run work?</summary>
+                    <summary class="faq-question"><h3>How does the Nine Lives Run work?</h3></summary>
                     <p class="faq-answer">You play five boards, from 5&times;5 up to 9&times;9, each against the clock. A wrong cat or running out of time costs one of your nine lives. Lose them all and the run ends &mdash; you keep the points you've banked, and lives left at the end earn a bonus.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">Do I need an account to play?</summary>
+                    <summary class="faq-question"><h3>Do I need an account to play?</h3></summary>
                     <p class="faq-answer">No &mdash; guests can play and earn points too. A free account also unlocks streaks, XP, Rank and Achievements.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">Can I share my result without spoiling the board?</summary>
+                    <summary class="faq-question"><h3>Can I share my result without spoiling the board?</h3></summary>
                     <p class="faq-answer">Yes &mdash; the Daily share text shows your time, hisses, tips, score and the cat you adopted, never the board. "Copy Result &amp; Share with Community" and "Share with Friends" are two separate one-time bonuses.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">Does playing Pounce count toward my streak?</summary>
+                    <summary class="faq-question"><h3>Does playing Pounce count toward my streak?</h3></summary>
                     <p class="faq-answer">Yes &mdash; completing the Daily Challenge (in any game) advances your daily streak, as long as you play on consecutive calendar days.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">Does Pounce work on mobile?</summary>
+                    <summary class="faq-question"><h3>Does Pounce work on mobile?</h3></summary>
                     <p class="faq-answer">Yes &mdash; it's built for touch. The page won't scroll while your finger is on the board, so you can drag to cross out cells.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">What's the Pounce leaderboard based on?</summary>
+                    <summary class="faq-question"><h3>What's the Pounce leaderboard based on?</h3></summary>
                     <p class="faq-answer">Total points from every scored Pounce mode for the period you select (Today, Week, Month, Year or All-time).</p>
                 </details>
+            </div>
+        </div>
+
+        <div class="section more-games">
+            <h2>More daily puzzles</h2>
+            <p>All free, with a new puzzle in every game each day.</p>
+            <div class="more-games-list">
+                <a href="/sudoku" class="more-game">
+                    <img src="/assets/images/home-tile-sudoku.png" alt="" width="400" height="320" loading="lazy">
+                    <span><b>Sudoku</b>Fill the 9×9 grid</span>
+                </a>
+                <a href="/quilt" class="more-game">
+                    <img src="/assets/images/home-tile-quilt.png" alt="" width="400" height="320" loading="lazy">
+                    <span><b>Quilt</b>Solve it, reveal a picture</span>
+                </a>
+                <a href="/wordle" class="more-game">
+                    <img src="/assets/images/home-tile-wordle.png" alt="" width="400" height="320" loading="lazy">
+                    <span><b>Wordle</b>Guess the word in 6 tries</span>
+                </a>
+                <a href="/wordsearch" class="more-game">
+                    <img src="/assets/images/home-tile-wordsearch.png" alt="" width="400" height="320" loading="lazy">
+                    <span><b>Word Search</b>Find the hidden words</span>
+                </a>
+                <a href="/connections" class="more-game">
+                    <img src="/assets/images/home-tile-connections.png" alt="" width="400" height="320" loading="lazy">
+                    <span><b>Connections</b>Sort 16 words into 4 groups</span>
+                </a>
+                <a href="/waypoint" class="more-game">
+                    <img src="/assets/images/home-tile-waypoint.png" alt="" width="400" height="320" loading="lazy">
+                    <span><b>Waypoint</b>One line past every map pin</span>
+                </a>
+                <a href="/tally" class="more-game">
+                    <img src="/assets/images/home-tile-tally.png" alt="" width="400" height="320" loading="lazy">
+                    <span><b>Tally</b>Join numbers to hit the target</span>
+                </a>
+                <a href="/bygone" class="more-game">
+                    <img src="/assets/images/home-tile-bygone.png" alt="" width="400" height="320" loading="lazy">
+                    <span><b>Bygone</b>Put six events on the timeline</span>
+                </a>
             </div>
         </div>
     </div>

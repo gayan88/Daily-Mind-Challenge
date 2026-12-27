@@ -1,7 +1,7 @@
 // LAUNCHED_GAMES, not GAMES: a hidden game (launched: false) gets no achievements yet and doesn't
 // count toward the "all games" tiers -- see game-registry.js.
 import { LAUNCHED_GAMES as GAMES } from './game-registry.js';
-import { DAILIES_FOR_FULL_DAY, PUZZLE_BADGE_GAMES, PUZZLE_BADGES } from './progression-service.js';
+import { DAILIES_FOR_FULL_DAY, PUZZLE_BADGES } from './progression-service.js';
 
 /**
  * Generic achievement definitions (Section 17 of the progression spec: Game/Event -> Achievement
@@ -52,15 +52,6 @@ import { DAILIES_FOR_FULL_DAY, PUZZLE_BADGE_GAMES, PUZZLE_BADGES } from './progr
  * `allow create` allow-list (rules can't import this file) -- adding an achievement means updating
  * both places, same maintenance coupling as maxCreateScore()'s gameType list.
  */
-
-// Per-game level tiers -- raw 0-indexed thresholds (progression-service.js's Game Level is
-// 0-indexed; profile.js's "Your Games" cards display level+1, so "Level 25" as stated by the user
-// means raw threshold 24 -- same +1 display convention used throughout this file).
-const LEVEL_TIERS = [
-    { suffix: 'expert', label: 'Expert', rawLevel: 24 },
-    { suffix: 'master', label: 'Master', rawLevel: 49 },
-    { suffix: 'grandmaster', label: 'Grand Master', rawLevel: 99 },
-];
 
 // Championship win-count tiers per period type -- must exactly match
 // championship-service.js#CHAMPIONSHIP_TIERS. Kept as a separate literal here (this file stays
@@ -272,8 +263,8 @@ const CUSTOM_IMAGES = {
     'mind-athlete': '/assets/images/achievements/mind-athlete.png',
 };
 
-// "Every game at once" level tiers -- a lower per-game bar than LEVEL_TIERS above, since it
-// requires every game simultaneously. Same raw-0-indexed / +1-display convention.
+// "Every game at once" level tiers -- raw 0-indexed thresholds (progression-service.js's Game Level is
+// 0-indexed; profile.js's "Your Games" cards display level+1).
 const ALL_GAMES_TIERS = [
     { id: 'all-rounder', label: 'All-Rounder', rawLevel: 1 },
     { id: 'puzzle-enthusiast', label: 'Puzzle Enthusiast', rawLevel: 4 },
@@ -285,34 +276,20 @@ const MIND_ATHLETE_POINTS = 10000;
 const TRIPLE_THREAT_DAYS = 7;
 
 export const ACHIEVEMENTS = [
-    // Per-game level tiers (Expert / Master / Grand Master). `family` groups tiers that share the
-    // same underlying progress number (here, one game's Level) -- see profile.js's
-    // renderAchievements() for why: without it, every not-yet-reached tier in a family would show
-    // the exact same "in progress" number simultaneously (e.g. Level 16 showing as "in progress"
-    // toward Expert *and* Master *and* Grand Master at once), instead of just the next one up.
-    // Games in PUZZLE_BADGE_GAMES earn the same badges by puzzles solved instead.
-    ...Object.entries(GAMES).flatMap(([gameId, game]) => (PUZZLE_BADGE_GAMES.includes(gameId)
-        ? PUZZLE_BADGES.map(({ suffix, label, puzzles }) => ({
-            id: `${gameId}-${suffix}`,
-            category: 'game',
-            label: `${game.label} ${label}`,
-            description: `Solve ${puzzles} ${game.label} puzzles.`,
-            evaluate: (ctx) => (ctx.gameProgress[gameId]?.solved || 0) >= puzzles,
-            progress: (ctx) => Math.min(ctx.gameProgress[gameId]?.solved || 0, puzzles),
-            target: puzzles,
-            family: `${gameId}-level`,
-        }))
-        : LEVEL_TIERS.map(({ suffix, label, rawLevel }) => ({
-            id: `${gameId}-${suffix}`,
-            category: 'game',
-            label: `${game.label} ${label}`,
-            description: `Reach Level ${rawLevel + 1} in ${game.label}.`,
-            evaluate: (ctx) => (ctx.gameProgress[gameId]?.level || 0) >= rawLevel,
-            progress: (ctx) => Math.min((ctx.gameProgress[gameId]?.level || 0) + 1, rawLevel + 1),
-            target: rawLevel + 1,
-            family: `${gameId}-level`,
-        })))
-    ),
+    // Per-game badges (Expert / Master / Grand Master) by puzzles solved. `family` groups tiers that
+    // share the same underlying progress number -- see profile.js's renderAchievements() for why:
+    // without it, every not-yet-reached tier would show the same "in progress" number at once,
+    // instead of just the next one up.
+    ...Object.entries(GAMES).flatMap(([gameId, game]) => PUZZLE_BADGES.map(({ suffix, label, puzzles }) => ({
+        id: `${gameId}-${suffix}`,
+        category: 'game',
+        label: `${game.label} ${label}`,
+        description: `Solve ${puzzles} ${game.label} puzzles.`,
+        evaluate: (ctx) => (ctx.gameProgress[gameId]?.solved || 0) >= puzzles,
+        progress: (ctx) => Math.min(ctx.gameProgress[gameId]?.solved || 0, puzzles),
+        target: puzzles,
+        family: `${gameId}-level`,
+    }))),
 
     // Per-game Championship win tiers (Daily/Weekly/Monthly x each game). No evaluate() -- awarded
     // externally by championship-service.js#claimChampionshipAchievements(); progress() reads the

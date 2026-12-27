@@ -403,9 +403,7 @@ export function playBygoneRound({
             </div>
             <p class="bg-message" aria-live="polite" data-bg-message></p>
             <div data-bg-board></div>
-            <div class="bg-round-controls">
-                <button type="button" class="bg-clue-btn" data-bg-clue>Era Clue</button>
-            </div>
+            <button type="button" class="bg-clue-btn" data-bg-clue>Era Clue</button>
         </div>`;
     const $ = (sel) => container.querySelector(sel);
     const timeEl = $('[data-bg-time]');
@@ -498,6 +496,7 @@ export function playBygoneRound({
             finishTimer = setTimeout(() => { if (!destroyed) onComplete(result); }, won ? FINISH_DELAY_MS : TIMEOUT_DELAY_MS);
         },
     });
+    container.querySelector('.bg-actions').append(clueBtn); // beside Check: one row less on a phone
 
     clueBtn.addEventListener('click', () => {
         if (done) return;

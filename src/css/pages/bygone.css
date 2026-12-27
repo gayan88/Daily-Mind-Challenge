@@ -86,7 +86,7 @@
     background: var(--color-bygone-card);
     box-shadow: 0 2px 0 rgba(13, 17, 92, 0.08);
     font: inherit;
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 600;
     line-height: 1.3;
     text-align: left;
@@ -168,7 +168,7 @@
 
 .bg-card-detail {
     font-weight: 400;
-    font-size: 13px;
+    font-size: 16px;
     color: #4B4F7A;
 }
 
@@ -233,7 +233,7 @@
     border-radius: 999px;
     background: var(--color-bygone-gold);
     color: #3B2600;
-    font-size: 12px;
+    font-size: 16px;
     font-weight: 800;
 }
 
@@ -294,7 +294,7 @@
 }
 
 .bg-stat-label {
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 600;
     color: var(--color-bygone-dark);
 }
@@ -337,12 +337,6 @@
     display: none;
 }
 
-.bg-round-controls {
-    display: flex;
-    justify-content: center;
-    margin-top: 12px;
-}
-
 .bg-clue-btn {
     min-height: 44px;
     padding: 10px 20px;
@@ -351,7 +345,7 @@
     background: #FFF6DC;
     color: #5C3D00;
     font: inherit;
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 700;
     cursor: pointer;
 }
@@ -379,11 +373,11 @@
     }
 
     .bg-year {
-        font-size: 15px;
+        font-size: 16px;
     }
 
     .bg-card {
-        font-size: 14px;
+        font-size: 16px;
         padding: 9px 12px;
     }
 
@@ -410,40 +404,6 @@
 
 /* ==================== Page (BY-10) ==================== */
 
-.bygone-mode-tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    max-width: 520px;
-    margin: 0 auto 20px;
-}
-
-.bygone-mode-tab {
-    flex: 1;
-    min-width: 140px;
-    padding: 10px 14px;
-    border: 0.5px solid var(--color-border);
-    background: var(--color-surface);
-    border-radius: var(--radius-sm);
-    font: inherit;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--color-text-secondary);
-    cursor: pointer;
-    transition: all 0.2s;
-}
-
-.bygone-mode-tab.active {
-    background: var(--color-primary);
-    color: white;
-    border-color: var(--color-primary);
-}
-
-.bygone-mode-tab:not(.active):hover {
-    background: var(--color-bg);
-    border-color: var(--color-border-strong);
-}
-
 /* A real width, so the board's width: 100% has something to size against. */
 .bygone-game-container {
     width: 100%;
@@ -462,7 +422,7 @@
 .bygone-subtitle {
     text-align: center;
     color: var(--color-text-secondary);
-    font-size: 14px;
+    font-size: 16px;
     margin-bottom: 16px;
 }
 
@@ -638,7 +598,7 @@
 
 .bygone-summary-subtitle {
     text-align: center;
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 600;
     color: var(--color-primary);
     margin-bottom: 20px;
@@ -654,7 +614,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 14px;
+    font-size: 16px;
     color: var(--color-text-secondary);
     padding: 4px 0;
 }
@@ -747,7 +707,7 @@
 
 .bygone-share-option-title {
     font-weight: 700;
-    font-size: 15px;
+    font-size: 16px;
     color: var(--color-primary);
 }
 
@@ -756,7 +716,7 @@
 }
 
 .bygone-share-option-desc {
-    font-size: 13px;
+    font-size: 16px;
     color: var(--color-text-secondary);
     line-height: 1.4;
 }
@@ -783,7 +743,7 @@
     border-radius: 999px;
     background: var(--color-primary);
     color: white;
-    font-size: 12px;
+    font-size: 16px;
     font-weight: 700;
 }
 
@@ -813,7 +773,7 @@
     gap: 12px;
     color: var(--color-primary);
     font-weight: 700;
-    font-size: 12px;
+    font-size: 16px;
 }
 
 .bygone-share-or::before,
@@ -832,7 +792,7 @@
     border-radius: 999px;
     background: var(--color-primary-tint);
     color: var(--color-primary-dark);
-    font-size: 13px;
+    font-size: 16px;
     font-weight: 700;
 }
 
@@ -881,13 +841,13 @@
 }
 
 .bygone-level-blurb {
-    font-size: 13px;
+    font-size: 16px;
     color: var(--color-text-secondary);
 }
 
 .bygone-level-points {
     flex: 0 0 auto;
-    font-size: 13px;
+    font-size: 16px;
     font-weight: 600;
     color: var(--color-bygone-dark);
 }
@@ -938,7 +898,7 @@
     align-items: center;
     flex-wrap: wrap;
     gap: 10px;
-    font-size: 15px;
+    font-size: 16px;
     color: var(--color-text-secondary);
 }
 
@@ -963,7 +923,7 @@
 .bygone-odyssey-card .btn {
     flex: 0 0 auto;
     padding: 14px 32px;
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 700;
     white-space: nowrap;
 }
@@ -1002,7 +962,7 @@
     border-radius: var(--radius-md);
     background: var(--color-surface);
     font: inherit;
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 600;
     color: var(--color-bygone-ink);
     cursor: pointer;
@@ -1083,7 +1043,43 @@
 }
 
 .bygone-strip-label {
-    font-size: 12px;
+    font-size: 16px;
     font-weight: 600;
     color: var(--color-text-secondary);
+}
+
+/* ---------- The messages come under the cards, so the cards never move ---------- */
+#game-mount .bg-round {
+    display: flex;
+    flex-direction: column;
+}
+
+#game-mount .bg-message {
+    order: 1;
+    margin: 10px auto 0;
+}
+
+#game-mount .bg-message:empty {
+    display: none;
+}
+
+#game-mount .bg-stats {
+    width: 100%;
+}
+
+#game-mount .bg-slots {
+    gap: 6px;
+}
+
+#game-mount .bg-actions {
+    margin-top: 10px;
+}
+
+#game-mount .bg-card {
+    padding: 5px 12px;
+    line-height: 1.25;
+}
+
+#game-mount .bygone-theme-btn {
+    min-height: 48px;
 }

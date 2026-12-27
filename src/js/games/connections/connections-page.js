@@ -4,7 +4,8 @@ import { icon } from '../../utils/icons.js';
 import { showToast, escapeHtml, getQueryParam, getTodayDateString } from '../../utils/helpers.js';
 import { checkPlayedToday } from '../../utils/points.js';
 import { rewardDailyCompletion } from '../../progression/daily-rewards.js';
-import { addPictureLink, showPictureStep } from '../../progression/picture-step.js';
+import { showPictureStep } from '../../progression/picture-step.js';
+import { initGamePage } from '../../progression/game-page.js';
 import { playConnectionsRound, GROUP_EMOJI } from './connections-engine.js';
 import { MAX_MISTAKES, CLASSIC_COMPLETION_POINTS, markSharedToFacebook, markSharedWithFriends } from './connections-scoring.js';
 import { getTodayChallenge, recordDailyResult, getDailyAttemptState, recordDailyAttempt } from './connections-daily-data.js';
@@ -42,6 +43,9 @@ function mistakesLabel(mistakes) {
 function emojiGrid(guessHistory) {
     return guessHistory.map((row) => row.map((gi) => GROUP_EMOJI[gi]).join('')).join('\n');
 }
+
+// The page's shared part (progression/game-page.js), set in wireModeTabs() once there is a player.
+let gamePage = null;
 
 function renderAdminBlocked(mount) {
     mount.innerHTML = `<div class="empty-state">Admin accounts don't play games.</div>`;
@@ -92,16 +96,20 @@ function shareTextForDaily(challengeId, guessHistory, mistakes, score) {
     return `🧠 Daily Mind Challenge\n\n🔗 Daily Connections #${challengeId}\n🎉 Solved with ${mistakesLabel(mistakes)}\n⭐ Score: ${score.toLocaleString()} points\n\n${emojiGrid(guessHistory)}\n\nCan you beat my result? 👀\n\nPlay today's challenge:\n${window.location.origin}/connections`;
 }
 
+function renderAlreadyPlayedDaily(mount, played) {
+    gamePage.setLabel(`#${played.challengeId}`);
+    gamePage.renderDailyDone(mount, {
+        title: "Today's Connections is done!",
+        moreLabel: 'Play Classic Connections',
+        onMore: () => document.querySelector('.cx-mode-tab[data-mode="classic"]').click(),
+    });
+}
+
 async function renderDailyMode(mount, uid, profile, setActiveRound) {
     // A gameScores doc for today only exists once solved -- the terminal state for the day.
     const played = await checkPlayedToday(uid, 'connections');
     if (played) {
-        mount.innerHTML = `
-            <div class="empty-state">
-                ${icon('CHECK')} You already solved today's Connections #${played.challengeId} (${mistakesLabel(played.mistakes)}, +${played.score.toLocaleString()} points). Come back tomorrow for a new puzzle!
-            </div>
-        `;
-        addPictureLink(mount);
+        renderAlreadyPlayedDaily(mount, played);
         return;
     }
 
@@ -110,6 +118,7 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
         mount.innerHTML = `<div class="empty-state">Today's Connections isn't ready yet &mdash; check back soon.</div>`;
         return;
     }
+    gamePage.setLabel(`#${challenge.challengeId}`);
 
     const attemptState = await getDailyAttemptState(uid);
     if (attemptState) {
@@ -121,9 +130,8 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
     }
 
     mount.innerHTML = `
-        <h2 class="cx-title">Daily Connections #${challenge.challengeId}</h2>
-        <p class="cx-subtitle">Find four groups of four words that share something in common. Everyone gets the same puzzle today.</p>
         <div id="cx-round-mount"></div>
+        <p class="cx-subtitle game-hint">Find four groups of four words that share something in common. Everyone gets the same puzzle today.</p>
     `;
 
     setActiveRound(playConnectionsRound({
@@ -160,8 +168,9 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
                 communityUrl: FACEBOOK_GROUP_URL,
                 onShareCommunity: () => markSharedToFacebook(uid, 'connections', getTodayDateString()),
                 onShareFriends: () => markSharedWithFriends(uid, 'connections', getTodayDateString()),
+                onClose: () => document.querySelector('.cx-mode-tab[data-mode="daily"]').click(), // now shows it is done
             });
-            showPictureStep(uid, 'connections');
+            showPictureStep(uid, 'connections', { feat: mistakes === 0 ? 'No mistakes!' : '' });
             showToast(`+${result.score.toLocaleString()} points!`);
         },
     }));
@@ -170,8 +179,8 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
 /* -------------------------------------- Classic -------------------------------------- */
 
 function renderDifficultyPicker(mount, onPick) {
+    gamePage.setLabel('Classic');
     mount.innerHTML = `
-        <h2 class="cx-title">Classic Connections</h2>
         <p class="cx-subtitle">Pick a difficulty. Play as many puzzles as you like &mdash; every win scores.</p>
         <div class="cx-difficulty-list">
             ${Object.entries(DIFFICULTY_LABELS).map(([key, label]) => `
@@ -211,9 +220,10 @@ async function playClassicRound(mount, uid, profile, difficulty, setActiveRound,
         return;
     }
 
+    gamePage.setLabel(`Classic, ${DIFFICULTY_LABELS[difficulty]}`);
     mount.innerHTML = `
-        <h2 class="cx-title">Classic Connections &mdash; ${DIFFICULTY_LABELS[difficulty]}</h2>
         <div id="cx-round-mount"></div>
+        <p class="cx-subtitle game-hint">Find four groups of four words that share something in common.</p>
     `;
 
     setActiveRound(playConnectionsRound({
@@ -241,6 +251,7 @@ async function playClassicRound(mount, uid, profile, difficulty, setActiveRound,
                 return;
             }
             trackGameCompleted('connections-classic');
+            gamePage.refresh();
 
             showConnectionsSummaryModal({
                 title: 'You solved it!',
@@ -337,6 +348,7 @@ async function finishTournament(mount, uid, profile, tournament, numPuzzles, set
         return;
     }
     trackGameCompleted('connections-tournament');
+    gamePage.refresh();
 
     const puzzleMistakes = result.puzzleMistakes || [];
 
@@ -429,7 +441,11 @@ function wireModeTabs(uid, profile, initialMode) {
         // Destroy first, so an abandoned round's timer/keydown listener can't fire on top of the next mode.
         activeRound?.destroy();
         activeRound = null;
-        tabs.forEach((tab) => tab.classList.toggle('active', tab.dataset.mode === mode));
+        tabs.forEach((tab) => {
+            tab.classList.toggle('active', tab.dataset.mode === mode);
+            tab.setAttribute('aria-pressed', String(tab.dataset.mode === mode));
+        });
+        gamePage.setLabel('');
         mount.innerHTML = `<div class="loading-text">Loading&hellip;</div>`;
         try {
             if (mode === 'daily') await renderDailyMode(mount, uid, profile, setActiveRound);
@@ -440,6 +456,7 @@ function wireModeTabs(uid, profile, initialMode) {
         }
     }
 
+    gamePage = initGamePage({ uid, profile, gameId: 'connections' });
     tabs.forEach((tab) => tab.addEventListener('click', () => render(tab.dataset.mode)));
     render(initialMode);
 }

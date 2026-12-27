@@ -5,7 +5,8 @@ import { getTodayDateString, showToast, getQueryParam, escapeHtml, formatDuratio
 import { getConfig } from '../../utils/config.js';
 import { checkPlayedToday, markSharedToFacebook, markSharedWithFriends } from '../../utils/points.js';
 import { rewardDailyCompletion } from '../../progression/daily-rewards.js';
-import { addPictureLink, showPictureStep } from '../../progression/picture-step.js';
+import { showPictureStep } from '../../progression/picture-step.js';
+import { initGamePage } from '../../progression/game-page.js';
 import { trackGameCompleted, watchFirstMove } from '../../utils/game-events.js';
 import { playPounceRound, staticBoardHtml } from './pounce-engine.js';
 import { getTodayChallenge, recordDailyResult } from './pounce-daily-data.js';
@@ -58,6 +59,9 @@ const HTP_EXAMPLE = {
     pawprints: [],
 };
 
+// The page's shared part (progression/game-page.js), set in wireModeTabs() once there is a player.
+let gamePage = null;
+
 function renderAdminBlocked(mount) {
     mount.innerHTML = `<div class="empty-state">Admin accounts don't play games.</div>`;
 }
@@ -77,18 +81,18 @@ function cafeCaption(cat) {
 }
 
 /** Already solved today: show the solved board and the cat they adopted (no spoiler -- they've seen it). */
-async function renderAlreadyPlayedDaily(mount, played) {
+function renderAlreadyPlayedDaily(mount, played) {
     const cat = cafeCat(getTodayDateString());
-    mount.innerHTML = `
-        <div class="empty-state">
-            ${icon('CHECK')} You already solved today's Daily Pounce #${played.challengeId} (+${played.score.toLocaleString()} points) and adopted ${cat.name}. Come back tomorrow for a new board!
-        </div>
-        <div id="pounce-played-board"></div>
-    `;
-    const challenge = await getTodayChallenge().catch(() => null);
-    const holder = mount.querySelector('#pounce-played-board');
-    if (!challenge || !holder) return;
-    holder.innerHTML = staticBoardHtml(challenge.puzzle, { label: "Today's solved board", className: 'pounce-played-board' });
+    gamePage.setLabel(`#${played.challengeId}`);
+    gamePage.renderDailyDone(mount, {
+        title: "Today's Pounce is done!",
+        moreLabel: 'Play Classic Pounce',
+        onMore: () => document.querySelector('.pounce-mode-tab[data-mode="classic"]').click(),
+        fold: {
+            label: "See today's cat and board",
+            html: getTodayChallenge().then((challenge) => `<div class="pounce-done-cat"><span aria-hidden="true">${catSvg(cat)}</span>${escapeHtml(cafeCaption(cat))}</div>${staticBoardHtml(challenge.puzzle, { label: "Today's solved board", className: 'pounce-played-board' })}`),
+        },
+    });
 }
 
 /** Daily share text: stats only, never the board -- it would spoil the puzzle for friends. */
@@ -102,8 +106,7 @@ function shareTextForDaily({ challengeId, size, timeTaken, mistakes, tips, perfe
 async function renderDailyMode(mount, uid, profile, setActiveRound) {
     const played = await checkPlayedToday(uid, 'pounce');
     if (played) {
-        await renderAlreadyPlayedDaily(mount, played);
-        addPictureLink(mount);
+        renderAlreadyPlayedDaily(mount, played);
         return;
     }
 
@@ -114,10 +117,10 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
     }
 
     const today = getTodayDateString();
+    gamePage.setLabel(`#${challenge.challengeId}`);
     mount.innerHTML = `
-        <h2 class="pounce-title">Daily Pounce #${challenge.challengeId}</h2>
-        <p class="pounce-subtitle">${HOW_TO}</p>
         <div id="pounce-round-mount"></div>
+        <p class="pounce-subtitle game-hint">${HOW_TO}</p>
     `;
 
     setActiveRound(playPounceRound({
@@ -161,8 +164,9 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
                 shareLink: `${window.location.origin}/pounce`,
                 onShareCommunity: () => markSharedToFacebook(uid, 'pounce', today),
                 onShareFriends: () => markSharedWithFriends(uid, 'pounce', today),
+                onClose: () => document.querySelector('.pounce-mode-tab[data-mode="daily"]').click(), // now shows it is done
             });
-            showPictureStep(uid, 'pounce');
+            showPictureStep(uid, 'pounce', { feat: perfect ? 'Purrfect!' : '' });
             showToast(`+${result.score.toLocaleString()} points!`);
         },
     }));
@@ -177,9 +181,9 @@ function shareTextForClassic(difficulty, size, timeTaken, mistakes, tips, perfec
 }
 
 /** Difficulty buttons for Classic, each with its best possible score. */
-function renderDifficultyPicker(mount, { title, subtitle }, onPick) {
+function renderDifficultyPicker(mount, { subtitle }, onPick) {
+    gamePage.setLabel('Classic');
     mount.innerHTML = `
-        <h2 class="pounce-title">${title}</h2>
         <p class="pounce-subtitle">${subtitle}</p>
         <div class="pounce-difficulty-picker">
             ${Object.entries(DIFFICULTIES).map(([difficulty, d]) => `
@@ -224,10 +228,10 @@ async function playClassicRound(mount, uid, profile, difficulty, setActiveRound,
     const { puzzle, puzzleId } = data;
     const label = DIFFICULTIES[difficulty].label;
 
+    gamePage.setLabel(`Classic, ${label}`);
     mount.innerHTML = `
-        <h2 class="pounce-title">Classic Pounce &mdash; ${label}</h2>
-        <p class="pounce-subtitle">${HOW_TO}${extrasNote(puzzle)}</p>
         <div id="pounce-round-mount"></div>
+        <p class="pounce-subtitle game-hint">${HOW_TO}${extrasNote(puzzle)}</p>
     `;
     const playAgain = () => playClassicRound(mount, uid, profile, difficulty, setActiveRound, puzzleId);
 
@@ -244,6 +248,7 @@ async function playClassicRound(mount, uid, profile, difficulty, setActiveRound,
                 return;
             }
             trackGameCompleted('pounce-classic');
+            gamePage.refresh();
 
             showPounceSummaryModal({
                 title: 'Every cat found its spot!',
@@ -281,7 +286,6 @@ async function playClassicRound(mount, uid, profile, difficulty, setActiveRound,
 
 function renderClassicMode(mount, uid, profile, setActiveRound) {
     renderDifficultyPicker(mount, {
-        title: 'Classic Pounce',
         subtitle: 'Pick a size for a new board. Play as many as you like &mdash; boards you haven\'t solved come first.',
     }, (difficulty) => playClassicRound(mount, uid, profile, difficulty, setActiveRound));
 }
@@ -384,6 +388,7 @@ async function finishRun(mount, uid, profile, tournament, settings, setActiveRou
         return;
     }
     trackGameCompleted('pounce-tournament');
+    gamePage.refresh();
 
     const results = result.puzzleResults || [];
     const bonus = runBonusFor(tournament, result);
@@ -473,6 +478,7 @@ async function playRunBoard(mount, uid, profile, tournament, settings, setActive
                 return;
             }
             trackGameCompleted('pounce-tournament');
+            gamePage.refresh();
 
             if (runIsOver(tournament, updated)) {
                 await finishRun(mount, uid, profile, tournament, settings, setActiveRound);
@@ -504,13 +510,18 @@ function wireModeTabs(uid, profile, initialMode) {
     async function render(mode) {
         activeRound?.destroy();
         activeRound = null;
-        tabs.forEach((tab) => tab.classList.toggle('active', tab.dataset.mode === mode));
+        tabs.forEach((tab) => {
+            tab.classList.toggle('active', tab.dataset.mode === mode);
+            tab.setAttribute('aria-pressed', String(tab.dataset.mode === mode));
+        });
+        gamePage.setLabel('');
         mount.innerHTML = `<div class="loading-text">Loading&hellip;</div>`;
         if (mode === 'daily') await renderDailyMode(mount, uid, profile, setActiveRound);
         else if (mode === 'classic') renderClassicMode(mount, uid, profile, setActiveRound);
         else await renderTournamentMode(mount, uid, profile, setActiveRound);
     }
 
+    gamePage = initGamePage({ uid, profile, gameId: 'pounce' });
     tabs.forEach((tab) => tab.addEventListener('click', () => render(tab.dataset.mode)));
     render(initialMode);
 }

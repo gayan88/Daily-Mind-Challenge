@@ -23,7 +23,8 @@ import { getQueryParam, showToast, escapeHtml, formatDuration } from '../../util
 import { getConfig } from '../../utils/config.js';
 import { checkPlayedToday, markSharedToFacebook, markSharedWithFriends } from '../../utils/points.js';
 import { rewardDailyCompletion } from '../../progression/daily-rewards.js';
-import { addPictureLink, showPictureStep } from '../../progression/picture-step.js';
+import { showPictureStep } from '../../progression/picture-step.js';
+import { initGamePage } from '../../progression/game-page.js';
 import { trackGameCompleted, watchFirstMove } from '../../utils/game-events.js';
 import { playBygoneRound, staticSetHtml } from './bygone-engine.js';
 import { getTodayChallenge, recordDailyResult } from './bygone-daily-data.js';
@@ -72,6 +73,9 @@ const HTP_EXAMPLE = {
     ],
 };
 
+// The page's shared part (progression/game-page.js), set in wireModeTabs() once there is a player.
+let gamePage = null;
+
 function renderAdminBlocked(mount) {
     mount.innerHTML = `<div class="empty-state">Admin accounts don't play games.</div>`;
 }
@@ -81,18 +85,17 @@ function renderNoPuzzlesSeeded(mount) {
 }
 
 /** Already played today: the solved timeline (no spoiler -- they've seen the answer). */
-async function renderAlreadyPlayedDaily(mount, played) {
-    const how = played.won
-        ? `solved today's Daily Bygone #${played.challengeId}${played.spotOn ? ' &mdash; Spot On!' : ''}`
-        : `played today's Daily Bygone #${played.challengeId} (${played.correct} of 6 on the right date)`;
-    mount.innerHTML = `
-        <div class="empty-state">${icon('CHECK')} You ${how} (+${played.score.toLocaleString()} points). Come back tomorrow for a new set!</div>
-        <div id="bygone-played-set"></div>
-    `;
-    const challenge = await getTodayChallenge().catch(() => null);
-    const holder = mount.querySelector('#bygone-played-set');
-    if (!challenge || !holder) return;
-    holder.innerHTML = staticSetHtml(challenge.set, { label: "Today's set, solved", className: 'bygone-played-set' });
+function renderAlreadyPlayedDaily(mount, played) {
+    gamePage.setLabel(`#${played.challengeId}`);
+    gamePage.renderDailyDone(mount, {
+        title: "Today's Bygone is done!",
+        moreLabel: 'Play Classic Bygone',
+        onMore: () => document.querySelector('.bygone-mode-tab[data-mode="classic"]').click(),
+        fold: {
+            label: "See today's answers",
+            html: getTodayChallenge().then((challenge) => staticSetHtml(challenge.set, { label: "Today's set, solved", className: 'bygone-played-set' })),
+        },
+    });
 }
 
 /** Daily share text: how it went, never the events or their dates (that would spoil the set). */
@@ -106,8 +109,7 @@ function shareTextForDaily({ challengeId, won, checksUsed, correct, clues, spotO
 async function renderDailyMode(mount, uid, profile, setActiveRound) {
     const played = await checkPlayedToday(uid, 'bygone');
     if (played) {
-        await renderAlreadyPlayedDaily(mount, played);
-        addPictureLink(mount);
+        renderAlreadyPlayedDaily(mount, played);
         return;
     }
     const challenge = await getTodayChallenge();
@@ -115,10 +117,10 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
         renderNoPuzzlesSeeded(mount);
         return;
     }
+    gamePage.setLabel(`#${challenge.challengeId}`);
     mount.innerHTML = `
-        <h2 class="bygone-title">Daily Bygone #${challenge.challengeId}</h2>
-        <p class="bygone-subtitle">${HOW_TO}</p>
         <div id="bygone-round-mount"></div>
+        <p class="bygone-subtitle game-hint">${HOW_TO}</p>
     `;
     setActiveRound(playBygoneRound({
         container: watchFirstMove(document.getElementById('bygone-round-mount'), 'bygone'),
@@ -152,8 +154,9 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
                 shareLink: DAILY_SHARE_URL,
                 onShareCommunity: () => markSharedToFacebook(uid, 'bygone', result.gameDate),
                 onShareFriends: () => markSharedWithFriends(uid, 'bygone', result.gameDate),
+                onClose: () => document.querySelector('.bygone-mode-tab[data-mode="daily"]').click(), // now shows it is done
             });
-            showPictureStep(uid, 'bygone');
+            showPictureStep(uid, 'bygone', { won, feat: spotOn ? 'Spot On!' : '' });
             showToast(`+${result.score.toLocaleString()} points!`);
         },
     }));
@@ -186,8 +189,8 @@ function shareTextForClassic({ label, won, checksUsed, correct, clues, spotOn, s
 
 /** Levels (each with its best score) and themes. */
 function renderClassicPicker(mount, onPick) {
+    gamePage.setLabel('Classic');
     mount.innerHTML = `
-        <h2 class="bygone-title">Classic Bygone</h2>
         <p class="bygone-subtitle">Pick a level or a theme for a new set. Play as many as you like &mdash; sets you haven't played come first.</p>
         <div class="bygone-picker">
             ${Object.entries(LEVELS).map(([level, l]) => `
@@ -220,10 +223,10 @@ async function playClassicSet(mount, uid, profile, choice, setActiveRound, lastS
         document.getElementById('bygone-back-btn').addEventListener('click', back);
         return;
     }
+    gamePage.setLabel(`Classic, ${label}`);
     mount.innerHTML = `
-        <h2 class="bygone-title">Classic Bygone &mdash; ${escapeHtml(label)}</h2>
-        <p class="bygone-subtitle">${HOW_TO}</p>
         <div id="bygone-round-mount"></div>
+        <p class="bygone-subtitle game-hint">${HOW_TO}</p>
     `;
     const roundMount = document.getElementById('bygone-round-mount');
     setActiveRound(playBygoneRound({
@@ -235,6 +238,7 @@ async function playClassicSet(mount, uid, profile, choice, setActiveRound, lastS
             const result = await recordClassicResult(uid, profile, { setId: data.setId, level: data.level, theme: data.theme, won, checksUsed, correct, clues, spotOn, timeTakenSeconds });
             if (!result) { showToast("Couldn't save this result -- check the browser console"); return; }
             trackGameCompleted('bygone-classic');
+            gamePage.refresh();
             showBygoneSummaryModal({
                 title: won ? (spotOn ? 'Spot On!' : 'All six in place!') : 'Out of checks',
                 subtitle: `Classic Bygone — ${label} · ${result.timeTaken}`,
@@ -357,6 +361,7 @@ async function finishOdyssey(mount, uid, profile, tournament, settings, setActiv
         return;
     }
     trackGameCompleted('bygone-tournament');
+    gamePage.refresh();
     const results = result.puzzleResults || [];
     const bonus = odysseyBonusFor(tournament, result);
     let total = results.reduce((sum, r) => sum + (r.passed ? ODYSSEY_SET_PASS_POINTS : ODYSSEY_SET_FAIL_POINTS), 0) + bonus.score;
@@ -427,6 +432,7 @@ async function playOdysseySet(mount, uid, profile, tournament, settings, setActi
                 return;
             }
             trackGameCompleted('bygone-tournament');
+            gamePage.refresh();
             if (odysseyIsOver(tournament, updated)) {
                 await finishOdyssey(mount, uid, profile, tournament, settings, setActiveRound);
                 return;
@@ -462,6 +468,7 @@ function wireModeTabs(uid, profile, initialMode) {
             tab.classList.toggle('active', active);
             tab.setAttribute('aria-selected', String(active));
         });
+        gamePage.setLabel('');
         mount.innerHTML = `<div class="loading-text">Loading&hellip;</div>`;
         try {
             if (mode === 'daily') await renderDailyMode(mount, uid, profile, setActiveRound);
@@ -473,6 +480,7 @@ function wireModeTabs(uid, profile, initialMode) {
         }
     }
 
+    gamePage = initGamePage({ uid, profile, gameId: 'bygone' });
     tabs.forEach((tab) => tab.addEventListener('click', () => render(tab.dataset.mode)));
     render(initialMode);
 }
