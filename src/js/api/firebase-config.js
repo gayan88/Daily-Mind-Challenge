@@ -5,7 +5,7 @@
 // Two projects, picked by the address the page is served from:
 //   - SIT (test): playdailymindchallenge-sit.web.app / .firebaseapp.com (and its preview channels,
 //     playdailymindchallenge-sit--<channel>.web.app). Own database, so testing never touches live
-//     players. Analytics and the Meta Pixel are switched off there (see IS_SIT users).
+//     players. Analytics and the Meta Pixel are switched off there (see IS_TEST users).
 //   - Live: every other address (dailymindchallenge.com, playdailymindchallenge.web.app).
 // See "Branches and release flow" in docs/deployment-and-release-document.md.
 const LIVE_CONFIG = {
@@ -28,5 +28,12 @@ const SIT_CONFIG = {
 
 export const IS_SIT = typeof location !== 'undefined'
     && location.hostname.startsWith('playdailymindchallenge-sit');
+
+// Pages opened on a developer's computer. They use the emulators (firebase-init.js).
+export const IS_LOCAL = typeof location !== 'undefined'
+    && ['localhost', '127.0.0.1'].includes(location.hostname);
+
+/** Test visits: nothing may reach the live Analytics or the Meta Pixel. */
+export const IS_TEST = IS_SIT || IS_LOCAL;
 
 export const firebaseConfig = IS_SIT ? SIT_CONFIG : LIVE_CONFIG;
