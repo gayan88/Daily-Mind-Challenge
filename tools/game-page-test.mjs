@@ -49,6 +49,14 @@ async function run(name, launch) {
         const profile = await (await import('/js/auth/user-profile.js')).loadSessionProfile(auth.currentUser);
         await (await import('/js/utils/points.js')).recordGameScore(auth.currentUser.uid, profile, game, 10, '4:00');
     }, game);
+    const guestDoc = async (page) => {
+        const uid = await page.evaluate(async () => (await import('/js/api/firebase-init.js')).auth.currentUser.uid);
+        const docOf = async (col) => {
+            const res = await fetch(`http://127.0.0.1:8080/v1/projects/playdailymindchallenge/databases/(default)/documents/${col}/${uid}`, { headers: { Authorization: 'Bearer owner' } });
+            return res.ok ? Object.fromEntries(Object.entries((await res.json()).fields).map(([k, v]) => [k, Object.values(v)[0]])) : null;
+        };
+        return await docOf('registeredUsers') ?? { ...await docOf('guests'), isGuest: true };
+    };
     const open = async (page) => {
         await page.goto(`${site}/sudoku`, { waitUntil: 'domcontentloaded' });
         await page.waitForSelector('#game-mount .sudoku-grid', { timeout: 45000 });
@@ -83,10 +91,12 @@ async function run(name, launch) {
 
     const starred = async () => {
         const page = await newPage({ width: 390, height: 844 }, ['sudoku', 'quilt', 'pounce', 'wordle']);
+        await page.evaluate(() => localStorage.setItem('dmc_new_auto_guest', '1')); // as if the page had created the guest
         await open(page);
         check(await text(page, '#badge-bar') === 'Your first badge 25 to Expert' && await page.$('#badge-bar .badge-now.badge-locked'), `${name}: new player: the first badge, faded, and how far it is`);
         check(/^This week M T W T F S S Solve your first Sudoku to start your week$/.test(await text(page, '#journey-card')), `${name}: new player: an empty week and an invitation, no zeros`);
         check(await text(page, 'h1') === 'Sudoku #1', `${name}: title and puzzle number`);
+        check(await text(page, '#guest-login-line') === 'Already have an account? Log in' && await page.evaluate(() => document.getElementById('guest-login-line').getBoundingClientRect().top >= document.getElementById('game-mount').getBoundingClientRect().bottom), `${name}: the "Log in" line is under the puzzle`);
         const fits = await page.$eval('.sudoku-clear-btn', (e) => Math.round(e.getBoundingClientRect().bottom));
         const grid = await page.$eval('#game-mount .sudoku-grid', (e) => Math.round(e.getBoundingClientRect().top));
         check(fits <= 844, `${name}: puzzle, number keys and Clear fit a 390x844 screen (grid from ${grid}, ends ${fits})`);
@@ -110,10 +120,10 @@ async function run(name, launch) {
         check(/^You revealed a piece! Your first Sudoku! Next piece: Quilt → See your picture$/.test(await text(page, '.picture-step')), `${name}: popup: ${await text(page, '.picture-step')}`);
         check(await page.$$eval('.picture-step .picture-piece-new', (e) => e.length === 1 && /placeholder-1/.test(e[0].style.backgroundImage)), `${name}: popup shows the new piece of the picture`);
         check(/^Daily Sudoku #1 \+\d+ points$/.test(await text(page, '.summary-fold-points summary')) && !await page.isVisible('.sudoku-summary-breakdown') && !await page.isVisible('.sudoku-share-options'), `${name}: points and sharing are folded`);
-        // Sent by the test: the game pages themselves don't send it for guests yet (docs, "Game pages").
-        await page.evaluate(() => window.dispatchEvent(new CustomEvent('dmc:guest-daily-complete')));
-        await page.waitForTimeout(1900);
-        check(!await page.$('#save-progress-nudge'), `${name}: the "save your progress" card doesn't cover the popup`);
+        const guest = await guestDoc(page);
+        check(guest.xp === '10' && guest.currentStreak === '1', `${name}: a guest's Daily gives XP and starts their streak (xp ${guest.xp}, streak ${guest.currentStreak})`);
+        check(!await page.$('#save-popup'), `${name}: the save popup doesn't cover the finish popup`);
+        check(!await page.$('#guest-login-line'), `${name}: the "Log in" line is gone after the Daily`);
         bad = await readable(page, '.summary-with-picture');
         check(!bad, `${name}: popup is readable ${bad}`);
         await page.screenshot({ path: `${out}/game-${name}-popup.png` });
@@ -131,8 +141,18 @@ async function run(name, launch) {
         await page.waitForSelector('.daily-done .picture-next');
         check(await text(page, '#badge-bar') === 'Your first badge 24 to Expert' && /My Sudoku 1 puzzle solved 1 without mistakes \d:\d\d fastest Daily$/.test(await text(page, '#journey-card')), `${name}: bar and card count the puzzle just solved: ${await text(page, '#journey-card')}`);
         check(/^Today's Sudoku is done! Next piece: Quilt → See your picture Play Classic Sudoku New Sudoku in (\d+h )?\d+m$/.test(await text(page, '.daily-done')), `${name}: closing the popup shows the done screen`);
-        await page.waitForSelector('#save-progress-nudge', { timeout: 5000 }).then(() => true, () => false).then((ok) => check(ok, `${name}: the "save your progress" card comes after closing it`));
-        await page.click('.save-nudge-later').catch(() => {});
+        await page.waitForSelector('#save-popup', { timeout: 5000 }).then(() => true, () => false).then((ok) => check(ok, `${name}: the save popup comes after closing it`));
+        bad = await readable(page, '#save-popup');
+        check(!bad, `${name}: save popup is readable ${bad}`);
+        check(await page.$eval('.save-popup', (e) => e.scrollHeight <= e.clientHeight), `${name}: the whole save popup fits a 390x844 phone`);
+        await page.screenshot({ path: `${out}/game-${name}-save.png` });
+        await page.setViewportSize({ width: 320, height: 568 });
+        bad = await readable(page, '#save-popup');
+        await page.click('.save-popup-login a', { trial: true });
+        check(!bad, `${name}: save popup on a 320 px phone ${bad}`);
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.click('.save-popup-later');
+        check(!await page.$('#save-popup') && await page.evaluate(() => localStorage.getItem('dmc_save_popup_closed')) === '1', `${name}: Not now closes it`);
 
         await page.reload({ waitUntil: 'domcontentloaded' });
         await page.waitForSelector('.game-week-head b:not(:empty)', { timeout: 45000 });
@@ -206,7 +226,7 @@ async function run(name, launch) {
         check(await text(page, '#badge-bar') === 'Sudoku Expert 75 to Master' && !await page.$('.badge-now.badge-locked') && await page.isVisible('.badge-next.badge-locked'), `${name}: the badge is in colour, Master is next`);
         await page.click('.modal-close');
         await page.waitForSelector('.daily-done .picture-next');
-        await page.evaluate(() => document.getElementById('save-progress-nudge')?.remove());
+        await page.click('.save-popup-later');
         for (const width of [320, 360, 390]) {
             await page.setViewportSize({ width, height: 844 });
             const bad = await readable(page, '.game-section');
@@ -217,6 +237,67 @@ async function run(name, launch) {
         await page.waitForSelector('[data-tooltip*="Sudoku Expert"], [data-tooltip*="Solve 25 Sudoku puzzles"]', { timeout: 45000 });
         const res = await fetch(`http://127.0.0.1:8080/v1/projects/playdailymindchallenge/databases/(default)/documents/playerAchievements/${uid}_sudoku-expert`, { headers: { Authorization: 'Bearer owner' } });
         check(res.ok, `${name}: the profile page gives the same badge`);
+    };
+    // The save popup: went on without closing the finish popup -> the home page; its limits; signing up in it.
+    const savePopup = async () => {
+        const page = await newPage({ width: 390, height: 844 }, ['sudoku', 'quilt', 'pounce', 'wordle']);
+        const home = async (query = '') => {
+            await page.goto(`${site}/${query}`, { waitUntil: 'domcontentloaded' });
+            await page.waitForSelector('#user-menu-loggedin:not([hidden])', { timeout: 45000 });
+        };
+        const appears = (ms) => page.waitForSelector('#save-popup', { timeout: ms }).then(() => true, () => false);
+        await home();
+        check(!await appears(2500), `${name}: no save popup before a Daily`);
+        await open(page);
+        await solve(page);
+        await home('?save=1');
+        check(!await appears(2500), `${name}: not on top of the sign-up box`);
+        await home();
+        check(await appears(10000), `${name}: went straight on: the save popup waits on the home page`);
+        await page.screenshot({ path: `${out}/game-${name}-save-home.png` });
+        await page.keyboard.press('Escape');
+        check(!await page.$('#save-popup'), `${name}: Escape closes it`);
+        await home();
+        check(!await appears(2500), `${name}: not again on the next visit`);
+        const due = (days, closed) => page.evaluate(([days, closed]) => {
+            localStorage.setItem('dmc_save_popup_due', '1');
+            localStorage.setItem('dmc_save_popup_shown', String(Date.now() - days * 864e5));
+            localStorage.setItem('dmc_save_popup_closed', String(closed));
+        }, [days, closed]);
+        await due(2.9, 1); await home();
+        check(!await appears(2500), `${name}: not within 3 days`);
+        await due(30, 3); await home();
+        check(!await appears(2500), `${name}: never again after closing it 3 times`);
+        await due(3.1, 2); await home();
+        check(await appears(10000), `${name}: again after 3 days`);
+
+        const before = await guestDoc(page);
+        const username = `saver${name}${Date.now() % 1e6}`;
+        const send = async (error) => {
+            await page.click('.save-popup [type="submit"]');
+            await page.waitForFunction(() => document.querySelector('.save-popup-error').textContent, null, { timeout: 60000 });
+            const said = await text(page, '.save-popup-error');
+            check(error.test(said), `${name}: refused: ${said}`);
+        };
+        check((await page.inputValue('#save-username')).length > 5, `${name}: a username is suggested`);
+        await page.fill('#save-username', username);
+        await page.fill('#save-displayname', 'Clever Fox 999');
+        await page.fill('#save-password', 'short');
+        await send(/^Password needs/);
+        await page.fill('#save-password', 'Passw0rd1');
+        await send(/guest name/);
+        await page.fill('#save-displayname', 'Puzzle Pro');
+        await page.click('.save-popup [type="submit"]');
+        await page.waitForSelector('.save-popup-done', { timeout: 60000 });
+        check(/^Saved! Welcome, Puzzle Pro\./.test(await text(page, '.save-popup')), `${name}: ${await text(page, '.save-popup')}`);
+        await page.screenshot({ path: `${out}/game-${name}-saved.png` });
+        await Promise.all([page.waitForEvent('load'), page.click('.save-popup-done')]);
+        await page.waitForFunction(() => /Puzzle Pro/.test(document.getElementById('home-greeting')?.textContent), null, { timeout: 45000 });
+        const after = await guestDoc(page);
+        check(!after.isGuest && after.xp >= before.xp && after.currentStreak === '1' && after.username === username, `${name}: now a member with the same XP and streak (${after.xp}, ${after.currentStreak})`);
+        await page.evaluate(() => { localStorage.setItem('dmc_save_popup_due', '1'); localStorage.removeItem('dmc_save_popup_shown'); localStorage.removeItem('dmc_save_popup_closed'); });
+        await home();
+        check(!await appears(2500), `${name}: a member never sees the popup`);
     };
     // A crawler (no automatic guest) still gets a real page.
     const bot = async () => {
@@ -245,7 +326,7 @@ async function run(name, launch) {
         }
         await page.locator('.faq-card').screenshot({ path: `${out}/game-${name}-faq.png` });
     };
-    await Promise.all([search, starred, lastPiece, notStarred, regular, bot].map((f) => f().catch((e) => check(false, `${name} ${f.name}: ${e.message.split('\n').slice(0, 2).join(' ')}`))));
+    await Promise.all([search, starred, lastPiece, notStarred, regular, savePopup, bot].map((f) => f().catch((e) => check(false, `${name} ${f.name}: ${e.message.split('\n').slice(0, 2).join(' ')}`))));
     check(!errors.length, `${name}: no page errors ${errors.slice(0, 3).join(' | ')}`);
     await browser.close();
 }

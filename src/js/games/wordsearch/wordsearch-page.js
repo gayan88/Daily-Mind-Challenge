@@ -3,11 +3,9 @@ import { renderPlayGate } from '../../utils/guest-start.js';
 import { icon } from '../../utils/icons.js';
 import { getTodayDateString, showToast, escapeHtml, stringToSeed, getQueryParam } from '../../utils/helpers.js';
 import { getConfig } from '../../utils/config.js';
-import { checkPlayedToday, checkPlayedTodayAll, markSharedToFacebook, markSharedWithFriends } from '../../utils/points.js';
-import { awardDailyCompletionXp } from '../../progression/xp-service.js';
+import { checkPlayedToday, markSharedToFacebook, markSharedWithFriends } from '../../utils/points.js';
+import { rewardDailyCompletion } from '../../progression/daily-rewards.js';
 import { addPictureLink, showPictureStep } from '../../progression/picture-step.js';
-import { summarizeDailyDay } from '../../progression/progression-service.js';
-import { advanceStreakForDailyCompletion } from '../../progression/streak-service.js';
 import { playWordSearchRound } from './wordsearch-engine.js';
 import { DAILY_MODE, CLASSIC_MODES, TOURNAMENT_MODE } from './wordsearch-modes.js';
 import { getTodayChallenge, recordDailyResult } from './wordsearch-daily-data.js';
@@ -112,14 +110,7 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
             if (!result) return;
             trackGameCompleted('wordsearch');
 
-            // Phase 3 progression XP (registered players only, see docs/progression-gamification-roadmap.md)
-            // -- checked *after* recordDailyResult() above, so it reflects this completion.
-            if (profile.kind === 'registered') {
-                const playedToday = await checkPlayedTodayAll(uid);
-                const { fullDay, flawlessDay } = summarizeDailyDay(playedToday);
-                await awardDailyCompletionXp(uid, fullDay, flawlessDay);
-                await advanceStreakForDailyCompletion(uid);
-            }
+            await rewardDailyCompletion(uid); // XP and streak, members and guests
 
             showWordSearchSummaryModal({
                 title: 'Solved!',

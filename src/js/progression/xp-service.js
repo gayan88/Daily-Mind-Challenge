@@ -4,7 +4,7 @@ import {
     serverTimestamp,
 } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
 import { db } from '../api/firebase-init.js';
-import { profileDocRef, profileKindOf } from '../auth/profile-ref.js';
+import { profileDocRef } from '../auth/profile-ref.js';
 import { getTodayDateString } from '../utils/helpers.js';
 
 /**
@@ -99,13 +99,6 @@ export async function awardDailyCompletionXp(uid, allDailyGamesCompletedToday, a
 
         tx.update(ref, update);
     });
-
-    // Guests get a gentle "save your progress" card after finishing a Daily (once a day at most,
-    // see utils/save-progress-nudge.js). An event rather than a direct UI call keeps this data
-    // module free of DOM code.
-    if (profileKindOf(uid) === 'guest' && typeof window !== 'undefined') {
-        window.dispatchEvent(new CustomEvent('dmc:guest-daily-complete'));
-    }
 }
 
 /**

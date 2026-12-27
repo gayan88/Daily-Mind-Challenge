@@ -1552,58 +1552,100 @@
     text-decoration: underline;
 }
 
-/* After a guest finishes a Daily (utils/save-progress-nudge.js). Above modals on purpose. */
-.save-nudge {
-    position: fixed;
-    left: 16px;
-    right: 16px;
-    bottom: 16px;
+/* Guests' sign-up popup after a Daily (utils/save-progress-popup.js). */
+.modal-dialog.save-popup {
+    padding: 22px 20px 16px;
     max-width: 420px;
-    margin: 0 auto;
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-top: 4px solid var(--color-primary);
-    border-radius: var(--radius-lg);
-    box-shadow: 0 10px 30px rgba(44, 44, 42, 0.25);
-    padding: 16px 18px;
-    z-index: 2000;
+    font-size: 16px;
+    line-height: 1.45;
+    color: var(--color-text);
+    outline: none;
 }
 
-.save-nudge-close {
-    position: absolute;
-    top: 6px;
-    right: 10px;
-    background: none;
-    border: none;
-    font-size: 22px;
-    line-height: 1;
-    color: var(--color-text-muted);
-    cursor: pointer;
-}
-
-.save-nudge-title {
-    font-weight: 700;
+.save-popup h2 {
+    font-size: 21px;
+    line-height: 1.25;
+    margin: 0 40px 6px 0;
     color: var(--color-primary-dark);
-    margin-bottom: 6px;
-    padding-right: 20px;
 }
 
-.save-nudge-text {
-    font-size: 13px;
-    color: var(--color-text-secondary);
-    line-height: 1.5;
+.save-popup p {
+    margin: 0 0 14px;
+}
+
+.save-popup .modal-close {
+    top: 6px;
+    right: 6px;
+    width: 48px;
+    height: 48px;
+    font-size: 28px;
+}
+
+.save-popup .form-field {
     margin-bottom: 12px;
 }
 
-.save-nudge-actions {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
+.save-popup .form-field label {
+    font-size: 16px;
+    color: var(--color-text);
+    margin-bottom: 4px;
 }
 
-.save-nudge-btn {
-    flex: 1;
+.save-popup .form-field input {
+    font-size: 16px;
+    min-height: 48px;
+    border: 1px solid var(--color-text-muted);
+}
+
+.save-popup-hint {
+    color: var(--color-text-secondary);
+    margin-top: 2px;
+}
+
+.save-popup-error {
+    color: var(--color-danger);
+    font-weight: 600;
+}
+
+.save-popup-error:not(:empty) {
+    margin-bottom: 10px;
+}
+
+.save-popup-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.save-popup .btn {
+    flex: 1 1 auto;
+    min-height: 48px;
+    padding: 0 14px;
+    font-size: 16px;
+}
+
+.save-popup .save-popup-login {
+    margin: 0;
     text-align: center;
+}
+
+.save-popup-login a,
+.guest-login-line a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 6px;
+    color: var(--color-primary);
+    font-weight: 700;
+    text-decoration: underline;
+}
+
+/* Game pages, under the puzzle of a guest created automatically (utils/guest-start.js). */
+.guest-login-line {
+    margin: 4px 0;
+    text-align: center;
+    font-size: 16px;
+    color: var(--color-text-secondary);
 }
 
 /* Sign-in box in "Save your progress" mode (home.js#openSaveProgressModal). */
@@ -1700,38 +1742,6 @@
     margin: 12px 0;
     font-size: 14px;
     color: var(--color-text-secondary);
-}
-
-/* Game pages: guest created automatically (2026-11-15) -- "Already have an account? Log in". */
-.auto-guest-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    background: var(--color-primary-tint);
-    border: 1px solid var(--color-primary-light);
-    border-radius: var(--radius-md);
-    padding: 8px 12px;
-    margin-bottom: 12px;
-    font-size: 13px;
-    color: var(--color-text-secondary);
-    line-height: 1.4;
-}
-
-.auto-guest-bar a {
-    color: var(--color-primary);
-    font-weight: 700;
-}
-
-.auto-guest-bar-close {
-    flex-shrink: 0;
-    background: none;
-    border: none;
-    font-size: 20px;
-    line-height: 1;
-    color: var(--color-text-muted);
-    cursor: pointer;
-    padding: 0 2px;
 }
 
 .guest-cleanup-row input[type="checkbox"] {

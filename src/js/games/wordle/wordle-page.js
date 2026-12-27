@@ -2,11 +2,9 @@ import { trySessionOrGuest, showLoggedOutHeader } from '../../app.js';
 import { renderPlayGate } from '../../utils/guest-start.js';
 import { icon } from '../../utils/icons.js';
 import { showToast, escapeHtml, getQueryParam, getTodayDateString, shareUrl } from '../../utils/helpers.js';
-import { checkPlayedToday, checkPlayedTodayAll } from '../../utils/points.js';
-import { awardDailyCompletionXp } from '../../progression/xp-service.js';
+import { checkPlayedToday } from '../../utils/points.js';
+import { rewardDailyCompletion } from '../../progression/daily-rewards.js';
 import { addPictureLink, showPictureStep } from '../../progression/picture-step.js';
-import { summarizeDailyDay } from '../../progression/progression-service.js';
-import { advanceStreakForDailyCompletion } from '../../progression/streak-service.js';
 import { getConfig } from '../../utils/config.js';
 import { playWordleRound } from './wordle-engine.js';
 import { isRealWord } from './wordle-word-validation.js';
@@ -196,14 +194,7 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
             if (!result) return;
             trackGameCompleted('wordle');
 
-            // Phase 3 progression XP (registered players only, see docs/progression-gamification-roadmap.md)
-            // -- checked *after* recordDailyResult() above, so it reflects this completion.
-            if (profile.kind === 'registered') {
-                const playedToday = await checkPlayedTodayAll(uid);
-                const { fullDay, flawlessDay } = summarizeDailyDay(playedToday);
-                await awardDailyCompletionXp(uid, fullDay, flawlessDay);
-                await advanceStreakForDailyCompletion(uid);
-            }
+            await rewardDailyCompletion(uid); // XP and streak, members and guests
 
             showWordleSummaryModal({
                 title: 'You solved it!',

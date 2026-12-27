@@ -2,12 +2,10 @@ import { trySessionOrGuest, showLoggedOutHeader } from '../../app.js';
 import { renderPlayGate } from '../../utils/guest-start.js';
 import { getTodayDateString, showToast, escapeHtml, getQueryParam, formatDuration } from '../../utils/helpers.js';
 import { getConfig } from '../../utils/config.js';
-import { checkPlayedToday, checkPlayedTodayAll, markSharedToFacebook, markSharedWithFriends } from '../../utils/points.js';
-import { awardDailyCompletionXp } from '../../progression/xp-service.js';
+import { checkPlayedToday, markSharedToFacebook, markSharedWithFriends } from '../../utils/points.js';
+import { rewardDailyCompletion } from '../../progression/daily-rewards.js';
 import { showPictureStep } from '../../progression/picture-step.js';
 import { initGamePage } from '../../progression/game-page.js';
-import { summarizeDailyDay } from '../../progression/progression-service.js';
-import { advanceStreakForDailyCompletion } from '../../progression/streak-service.js';
 import { playSudokuRound } from './sudoku-engine.js';
 import { getTodayChallenge, recordDailyResult } from './sudoku-daily-data.js';
 import { getRandomClassicPuzzle, recordClassicResult } from './sudoku-classic-data.js';
@@ -121,14 +119,7 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
             if (!result) return;
             trackGameCompleted('sudoku');
 
-            // Phase 3 progression XP (registered players only, see docs/progression-gamification-roadmap.md)
-            // -- checked *after* recordDailyResult() above, so it reflects this completion.
-            if (profile.kind === 'registered') {
-                const playedToday = await checkPlayedTodayAll(uid);
-                const { fullDay, flawlessDay } = summarizeDailyDay(playedToday);
-                await awardDailyCompletionXp(uid, fullDay, flawlessDay);
-                await advanceStreakForDailyCompletion(uid);
-            }
+            await rewardDailyCompletion(uid); // XP and streak, members and guests
 
             showSudokuSummaryModal({
                 title: 'Solved!',
