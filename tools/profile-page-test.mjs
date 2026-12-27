@@ -2,9 +2,11 @@
 // emulators, for a new guest and a regular member. From the repo root:
 //   PATH="/opt/homebrew/opt/openjdk/bin:$PATH" firebase emulators:exec --only firestore,auth,hosting \
 //     --project playdailymindchallenge "node tools/profile-page-test.mjs <screenshot-dir>"
+import { readFileSync } from 'node:fs';
 import { chromium, webkit } from 'playwright';
 import { addDaysToDateString, getTodayDateString } from '../src/js/utils/helpers.js';
 
+const PICTURES = JSON.parse(readFileSync(new URL('./daily-pictures.json', import.meta.url)));
 const out = process.argv[2] ?? '.';
 const site = 'http://127.0.0.1:5002';
 const fsBase = 'http://127.0.0.1:8080/v1/projects/playdailymindchallenge/databases/(default)/documents';
@@ -20,7 +22,7 @@ const put = async (path, data, partial = false) => {
 const read = async (path) => { const r = await fetch(`${fsBase}/${path}`, { headers: OWNER }); return r.ok ? (await r.json()).fields : null; };
 const today = getTodayDateString();
 const back = (n) => addDaysToDateString(today, -n);
-await Promise.all(Array.from({ length: 8 }, (_, i) => put(`dailyPictures/${back(i)}`, { file: `placeholder-${(i % 3) + 1}.webp`, title: `Picture ${i}` })));
+await Promise.all(Array.from({ length: 8 }, (_, i) => put(`dailyPictures/${back(i)}`, { file: PICTURES[i].file, title: `Picture ${i}` })));
 
 async function run(name, launch) {
     const browser = await launch();

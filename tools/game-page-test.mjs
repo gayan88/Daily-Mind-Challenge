@@ -2,8 +2,10 @@
 // local emulators. Sudoku is really solved on the page here. From the repo root:
 //   PATH="/opt/homebrew/opt/openjdk/bin:$PATH" firebase emulators:exec --only firestore,auth,hosting \
 //     --project playdailymindchallenge "node tools/game-page-test.mjs <screenshot-dir> [chrome|webkit]"
+import { readFileSync } from 'node:fs';
 import { chromium, webkit } from 'playwright';
 
+const PICTURES = JSON.parse(readFileSync(new URL('./daily-pictures.json', import.meta.url)));
 const out = process.argv[2] ?? '.';
 const only = process.argv[3];
 const site = 'http://127.0.0.1:5002';
@@ -20,7 +22,7 @@ async function put(path, data) {
 }
 await put('sudokuDailyPuzzles/_meta', { totalCount: 1, firstDate: today, lastDate: today });
 await put(`sudokuDailyPuzzles/${today}`, { challengeNumber: 1, puzzle: PUZZLE, solution: SOLUTION });
-await put(`dailyPictures/${today}`, { file: 'placeholder-1.webp', title: 'Snowy village' });
+await put(`dailyPictures/${today}`, { file: PICTURES[0].file, title: 'Snowy village' });
 
 async function run(name, launch) {
     const browser = await launch();
@@ -118,7 +120,7 @@ async function run(name, launch) {
         await page.waitForSelector('#game-mount .sudoku-grid');
         await solve(page);
         check(/^You revealed a piece! Your first Sudoku! Next piece: Quilt → See your picture$/.test(await text(page, '.picture-step')), `${name}: popup: ${await text(page, '.picture-step')}`);
-        check(await page.$$eval('.picture-step .picture-piece-new', (e) => e.length === 1 && /placeholder-1/.test(e[0].style.backgroundImage)), `${name}: popup shows the new piece of the picture`);
+        check(await page.$$eval('.picture-step .picture-piece-new', (e, file) => e.length === 1 && e[0].style.backgroundImage.includes(file), PICTURES[0].file), `${name}: popup shows the new piece of the picture`);
         check(/^Daily Sudoku #1 \+\d+ points$/.test(await text(page, '.summary-fold-points summary')) && !await page.isVisible('.sudoku-summary-breakdown') && !await page.isVisible('.sudoku-share-options'), `${name}: points and sharing are folded`);
         const guest = await guestDoc(page);
         check(guest.xp === '10' && guest.currentStreak === '1', `${name}: a guest's Daily gives XP and starts their streak (xp ${guest.xp}, streak ${guest.currentStreak})`);
