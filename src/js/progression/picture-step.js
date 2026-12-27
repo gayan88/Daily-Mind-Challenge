@@ -7,6 +7,7 @@ import { LAUNCHED_GAMES, isGameLaunched } from './game-registry.js';
 import {
     arrangePopup, isGamePage, nextButtonHtml, pictureHtml, seePictureHtml, todaysPicture, updateGamePagePicture,
 } from './game-page.js';
+import { praiseFor, solvedCount } from './game-journey.js';
 import { EMPTY, PICTURE_SQUARES, PROGRESS_LINES, pictureState, replaceGame, starGame } from './my-games.js';
 import { collectPicture, getUserScores, loadPlayerSlots, saveSlots } from './picture-data.js';
 
@@ -33,8 +34,9 @@ export function addPictureLink(mount) {
  * Adds the picture part to the summary popup that is open now: which piece was just revealed, or --
  * for a game that isn't starred -- the offer to star it. Also records the picture when this Daily
  * completes it. Never throws: without a connection the popup simply gets the link back.
+ * `feat` (pages with the new look): something good about this round, e.g. "No mistakes!".
  */
-export async function showPictureStep(uid, gameId) {
+export async function showPictureStep(uid, gameId, { feat = '' } = {}) {
     if (!isGameLaunched(gameId)) return;
     const breakdown = document.querySelector('.modal-overlay[id$="-summary-modal"] [class$="-summary-breakdown"]');
     if (!breakdown) return;
@@ -49,24 +51,30 @@ export async function showPictureStep(uid, gameId) {
     }
 
     try {
-        const [profileSnap, played] = await Promise.all([getDoc(profileDocRef(uid)), checkPlayedTodayAll(uid)]);
+        const [profileSnap, played, scores] = await Promise.all([
+            getDoc(profileDocRef(uid)),
+            checkPlayedTodayAll(uid),
+            isGamePage() ? getUserScores(uid).catch(() => null) : null,
+        ]);
         const raw = profileSnap.data() ?? {};
-        const slots = await loadPlayerSlots(uid, { raw }, raw.myGames ? [] : await getUserScores(uid));
+        const slots = await loadPlayerSlots(uid, { raw }, raw.myGames ? [] : scores ?? await getUserScores(uid));
         const finished = new Set(Object.keys(played).filter((id) => played[id]));
         finished.add(gameId);
-        await render(step, { uid, gameId, slots, finished });
+        const praise = praiseFor(labelOf(gameId), scores ? solvedCount(scores, gameId) : 0, feat);
+        await render(step, { uid, gameId, slots, finished, scores, praise });
     } catch (err) {
         console.warn('picture step:', err);
     }
 }
 
-async function render(step, { uid, gameId, slots, finished }) {
+async function render(step, ctx) {
+    const { uid, gameId, slots, finished } = ctx;
     const state = pictureState(slots, finished);
     const collected = await collectPicture(uid, state).catch(() => null); // tried again on the home page
     const label = labelOf(gameId);
     if (isGamePage()) {
-        updateGamePagePicture({ slots, finished });
-        renderPictureFirst(step, { uid, gameId, slots, finished }, state, collected, await todaysPicture());
+        updateGamePagePicture(ctx);
+        renderPictureFirst(step, ctx, state, collected, await todaysPicture());
         return;
     }
 
@@ -89,18 +97,20 @@ async function render(step, { uid, gameId, slots, finished }) {
     });
 }
 
-/** The new popup: the picture with the piece just revealed, one line, and the next game. */
+/** The new popup: the picture with the piece just revealed, a line of praise, and the next game. */
 function renderPictureFirst(step, ctx, state, collected, picture) {
-    const { gameId, slots, finished } = ctx;
+    const { gameId, slots, finished, praise } = ctx;
     const revealed = slots.includes(gameId);
     const title = revealed ? (state.complete ? 'You revealed the whole picture!' : 'You revealed a piece!')
         : collected === 'gold' ? "You earned a gold frame for today's picture!" : step.dataset.title;
-    const text = !revealed ? '' : state.complete ? picture?.title ?? '' : PROGRESS_LINES[state.revealedCount];
+    // How many pieces are left is only said when there is no praise; the picture itself shows it.
+    const text = !revealed ? '' : state.complete ? picture?.title ?? '' : praise ? '' : PROGRESS_LINES[state.revealedCount];
     const offered = !revealed && !state.complete;
     step.innerHTML = `
         ${pictureHtml(state, picture, revealed ? gameId : null)}
         <b>${escapeHtml(title)}</b>
         ${text ? `<span>${escapeHtml(text)}</span>` : ''}
+        ${praise ? `<span class="game-praise">${escapeHtml(praise)}</span>` : ''}
         ${offered ? `<div class="picture-offer">${offerHtml(slots, gameId, finished)}</div>` : ''}
         ${nextButtonHtml(state)}
         ${seePictureHtml(state)}
@@ -131,7 +141,8 @@ function offerHtml(slots, gameId, finished) {
 }
 
 /** `box` holds offerHtml(); a choice redraws the whole `step`. */
-function wireOffer(step, box, { uid, gameId, slots, finished }, close) {
+function wireOffer(step, box, ctx, close) {
+    const { uid, gameId, slots, finished } = ctx;
     box.querySelector('.picture-step-no').addEventListener('click', close);
     box.querySelectorAll('[data-out]').forEach((button) => button.addEventListener('click', async () => {
         const { out } = button.dataset;
@@ -146,7 +157,7 @@ function wireOffer(step, box, { uid, gameId, slots, finished }, close) {
         }
         trackEvent('star_changed', { game: gameId, action: 'add', from: 'game_page' });
         step.classList.remove('picture-step-offer');
-        await render(step, { uid, gameId, slots: next, finished });
+        await render(step, { ...ctx, slots: next });
         step.querySelector('b')?.insertAdjacentText('afterbegin', 'Saved. ');
     }));
 }

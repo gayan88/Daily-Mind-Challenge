@@ -1,6 +1,7 @@
 import { getUserScores, getPicture, loadPlayerSlots } from './picture-data.js';
 import { PROGRESS_LINES, PICTURE_SQUARES, pictureState } from './my-games.js';
-import { LAUNCHED_GAMES, isGameLaunched } from './game-registry.js';
+import { timeToNextDaily, weekOf } from './game-journey.js';
+import { GAMES, LAUNCHED_GAMES, isGameLaunched } from './game-registry.js';
 import { checkPlayedTodayAll } from '../utils/points.js';
 import { escapeHtml, getTodayDateString } from '../utils/helpers.js';
 
@@ -13,8 +14,8 @@ import { escapeHtml, getTodayDateString } from '../utils/helpers.js';
 
 export const isGamePage = () => document.body.classList.contains('game-page');
 
-// What the strip and the "done" screen show. `slots` null = not loaded (yet).
-const view = { gameId: null, mode: 'daily', slots: null, finished: new Set(), picture: null };
+// What the strip and the "done" screen show. `slots` / `scores` null = not loaded (yet).
+const view = { gameId: null, mode: 'daily', slots: null, finished: new Set(), picture: null, scores: null };
 
 /** The 2x2 picture: revealed pieces, and the game's logo on the others. `justRevealed` fades in. */
 export function pictureHtml(state, picture, justRevealed = null) {
@@ -60,9 +61,42 @@ function drawStrip() {
 }
 
 /** Called by the popup once it has read the player's latest state, so the strip follows it. */
-export function updateGamePagePicture({ slots, finished }) {
-    Object.assign(view, { slots, finished });
+export function updateGamePagePicture({ slots, finished, scores }) {
+    Object.assign(view, { slots, finished, scores: scores ?? view.scores });
     drawStrip();
+}
+
+const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+/** Seven circles, filled on the days they played this game. A missed day simply stays empty. While the
+ * scores load, only today (just finished) is filled and there is no number yet, so nothing moves. */
+function weekHtml(scores, gameId) {
+    const today = getTodayDateString();
+    const week = weekOf(scores ?? [{ gameType: GAMES[gameId].modes.daily[0], scoreDate: today }], gameId, today);
+    const days = week.filter((d) => d.played).length;
+    return `
+        <div class="game-week">
+            <div class="game-week-head"><h3>This week</h3><b>${scores ? `${days} ${days === 1 ? 'day' : 'days'}` : ''}</b></div>
+            <ol>${week.map((d, i) => `
+                <li class="${d.played ? 'played' : ''}${d.today ? ' today' : ''}${d.future ? ' future' : ''}" aria-label="${DAY_NAMES[i]}${d.played ? ', played' : ''}">
+                    <span aria-hidden="true">${d.played ? '\u2713' : ''}</span><span aria-hidden="true">${DAY_NAMES[i][0]}</span>
+                </li>`).join('')}
+            </ol>
+        </div>`;
+}
+
+/** "New Sudoku in 5h 20m", kept up to date; from midnight on, a button that opens the new one. */
+function startCountdown(box, label) {
+    const day = getTodayDateString();
+    const tick = () => {
+        if (!box.isConnected) { clearInterval(timer); return; }
+        if (getTodayDateString() === day) { box.textContent = `New ${label} in ${timeToNextDaily()}`; return; }
+        clearInterval(timer);
+        box.innerHTML = `<button type="button" class="picture-next">Play the new ${label} \u2192</button>`;
+        box.firstElementChild.addEventListener('click', () => window.location.reload());
+    };
+    const timer = setInterval(tick, 15000);
+    tick();
 }
 
 export function initGamePage({ uid, profile, gameId, isPlaying = () => false }) {
@@ -98,25 +132,30 @@ export function initGamePage({ uid, profile, gameId, isPlaying = () => false }) 
         },
         /** The small text beside the game's name: "#117", "Easy". */
         setLabel(text) { document.getElementById('game-label').textContent = text; },
-        /** The Daily tab once today's is finished: the picture and the next game. */
-        async renderDailyDone(target, { title, text, moreLabel, onMore }) {
+        /** The Daily tab once today's is finished: the picture, the next game, this week and the time
+         * to the next puzzle. */
+        async renderDailyDone(target, { title, moreLabel, onMore }) {
             strip.hidden = true; // the same picture, larger, is right below
-            const draw = () => {
+            const draw = (loading = false) => {
                 const state = view.slots ? pictureState(view.slots, view.finished) : null;
                 target.innerHTML = `
                     <div class="daily-done picture-step-back">
                         ${pictureHtml(state, view.picture)}
                         <h2>${escapeHtml(title)}</h2>
-                        <p>${escapeHtml(text)}</p>
                         ${nextButtonHtml(state)}
                         ${seePictureHtml(state)}
+                        ${view.scores || loading ? weekHtml(view.scores, gameId) : ''}
                         <button type="button" class="picture-second">${escapeHtml(moreLabel)}</button>
+                        <div class="game-countdown"></div>
                     </div>`;
                 target.querySelector('.picture-second').addEventListener('click', onMore);
+                startCountdown(target.querySelector('.game-countdown'), GAMES[gameId].label);
             };
-            draw();
+            draw(true);
             const box = target.firstElementChild;
-            await loaded;
+            await Promise.all([loaded, (async () => {
+                view.scores ??= await getUserScores(uid).catch(() => null); // without it: no week
+            })()]);
             if (box.isConnected) draw(); // unless the player already moved on to another tab
         },
     };

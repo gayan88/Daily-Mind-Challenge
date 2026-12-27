@@ -2131,14 +2131,17 @@
 }
 
 .daily-done h2 {
+    margin-top: 4px;
     font-size: 24px;
     line-height: 1.25;
     font-weight: 800;
     color: var(--home-ink);
 }
 
-.daily-done p {
-    margin: 4px 0 6px;
+/* Smaller than in the popup, so the week fits on the same screen. */
+.daily-done .day-picture {
+    width: 160px;
+    height: 160px;
 }
 
 /* The popup: picture first; points and sharing folded under it. */
@@ -2239,4 +2242,84 @@
 .summary-with-picture [class$="-summary-line"],
 .summary-with-picture [class$="-share-option-desc"] {
     font-size: 16px;
+}
+
+.game-praise {
+    margin: 6px 0 4px;
+    padding: 5px 16px;
+    background: #FFF1C9;
+    border-radius: 999px;
+    color: #7A4E00;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.game-week {
+    width: 100%;
+    margin: 4px 0 8px;
+    padding-top: 14px;
+    border-top: 1px solid #E8DFCC;
+}
+
+.game-week-head {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+.game-week-head h3 {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--home-ink);
+}
+
+.game-week-head b {
+    color: var(--color-primary);
+}
+
+.game-week ol {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.game-week li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font-weight: 700;
+}
+
+.game-week li span:first-child {
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #CFC7B4;
+    border-radius: 50%;
+    color: white;
+    line-height: 1;
+}
+
+.game-week .future span:first-child {
+    border-style: dashed;
+}
+
+.game-week .played span:first-child {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+}
+
+.game-week .today span:first-child {
+    box-shadow: 0 0 0 3px var(--home-gold);
+}
+
+.game-countdown {
+    width: 100%;
+    margin-top: 12px;
+    font-weight: 700;
 }
