@@ -97,8 +97,7 @@ async function run(name, launch) {
         await page.waitForSelector('.modal-overlay[id$="-summary-modal"] .picture-step', { timeout: 30000 });
         await page.waitForFunction(() => {
             const step = document.querySelector('.picture-step');
-            if (step.dataset.title !== undefined) return step.querySelector('.day-picture img, .picture-piece'); // new look (game-page.js)
-            return step.querySelector('b') || step.innerText !== 'Back to your picture';
+            return step.querySelector('.day-picture img, .picture-piece');
         }, null, { timeout: 8000 }).catch(() => {});
         return (await page.$eval('.picture-step', (e) => e.innerText)).replace(/\s+/g, ' ');
     };
@@ -122,24 +121,24 @@ async function run(name, launch) {
         check(seen.count === '4 of 4' && seen.gold && seen.done === 9 && seen.collected === 1 && !seen.signup, `${name} ${who}: home shows all 9 finished, a gold picture in the collection, no sign-up box (${JSON.stringify(seen)})`);
         check(page.errors.length === 0, `${name} ${who}: no page errors${page.errors.length ? `: ${page.errors.slice(0, 3).join(' | ')}` : ''}`);
     };
-    const none = /^Back to your picture$/;
+    const none = /^(?!.*(Enjoyed|revealed)).*Your first .*See today's picture$/;
 
     // Starts on a game page, so the first game played joins the popular ones.
     const guest = async () => {
         const page = await newPlayer();
         await page.evaluate(async () => { await (await import('/js/utils/guest-start.js')).startGuestSession(); });
-        await steps(page, 'guest', [['tally', /1 of 4/], ['sudoku', /revealed a piece! Your first Sudoku!/], ['bygone', /Enjoyed Bygone\?.*instead of: Quilt Pounce/]]);
+        await steps(page, 'guest', [['tally', /revealed a piece! Your first Tally! Next piece/], ['sudoku', /revealed a piece! Your first Sudoku!/], ['bygone', /Enjoyed Bygone\?.*instead of: Quilt Pounce/]]);
         await signUp(page, `g${name}${Date.now() % 1e8}`, true);
-        await steps(page, 'guest who signed up', [['quilt', /3 of 4/], ['pounce', /whole picture/], ['wordle', none], ['wordsearch', none], ['connections', none], ['waypoint', none]]);
+        await steps(page, 'guest who signed up', [['quilt', /revealed a piece! Your first Quilt!/], ['pounce', /whole picture/], ['wordle', none], ['wordsearch', none], ['connections', none], ['waypoint', none]]);
         await home(page, 'guest who signed up');
     };
     const member = async () => {
         const page = await newPlayer();
         await signUp(page, `m${name}${Date.now() % 1e8}`, false);
-        await steps(page, 'member', [['wordle', /1 of 4/], ['connections', /Enjoyed Connections\?/]]);
+        await steps(page, 'member', [['wordle', /revealed a piece! Your first Wordle!/], ['connections', /Enjoyed Connections\?/]]);
         await page.click('.picture-step [data-out="quilt"]');
         await page.waitForFunction(() => /^Saved/.test(document.querySelector('.picture-step').innerText), null, { timeout: 20000 });
-        check(/2 of 4/.test(await page.$eval('.picture-step', (e) => e.innerText)), `${name} member: starring Connections on its page reveals its piece`);
+        check((await page.$$('.picture-step .picture-piece')).length === 2, `${name} member: starring Connections on its page reveals its piece`);
         await steps(page, 'member', [['sudoku', /revealed a piece! Your first Sudoku!/], ['pounce', /whole picture/], ['quilt', /gold frame/], ['wordsearch', none], ['waypoint', none], ['tally', none], ['bygone', none]]);
         await home(page, 'member');
     };

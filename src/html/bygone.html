@@ -23,34 +23,101 @@
     <link rel="stylesheet" href="/css/base.css">
     <link rel="stylesheet" href="/css/components.css">
     <link rel="stylesheet" href="/css/pages/bygone.css">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": [
+        "VideoGame",
+        "WebApplication"
+      ],
+      "@id": "https://dailymindchallenge.com/bygone#game",
+      "name": "Daily Bygone",
+      "url": "https://dailymindchallenge.com/bygone",
+      "description": "Play Bygone free: a daily history puzzle. Put six events on the dates they happened, with three checks. A new set daily, plus Classic and the Odyssey.",
+      "image": "https://dailymindchallenge.com/assets/images/fb-share-bygone.png",
+      "genre": "Puzzle",
+      "applicationCategory": "GameApplication",
+      "operatingSystem": "Any",
+      "gamePlatform": "Web browser",
+      "playMode": "SinglePlayer",
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Daily Mind Challenge",
+        "url": "https://dailymindchallenge.com/",
+        "logo": "https://dailymindchallenge.com/assets/images/logo-header.png"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Daily Mind Challenge",
+          "item": "https://dailymindchallenge.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Bygone",
+          "item": "https://dailymindchallenge.com/bygone"
+        }
+      ]
+    }
+  ]
+}
+    </script>
 </head>
-<body>
+<body class="game-page">
     <div id="site-header"></div>
 
     <div class="content">
-        <div class="ad-space" data-ad-slot="bygone-top">Google AdSense - Ad Space (300x250)</div>
-
-        <div class="section">
-            <div class="section-title">Bygone</div>
-            <div class="bygone-mode-tabs" role="tablist" aria-label="Game mode">
-                <button class="bygone-mode-tab active" data-mode="daily" role="tab" aria-selected="true" type="button">Daily Challenge</button>
+        <div class="section game-section">
+            <div class="badge-bar" id="badge-bar">
+                <img src="/assets/images/achievements/bygone-expert.png" alt="" class="badge-now badge-locked">
+                <div class="badge-bar-body">
+                    <div class="badge-bar-text"><b>Your Bygone badge</b></div>
+                    <div class="badge-bar-track"></div>
+                </div>
+            </div>
+            <div class="game-title-row">
+                <h1>Bygone <span id="game-label"></span></h1>
+                <a href="#how-to-play">How to play</a>
+            </div>
+            <div class="game-tabs" role="tablist" aria-label="Game mode">
+                <button class="bygone-mode-tab active" data-mode="daily" role="tab" aria-selected="true" type="button">Daily</button>
                 <button class="bygone-mode-tab" data-mode="classic" role="tab" aria-selected="false" type="button">Classic</button>
                 <button class="bygone-mode-tab" data-mode="tournament" role="tab" aria-selected="false" type="button">Odyssey</button>
             </div>
-            <div class="bygone-game-container">
-                <div id="game-mount">
-                    <div class="loading-text">Loading&hellip;</div>
+            <div class="game-play">
+                <div class="bygone-game-container">
+                    <div id="game-mount">
+                        <div class="loading-text">Loading&hellip;</div>
+                    </div>
                 </div>
+                <div class="journey-card" id="journey-card" hidden></div>
             </div>
         </div>
 
-        <div class="ad-space" data-ad-slot="bygone-bottom">Google AdSense - Ad Space (300x250)</div>
+        <div class="ad-block">
+            <span class="ad-label">Advertisement</span>
+            <div class="ad-space" data-ad-slot="bygone-top">Google AdSense - Ad Space (300x250)</div>
+        </div>
 
-        <div class="section">
+        <div class="section" id="how-to-play">
             <div class="card htp-card">
                 <div class="htp-banner">
                     <img src="/assets/images/tile-bygone.png" alt="Bygone" class="htp-logo">
-                    <h2>How to Play</h2>
+                    <h2>How to play Bygone</h2>
                 </div>
 
                 <div class="htp-row">
@@ -58,7 +125,7 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3"/><path d="m9 14 2 2 4-4"/></svg>
                     </span>
                     <div class="htp-row-body">
-                        <div class="htp-row-title">Rules</div>
+                        <h3 class="htp-row-title">Rules</h3>
                         <p>Six events and six dates. The dates are pins on a timeline, from the earliest at the top to the latest at the bottom. <strong>Put each event on the date it happened.</strong> You have <strong>three checks</strong>: each check locks every event that's on its right date, and you can keep moving the rest. Get all six in place to solve the set. Every set has exactly one answer &mdash; all six years are different.</p>
                     </div>
                     <div class="htp-visual" aria-hidden="true">
@@ -73,7 +140,7 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51z"/></svg>
                     </span>
                     <div class="htp-row-body">
-                        <div class="htp-row-title">Controls</div>
+                        <h3 class="htp-row-title">Controls</h3>
                         <p>The events start shuffled across the dates. <strong>Drag</strong> a card onto another card to swap them, or <strong>tap</strong> one card and then another. On a keyboard: Tab to a card, press Enter to pick it up, use the up and down arrows to move it, and Enter again to put it down. Press <strong>Check</strong> when you're happy.</p>
                     </div>
                 </div>
@@ -85,7 +152,7 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12"/><path d="M6 22h12"/><path d="M7 2v4a5 5 0 0 0 10 0V2"/><path d="M7 22v-4a5 5 0 0 1 10 0v4"/></svg>
                     </span>
                     <div class="htp-row-body">
-                        <div class="htp-row-title">Era Clues &amp; Spot On</div>
+                        <h3 class="htp-row-title">Era Clues &amp; Spot On</h3>
                         <p>Not sure where an event belongs? Press <strong>Era Clue</strong>, then tap the card: it shows the century the event happened in (for example "1800s"). Clues are unlimited but cost 3 points each in scored modes. Solve the set on your <strong>first check</strong> without any clues for the <strong>Spot On</strong> bonus.</p>
                     </div>
                 </div>
@@ -97,7 +164,7 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M17 4h3a2 2 0 0 1 2 2v1a4 4 0 0 1-4 4"/><path d="M7 4H4a2 2 0 0 0-2 2v1a4 4 0 0 0 4 4"/></svg>
                     </span>
                     <div class="htp-row-body">
-                        <div class="htp-row-title">Game Modes</div>
+                        <h3 class="htp-row-title">Game Modes</h3>
                         <div class="htp-modes">
                             <div class="htp-mode-item">
                                 <span class="htp-mode-icon">
@@ -137,7 +204,7 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5.73.73 1.28 1.5 1.5 2.5"/></svg>
                     </span>
                     <div class="htp-row-body">
-                        <div class="htp-row-title">Tips &amp; Strategy</div>
+                        <h3 class="htp-row-title">Tips &amp; Strategy</h3>
                         <ul class="htp-tips-list">
                             <li>Start with the events you're surest of and put them on their dates first; the others then have fewer places to go.</li>
                             <li>Look at the gaps between the dates. Two dates far apart from the rest are usually the very oldest or the most recent events.</li>
@@ -151,109 +218,153 @@
             </div>
         </div>
 
+        <div class="ad-block">
+            <span class="ad-label">Advertisement</span>
+            <div class="ad-space" data-ad-slot="bygone-bottom">Google AdSense - Ad Space (300x250)</div>
+        </div>
+
         <div class="section">
             <div class="card faq-card">
-                <div class="faq-title">Bygone FAQ</div>
+                <h2 class="faq-title">Bygone FAQ</h2>
 
                 <details class="faq-item">
-                    <summary class="faq-question">What is Bygone?</summary>
+                    <summary class="faq-question"><h3>What is Bygone?</h3></summary>
                     <p class="faq-answer">Bygone is a daily history puzzle. You get six real events and six dates on a timeline, and you put each event on the date it happened.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">Is there a new set every day?</summary>
+                    <summary class="faq-question"><h3>Is there a new set every day?</h3></summary>
                     <p class="faq-answer">Yes &mdash; one Daily Challenge set unlocks for everyone each calendar day, at your local midnight.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">How do I move the events?</summary>
+                    <summary class="faq-question"><h3>How do I move the events?</h3></summary>
                     <p class="faq-answer">Drag a card onto another card to swap them, or tap one card and then another. On a keyboard, press Enter on a card to pick it up, move it with the up and down arrows, and press Enter to put it down.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">What does a check do?</summary>
+                    <summary class="faq-question"><h3>What does a check do?</h3></summary>
                     <p class="faq-answer">A check looks at every card: the ones on their right dates lock in place with a green tick, and the others give a little shake so you know to move them. You have three checks per set.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">What happens if I run out of checks?</summary>
+                    <summary class="faq-question"><h3>What happens if I run out of checks?</h3></summary>
                     <p class="faq-answer">The right dates are shown, the cards you had wrong are marked, and you still get 2 points for every event that was on its right date. The set counts as played.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">Why are the dates already shown?</summary>
+                    <summary class="faq-question"><h3>Why are the dates already shown?</h3></summary>
                     <p class="faq-answer">That's the puzzle: instead of guessing years, you match events to dates. The gaps between the dates help you reason &mdash; two dates close together are often two modern events.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">Is the timeline drawn to scale?</summary>
+                    <summary class="faq-question"><h3>Is the timeline drawn to scale?</h3></summary>
                     <p class="faq-answer">No. The dates are in order, earliest at the top, but evenly spaced so that ancient and modern dates both fit on your screen.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">What is an Era Clue?</summary>
+                    <summary class="faq-question"><h3>What is an Era Clue?</h3></summary>
                     <p class="faq-answer">Press Era Clue, then tap a card, and it shows the century the event happened in, such as "1800s" or "1st century BC". Clues are unlimited and cost 3 points each in scored modes. A card that already shows its clue is never charged twice.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">What is Spot On?</summary>
+                    <summary class="faq-question"><h3>What is Spot On?</h3></summary>
                     <p class="faq-answer">Solving a set on your very first check without using any Era Clues. It earns a 5-point bonus.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">How is Daily Challenge scoring calculated?</summary>
+                    <summary class="faq-question"><h3>How is Daily Challenge scoring calculated?</h3></summary>
                     <p class="faq-answer">10 points for solving, plus 10 if you solved it on the first check, 6 on the second or 3 on the third, minus 3 per Era Clue (never below 5), plus 5 for Spot On. If you don't solve it, you get 2 points for each event that was on its right date.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">Can I replay the Daily Challenge?</summary>
+                    <summary class="faq-question"><h3>Can I replay the Daily Challenge?</h3></summary>
                     <p class="faq-answer">The Daily Challenge is one attempt a day, solved or not. After it, the page shows the solved timeline until the next set unlocks. Classic has unlimited sets.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">Does the timer start as soon as the set loads?</summary>
+                    <summary class="faq-question"><h3>Does the timer start as soon as the set loads?</h3></summary>
                     <p class="faq-answer">No &mdash; in the Daily Challenge and Classic the timer starts with your first move, so you can read the events first. In the Odyssey the clock starts as soon as each set appears.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">Where do the events come from?</summary>
+                    <summary class="faq-question"><h3>Where do the events come from?</h3></summary>
                     <p class="faq-answer">Every event is a real, well-documented happening with a firm date. Each one is checked against a reference source before it goes into the game, and only events with a year historians agree on are used.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">Why are some dates BC or AD?</summary>
+                    <summary class="faq-question"><h3>Why are some dates BC or AD?</h3></summary>
                     <p class="faq-answer">Events before the year 1 are shown as BC (for example 44 BC), and early events after it as AD (for example AD 79). Later years are shown on their own. There is no year 0.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">Will I see the same event again?</summary>
+                    <summary class="faq-question"><h3>Will I see the same event again?</h3></summary>
                     <p class="faq-answer">An event doesn't come back in the Daily Challenge for at least 120 days. Classic and the Odyssey can use any event.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">What's the difference between Daily, Classic and the Odyssey?</summary>
+                    <summary class="faq-question"><h3>What's the difference between Daily, Classic and the Odyssey?</h3></summary>
                     <p class="faq-answer">Daily is one shared set per day, mixing eras and topics. Classic lets you play as often as you like by theme or by level. The Odyssey is five timed sets in a row, getting harder as you go.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">How does the Odyssey work?</summary>
+                    <summary class="faq-question"><h3>How does the Odyssey work?</h3></summary>
                     <p class="faq-answer">You play five sets, from Easy to Hard, each with two minutes on the clock. A solved set banks 30 points and an unsolved one 10. Finishing the Odyssey earns its bonus, with 25 more if you solved all five.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">Do I need an account to play?</summary>
+                    <summary class="faq-question"><h3>Do I need an account to play?</h3></summary>
                     <p class="faq-answer">No &mdash; guests can play and earn points too. A free account also unlocks streaks, XP, Rank and Achievements.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">Can I share my result without spoiling the set?</summary>
+                    <summary class="faq-question"><h3>Can I share my result without spoiling the set?</h3></summary>
                     <p class="faq-answer">Yes &mdash; the share text shows how many checks and clues you used and your score, never the events or the answers.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">Does Bygone work on mobile?</summary>
+                    <summary class="faq-question"><h3>Does Bygone work on mobile?</h3></summary>
                     <p class="faq-answer">Yes &mdash; it's built for phones. The timeline runs down the screen, and the page doesn't scroll while you drag a card.</p>
                 </details>
+            </div>
+        </div>
+
+        <div class="section more-games">
+            <h2>More daily puzzles</h2>
+            <p>All free, with a new puzzle in every game each day.</p>
+            <div class="more-games-list">
+                <a href="/sudoku" class="more-game">
+                    <img src="/assets/images/home-tile-sudoku.png" alt="" width="400" height="320" loading="lazy">
+                    <span><b>Sudoku</b>Fill the 9×9 grid</span>
+                </a>
+                <a href="/quilt" class="more-game">
+                    <img src="/assets/images/home-tile-quilt.png" alt="" width="400" height="320" loading="lazy">
+                    <span><b>Quilt</b>Solve it, reveal a picture</span>
+                </a>
+                <a href="/pounce" class="more-game">
+                    <img src="/assets/images/home-tile-pounce.png" alt="" width="400" height="320" loading="lazy">
+                    <span><b>Pounce</b>Place the cats, none touching</span>
+                </a>
+                <a href="/wordle" class="more-game">
+                    <img src="/assets/images/home-tile-wordle.png" alt="" width="400" height="320" loading="lazy">
+                    <span><b>Wordle</b>Guess the word in 6 tries</span>
+                </a>
+                <a href="/wordsearch" class="more-game">
+                    <img src="/assets/images/home-tile-wordsearch.png" alt="" width="400" height="320" loading="lazy">
+                    <span><b>Word Search</b>Find the hidden words</span>
+                </a>
+                <a href="/connections" class="more-game">
+                    <img src="/assets/images/home-tile-connections.png" alt="" width="400" height="320" loading="lazy">
+                    <span><b>Connections</b>Sort 16 words into 4 groups</span>
+                </a>
+                <a href="/waypoint" class="more-game">
+                    <img src="/assets/images/home-tile-waypoint.png" alt="" width="400" height="320" loading="lazy">
+                    <span><b>Waypoint</b>One line past every map pin</span>
+                </a>
+                <a href="/tally" class="more-game">
+                    <img src="/assets/images/home-tile-tally.png" alt="" width="400" height="320" loading="lazy">
+                    <span><b>Tally</b>Join numbers to hit the target</span>
+                </a>
             </div>
         </div>
     </div>

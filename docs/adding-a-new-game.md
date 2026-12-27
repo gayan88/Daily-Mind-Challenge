@@ -149,11 +149,14 @@ Since the home page revamp (`docs/home-page-revamp.md`):
   `progression/game-registry.js` can be starred, revealed and counted for the gold frame.
 - **Rules:** nothing to add, as long as the id is 2 to 20 lowercase letters (`isGameId()` in
   `firebase/firestore.rules`).
-- **Game page:** two lines from `progression/picture-step.js`: `showPictureStep(uid, '<game>')` right after
-  the **Daily** summary popup opens (not Classic, tournaments or challenges), and `addPictureLink(mount)` on
-  the already-played screen. The popup must keep the usual names (`<x>-summary-modal`,
+- **Game page:** copy the markup of `tally.html` (`<body class="game-page">`, badge bar, card, "More daily puzzles"
+  here and on the other pages). In the page script: `initGamePage()` from `progression/game-page.js`, its
+  `setLabel()`, `refresh()` and `renderDailyDone()` (the already-played screen), and
+  `showPictureStep(uid, '<game>', { feat })` from `picture-step.js` right after
+  the **Daily** summary popup opens (not Classic, tournaments or challenges). Add the game's own number to
+  `game-journey.js#HIGHLIGHTS`. The popup must keep the usual names (`<x>-summary-modal`,
   `<x>-summary-breakdown`), which is how the shared part finds its place.
-- **Tests:** add the game to `tools/picture-step-test.mjs` and `tools/picture-journey-test.mjs`, and update
+- **Tests:** add the game to `tools/game-looks-test.mjs`, `tools/picture-step-test.mjs` and `tools/picture-journey-test.mjs`, and update
   the number of cards in `tools/home-page-test.mjs` and `tools/site-smoke-test.mjs`.
 
 ## 6. Admin panel

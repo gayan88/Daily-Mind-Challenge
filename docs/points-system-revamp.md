@@ -7,7 +7,7 @@
 
 - A game Level needs 5,000 points and a Daily gives about 100 at most (Sudoku: 25 + 25 + 50), so one
   level is about 50 Dailies.
-- The 3 badges of each game are out of reach with the Daily alone: Expert = Level 25 (120,000 points,
+- (Before 2026-12-27, still so on live.) The 3 badges of each game are out of reach with the Daily alone: Expert = Level 25 (120,000 points,
   about 1,200 perfect Daily Sudokus), Master = Level 50 (245,000), Grand Master = Level 100 (495,000).
 - The badge art is ready for all 9 games and hardly anyone sees it. The owner wants the game pages to
   focus on these badges: **current badge with a progress bar.**
@@ -15,7 +15,7 @@
 ## To decide
 
 - ~~How the 3 badges are earned.~~ **Decided 2026-12-27: puzzles solved in any mode, 25 / 100 / 300.** Built
-  for Sudoku; the other games follow with their new page. A badge gives 250 XP, so 750 per game at most.
+  for all 9 games (SIT, 2026-12-27). A badge gives 250 XP, so 750 per game at most.
 - What points, XP, Level and Rank are each for, and whether players need all four.
 - The "all games" badges, which use the same levels (`ALL_GAMES_TIERS`).
 
@@ -34,6 +34,5 @@ revamp goes live. Days guests played before the fix are not given back.
 
 ## Where it lives
 
-`progression/progression-service.js` (Level), `progression/achievement-registry.js` (`LEVEL_TIERS`,
-`ALL_GAMES_TIERS`), `progression/xp-service.js`, `progression/rank-service.js`, each game's
+`progression/progression-service.js` (Level), `progression/achievement-registry.js` (`ALL_GAMES_TIERS`), `progression/xp-service.js`, `progression/rank-service.js`, each game's
 `*-scoring.js` / `*-data.js`, and the score limits in the Firestore rules.

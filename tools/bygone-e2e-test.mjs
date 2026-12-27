@@ -84,11 +84,11 @@ async function run(browserType, name, launchOptions) {
     check(await page.$$eval('#htp-bygone-example .bg-card', (els) => els.length) === 6, 'How to Play shows a solved set of six');
     check(!!(await page.$('.htp-banner img[src="/assets/images/tile-bygone.png"]')), 'How to Play banner shows the Bygone logo tile');
     check(await page.$$eval('.faq-item', (els) => els.length) === 20, 'FAQ has 20 questions');
-    check(await page.$$eval('.bygone-mode-tab', (els) => els.map((e) => e.textContent.trim()).join('|')) === 'Daily Challenge|Classic|Odyssey', 'three mode tabs');
+    check(await page.$$eval('.bygone-mode-tab', (els) => els.map((e) => e.textContent.trim()).join('|')) === 'Daily|Classic|Odyssey', 'three mode tabs');
     await page.screenshot({ path: `${out}/${name}-y1-signed-out.png`, fullPage: true });
     await page.click('#game-mount [data-play-gate-start]');
     await page.waitForSelector('#bygone-round-mount .bg-card', { timeout: 60000 });
-    check((await page.textContent('.bygone-title')).trim() === 'Daily Bygone #1', 'Daily: title "Daily Bygone #1"');
+    check((await page.textContent('h1')).trim() === 'Bygone #1', 'Daily: title "Bygone #1"');
     const shownYears = await page.$$eval('#bygone-round-mount .bg-year', (els) => els.map((e) => e.textContent));
     check(shownYears.length === 6 && shownYears.every((y, i) => y.replace(/^AD /, '').replace(/ BC$/, '') === String(Math.abs(slotYears[i]))), 'the six dates from today\u2019s set, earliest first');
 
@@ -115,6 +115,7 @@ async function run(browserType, name, launchOptions) {
     // Both share bonuses through the rules; the share sheet is stubbed so it "succeeds".
     await page.evaluate(() => { navigator.share = async (data) => { window.__shared = data; }; navigator.canShare = () => true; });
     const popupTab = context.waitForEvent('page', { timeout: 10000 }).catch(() => null);
+    await page.evaluate(() => { document.querySelectorAll('.summary-fold').forEach((d) => { d.open = true; }); }); // points and sharing start folded
     await page.click('#bygone-share-community-btn');
     (await popupTab)?.close().catch(() => {});
     await page.waitForFunction(() => /Total Score\s*\+33/.test(document.querySelector('#bygone-summary-modal')?.innerText || ''), null, { timeout: 30000 }).catch(() => {});
@@ -129,9 +130,10 @@ async function run(browserType, name, launchOptions) {
     await page.click('#bygone-summary-close');
 
     await page.reload({ waitUntil: 'domcontentloaded' });
-    await page.waitForSelector('#bygone-played-set .bg-card', { timeout: 60000 }).catch(() => {});
-    check(/You solved today\u2019s Daily Bygone #1|You solved today's Daily Bygone #1/.test(await page.textContent('#game-mount')), 'reload: already-solved message');
-    check(await page.$$eval('#bygone-played-set .bg-card.bg-locked', (els) => els.length) === 6, 'reload: the solved timeline');
+    await page.waitForSelector('.bygone-played-set', { state: 'attached', timeout: 60000 }).catch(() => {});
+    await page.click('.daily-done-fold summary');
+    check((await page.textContent('#game-mount')).includes("Today's Bygone is done!"), 'reload: done screen');
+    check(await page.$$eval('.bygone-played-set .bg-card.bg-locked', (els) => els.length) === 6, 'reload: the solved timeline');
     await page.click('.bygone-mode-tab[data-mode="classic"]');
     await page.waitForSelector('.bygone-level-btn', { timeout: 30000 }).catch(() => {});
     check((await page.$$('.bygone-level-btn')).length === 3 && (await page.$$('.bygone-theme-btn')).length === 11, 'Classic tab: the level and theme picker');
@@ -172,8 +174,9 @@ async function run(browserType, name, launchOptions) {
     check(/Out of checks/.test(popB) && new RegExp(`${lockedB} of 6 on the right date`).test(popB), 'popup: out of checks, with the partial line');
     await page.click('#bygone-summary-close');
     await page.reload({ waitUntil: 'domcontentloaded' });
-    await page.waitForSelector('#bygone-played-set .bg-card', { timeout: 60000 }).catch(() => {});
-    check(/You played today/.test(await page.textContent('#game-mount')), 'reload: one attempt a day, even unsolved');
+    await page.waitForSelector('.bygone-played-set', { state: 'attached', timeout: 60000 }).catch(() => {});
+    await page.click('.daily-done-fold summary');
+    check((await page.textContent('#game-mount')).includes("Today's Bygone is done!"), 'reload: one attempt a day, even unsolved');
     await page.screenshot({ path: `${out}/${name}-y3-unsolved-replay.png`, fullPage: true });
     await context.close();
 

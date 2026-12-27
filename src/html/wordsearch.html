@@ -21,34 +21,101 @@
     <link rel="stylesheet" href="/css/base.css">
     <link rel="stylesheet" href="/css/components.css">
     <link rel="stylesheet" href="/css/pages/wordsearch.css">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": [
+        "VideoGame",
+        "WebApplication"
+      ],
+      "@id": "https://dailymindchallenge.com/wordsearch#game",
+      "name": "Daily Word Search",
+      "url": "https://dailymindchallenge.com/wordsearch",
+      "description": "Play free Word Search online — a new hidden-word puzzle every day, plus Classic mode with adjustable difficulty and timed Tournaments. No download required.",
+      "image": "https://dailymindchallenge.com/assets/images/fb-share-word-search.png",
+      "genre": "Puzzle",
+      "applicationCategory": "GameApplication",
+      "operatingSystem": "Any",
+      "gamePlatform": "Web browser",
+      "playMode": "SinglePlayer",
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Daily Mind Challenge",
+        "url": "https://dailymindchallenge.com/",
+        "logo": "https://dailymindchallenge.com/assets/images/logo-header.png"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Daily Mind Challenge",
+          "item": "https://dailymindchallenge.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Word Search",
+          "item": "https://dailymindchallenge.com/wordsearch"
+        }
+      ]
+    }
+  ]
+}
+    </script>
 </head>
-<body>
+<body class="game-page">
     <div id="site-header"></div>
 
     <div class="content">
-        <div class="ad-space" data-ad-slot="wordsearch-top">Google AdSense - Ad Space (300x250)</div>
-
-        <div class="section">
-            <h1 class="section-title">Word Search</h1>
-            <div class="wordsearch-mode-tabs">
-                <button class="wordsearch-mode-tab active" data-mode="daily" type="button">Daily Challenge</button>
+        <div class="section game-section">
+            <div class="badge-bar" id="badge-bar">
+                <img src="/assets/images/achievements/wordsearch-expert.png" alt="" class="badge-now badge-locked">
+                <div class="badge-bar-body">
+                    <div class="badge-bar-text"><b>Your Word Search badge</b></div>
+                    <div class="badge-bar-track"></div>
+                </div>
+            </div>
+            <div class="game-title-row">
+                <h1>Word Search <span id="game-label"></span></h1>
+                <a href="#how-to-play">How to play</a>
+            </div>
+            <div class="game-tabs">
+                <button class="wordsearch-mode-tab active" data-mode="daily" type="button">Daily</button>
                 <button class="wordsearch-mode-tab" data-mode="classic" type="button">Classic</button>
                 <button class="wordsearch-mode-tab" data-mode="tournament" type="button">Tournament</button>
             </div>
-            <div class="game-container">
-                <div id="game-mount">
-                    <div class="loading-text">Loading&hellip;</div>
+            <div class="game-play">
+                <div class="game-container">
+                    <div id="game-mount">
+                        <div class="loading-text">Loading&hellip;</div>
+                    </div>
                 </div>
+                <div class="journey-card" id="journey-card" hidden></div>
             </div>
         </div>
 
-        <div class="ad-space" data-ad-slot="wordsearch-bottom">Google AdSense - Ad Space (300x250)</div>
+        <div class="ad-block">
+            <span class="ad-label">Advertisement</span>
+            <div class="ad-space" data-ad-slot="wordsearch-top">Google AdSense - Ad Space (300x250)</div>
+        </div>
 
-        <div class="section">
+        <div class="section" id="how-to-play">
             <div class="card htp-card">
                 <div class="htp-banner">
                     <img src="/assets/images/tile-wordsearch.png" alt="Word Search" class="htp-logo">
-                    <h2>How to Play</h2>
+                    <h2>How to play Word Search</h2>
                 </div>
 
                 <div class="htp-row">
@@ -56,7 +123,7 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3"/><path d="m9 14 2 2 4-4"/></svg>
                     </span>
                     <div class="htp-row-body">
-                        <div class="htp-row-title">Rules</div>
+                        <h3 class="htp-row-title">Rules</h3>
                         <p>Find every word hidden in the letter grid. Click or tap a letter and drag in a straight line &mdash; horizontal, vertical, or diagonal &mdash; to the word's last letter to select it; a correct match highlights the whole word.</p>
                     </div>
                     <div class="htp-visual" aria-hidden="true">
@@ -108,7 +175,7 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51z"/></svg>
                     </span>
                     <div class="htp-row-body">
-                        <div class="htp-row-title">Controls</div>
+                        <h3 class="htp-row-title">Controls</h3>
                         <p>Click or tap and hold on the first letter, drag to the last letter of the word, then release to select it.</p>
                     </div>
                     <div class="htp-visual" aria-hidden="true">
@@ -160,7 +227,7 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M17 4h3a2 2 0 0 1 2 2v1a4 4 0 0 1-4 4"/><path d="M7 4H4a2 2 0 0 0-2 2v1a4 4 0 0 0 4 4"/></svg>
                     </span>
                     <div class="htp-row-body">
-                        <div class="htp-row-title">Game Modes</div>
+                        <h3 class="htp-row-title">Game Modes</h3>
                         <div class="htp-modes">
                             <div class="htp-mode-item">
                                 <span class="htp-mode-icon">
@@ -200,7 +267,7 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5.73.73 1.28 1.5 1.5 2.5"/></svg>
                     </span>
                     <div class="htp-row-body">
-                        <div class="htp-row-title">Tips &amp; Strategy</div>
+                        <h3 class="htp-row-title">Tips &amp; Strategy</h3>
                         <ul class="htp-tips-list">
                             <li>Scan the grid systematically — row by row, or in a spiral — rather than jumping around at random, so you don't accidentally skip over a word.</li>
                             <li>On most puzzles, words can run in any of 8 directions and be read forwards or backwards — if a word doesn't jump out reading left-to-right, check whether its letters are simply reversed.</li>
@@ -213,109 +280,153 @@
             </div>
         </div>
 
+        <div class="ad-block">
+            <span class="ad-label">Advertisement</span>
+            <div class="ad-space" data-ad-slot="wordsearch-bottom">Google AdSense - Ad Space (300x250)</div>
+        </div>
+
         <div class="section">
             <div class="card faq-card">
-                <div class="faq-title">Word Search FAQ</div>
+                <h2 class="faq-title">Word Search FAQ</h2>
 
                 <details class="faq-item">
-                    <summary class="faq-question">Is there a new Word Search puzzle every day?</summary>
+                    <summary class="faq-question"><h3>Is there a new Word Search puzzle every day?</h3></summary>
                     <p class="faq-answer">Yes — Daily Challenge gives everyone the same themed 12&times;12 grid with 10 words each calendar day.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">Which directions can words run in?</summary>
+                    <summary class="faq-question"><h3>Which directions can words run in?</h3></summary>
                     <p class="faq-answer">On Daily Challenge, Tournament, and Classic Medium/Hard, words can be placed in any of 8 directions — horizontal, vertical, or diagonal — and can always be selected reading either forwards or backwards. Classic Easy only places words horizontally or vertically, to keep it beginner-friendly.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">What's the difference between Daily Challenge, Classic, and Tournament?</summary>
+                    <summary class="faq-question"><h3>What's the difference between Daily Challenge, Classic, and Tournament?</h3></summary>
                     <p class="faq-answer">Daily Challenge is one shared 12&times;12, 10-word puzzle per day. Classic lets you play any time at Easy (10&times;10, 6 words), Medium (12&times;12, 10 words), or Hard (15&times;15, 10 words). Tournament is a timed run through several puzzles back to back, competing for the best combined result.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">Do the puzzles have themes?</summary>
+                    <summary class="faq-question"><h3>Do the puzzles have themes?</h3></summary>
                     <p class="faq-answer">Yes — each Word Search puzzle's word list is built around a theme, so the words you're hunting for are usually related to each other.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">Do I need an account to play?</summary>
+                    <summary class="faq-question"><h3>Do I need an account to play?</h3></summary>
                     <p class="faq-answer">No — guests can play and earn points too. A free account additionally unlocks streaks, XP, Rank, and Achievements.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">How do I select a word?</summary>
+                    <summary class="faq-question"><h3>How do I select a word?</h3></summary>
                     <p class="faq-answer">Click or tap the word's first letter, drag in a straight line to its last letter, then release. A correct match highlights the whole word immediately.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">How is Daily Challenge scoring calculated?</summary>
+                    <summary class="faq-question"><h3>How is Daily Challenge scoring calculated?</h3></summary>
                     <p class="faq-answer">Completing the puzzle earns 25 points, plus a time bonus of 25, 15, or 10 points depending on how quickly you find every word.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">Does a new Daily puzzle unlock at the same time for everyone?</summary>
+                    <summary class="faq-question"><h3>Does a new Daily puzzle unlock at the same time for everyone?</h3></summary>
                     <p class="faq-answer">No — it unlocks at your own device's local midnight, not one fixed global time. Everyone still gets the same puzzle on the same calendar date.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">How does Classic scoring differ by difficulty?</summary>
+                    <summary class="faq-question"><h3>How does Classic scoring differ by difficulty?</h3></summary>
                     <p class="faq-answer">Base completion points scale with difficulty — 10 for Easy, 15 for Medium, 25 for Hard — plus the same time bonus as the Daily Challenge on top of that.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">Does the timer start the moment the puzzle loads?</summary>
+                    <summary class="faq-question"><h3>Does the timer start the moment the puzzle loads?</h3></summary>
                     <p class="faq-answer">No — for Daily Challenge and Classic, the timer only starts once you make your first selection, so reading the grid over first doesn't cost you any time.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">How does Word Search Tournament work?</summary>
+                    <summary class="faq-question"><h3>How does Word Search Tournament work?</h3></summary>
                     <p class="faq-answer">You solve a series of puzzles back to back, each against its own countdown timer. Finding every word before time runs out passes that puzzle; running out of time fails it. Each puzzle scores points for passing or failing, plus a one-shot completion bonus once you finish the whole run.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">Does Tournament mode limit mistakes, like Sudoku does?</summary>
+                    <summary class="faq-question"><h3>Does Tournament mode limit mistakes, like Sudoku does?</h3></summary>
                     <p class="faq-answer">No — Word Search has no "wrong answer" to make in the first place, so Tournament puzzles are purely a race against the clock, not a mistake count.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">Can I share my Word Search result?</summary>
+                    <summary class="faq-question"><h3>Can I share my Word Search result?</h3></summary>
                     <p class="faq-answer">Yes — "Copy Result & Share with Community" and "Share with Friends" are two independent, one-time bonuses you can both claim after finishing a puzzle.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">Does playing Word Search affect my streak?</summary>
+                    <summary class="faq-question"><h3>Does playing Word Search affect my streak?</h3></summary>
                     <p class="faq-answer">Yes — completing the Daily Challenge (any game, not just Word Search) advances your daily streak, as long as you play on consecutive calendar days.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">What's the Word Search leaderboard based on?</summary>
+                    <summary class="faq-question"><h3>What's the Word Search leaderboard based on?</h3></summary>
                     <p class="faq-answer">Total points earned across every Word Search mode — Daily Challenge, Classic, and Tournament — for whichever period you have selected (Today, Week, Month, Year, or All-time).</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">Can I win a Word Search Championship?</summary>
+                    <summary class="faq-question"><h3>Can I win a Word Search Championship?</h3></summary>
                     <p class="faq-answer">Yes — the top-scoring Word Search player each day, week, and month is crowned Champion for that period, with tiered badges for repeat wins.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">Are there Word Search-specific achievements?</summary>
-                    <p class="faq-answer">Yes — Level tiers (Expert, Master, Grand Master, based on your lifetime Word Search points) and Championship win-count badges, on top of every game-agnostic achievement Word Search play can also count toward.</p>
+                    <summary class="faq-question"><h3>Are there Word Search-specific achievements?</h3></summary>
+                    <p class="faq-answer">Yes — the Word Search Expert, Master and Grand Master badges (25, 100 and 300 puzzles solved, in any mode) and Championship win-count badges, on top of every game-agnostic achievement Word Search play can also count toward.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">Does Word Search work on mobile?</summary>
+                    <summary class="faq-question"><h3>Does Word Search work on mobile?</h3></summary>
                     <p class="faq-answer">Yes — the grid is fully responsive to touch, so you can drag a word selection with your finger the same way you would with a mouse.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">What's the difference between Points and XP?</summary>
+                    <summary class="faq-question"><h3>What's the difference between Points and XP?</h3></summary>
                     <p class="faq-answer">Points are per-game and drive that game's Level and the leaderboard. XP is a separate, global currency shared across every game that drives your Overall Level and Rank — earned from Daily Challenge completions, achievements, missions, and sharing, not from Points directly.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">How long are the words in a Word Search puzzle?</summary>
+                    <summary class="faq-question"><h3>How long are the words in a Word Search puzzle?</h3></summary>
                     <p class="faq-answer">Between 4 and 9 letters. Each puzzle's word list is chosen ahead of time to match its theme, so the exact mix of short and long words varies from puzzle to puzzle.</p>
                 </details>
+            </div>
+        </div>
+
+        <div class="section more-games">
+            <h2>More daily puzzles</h2>
+            <p>All free, with a new puzzle in every game each day.</p>
+            <div class="more-games-list">
+                <a href="/sudoku" class="more-game">
+                    <img src="/assets/images/home-tile-sudoku.png" alt="" width="400" height="320" loading="lazy">
+                    <span><b>Sudoku</b>Fill the 9×9 grid</span>
+                </a>
+                <a href="/quilt" class="more-game">
+                    <img src="/assets/images/home-tile-quilt.png" alt="" width="400" height="320" loading="lazy">
+                    <span><b>Quilt</b>Solve it, reveal a picture</span>
+                </a>
+                <a href="/pounce" class="more-game">
+                    <img src="/assets/images/home-tile-pounce.png" alt="" width="400" height="320" loading="lazy">
+                    <span><b>Pounce</b>Place the cats, none touching</span>
+                </a>
+                <a href="/wordle" class="more-game">
+                    <img src="/assets/images/home-tile-wordle.png" alt="" width="400" height="320" loading="lazy">
+                    <span><b>Wordle</b>Guess the word in 6 tries</span>
+                </a>
+                <a href="/connections" class="more-game">
+                    <img src="/assets/images/home-tile-connections.png" alt="" width="400" height="320" loading="lazy">
+                    <span><b>Connections</b>Sort 16 words into 4 groups</span>
+                </a>
+                <a href="/waypoint" class="more-game">
+                    <img src="/assets/images/home-tile-waypoint.png" alt="" width="400" height="320" loading="lazy">
+                    <span><b>Waypoint</b>One line past every map pin</span>
+                </a>
+                <a href="/tally" class="more-game">
+                    <img src="/assets/images/home-tile-tally.png" alt="" width="400" height="320" loading="lazy">
+                    <span><b>Tally</b>Join numbers to hit the target</span>
+                </a>
+                <a href="/bygone" class="more-game">
+                    <img src="/assets/images/home-tile-bygone.png" alt="" width="400" height="320" loading="lazy">
+                    <span><b>Bygone</b>Put six events on the timeline</span>
+                </a>
             </div>
         </div>
     </div>

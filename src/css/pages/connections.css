@@ -7,39 +7,6 @@
     --cx-group-3: #BA81C5;
 }
 
-.cx-mode-tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    max-width: 480px;
-    margin: 0 auto 20px;
-}
-
-.cx-mode-tab {
-    flex: 1;
-    min-width: 140px;
-    padding: 10px 14px;
-    border: 0.5px solid var(--color-border);
-    background: white;
-    border-radius: var(--radius-sm);
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--color-text-secondary);
-    cursor: pointer;
-    transition: all 0.2s;
-}
-
-.cx-mode-tab.active {
-    background: var(--color-primary);
-    color: white;
-    border-color: var(--color-primary);
-}
-
-.cx-mode-tab:not(.active):hover {
-    background: var(--color-bg);
-    border-color: var(--color-border-strong);
-}
-
 .game-container {
     max-width: 480px;
     margin: 0 auto;
@@ -56,14 +23,14 @@
 .cx-subtitle {
     text-align: center;
     color: var(--color-text-secondary);
-    font-size: 14px;
+    font-size: 16px;
     margin-bottom: 20px;
 }
 
 
 .cx-message {
     text-align: center;
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 600;
     color: var(--color-primary);
     min-height: 20px;
@@ -109,7 +76,7 @@
     align-items: center;
     flex-wrap: wrap;
     gap: 10px;
-    font-size: 13px;
+    font-size: 16px;
     color: var(--color-text-secondary);
 }
 
@@ -127,7 +94,7 @@
 .cx-tournament-card .btn {
     flex: 0 0 auto;
     padding: 8px 16px;
-    font-size: 13px;
+    font-size: 16px;
     white-space: nowrap;
 }
 
@@ -137,8 +104,6 @@
     justify-content: center;
     margin-top: 16px;
 }
-
-/* ---------- Challenge a Friend ---------- */
 
 .cx-stats {
     display: flex;
@@ -164,7 +129,7 @@
 }
 
 .cx-stat-label {
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 600;
     color: var(--color-primary);
 }
@@ -300,7 +265,7 @@
 
 .cx-summary-subtitle {
     text-align: center;
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 600;
     color: var(--color-primary);
     margin-bottom: 20px;
@@ -316,7 +281,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 14px;
+    font-size: 16px;
     color: var(--color-text-secondary);
     padding: 4px 0;
 }
@@ -409,7 +374,7 @@
 
 .cx-share-option-title {
     font-weight: 700;
-    font-size: 15px;
+    font-size: 16px;
     color: var(--color-primary);
 }
 
@@ -418,7 +383,7 @@
 }
 
 .cx-share-option-desc {
-    font-size: 13px;
+    font-size: 16px;
     color: var(--color-text-secondary);
     line-height: 1.4;
 }
@@ -445,7 +410,7 @@
     border-radius: 999px;
     background: var(--color-primary);
     color: white;
-    font-size: 12px;
+    font-size: 16px;
     font-weight: 700;
 }
 
@@ -475,7 +440,7 @@
     gap: 12px;
     color: var(--color-primary);
     font-weight: 700;
-    font-size: 12px;
+    font-size: 16px;
 }
 
 .cx-share-or::before,
@@ -520,14 +485,14 @@
 .cx-solved-group[data-group="3"] { background: var(--cx-group-3); }
 
 .cx-solved-name {
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.03em;
 }
 
 .cx-solved-words {
-    font-size: 13px;
+    font-size: 16px;
     font-weight: 500;
     overflow-wrap: anywhere;
 }
@@ -539,7 +504,7 @@
 
 .cx-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 8px;
 }
 
@@ -557,9 +522,6 @@
     overflow-wrap: anywhere;
     transition: background 0.15s, color 0.15s, transform 0.1s;
 }
-
-.cx-tile.medium { font-size: 12px; }
-.cx-tile.long { font-size: 10px; }
 
 .cx-tile:hover:not(:disabled) {
     background: var(--color-border);
@@ -650,7 +612,7 @@
 }
 
 .cx-difficulty-points {
-    font-size: 13px;
+    font-size: 16px;
     color: var(--color-text-secondary);
 }
 
@@ -685,10 +647,7 @@
         font-size: 12px;
     }
 
-    .cx-tile.medium { font-size: 10px; }
-    .cx-tile.long { font-size: 9px; }
-
-    .cx-grid,
+            .cx-grid,
     .cx-solved {
         gap: 6px;
     }
@@ -718,3 +677,27 @@
 .htp-mini-cx-grid span[data-group="1"] { background: var(--cx-group-1); }
 .htp-mini-cx-grid span[data-group="2"] { background: var(--cx-group-2); }
 .htp-mini-cx-grid span[data-group="3"] { background: var(--cx-group-3); }
+
+/* ---------- The puzzle, sized for easy reading and tapping. connections-engine.js#fitWords() makes a
+   word smaller only when it is too long for its tile. ---------- */
+#game-mount .cx-grid {
+    gap: 5px;
+}
+
+#game-mount .cx-tile {
+    padding: 4px 0;
+    overflow: hidden;
+    font-size: 17px;
+    line-height: 1.15;
+    overflow-wrap: normal;
+}
+
+#game-mount .cx-message {
+    min-height: 24px;
+    margin: 8px 0;
+}
+
+#game-mount .cx-actions .btn {
+    padding: 6px 4px;
+    line-height: 1.2;
+}

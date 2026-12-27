@@ -40,6 +40,33 @@ function shuffled(items) {
  * `roundLabel` is optional plain text (e.g. "Puzzle 3 of 5") shown in the stats bar -- Tournament only.
  * The engine has no Firebase/session knowledge; the mode data files own scoring.
  */
+// Narrow letters, where the device has them, keep a long word readable in a quarter of a phone's width.
+const NARROW_FONTS = '"Avenir Next Condensed", "Roboto Condensed", sans-serif-condensed, "Arial Narrow", sans-serif';
+let textMeasure = null;
+
+/** Gives each tile the biggest letters its longest word has room for, up to the CSS size. */
+function fitWords(gridEl) {
+    const tiles = [...gridEl.children];
+    if (!tiles.length || !gridEl.clientWidth) return;
+    tiles.forEach((tile) => tile.removeAttribute('style'));
+    const style = getComputedStyle(tiles[0]);
+    const room = tiles[0].clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - 6;
+    const full = parseFloat(style.fontSize);
+    textMeasure ??= document.createElement('canvas').getContext('2d');
+    const sizeIn = (family, word) => {
+        textMeasure.font = `${style.fontWeight} 100px ${family}`;
+        const widest = Math.max(...word.split(/[\s-]+/).map((part) => textMeasure.measureText(part).width));
+        return Math.min(full, Math.floor((room / widest) * 1000) / 10);
+    };
+    tiles.forEach((tile) => {
+        const size = sizeIn(style.fontFamily, tile.dataset.word);
+        if (size >= full) return;
+        const narrow = size < 13 ? sizeIn(NARROW_FONTS, tile.dataset.word) : 0;
+        tile.style.fontSize = `${Math.max(size, narrow)}px`;
+        if (narrow > size) tile.style.fontFamily = NARROW_FONTS;
+    });
+}
+
 export function playConnectionsRound({ container, groups, maxMistakes = 4, timeLimitSeconds = null, roundLabel = null, revealAnswersOnLoss = true, onComplete }) {
     const wordToGroup = new Map();
     groups.forEach((g, gi) => g.words.forEach((w) => wordToGroup.set(w.toUpperCase(), gi)));
@@ -132,11 +159,10 @@ export function playConnectionsRound({ container, groups, maxMistakes = 4, timeL
             btn.className = 'cx-tile' + (selected.includes(word) ? ' selected' : '');
             btn.dataset.word = word;
             btn.textContent = word;
-            if (word.length > 9) btn.classList.add('long');
-            else if (word.length > 6) btn.classList.add('medium');
             btn.addEventListener('click', () => toggleTile(word));
             gridEl.appendChild(btn);
         });
+        fitWords(gridEl);
         submitBtn.disabled = selected.length !== GROUP_SIZE || gameOver || busy;
         shuffleBtn.disabled = gameOver || busy;
         deselectBtn.disabled = selected.length === 0 || gameOver || busy;
@@ -298,7 +324,11 @@ export function playConnectionsRound({ container, groups, maxMistakes = 4, timeL
     // the Daily/Classic stopwatch instead starts on the first tile tap (see toggleTile).
     if (timeLimitSeconds) startTimer();
 
+    const resized = new ResizeObserver(() => fitWords(gridEl));
+    resized.observe(gridEl);
+
     function cleanup() {
+        resized.disconnect();
         document.removeEventListener('keydown', onPhysicalKeydown);
         stopTimer();
         pendingTimeouts.forEach((id) => clearTimeout(id));

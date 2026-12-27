@@ -70,7 +70,7 @@ async function run(browserType, name, launchOptions) {
     check(await page.$$eval('#htp-tally-example .ta-static', (els) => els.length) === 2, 'How to Play example: before and after boards');
     check((await page.textContent('#htp-tally-example .ta-tile.ta-hit').catch(() => '')).trim() === '81', 'How to Play example: 81 made');
     check(await page.$$eval('.faq-item', (els) => els.length) === 21, 'FAQ has 21 questions');
-    check(await page.$$eval('.tally-mode-tab', (els) => els.map((e) => e.textContent.trim()).join('|')) === 'Daily Challenge|Classic|Number Run', 'three mode tabs');
+    check(await page.$$eval('.tally-mode-tab', (els) => els.map((e) => e.textContent.trim()).join('|')) === 'Daily|Classic|Number Run', 'three mode tabs');
     await page.screenshot({ path: `${out}/tally-${name}-e1-signed-out.png`, fullPage: true });
 
     // 2. Play now: an instant guest, straight into the Daily.
@@ -83,7 +83,7 @@ async function run(browserType, name, launchOptions) {
     });
     const guestName = (await page.textContent('.user-name-text').catch(() => '')).trim();
     check(new URL(page.url()).pathname === '/tally', 'Play now stays on /tally');
-    check((await page.textContent('.tally-title')).trim() === 'Daily Tally #1', 'daily: title "Daily Tally #1"');
+    check((await page.textContent('h1')).trim() === 'Tally #1', 'daily: title "Tally #1"');
     check(await page.$$eval('#tally-round-mount .ta-tile', (els) => els.length) === 9, 'daily: 3×3 board');
 
     const today = await page.evaluate(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; });
@@ -135,6 +135,7 @@ async function run(browserType, name, launchOptions) {
         navigator.canShare = () => true;
     });
     const popup = context.waitForEvent('page', { timeout: 10000 }).catch(() => null);
+    await page.evaluate(() => { document.querySelectorAll('.summary-fold').forEach((d) => { d.open = true; }); }); // points and sharing start folded
     await page.click('#tally-share-community-btn');
     (await popup)?.close().catch(() => {});
     await page.waitForFunction((t) => new RegExp(`Total Score\\s*\\+${t}`).test(document.querySelector('#tally-summary-modal')?.innerText || ''), expected + 20, { timeout: 30000 }).catch(() => {});
@@ -154,19 +155,20 @@ async function run(browserType, name, launchOptions) {
 
     // 5. Already played: the solved board, then the other tabs.
     await page.reload({ waitUntil: 'domcontentloaded' });
-    await page.waitForSelector('#tally-played-board .ta-static', { timeout: 60000 }).catch(() => {});
-    check((await page.textContent('#game-mount')).includes('You already solved today'), 'reload: already-played message');
-    check((await page.textContent('#tally-played-board .ta-tile.ta-hit').catch(() => '')).trim() === String(pdoc.target), 'reload: solved board with the target made');
+    await page.waitForSelector('.tally-played-board', { state: 'attached', timeout: 60000 }).catch(() => {});
+    await page.click('.daily-done-fold summary');
+    check((await page.textContent('#game-mount')).includes("Today's Tally is done!"), 'reload: done screen');
+    check((await page.textContent('.tally-played-board .ta-tile.ta-hit').catch(() => '')).trim() === String(pdoc.target), 'reload: solved board with the target made');
     await page.screenshot({ path: `${out}/tally-${name}-e4-already-played.png`, fullPage: true });
 
     await page.click('.tally-mode-tab[data-mode="classic"]');
-    await page.waitForSelector('.tally-title:text("Classic Tally")');
+    await page.waitForSelector('h1:has-text("Tally Classic")');
     check(true, 'Classic tab: placeholder');
     await page.click('.tally-mode-tab[data-mode="tournament"]');
     await page.waitForSelector('.tally-title:text("Number Run")');
     check(await page.$eval('.tally-mode-tab[data-mode="tournament"]', (el) => el.getAttribute('aria-selected')) === 'true', 'Number Run tab selected');
     await page.goto(`${site}/tally?tab=classic`, { waitUntil: 'domcontentloaded' });
-    await page.waitForSelector('.tally-title:text("Classic Tally")', { timeout: 60000 }).catch(() => {});
+    await page.waitForSelector('h1:has-text("Tally Classic")', { timeout: 60000 }).catch(() => {});
     check(await page.$eval('.tally-mode-tab.active', (el) => el.dataset.mode).catch(() => '') === 'classic', '?tab=classic opens Classic');
 
     // 7. Hidden game: not in the leaderboard picker, but its own leaderboard lists the guest.

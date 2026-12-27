@@ -98,7 +98,7 @@ async function run(browserType, name, launchOptions) {
 
     await page.click('.tally-difficulty-btn[data-difficulty="easy"]');
     await page.waitForSelector('#tally-round-mount .ta-tile', { timeout: 60000 });
-    check((await page.textContent('.tally-title')).includes('Classic Tally — Easy'), 'classic: Easy round title');
+    check((await page.textContent('h1')).includes('Tally Classic, Easy'), 'classic: Easy round title');
     const first = await boardOnScreen();
     check(!!first && first.size === 3, `classic: a seeded Easy 3×3 board (${first?.id})`);
     await wait(500);

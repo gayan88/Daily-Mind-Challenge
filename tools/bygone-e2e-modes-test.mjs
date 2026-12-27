@@ -121,7 +121,7 @@ async function run(browserType, name, launchOptions) {
     await page.click('.bygone-theme-btn[data-theme="science"]');
     await page.waitForSelector('#bygone-round-mount .bg-card', { timeout: 60000 });
     const sci = await setOnScreen(page, 'science-');
-    check(!!sci && sci.events.every((e) => e.category === 'science') && /Classic Bygone — Science/.test(await page.textContent('.bygone-title')), `classic: a Science theme set, every event science (${sci?.id})`);
+    check(!!sci && sci.events.every((e) => e.category === 'science') && /Bygone Classic, Science/.test(await page.textContent('h1')), `classic: a Science theme set, every event science (${sci?.id})`);
 
     // A Hard set left unsolved.
     await page.click('.bygone-mode-tab[data-mode="classic"]');

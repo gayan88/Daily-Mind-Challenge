@@ -23,7 +23,8 @@ import { getQueryParam, showToast, escapeHtml, formatDuration } from '../../util
 import { getConfig } from '../../utils/config.js';
 import { checkPlayedToday, markSharedToFacebook, markSharedWithFriends } from '../../utils/points.js';
 import { rewardDailyCompletion } from '../../progression/daily-rewards.js';
-import { addPictureLink, showPictureStep } from '../../progression/picture-step.js';
+import { showPictureStep } from '../../progression/picture-step.js';
+import { initGamePage } from '../../progression/game-page.js';
 import { trackGameCompleted, watchFirstMove } from '../../utils/game-events.js';
 import { playWaypointRound, staticBoardHtml } from './waypoint-engine.js';
 import { getTodayChallenge, recordDailyResult } from './waypoint-daily-data.js';
@@ -79,6 +80,9 @@ const HTP_EXAMPLE = {
     solution: [0, 5, 10, 15, 20, 21, 22, 23, 24, 19, 14, 9, 4, 3, 8, 13, 18, 17, 16, 11, 12, 7, 2, 1, 6],
 };
 
+// The page's shared part (progression/game-page.js), set in wireModeTabs() once there is a player.
+let gamePage = null;
+
 function renderAdminBlocked(mount) {
     mount.innerHTML = `<div class="empty-state">Admin accounts don't play games.</div>`;
 }
@@ -88,18 +92,18 @@ function renderNoPuzzlesSeeded(mount) {
 }
 
 /** Already solved today: the board with its route drawn (no spoiler -- they've drawn it). */
-async function renderAlreadyPlayedDaily(mount, played) {
-    mount.innerHTML = `
-        <div class="empty-state">
-            ${icon('CHECK')} You already solved today's Daily Waypoint #${played.challengeId} (+${played.score.toLocaleString()} points)${played.trueNorth ? ' &mdash; True North!' : ''}. Come back tomorrow for a new board!
-        </div>
-        <div id="waypoint-played-board"></div>
-    `;
-    const challenge = await getTodayChallenge().catch(() => null);
-    const holder = mount.querySelector('#waypoint-played-board');
-    if (!challenge || !holder) return;
-    holder.innerHTML = staticBoardHtml(challenge.puzzle, {
-        line: challenge.puzzle.solution, label: "Today's solved board", className: 'waypoint-played-board',
+function renderAlreadyPlayedDaily(mount, played) {
+    gamePage.setLabel(`#${played.challengeId}`);
+    gamePage.renderDailyDone(mount, {
+        title: "Today's Waypoint is done!",
+        moreLabel: 'Play Classic Waypoint',
+        onMore: () => document.querySelector('.waypoint-mode-tab[data-mode="classic"]').click(),
+        fold: {
+            label: "See today's route",
+            html: getTodayChallenge().then((challenge) => staticBoardHtml(challenge.puzzle, {
+                line: challenge.puzzle.solution, label: "Today's solved board", className: 'waypoint-played-board',
+            })),
+        },
     });
 }
 
@@ -112,8 +116,7 @@ function shareTextForDaily({ challengeId, size, timeTaken, tips, trueNorth, scor
 async function renderDailyMode(mount, uid, profile, setActiveRound) {
     const played = await checkPlayedToday(uid, 'waypoint');
     if (played) {
-        await renderAlreadyPlayedDaily(mount, played);
-        addPictureLink(mount);
+        renderAlreadyPlayedDaily(mount, played);
         return;
     }
 
@@ -123,10 +126,10 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
         return;
     }
 
+    gamePage.setLabel(`#${challenge.challengeId}`);
     mount.innerHTML = `
-        <h2 class="waypoint-title">Daily Waypoint #${challenge.challengeId}</h2>
-        <p class="waypoint-subtitle">${HOW_TO}</p>
         <div id="waypoint-round-mount"></div>
+        <p class="waypoint-subtitle game-hint">${HOW_TO}</p>
     `;
 
 
@@ -170,8 +173,9 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
                 shareLink: DAILY_SHARE_URL,
                 onShareCommunity: () => markSharedToFacebook(uid, 'waypoint', result.gameDate),
                 onShareFriends: () => markSharedWithFriends(uid, 'waypoint', result.gameDate),
+                onClose: () => document.querySelector('.waypoint-mode-tab[data-mode="daily"]').click(), // now shows it is done
             });
-            showPictureStep(uid, 'waypoint');
+            showPictureStep(uid, 'waypoint', { feat: trueNorth ? 'True North!' : '' });
             showToast(`+${result.score.toLocaleString()} points!`);
         },
     }));
@@ -186,8 +190,8 @@ function shareTextForClassic({ difficulty, size, timeTaken, tips, trueNorth, sco
 
 /** Difficulty buttons for Classic, each with its best possible score. */
 function renderDifficultyPicker(mount, onPick) {
+    gamePage.setLabel('Classic');
     mount.innerHTML = `
-        <h2 class="waypoint-title">Classic Waypoint</h2>
         <p class="waypoint-subtitle">Pick a level for a new board. Play as many as you like &mdash; boards you haven't solved come first.</p>
         <div class="waypoint-difficulty-picker">
             ${CLASSIC_LEVELS.map((difficulty) => {
@@ -229,10 +233,10 @@ async function playClassicRound(mount, uid, profile, difficulty, setActiveRound,
     const label = DIFFICULTIES[difficulty].label;
     const walls = puzzle.walls.length ? ' A thick dark line is a wall: the route can\'t cross it.' : '';
 
+    gamePage.setLabel(`Classic, ${label}`);
     mount.innerHTML = `
-        <h2 class="waypoint-title">Classic Waypoint &mdash; ${label}</h2>
-        <p class="waypoint-subtitle">${HOW_TO}${walls}</p>
         <div id="waypoint-round-mount"></div>
+        <p class="waypoint-subtitle game-hint">${HOW_TO}${walls}</p>
     `;
     const playAgain = () => playClassicRound(mount, uid, profile, difficulty, setActiveRound, puzzleId);
     const roundMount = document.getElementById('waypoint-round-mount');
@@ -248,6 +252,7 @@ async function playClassicRound(mount, uid, profile, difficulty, setActiveRound,
                 return;
             }
             trackGameCompleted('waypoint-classic');
+            gamePage.refresh();
 
             showWaypointSummaryModal({
                 title: 'Route complete!',
@@ -407,6 +412,7 @@ async function finishExpedition(mount, uid, profile, tournament, settings, setAc
         return;
     }
     trackGameCompleted('waypoint-tournament');
+    gamePage.refresh();
 
     const results = result.puzzleResults || [];
     const bonus = expeditionBonusFor(tournament, result);
@@ -498,6 +504,7 @@ async function playExpeditionBoard(mount, uid, profile, tournament, settings, se
                 return;
             }
             trackGameCompleted('waypoint-tournament');
+            gamePage.refresh();
 
             if (expeditionIsOver(tournament, updated)) {
                 await finishExpedition(mount, uid, profile, tournament, settings, setActiveRound);
@@ -535,6 +542,7 @@ function wireModeTabs(uid, profile, initialMode) {
             tab.classList.toggle('active', active);
             tab.setAttribute('aria-selected', String(active));
         });
+        gamePage.setLabel('');
         mount.innerHTML = `<div class="loading-text">Loading&hellip;</div>`;
         try {
             if (mode === 'daily') await renderDailyMode(mount, uid, profile, (round) => {
@@ -556,6 +564,7 @@ function wireModeTabs(uid, profile, initialMode) {
         }
     }
 
+    gamePage = initGamePage({ uid, profile, gameId: 'waypoint' });
     tabs.forEach((tab) => tab.addEventListener('click', () => render(tab.dataset.mode)));
     render(initialMode);
 }

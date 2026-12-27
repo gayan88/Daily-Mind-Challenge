@@ -104,7 +104,7 @@ async function run(browserType, name, launchOptions) {
 
     await page.click('.waypoint-difficulty-btn[data-difficulty="easy"]');
     await page.waitForSelector('#waypoint-round-mount .wp-cell', { timeout: 60000 });
-    check((await page.textContent('.waypoint-title')).includes('Classic Waypoint — Easy'), 'classic: Easy round title');
+    check((await page.textContent('h1')).includes('Waypoint Classic, Easy'), 'classic: Easy round title');
     const first = await boardOnScreen();
     check(!!first && first.size === 5, `classic: a seeded Easy 5×5 board (${first?.id})`);
     await wait(500);

@@ -23,7 +23,8 @@ import { getQueryParam, showToast, escapeHtml, formatDuration } from '../../util
 import { getConfig } from '../../utils/config.js';
 import { checkPlayedToday, markSharedToFacebook, markSharedWithFriends } from '../../utils/points.js';
 import { rewardDailyCompletion } from '../../progression/daily-rewards.js';
-import { addPictureLink, showPictureStep } from '../../progression/picture-step.js';
+import { showPictureStep } from '../../progression/picture-step.js';
+import { initGamePage } from '../../progression/game-page.js';
 import { trackGameCompleted, watchFirstMove } from '../../utils/game-events.js';
 import { playTallyRound, staticBoardHtml } from './tally-engine.js';
 import { replay } from './tally-solver.js';
@@ -82,6 +83,9 @@ function solvedTiles(puzzle) {
     return { tiles: r.tiles, hit: last ? last.to : -1 };
 }
 
+// The page's shared part (progression/game-page.js), set in wireModeTabs() once there is a player.
+let gamePage = null;
+
 function renderAdminBlocked(mount) {
     mount.innerHTML = `<div class="empty-state">Admin accounts don't play games.</div>`;
 }
@@ -91,18 +95,20 @@ function renderNoPuzzlesSeeded(mount) {
 }
 
 /** Already solved today: the board as one shortest solution leaves it (no spoiler -- they've solved it). */
-async function renderAlreadyPlayedDaily(mount, played) {
-    mount.innerHTML = `
-        <div class="empty-state">
-            ${icon('CHECK')} You already solved today's Daily Tally #${played.challengeId} (+${played.score.toLocaleString()} points)${played.bullseye ? ' &mdash; Bullseye!' : ''}. Come back tomorrow for a new board!
-        </div>
-        <div id="tally-played-board"></div>
-    `;
-    const challenge = await getTodayChallenge().catch(() => null);
-    const holder = mount.querySelector('#tally-played-board');
-    if (!challenge || !holder) return;
-    const { tiles, hit } = solvedTiles(challenge.puzzle);
-    holder.innerHTML = staticBoardHtml(challenge.puzzle, { tiles, hit, label: "Today's solved board", className: 'tally-played-board' });
+function renderAlreadyPlayedDaily(mount, played) {
+    gamePage.setLabel(`#${played.challengeId}`);
+    gamePage.renderDailyDone(mount, {
+        title: "Today's Tally is done!",
+        moreLabel: 'Play Classic Tally',
+        onMore: () => document.querySelector('.tally-mode-tab[data-mode="classic"]').click(),
+        fold: {
+            label: "See today's solved board",
+            html: getTodayChallenge().then((challenge) => {
+                const { tiles, hit } = solvedTiles(challenge.puzzle);
+                return staticBoardHtml(challenge.puzzle, { tiles, hit, label: "Today's solved board", className: 'tally-played-board' });
+            }),
+        },
+    });
 }
 
 /** Daily share text: stats only, never the working -- it would spoil the puzzle for friends. */
@@ -114,8 +120,7 @@ function shareTextForDaily({ challengeId, target, timeTaken, joins, nudges, bull
 async function renderDailyMode(mount, uid, profile, setActiveRound) {
     const played = await checkPlayedToday(uid, 'tally');
     if (played) {
-        await renderAlreadyPlayedDaily(mount, played);
-        addPictureLink(mount);
+        renderAlreadyPlayedDaily(mount, played);
         return;
     }
 
@@ -125,10 +130,10 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
         return;
     }
 
+    gamePage.setLabel(`#${challenge.challengeId}`);
     mount.innerHTML = `
-        <h2 class="tally-title">Daily Tally #${challenge.challengeId}</h2>
-        <p class="tally-subtitle">${HOW_TO}</p>
         <div id="tally-round-mount"></div>
+        <p class="tally-subtitle game-hint">${HOW_TO}</p>
     `;
 
     setActiveRound(playTallyRound({
@@ -171,8 +176,9 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
                 shareLink: DAILY_SHARE_URL,
                 onShareCommunity: () => markSharedToFacebook(uid, 'tally', result.gameDate),
                 onShareFriends: () => markSharedWithFriends(uid, 'tally', result.gameDate),
+                onClose: () => document.querySelector('.tally-mode-tab[data-mode="daily"]').click(), // now shows it is done
             });
-            showPictureStep(uid, 'tally');
+            showPictureStep(uid, 'tally', { feat: bullseye ? 'Bullseye!' : '' });
             showToast(`+${result.score.toLocaleString()} points!`);
         },
     }));
@@ -187,8 +193,8 @@ function shareTextForClassic({ difficulty, target, timeTaken, joins, nudges, bul
 
 /** Level buttons for Classic, each with its best possible score. */
 function renderDifficultyPicker(mount, onPick) {
+    gamePage.setLabel('Classic');
     mount.innerHTML = `
-        <h2 class="tally-title">Classic Tally</h2>
         <p class="tally-subtitle">Pick a level for a new board. Play as many as you like &mdash; boards you haven't solved come first.</p>
         <div class="tally-difficulty-picker">
             ${CLASSIC_LEVELS.map((difficulty) => {
@@ -229,10 +235,10 @@ async function playClassicRound(mount, uid, profile, difficulty, setActiveRound,
     const { puzzle, puzzleId } = data;
     const label = DIFFICULTIES[difficulty].label;
 
+    gamePage.setLabel(`Classic, ${label}`);
     mount.innerHTML = `
-        <h2 class="tally-title">Classic Tally &mdash; ${label}</h2>
-        <p class="tally-subtitle">${HOW_TO}</p>
         <div id="tally-round-mount"></div>
+        <p class="tally-subtitle game-hint">${HOW_TO}</p>
     `;
     const playAgain = () => playClassicRound(mount, uid, profile, difficulty, setActiveRound, puzzleId);
     const roundMount = document.getElementById('tally-round-mount');
@@ -248,6 +254,7 @@ async function playClassicRound(mount, uid, profile, difficulty, setActiveRound,
                 return;
             }
             trackGameCompleted('tally-classic');
+            gamePage.refresh();
 
             showTallySummaryModal({
                 title: `${puzzle.target}! Target made`,
@@ -407,6 +414,7 @@ async function finishRun(mount, uid, profile, tournament, settings, setActiveRou
         return;
     }
     trackGameCompleted('tally-tournament');
+    gamePage.refresh();
 
     const results = result.puzzleResults || [];
     const bonus = runBonusFor(tournament, result);
@@ -497,6 +505,7 @@ async function playRunBoard(mount, uid, profile, tournament, settings, setActive
                 return;
             }
             trackGameCompleted('tally-tournament');
+            gamePage.refresh();
 
             if (runIsOver(tournament, updated)) {
                 await finishRun(mount, uid, profile, tournament, settings, setActiveRound);
@@ -534,6 +543,7 @@ function wireModeTabs(uid, profile, initialMode) {
             tab.classList.toggle('active', active);
             tab.setAttribute('aria-selected', String(active));
         });
+        gamePage.setLabel('');
         mount.innerHTML = `<div class="loading-text">Loading&hellip;</div>`;
         try {
             if (mode === 'daily') await renderDailyMode(mount, uid, profile, (round) => {
@@ -555,6 +565,7 @@ function wireModeTabs(uid, profile, initialMode) {
         }
     }
 
+    gamePage = initGamePage({ uid, profile, gameId: 'tally' });
     tabs.forEach((tab) => tab.addEventListener('click', () => render(tab.dataset.mode)));
     render(initialMode);
 }
