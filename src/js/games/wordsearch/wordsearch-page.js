@@ -5,7 +5,8 @@ import { getTodayDateString, showToast, escapeHtml, stringToSeed, getQueryParam 
 import { getConfig } from '../../utils/config.js';
 import { checkPlayedToday, markSharedToFacebook, markSharedWithFriends } from '../../utils/points.js';
 import { rewardDailyCompletion } from '../../progression/daily-rewards.js';
-import { addPictureLink, showPictureStep } from '../../progression/picture-step.js';
+import { showPictureStep } from '../../progression/picture-step.js';
+import { initGamePage } from '../../progression/game-page.js';
 import { playWordSearchRound } from './wordsearch-engine.js';
 import { DAILY_MODE, CLASSIC_MODES, TOURNAMENT_MODE } from './wordsearch-modes.js';
 import { getTodayChallenge, recordDailyResult } from './wordsearch-daily-data.js';
@@ -34,6 +35,9 @@ const ICON_GRID = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 const ICON_STOPWATCH = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="1" x2="12" y2="4"/><line x1="9" y1="2.5" x2="15" y2="2.5"/></svg>`;
 const ICON_CHECK_SM = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
 
+// The page's shared part (progression/game-page.js), set in wireModeTabs() once there is a player.
+let gamePage = null;
+
 function renderAdminBlocked(mount) {
     mount.innerHTML = `<div class="empty-state">Admin accounts don't play games.</div>`;
 }
@@ -51,11 +55,12 @@ function renderNoPuzzlesSeeded(mount) {
 }
 
 function renderAlreadyPlayedDaily(mount, played) {
-    mount.innerHTML = `
-        <div class="empty-state">
-            ${icon('CHECK')} You already completed today's Word Search #${played.challengeId} (+${played.score.toLocaleString()} points). Come back tomorrow for a new puzzle!
-        </div>
-    `;
+    gamePage.setLabel(`#${played.challengeId}`);
+    gamePage.renderDailyDone(mount, {
+        title: "Today's Word Search is done!",
+        moreLabel: 'Play Classic Word Search',
+        onMore: () => document.querySelector('.wordsearch-mode-tab[data-mode="classic"]').click(),
+    });
 }
 
 function shareTextForDaily(challengeId, timeTaken, wordsFound, totalWords, score) {
@@ -75,7 +80,6 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
     const played = await checkPlayedToday(uid, 'wordsearch');
     if (played) {
         renderAlreadyPlayedDaily(mount, played);
-        addPictureLink(mount);
         return;
     }
 
@@ -85,10 +89,10 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
         return;
     }
 
+    gamePage.setLabel(`#${challenge.challengeId}`);
     mount.innerHTML = `
-        <h2 class="wordsearch-title">Daily Word Search #${challenge.challengeId}</h2>
-        <p class="wordsearch-subtitle">Drag across letters to select a straight line and find every word.</p>
         <div id="wordsearch-round-mount"></div>
+        <p class="wordsearch-subtitle game-hint">Drag across letters to select a straight line and find every word.</p>
     `;
     const roundMount = document.getElementById('wordsearch-round-mount');
 
@@ -125,6 +129,7 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
                 communityUrl: FACEBOOK_GROUP_URL,
                 onShareCommunity: () => markSharedToFacebook(uid, 'wordsearch', getTodayDateString()),
                 onShareFriends: () => markSharedWithFriends(uid, 'wordsearch', getTodayDateString()),
+                onClose: () => document.querySelector('.wordsearch-mode-tab[data-mode="daily"]').click(), // now shows it is done
             });
             showPictureStep(uid, 'wordsearch');
             showToast(`+${result.score.toLocaleString()} points!`);
@@ -133,8 +138,8 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
 }
 
 function renderDifficultyPicker(mount, onPick) {
+    gamePage.setLabel('Classic');
     mount.innerHTML = `
-        <h2 class="wordsearch-title">Classic Word Search</h2>
         <p class="wordsearch-subtitle">Pick a difficulty for a random puzzle. Play as many rounds as you like.</p>
         <div class="wordsearch-difficulty-picker">
             ${Object.keys(DIFFICULTY_LABELS).map((difficulty) => `
@@ -158,10 +163,10 @@ async function playClassicRound(mount, uid, profile, difficulty, setActiveRound)
         return;
     }
 
+    gamePage.setLabel(`Classic, ${DIFFICULTY_LABELS[difficulty]}`);
     mount.innerHTML = `
-        <h2 class="wordsearch-title">Classic Word Search &mdash; ${DIFFICULTY_LABELS[difficulty]}</h2>
-        <p class="wordsearch-subtitle">Puzzle #${puzzleData.puzzleId} &mdash; drag across letters to find every word.</p>
         <div id="wordsearch-round-mount"></div>
+        <p class="wordsearch-subtitle game-hint">Drag across letters to select a straight line and find every word.</p>
     `;
     const roundMount = document.getElementById('wordsearch-round-mount');
     const modeConfig = CLASSIC_MODES[difficulty];
@@ -186,6 +191,7 @@ async function playClassicRound(mount, uid, profile, difficulty, setActiveRound)
             });
             if (!result) return;
             trackGameCompleted('wordsearch-classic');
+            gamePage.refresh();
 
             showWordSearchSummaryModal({
                 title: 'Solved!',
@@ -279,6 +285,7 @@ async function finishWordsearchTournament(mount, uid, profile, tournament, setAc
         return;
     }
     trackGameCompleted('wordsearch-tournament');
+    gamePage.refresh();
 
     const settings = await getConfig('wordsearchTournamentSettings');
     const numPuzzles = tournament.puzzles.length;
@@ -371,6 +378,7 @@ async function playWordsearchTournamentRound(mount, uid, profile, tournament, se
                 return;
             }
             trackGameCompleted('wordsearch-tournament');
+            gamePage.refresh();
 
             if (updated.currentPuzzleIndex >= numPuzzles) {
                 await finishWordsearchTournament(mount, uid, profile, tournament, setActiveRound);
@@ -407,7 +415,11 @@ function wireModeTabs(uid, profile, initialMode) {
     async function render(mode) {
         activeRound?.destroy();
         activeRound = null;
-        tabs.forEach((tab) => tab.classList.toggle('active', tab.dataset.mode === mode));
+        tabs.forEach((tab) => {
+            tab.classList.toggle('active', tab.dataset.mode === mode);
+            tab.setAttribute('aria-pressed', String(tab.dataset.mode === mode));
+        });
+        gamePage.setLabel('');
         mount.innerHTML = `<div class="loading-text">Loading&hellip;</div>`;
         if (mode === 'daily') {
             await renderDailyMode(mount, uid, profile, setActiveRound);
@@ -418,6 +430,7 @@ function wireModeTabs(uid, profile, initialMode) {
         }
     }
 
+    gamePage = initGamePage({ uid, profile, gameId: 'wordsearch' });
     tabs.forEach((tab) => tab.addEventListener('click', () => render(tab.dataset.mode)));
     render(initialMode);
 }

@@ -5,15 +5,11 @@ import { GAMES, LAUNCHED_GAMES, isGameLaunched } from './game-registry.js';
 import { checkPlayedTodayAll } from '../utils/points.js';
 import { escapeHtml, getTodayDateString } from '../utils/helpers.js';
 
-// The new game page look (docs/home-page-revamp.md, "Game pages"), shared by every game that uses it.
-// A page opts in with <body class="game-page"> and the #badge-bar and #journey-card markup (see
-// sudoku.html), and its game must be in progression-service.js#PUZZLE_BADGE_GAMES:
+// The game pages' shared part (docs/home-page-revamp.md, "Game pages"). A page needs
+// <body class="game-page"> and the #badge-bar and #journey-card markup (see sudoku.html):
 //   const page = initGamePage({ uid, profile, gameId });
 //   page.setLabel('#117'); page.renderDailyDone(mount, {...}); page.refresh(); // after a Classic
-// The popup after a Daily is picture-step.js#showPictureStep(), as on the older pages. Styles:
-// components.css ("Game pages").
-
-export const isGamePage = () => document.body.classList.contains('game-page');
+// The popup after a Daily is picture-step.js#showPictureStep(). Styles: components.css ("Game pages").
 
 // What the page shows. `slots` / `scores` null = not loaded (yet).
 const view = { gameId: null, slots: null, finished: new Set(), picture: null, scores: null };
@@ -49,8 +45,9 @@ function badgeBarHtml(solved, gameId) {
     const { label } = GAMES[gameId];
     const shown = current ?? next;
     const image = (badge, cls) => `<img src="/assets/images/achievements/${gameId}-${badge.suffix}.png" alt="" class="${cls}">`;
-    // "Grand Master" is too long to repeat beside "Sudoku Master" on a phone; its badge is right there.
-    const goal = !next ? `${solved.toLocaleString()} solved` : next.label.length > 8 ? `${left} to go` : `${left} to ${next.label}`;
+    // Too long to repeat beside "Sudoku Master" or "Word Search Expert" on a phone; the badge is right there.
+    const long = next && current && `${label} ${current.label} ${next.label}`.length > 20;
+    const goal = !next ? `${solved.toLocaleString()} solved` : long ? `${left} to go` : `${left} to ${next.label}`;
     return `
         ${image(shown, current ? 'badge-now' : 'badge-now badge-locked')}
         <div class="badge-bar-body">
@@ -60,11 +57,11 @@ function badgeBarHtml(solved, gameId) {
         ${current && next ? image(next, 'badge-next badge-locked') : ''}`;
 }
 
-/** This week and "My Sudoku", under the puzzle (beside it on a computer). `scores` null = loading. */
+/** This week and "My Sudoku" (or the page's game), under the puzzle (beside it on a computer). `scores` null = loading. */
 function journeyHtml(scores, gameId) {
     const { label } = GAMES[gameId];
-    const { solved, flawless, fastest } = gameNumbers(scores ?? [], gameId);
-    const numbers = [[solved.toLocaleString(), solved === 1 ? 'puzzle solved' : 'puzzles solved'], [flawless.toLocaleString(), 'without mistakes'], ...(fastest ? [[fastest, 'fastest Daily']] : [])];
+    const { solved, highlight, highlightLabel, fastest } = gameNumbers(scores ?? [], gameId);
+    const numbers = [[solved.toLocaleString(), solved === 1 ? 'puzzle solved' : 'puzzles solved'], ...(highlight ? [[highlight.toLocaleString(), highlightLabel]] : []), ...(fastest ? [[fastest, 'fastest Daily']] : [])];
     const rest = !scores ? '' : solved === 0
         ? `<p>Solve your first ${label} to start your week</p>`
         : `<h3>My ${label}</h3><div class="journey-numbers">${numbers.map(([n, text]) => `<span><b>${n}</b>${text}</span>`).join('')}</div>`;
@@ -130,10 +127,12 @@ export function initGamePage({ uid, profile, gameId }) {
         // The popup may have been faster (updateGamePage): its state is newer.
         view.scores ??= scores;
         drawProgress();
-        if (!isGameLaunched(gameId)) return;
+        if (picture) new Image().src = `/assets/pictures/${encodeURIComponent(picture.file)}`; // ready for the popup
+        // Before their first Daily the 4 games aren't picked yet: the popup does it, so the game they
+        // start with is one of them.
+        if (!isGameLaunched(gameId) || (!profile.raw?.myGames && !played[gameId])) return;
         const slots = await loadPlayerSlots(uid, profile, scores);
         if (!view.slots) Object.assign(view, { slots, finished: new Set(Object.keys(played).filter((id) => played[id])) });
-        if (picture) new Image().src = `/assets/pictures/${encodeURIComponent(picture.file)}`; // ready for the popup
     })().catch((err) => {
         console.warn('game page:', err);
         if (!view.scores) document.getElementById('journey-card').hidden = true;
@@ -150,12 +149,14 @@ export function initGamePage({ uid, profile, gameId }) {
         /** The small text beside the game's name: "#117", "Easy". */
         setLabel(text) { document.getElementById('game-label').textContent = text; },
         /** The Daily tab once today's is finished: the picture, the next game and the time to the
-         * next puzzle. */
-        async renderDailyDone(target, { title, moreLabel, onMore }) {
+         * next puzzle. `fold` { label, html: Promise<string> }: something of today's to look back at
+         * (the solved board), folded under one line; left out if it can't be loaded. */
+        async renderDailyDone(target, { title, moreLabel, onMore, fold = null }) {
+            const foldHtml = Promise.resolve(fold?.html ?? '').catch(() => '');
             const draw = () => {
                 const state = view.slots ? pictureState(view.slots, view.finished) : null;
                 target.innerHTML = `
-                    <div class="daily-done picture-step-back">
+                    <div class="daily-done">
                         ${pictureHtml(state, view.picture)}
                         <h2>${escapeHtml(title)}</h2>
                         ${nextButtonHtml(state)}
@@ -168,8 +169,10 @@ export function initGamePage({ uid, profile, gameId }) {
             };
             draw();
             const box = target.firstElementChild;
-            await loaded;
-            if (box.isConnected) draw(); // unless the player already moved on to another tab
+            const [html] = await Promise.all([foldHtml, loaded]);
+            if (!box.isConnected) return; // the player already moved on to another tab
+            draw();
+            if (html) target.querySelector('.game-countdown').insertAdjacentHTML('beforebegin', `<details class="summary-fold daily-done-fold"><summary><span>${escapeHtml(fold.label)}</span></summary><div>${html}</div></details>`);
         },
     };
 }
@@ -205,6 +208,8 @@ export function arrangePopup(breakdown) {
     showTotal();
     // A share bonus changes the total inside.
     if (total) new MutationObserver(showTotal).observe(total, { childList: true, characterData: true, subtree: true });
+    const grid = part('summary-grid'); // the coloured squares of Wordle and Connections
+    if (grid) points.append(grid);
     const share = part('share-options');
     if (share) fold('summary-fold-share', 'Share your result', share);
 
@@ -213,5 +218,17 @@ export function arrangePopup(breakdown) {
     step.dataset.title = title;
     step.innerHTML = `${pictureHtml(null)}<b>${escapeHtml(title)}</b>${nextButtonHtml(null)}`;
     dialog.querySelector('.modal-close').after(step);
+
+    // What the game itself gives: Quilt's finished picture, Pounce's cat. One low row under the picture.
+    const scene = part('summary-picture') ?? part('summary-cat');
+    if (scene) {
+        const row = document.createElement('div');
+        row.className = 'summary-scene';
+        const caption = document.createElement('span');
+        caption.textContent = part('summary-adopted')?.textContent ?? scene.getAttribute('aria-label') ?? '';
+        part('summary-adopted')?.remove();
+        row.append(scene, caption);
+        step.after(row);
+    }
     return step;
 }

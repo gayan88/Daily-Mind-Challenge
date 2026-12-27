@@ -3,15 +3,12 @@
 // the time to the next Daily. Only ever good news, and no positions against others (owner). No Firestore or DOM; tested by tools/my-games-test.mjs.
 // `scores` = the player's gameScores docs (picture-data.js#getUserScores).
 import { GAMES } from './game-registry.js';
-import { PUZZLE_BADGES } from './progression-service.js';
+import { PUZZLE_BADGES, isPuzzle, isSolvedPuzzle } from './progression-service.js';
 import { addDaysToDateString, getISOWeekMonday } from '../utils/helpers.js';
 
-const roundsOf = (scores, gameId) => {
-    const types = GAMES[gameId].scoreTypes.filter((type) => !type.endsWith('-bonus')); // a bonus is not a puzzle
-    return scores.filter((s) => types.includes(s.gameType));
-};
+const roundsOf = (scores, gameId) => scores.filter((s) => GAMES[gameId].scoreTypes.includes(s.gameType) && isPuzzle(s));
 
-const solvedOf = (scores, gameId) => roundsOf(scores, gameId).filter((s) => s.won !== false && s.passed !== false);
+const solvedOf = (scores, gameId) => roundsOf(scores, gameId).filter(isSolvedPuzzle);
 
 /** Puzzles solved in this game, in every mode. */
 export const solvedCount = (scores, gameId) => solvedOf(scores, gameId).length;
@@ -46,15 +43,30 @@ export function isFastestDaily(scores, gameId, today) {
     return Boolean(second) && best.date === today && best.seconds < second.seconds;
 }
 
-// What "without mistakes" means in each game, from its score records.
-const FLAWLESS = { sudoku: (s) => s.errors === 0 };
+// Each game's own good result, counted over its solved puzzles: [words under the number, 1 (or how
+// many) for this score record].
+const HIGHLIGHTS = {
+    wordle: ['in 3 tries or less', (s) => s.attempts <= 3],
+    sudoku: ['without mistakes', (s) => s.errors === 0],
+    wordsearch: ['words found', (s) => s.wordsFound],
+    connections: ['without mistakes', (s) => s.mistakes === 0],
+    quilt: ['Perfect Stitch', (s) => s.perfect],
+    pounce: ['Purrfect', (s) => s.perfect],
+    waypoint: ['True North', (s) => s.trueNorth],
+    tally: ['Bullseye', (s) => s.bullseye],
+    bygone: ['Spot On', (s) => s.spotOn],
+};
 
-/** The player's own numbers: { solved, flawless, fastest }; `fastest` "6:42" or null. */
-export const gameNumbers = (scores, gameId) => ({
-    solved: solvedCount(scores, gameId),
-    flawless: solvedOf(scores, gameId).filter(FLAWLESS[gameId]).length,
-    fastest: dailyTimes(scores, gameId)[0]?.text ?? null,
-});
+/** The player's own numbers: { solved, highlight, highlightLabel, fastest }; `fastest` "6:42" or null. */
+export function gameNumbers(scores, gameId) {
+    const [highlightLabel, count] = HIGHLIGHTS[gameId];
+    return {
+        solved: solvedCount(scores, gameId),
+        highlight: solvedOf(scores, gameId).reduce((sum, s) => sum + (Number(count(s)) || 0), 0),
+        highlightLabel,
+        fastest: dailyTimes(scores, gameId)[0]?.text ?? null,
+    };
+}
 
 function ordinal(n) {
     const teen = n % 100 >= 11 && n % 100 <= 13;

@@ -4,7 +4,8 @@ import { icon } from '../../utils/icons.js';
 import { showToast, escapeHtml, getQueryParam, getTodayDateString, shareUrl } from '../../utils/helpers.js';
 import { checkPlayedToday } from '../../utils/points.js';
 import { rewardDailyCompletion } from '../../progression/daily-rewards.js';
-import { addPictureLink, showPictureStep } from '../../progression/picture-step.js';
+import { showPictureStep } from '../../progression/picture-step.js';
+import { initGamePage } from '../../progression/game-page.js';
 import { getConfig } from '../../utils/config.js';
 import { playWordleRound } from './wordle-engine.js';
 import { isRealWord } from './wordle-word-validation.js';
@@ -62,6 +63,9 @@ const ICON_LIGHTNING = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M1
 // consistency across the app's two other Wordle-challenge-link share entry points.
 const ICON_SHARE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="10.6" x2="15.4" y2="6.4"/><line x1="8.6" y1="13.4" x2="15.4" y2="17.6"/></svg>`;
 
+// The page's shared part (progression/game-page.js), set in wireModeTabs() once there is a player.
+let gamePage = null;
+
 function renderAdminBlocked(mount) {
     mount.innerHTML = `<div class="empty-state">Admin accounts don't play games.</div>`;
 }
@@ -82,11 +86,12 @@ function renderNoWordsSeeded(mount) {
 // wordle-daily-data.js#recordDailyResult -- a loss no longer writes one at all, so a failed
 // attempt can retry instead), so this is only ever reachable in the solved case.
 function renderAlreadyPlayedDaily(mount, played) {
-    mount.innerHTML = `
-        <div class="empty-state">
-            ${icon('CHECK')} You already played today's Wordle #${played.challengeId} (solved in ${played.attempts}/${MAX_GUESSES}, +${played.score.toLocaleString()} points). Come back tomorrow for a new word!
-        </div>
-    `;
+    gamePage.setLabel(`#${played.challengeId}`);
+    gamePage.renderDailyDone(mount, {
+        title: "Today's Wordle is done!",
+        moreLabel: 'Play a Wordle Tournament',
+        onMore: () => document.querySelector('.wordle-mode-tab[data-mode="tournaments"]').click(),
+    });
 }
 
 /** Shown after a failed attempt (or on revisiting the page mid-cooldown) instead of revealing the
@@ -138,7 +143,6 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
     const played = await checkPlayedToday(uid, 'wordle');
     if (played) {
         renderAlreadyPlayedDaily(mount, played);
-        addPictureLink(mount);
         return;
     }
 
@@ -147,6 +151,7 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
         renderNoWordsSeeded(mount);
         return;
     }
+    gamePage.setLabel(`#${challenge.challengeId}`);
 
     // Not yet solved -- check whether there's a failed attempt still cooling down before showing
     // a fresh (or retry) board. `lastAttemptAt` is always a real serverTimestamp() write (never
@@ -161,9 +166,8 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
     }
 
     mount.innerHTML = `
-        <h2 class="wordle-title">Daily Wordle #${challenge.challengeId}</h2>
-        <p class="wordle-subtitle">Guess the 5-letter word in 6 tries. Everyone gets the same word today.</p>
         <div id="wordle-round-mount"></div>
+        <p class="wordle-subtitle game-hint">Guess the 5-letter word in 6 tries. Everyone gets the same word today.</p>
     `;
     const roundMount = document.getElementById('wordle-round-mount');
 
@@ -211,8 +215,9 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
                 communityUrl: FACEBOOK_GROUP_URL,
                 onShareCommunity: () => markDailySharedToFacebook(uid, getTodayDateString()),
                 onShareFriends: () => markDailySharedWithFriends(uid, getTodayDateString()),
+                onClose: () => document.querySelector('.wordle-mode-tab[data-mode="daily"]').click(), // now shows it is done
             });
-            showPictureStep(uid, 'wordle');
+            showPictureStep(uid, 'wordle', { feat: attempts <= 3 ? `Solved in ${attempts} ${attempts === 1 ? 'try' : 'tries'}!` : '' });
             showToast(`+${result.score.toLocaleString()} points!`);
         },
     }));
@@ -289,6 +294,7 @@ async function finishTournament(mount, uid, profile, tournament, numWords, setAc
         return;
     }
     trackGameCompleted('wordle-tournament');
+    gamePage.refresh();
 
     const wordAttempts = result.wordAttempts || [];
 
@@ -742,6 +748,7 @@ async function renderChallengeSolve(mount, uid, profile, challengeId, setActiveR
                 return;
             }
             trackGameCompleted('wordle-challenge');
+            gamePage.refresh();
 
             showWordleSummaryModal({
                 title: won ? 'Challenge solved!' : `The word was ${challenge.word}`,
@@ -810,7 +817,11 @@ function wireModeTabs(uid, profile, initialMode, deepLinkChallengeId) {
     async function render(mode) {
         activeRound?.destroy();
         activeRound = null;
-        tabs.forEach((tab) => tab.classList.toggle('active', tab.dataset.mode === mode));
+        tabs.forEach((tab) => {
+            tab.classList.toggle('active', tab.dataset.mode === mode);
+            tab.setAttribute('aria-pressed', String(tab.dataset.mode === mode));
+        });
+        gamePage.setLabel('');
         mount.innerHTML = `<div class="loading-text">Loading&hellip;</div>`;
         if (mode === 'daily') {
             await renderDailyMode(mount, uid, profile, setActiveRound);
@@ -822,6 +833,7 @@ function wireModeTabs(uid, profile, initialMode, deepLinkChallengeId) {
         }
     }
 
+    gamePage = initGamePage({ uid, profile, gameId: 'wordle' });
     tabs.forEach((tab) => tab.addEventListener('click', () => render(tab.dataset.mode)));
     render(initialMode);
 }

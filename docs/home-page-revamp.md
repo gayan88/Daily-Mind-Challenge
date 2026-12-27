@@ -124,10 +124,10 @@ it?"). Links also carry `utm_campaign=picture_full` or `picture_teaser`. Analyti
 
 ## Game pages (owner, 2026-12-26)
 
-The game pages get the home page's look and lead back to the picture. **Sudoku first (tried on SIT), then
-the other 8.** They go live after the home page, as a separate step. Shared code:
-`progression/game-page.js` + `picture-step.js`, styles in `components.css` ("Game pages"); a page opts in
-with `<body class="game-page">`. Pages without it keep the old look.
+The game pages get the home page's look and lead back to the picture. **All 9 have it on SIT** (Sudoku
+first, the other 8 on 2026-12-27). They go live after the home page, as a separate step. Shared code:
+`progression/game-page.js` + `picture-step.js`, styles in `components.css` ("Game pages"); each page has
+`<body class="game-page">` and keeps only its own board, texts and sizes in `css/pages/<game>.css`.
 
 - **While playing** (owner's design, 2026-12-27; it replaced a strip with the small picture): cream
   background; a **badge bar** on top: the badge the player holds, a progress bar and the next badge
@@ -137,7 +137,13 @@ with `<body class="game-page">`. Pages without it keep the old look.
   mode) and My Sudoku: puzzles solved, without mistakes, fastest **Daily** (Classic doesn't count, an
   easy one would nearly always win). A new player sees an invitation instead of zeros.
 - **Badges by puzzles solved:** 25 / 100 / 300, any mode, past ones included, the same on the profile
-  page (`progression-service.js#PUZZLE_BADGES`). A game joins `PUZZLE_BADGE_GAMES` when it gets this look.
+  page, for every game (`progression-service.js#PUZZLE_BADGES`). `isSolvedPuzzle()` there says what counts:
+  not run bonuses, unsolved puzzles, or points for a friend trying your Wordle challenge.
+- **The card's middle number** is each game's own good result (`game-journey.js#HIGHLIGHTS`), left out while
+  it is 0: without mistakes (Sudoku, Connections), in 3 tries or less (Wordle), words found (Word Search),
+  Perfect Stitch, Purrfect, True North, Bullseye, Spot On.
+- **Sizes:** text at least 16 px and buttons 48 px on every screen, and each board with its buttons fits a
+  390x844 phone. Connections makes only the words that are too long for a tile smaller.
 - **Popup after the Daily:** the picture with the new piece, "Next piece: Quilt" as the one main button,
   "See your picture"; points and the two share bonuses are folded under one line each. Classic and
   Tournament keep their old popup.
@@ -146,7 +152,8 @@ with `<body class="game-page">`. Pages without it keep the old look.
   "Your fastest Daily yet!", what was good about this round ("No mistakes!", passed by the page as
   `feat`), else "That's your 12th Sudoku!". Nothing is said about a slower day.
 - **Daily tab once finished:** the picture, the next game, "Play Classic Sudoku" and "New Sudoku in
-  5h 20m"; the card stays below it.
+  5h 20m"; the card stays below it. Quilt, Pounce, Waypoint, Tally and Bygone also have the solved puzzle,
+  folded under one line. The popup keeps Quilt's finished picture and Pounce's cat.
 - **Ads:** the former top ad is now under the puzzle, the other one between How to play and the FAQ.
 - **For search engines** (owner, 2026-12-27; all in the static HTML): "More daily puzzles" after the FAQ,
   linking every other launched game (the page had no such link before; add a new game to it at launch),
@@ -156,7 +163,8 @@ with `<body class="game-page">`. Pages without it keep the old look.
   finish popup is closed, a small "Already have an account? Log in" line replaces the "You're playing as…"
   bar, and Dailies now give guests XP and a streak. See `guest-play.md`.
 
-Tested by `tools/game-page-test.mjs`.
+Tested by `tools/game-page-test.mjs` (Sudoku and the shared parts) and `tools/game-looks-test.mjs` (every screen of the
+other 8).
 
 ## Changes from the SIT test
 

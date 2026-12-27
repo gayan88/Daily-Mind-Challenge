@@ -5,17 +5,25 @@ import { LAUNCHED_GAMES as GAMES } from './game-registry.js';
 // always derived from lifetime Points, never stored, so the two can never drift out of sync.
 const POINTS_PER_LEVEL = 5000;
 
-/**
- * A game's 3 badges by puzzles solved (owner, 2026-12-27), in any mode, past ones included. For the
- * games listed; the others still use Levels (achievement-registry.js#LEVEL_TIERS) until they get the
- * new page look and the points revamp (docs/points-system-revamp.md).
- */
-export const PUZZLE_BADGE_GAMES = ['sudoku'];
+/** Every game's 3 badges by puzzles solved (owner, 2026-12-27), in any mode, past ones included. */
 export const PUZZLE_BADGES = [
     { suffix: 'expert', label: 'Expert', puzzles: 25 },
     { suffix: 'master', label: 'Master', puzzles: 100 },
     { suffix: 'grandmaster', label: 'Grand Master', puzzles: 300 },
 ];
+
+/** A gameScores doc that stands for a puzzle: not a run's bonus, nor the points for a friend trying
+ * your Wordle challenge. */
+export const isPuzzle = ({ gameType }) => !gameType.endsWith('-bonus') && !gameType.endsWith('-creator');
+
+/** ... and that the player solved. Used for the badges and every "puzzles solved" number. */
+export function isSolvedPuzzle(s) {
+    if (!isPuzzle(s) || s.won === false || s.passed === false) return false;
+    // Wordle challenge records don't say whether it was won, but a win is worth 30 or more before
+    // the share bonuses, and a loss less.
+    if (s.gameType === 'wordle-challenge') return s.score - (s.sharedToFacebook ? 20 : 0) - (s.sharedWithFriends ? 10 : 0) >= 30;
+    return true;
+}
 
 export function calculateGameLevel(lifetimePoints) {
     return Math.floor((lifetimePoints || 0) / POINTS_PER_LEVEL);
@@ -52,8 +60,7 @@ export function getGameProgressByGame(byGameType) {
             modes[modeKey] = types.reduce((sum, type) => sum + (byGameType[type]?.count || 0), 0);
         }
 
-        const solved = game.scoreTypes.filter((type) => !type.endsWith('-bonus')) // a bonus is not a puzzle
-            .reduce((sum, type) => sum + (byGameType[type]?.solved || 0), 0);
+        const solved = game.scoreTypes.reduce((sum, type) => sum + (byGameType[type]?.solved || 0), 0);
 
         progress[gameId] = {
             gameId,

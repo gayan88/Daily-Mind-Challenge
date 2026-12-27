@@ -5,7 +5,8 @@ import { getTodayDateString, showToast, escapeHtml, getQueryParam, formatDuratio
 import { getConfig } from '../../utils/config.js';
 import { checkPlayedToday, markSharedToFacebook, markSharedWithFriends } from '../../utils/points.js';
 import { rewardDailyCompletion } from '../../progression/daily-rewards.js';
-import { addPictureLink, showPictureStep } from '../../progression/picture-step.js';
+import { showPictureStep } from '../../progression/picture-step.js';
+import { initGamePage } from '../../progression/game-page.js';
 import { trackGameCompleted, watchFirstMove } from '../../utils/game-events.js';
 import { playQuiltRound } from './quilt-engine.js';
 import { getTodayChallenge, recordDailyResult } from './quilt-daily-data.js';
@@ -42,6 +43,9 @@ const ICON_SPARKLE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
 
 const HOW_TO = 'Drag from corner to corner to draw rectangles. Each rectangle needs exactly one number, equal to its area. Cover the whole grid to reveal the picture.';
 
+// The page's shared part (progression/game-page.js), set in wireModeTabs() once there is a player.
+let gamePage = null;
+
 function renderAdminBlocked(mount) {
     mount.innerHTML = `<div class="empty-state">Admin accounts don't play games.</div>`;
 }
@@ -57,17 +61,17 @@ function renderNoPuzzlesSeeded(mount) {
 }
 
 /** Already solved today: show the picture they revealed (no spoiler -- they've seen it). */
-async function renderAlreadyPlayedDaily(mount, played) {
-    mount.innerHTML = `
-        <div class="empty-state">
-            ${icon('CHECK')} You already completed today's Quilt #${played.challengeId}${played.title ? ` &mdash; &ldquo;${escapeHtml(played.title)}&rdquo;` : ''} (+${played.score.toLocaleString()} points). Come back tomorrow for a new picture!
-        </div>
-        <div id="quilt-played-picture"></div>
-    `;
-    const challenge = await getTodayChallenge().catch(() => null);
-    const holder = mount.querySelector('#quilt-played-picture');
-    if (!challenge || !holder) return;
-    holder.innerHTML = quiltPictureHtml(challenge.puzzle, "Today's finished quilt");
+function renderAlreadyPlayedDaily(mount, played) {
+    gamePage.setLabel(`#${played.challengeId}`);
+    gamePage.renderDailyDone(mount, {
+        title: "Today's Quilt is done!",
+        moreLabel: 'Play Classic Quilt',
+        onMore: () => document.querySelector('.quilt-mode-tab[data-mode="classic"]').click(),
+        fold: {
+            label: "See today's finished quilt",
+            html: getTodayChallenge().then((challenge) => quiltPictureHtml(challenge.puzzle, "Today's finished quilt")),
+        },
+    });
 }
 
 /** Daily share text: stats only, never the picture -- it would spoil the puzzle for friends. */
@@ -85,8 +89,7 @@ function shareTextForClassic(difficulty, puzzle, timeTaken, perfect, score) {
 async function renderDailyMode(mount, uid, profile, setActiveRound) {
     const played = await checkPlayedToday(uid, 'quilt');
     if (played) {
-        await renderAlreadyPlayedDaily(mount, played);
-        addPictureLink(mount);
+        renderAlreadyPlayedDaily(mount, played);
         return;
     }
 
@@ -96,10 +99,10 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
         return;
     }
 
+    gamePage.setLabel(`#${challenge.challengeId}`);
     mount.innerHTML = `
-        <h2 class="quilt-title">Daily Quilt #${challenge.challengeId}</h2>
-        <p class="quilt-subtitle">${HOW_TO}</p>
         <div id="quilt-round-mount"></div>
+        <p class="quilt-subtitle game-hint">${HOW_TO}</p>
     `;
     const roundMount = document.getElementById('quilt-round-mount');
 
@@ -137,16 +140,17 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
                 shareLink: `${window.location.origin}/quilt`,
                 onShareCommunity: () => markSharedToFacebook(uid, 'quilt', getTodayDateString()),
                 onShareFriends: () => markSharedWithFriends(uid, 'quilt', getTodayDateString()),
+                onClose: () => document.querySelector('.quilt-mode-tab[data-mode="daily"]').click(), // now shows it is done
             });
-            showPictureStep(uid, 'quilt');
+            showPictureStep(uid, 'quilt', { feat: perfect ? 'Perfect Stitch!' : '' });
             showToast(`+${result.score.toLocaleString()} points!`);
         },
     }));
 }
 
 function renderDifficultyPicker(mount, onPick) {
+    gamePage.setLabel('Classic');
     mount.innerHTML = `
-        <h2 class="quilt-title">Classic Quilt</h2>
         <p class="quilt-subtitle">Pick a size for a new picture. Play as many as you like &mdash; pictures you haven't solved come first.</p>
         <div class="quilt-difficulty-picker">
             ${Object.entries(DIFFICULTIES).map(([difficulty, d]) => `
@@ -179,10 +183,10 @@ async function playClassicRound(mount, uid, profile, difficulty, setActiveRound,
     const { puzzle, puzzleId } = data;
     const label = DIFFICULTIES[difficulty].label;
 
+    gamePage.setLabel(`Classic, ${label}`);
     mount.innerHTML = `
-        <h2 class="quilt-title">Classic Quilt &mdash; ${label}</h2>
-        <p class="quilt-subtitle">${HOW_TO}${puzzle.blockers.length || puzzle.clues.some((c) => c.shape) ? ' Knots can\'t be covered; a framed number must be a square (box) or a single row/column (pill).' : ''}</p>
         <div id="quilt-round-mount"></div>
+        <p class="quilt-subtitle game-hint">${HOW_TO}${puzzle.blockers.length || puzzle.clues.some((c) => c.shape) ? ' Knots can\'t be covered; a framed number must be a square (box) or a single row/column (pill).' : ''}</p>
     `;
     const roundMount = document.getElementById('quilt-round-mount');
     const playAgain = () => playClassicRound(mount, uid, profile, difficulty, setActiveRound, puzzleId);
@@ -198,6 +202,7 @@ async function playClassicRound(mount, uid, profile, difficulty, setActiveRound,
                 return;
             }
             trackGameCompleted('quilt-classic');
+            gamePage.refresh();
 
             showQuiltSummaryModal({
                 title: puzzle.title ? `“${puzzle.title}”` : 'Solved!',
@@ -333,6 +338,7 @@ async function finishRun(mount, uid, profile, tournament, settings, setActiveRou
         return;
     }
     trackGameCompleted('quilt-tournament');
+    gamePage.refresh();
 
     const results = result.puzzleResults || [];
     const { bonus, perfectPatchwork, perfectPatchworkBonus } = completionBonusFor(tournament, result);
@@ -418,6 +424,7 @@ async function playRunTile(mount, uid, profile, tournament, settings, setActiveR
                 return;
             }
             trackGameCompleted('quilt-tournament');
+            gamePage.refresh();
 
             if (updated.currentPuzzleIndex >= n) {
                 await finishRun(mount, uid, profile, tournament, settings, setActiveRound);
@@ -448,7 +455,11 @@ function wireModeTabs(uid, profile, initialMode) {
     async function render(mode) {
         activeRound?.destroy();
         activeRound = null;
-        tabs.forEach((tab) => tab.classList.toggle('active', tab.dataset.mode === mode));
+        tabs.forEach((tab) => {
+            tab.classList.toggle('active', tab.dataset.mode === mode);
+            tab.setAttribute('aria-pressed', String(tab.dataset.mode === mode));
+        });
+        gamePage.setLabel('');
         mount.innerHTML = `<div class="loading-text">Loading&hellip;</div>`;
         if (mode === 'daily') {
             await renderDailyMode(mount, uid, profile, setActiveRound);
@@ -459,6 +470,7 @@ function wireModeTabs(uid, profile, initialMode) {
         }
     }
 
+    gamePage = initGamePage({ uid, profile, gameId: 'quilt' });
     tabs.forEach((tab) => tab.addEventListener('click', () => render(tab.dataset.mode)));
     render(initialMode);
 }
