@@ -7,8 +7,8 @@ import { escapeHtml, showToast } from './helpers.js';
 // Per-browser flags (localStorage; every access wrapped, storage can throw in private mode).
 // NO_AUTO: a guest logged out on purpose -- don't start a new guest behind their back; they get
 // the "Play now" button instead until they start one themselves. NEW_GUEST: a guest was just
-// created automatically -- game pages show the "Already have an account? Log in" bar until it's
-// dismissed, the guest logs in, or they finish a Daily.
+// created automatically -- game pages show the "Already have an account? Log in" line until they
+// finish a Daily.
 const NO_AUTO_KEY = 'dmc_no_auto_guest';
 const NEW_GUEST_KEY = 'dmc_new_auto_guest';
 
@@ -43,7 +43,7 @@ export function isNewAutoGuest() {
     return getFlag(NEW_GUEST_KEY) === '1';
 }
 
-export function clearNewAutoGuest() {
+function clearNewAutoGuest() {
     setFlag(NEW_GUEST_KEY, null);
 }
 
@@ -62,25 +62,19 @@ export async function startGuestSession({ auto = false } = {}) {
     return user;
 }
 
-/** The slim bar above a game for a guest created automatically: "You're playing as Clever Fox 482.
- * Already have an account? Log in". Catches members on a new device before they play. */
-export function renderAutoGuestBar(mount, displayName) {
-    if (!mount || document.getElementById('auto-guest-bar')) return;
-    const bar = document.createElement('div');
-    bar.id = 'auto-guest-bar';
-    bar.className = 'auto-guest-bar';
-    bar.innerHTML = `
-        <span>You're playing as <strong>${escapeHtml(displayName)}</strong>. Already have an account? <a href="/?login=1&redirect=${encodeURIComponent(window.location.pathname + window.location.search)}">Log in</a></span>
-        <button type="button" class="auto-guest-bar-close" aria-label="Dismiss">&times;</button>
-    `;
-    bar.querySelector('.auto-guest-bar-close').addEventListener('click', () => {
+/** A small line under a game for a guest created automatically, until they finish a Daily. Catches
+ * members on a new device, whose guest progress couldn't be moved to their account later. */
+export function renderGuestLoginLine(mount) {
+    if (!mount || document.getElementById('guest-login-line')) return;
+    const line = document.createElement('p');
+    line.id = 'guest-login-line';
+    line.className = 'guest-login-line';
+    line.innerHTML = `Already have an account? <a href="/?login=1&redirect=${encodeURIComponent(window.location.pathname + window.location.search)}">Log in</a>`;
+    mount.after(line);
+    window.addEventListener('dmc:guest-daily-complete', () => {
         clearNewAutoGuest();
-        bar.remove();
-    });
-    bar.querySelector('a').addEventListener('click', clearNewAutoGuest);
-    // On pages with the new look it goes under the puzzle, which stays as high as possible.
-    mount.parentElement.insertBefore(bar, document.body.classList.contains('game-page') ? mount.nextSibling : mount);
-    window.addEventListener('dmc:guest-daily-complete', clearNewAutoGuest, { once: true });
+        line.remove();
+    }, { once: true });
 }
 
 /**

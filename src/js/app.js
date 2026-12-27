@@ -8,7 +8,7 @@ import { applyAdSlots } from './utils/ads.js';
 import { initCookieConsentBanner } from './utils/cookie-consent.js';
 import { showToast, getTodayDateString, shareUrl } from './utils/helpers.js';
 import { XP_AMOUNTS } from './progression/xp-service.js';
-import { initSaveProgressNudge } from './utils/save-progress-nudge.js';
+import { initSaveProgressPopup } from './utils/save-progress-popup.js';
 import { captureFirstTouch } from './utils/traffic-source.js';
 import { recordPlayerSource } from './auth/player-source.js';
 import {
@@ -16,7 +16,7 @@ import {
     startGuestSession,
     noteGuestLoggedOut,
     isNewAutoGuest,
-    renderAutoGuestBar,
+    renderGuestLoginLine,
 } from './utils/guest-start.js';
 
 async function injectPartial(placeholderId, path) {
@@ -223,7 +223,7 @@ async function resolveSession(user) {
     wireLogout(profile);
     // Where this player first came from, saved once for the admin Stats page (not awaited).
     recordPlayerSource(user.uid).catch(() => {});
-    if (profile.kind === 'guest') initSaveProgressNudge(profile);
+    if (profile.kind === 'guest') initSaveProgressPopup(profile);
 
     if (bonusApplied) {
         showToast('+10 points for visiting today!');
@@ -267,9 +267,9 @@ export async function trySession() {
     return resolveSession(user);
 }
 
-function showAutoGuestBarIfNew(session) {
+function showLoginLineIfNew(session) {
     if (session?.profile.kind === 'guest' && isNewAutoGuest()) {
-        renderAutoGuestBar(document.getElementById('game-mount'), session.profile.displayName);
+        renderGuestLoginLine(document.getElementById('game-mount'));
     }
 }
 
@@ -278,14 +278,14 @@ function showAutoGuestBarIfNew(session) {
  * a guest created automatically and the game loads straight away -- no button to press. Returns
  * null (so the page shows its "Play now" / "Welcome back, Log in" gate instead) for crawlers and
  * automated browsers, on a browser a member has used, after a guest logged out on purpose, or if
- * starting the guest fails. A guest made this way sees an "Already have an account? Log in" bar
- * above the game (utils/guest-start.js#renderAutoGuestBar) until they dismiss it or finish a Daily.
+ * starting the guest fails. A guest made this way sees a small "Already have an account? Log in"
+ * line under the game (utils/guest-start.js#renderGuestLoginLine) until they finish a Daily.
  * Never used on the home page: browsing the home page doesn't need an account.
  */
 export async function trySessionOrGuest() {
     const session = await trySession();
     if (session) {
-        showAutoGuestBarIfNew(session);
+        showLoginLineIfNew(session);
         return session;
     }
     if (!shouldAutoStartGuest()) return null;
@@ -297,6 +297,6 @@ export async function trySessionOrGuest() {
     const user = await getSessionUser();
     if (!user) return null;
     const created = await resolveSession(user);
-    showAutoGuestBarIfNew(created);
+    showLoginLineIfNew(created);
     return created;
 }

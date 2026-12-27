@@ -15,24 +15,20 @@ import { openShare, wireShareModal } from '../progression/share-card.js';
 import { trackEvent } from '../utils/game-events.js';
 import {
     signUpWithUsername,
-    linkGuestToPassword,
     loginWithUsername,
     requestPasswordReset,
     friendlyAuthErrorMessage,
 } from '../auth/auth.js';
 import {
     createRegisteredProfile,
-    convertGuestToMember,
-    rememberPendingConversion,
     getGuestProgressSummary,
-    isUsernameTaken,
     loadSessionProfile,
     BannedError,
 } from '../auth/user-profile.js';
-import { containsBlockedWord } from '../utils/profanity.js';
+import { checkSignupFields, saveGuestAsMember } from '../auth/save-guest.js';
 import { trackCompleteRegistration } from '../utils/meta-pixel.js';
 import { startGuestSession } from '../utils/guest-start.js';
-import { looksLikeGuestName, usernameSuggestionFor } from '../utils/guest-names.js';
+import { usernameSuggestionFor } from '../utils/guest-names.js';
 
 // The resolved session (or null), set in init() -- the sign-in box behaves differently for a
 // signed-in guest: Sign Up becomes "save my progress" (same account, nothing lost), and Log In
@@ -184,39 +180,22 @@ function wireAuthForms() {
         });
     });
 
-    const PASSWORD_RULE = /^(?=.*[A-Z])(?=.*\d).{8,}$/;
-
     onFormSubmit('signup-form', async () => {
-        const username = document.getElementById('signup-username').value.trim();
-        const displayName = document.getElementById('signup-displayname').value.trim();
-        const password = document.getElementById('signup-password').value;
-        const email = document.getElementById('signup-email').value.trim();
-
-        if (!username || !displayName || !password) throw new Error('Username, display name, and password are required.');
-        if (!/^[a-zA-Z0-9_]{3,24}$/.test(username)) throw new Error('Username must be 3-24 characters: letters, numbers, underscores.');
-        if (!PASSWORD_RULE.test(password)) throw new Error('Password needs at least 8 characters, 1 uppercase letter, and 1 number.');
-        if (await containsBlockedWord(displayName)) throw new Error('That display name isn\'t allowed. Please choose another.');
-        if (looksLikeGuestName(displayName)) throw new Error('That display name looks like a guest name. Please choose another.');
-
-        const usernameLower = username.toLowerCase();
-        if (await isUsernameTaken(usernameLower)) {
-            throw new Error('That username is already taken. If it\'s yours, use the Log In tab instead.');
-        }
+        const value = (id) => document.getElementById(id).value;
+        const fields = await checkSignupFields({
+            username: value('signup-username'), displayName: value('signup-displayname'),
+            password: value('signup-password'), email: value('signup-email'),
+        });
 
         if (isGuestSession()) {
-            // Save the guest as a member: same login, same uid, so every point, badge, streak and
-            // score carries over (auth.js#linkGuestToPassword + user-profile.js#convertGuestToMember).
-            const authEmail = email || null;
-            rememberPendingConversion({ usernameLower, displayName, email: authEmail, authEmail: email || `${usernameLower}@dmc.local` });
-            const linked = await linkGuestToPassword(username, password, email);
-            await convertGuestToMember(linked.user.uid, { usernameLower, displayName, email: authEmail, authEmail: linked.authEmail });
-            trackCompleteRegistration();
+            await saveGuestAsMember(fields);
             goToApp();
             return;
         }
 
+        const { username, displayName, password, email } = fields;
         const { user, authEmail } = await signUpWithUsername(username, password, email);
-        await createRegisteredProfile(user.uid, { usernameLower, displayName, email: email || null, authEmail });
+        await createRegisteredProfile(user.uid, { usernameLower: username.toLowerCase(), displayName, email: email || null, authEmail });
         trackCompleteRegistration();
         goToApp();
     });

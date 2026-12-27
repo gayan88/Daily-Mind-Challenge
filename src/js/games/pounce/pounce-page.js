@@ -3,11 +3,9 @@ import { renderPlayGate } from '../../utils/guest-start.js';
 import { icon } from '../../utils/icons.js';
 import { getTodayDateString, showToast, getQueryParam, escapeHtml, formatDuration } from '../../utils/helpers.js';
 import { getConfig } from '../../utils/config.js';
-import { checkPlayedToday, checkPlayedTodayAll, markSharedToFacebook, markSharedWithFriends } from '../../utils/points.js';
-import { awardDailyCompletionXp } from '../../progression/xp-service.js';
+import { checkPlayedToday, markSharedToFacebook, markSharedWithFriends } from '../../utils/points.js';
+import { rewardDailyCompletion } from '../../progression/daily-rewards.js';
 import { addPictureLink, showPictureStep } from '../../progression/picture-step.js';
-import { summarizeDailyDay } from '../../progression/progression-service.js';
-import { advanceStreakForDailyCompletion } from '../../progression/streak-service.js';
 import { trackGameCompleted, watchFirstMove } from '../../utils/game-events.js';
 import { playPounceRound, staticBoardHtml } from './pounce-engine.js';
 import { getTodayChallenge, recordDailyResult } from './pounce-daily-data.js';
@@ -141,14 +139,7 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
             if (!result) return;
             trackGameCompleted('pounce');
 
-            // Progression XP + streak for registered players, checked after the write so it
-            // includes this completion (same as quilt-page.js).
-            if (profile.kind === 'registered') {
-                const playedToday = await checkPlayedTodayAll(uid);
-                const { fullDay, flawlessDay } = summarizeDailyDay(playedToday);
-                await awardDailyCompletionXp(uid, fullDay, flawlessDay);
-                await advanceStreakForDailyCompletion(uid);
-            }
+            await rewardDailyCompletion(uid); // XP and streak, members and guests
 
             showPounceSummaryModal({
                 title: 'Every cat found its spot!',
