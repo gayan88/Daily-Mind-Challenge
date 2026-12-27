@@ -47,7 +47,8 @@ async function newPage(context, { bot = false } = {}) {
     }
     await page.setViewport({ width: 400, height: 860, deviceScaleFactor: 2 });
     page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
-    page.on('console', (m) => { if (m.type() === 'error' && !/Could not reach Cloud Firestore backend|favicon|googlesyndication|adsbygoogle|google-analytics|googletagmanager|facebook|fbevents|ERR_BLOCKED|net::ERR|Missing or insufficient permissions|PERMISSION_DENIED/.test(m.text())) errors.push(m.text()); });
+    page.on('console', (m) => { if (m.type() === 'error' && !/Could not reach Cloud Firestore backend|favicon|googlesyndication|adsbygoogle|google-analytics|googletagmanager|facebook|fbevents|ERR_BLOCKED|net::ERR|Missing or insufficient permissions|PERMISSION_DENIED/.test(m.text())) errors.push(`${m.text()} ${m.location()?.url ?? ''} on ${page.url()}`); });
+    page.on('response', async (r) => { if (r.status() === 400 && /127.0.0.1|localhost/.test(r.url())) errors.push(`400 body: ${(await r.text().catch(() => '')).slice(0, 200)}`); });
     page.dialogs = [];
     page.dialogAnswer = false;
     page.on('dialog', (d) => { page.dialogs.push(d.message()); (page.dialogAnswer ? d.accept() : d.dismiss()); });

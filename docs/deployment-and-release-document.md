@@ -76,7 +76,7 @@ Rules:
   Firestore `(default)` in `asia-southeast1` like live. Owner and Claude's Firebase account have access.
 - **Same code, other database:** `src/js/api/firebase-config.js` picks the SIT project when the page
   is served from `playdailymindchallenge-sit.*` (`IS_SIT`), the live project everywhere else. On SIT,
-  Analytics and the Meta Pixel never load, every page shows a red "SIT test site" label and "[SIT]"
+  Analytics and the Meta Pixel never load (nor on localhost / 127.0.0.1: `IS_TEST`), every page shows a red "SIT test site" label and "[SIT]"
   in the tab title. The AdSense slots are placeholders today, so nothing ad-related runs on SIT.
 - **Deploy:** check out `sit`, then `node tools/deploy-sit.mjs` (hosting + rules + indexes) or
   `node tools/deploy-sit.mjs hosting`. It refuses any other branch, uncommitted changes, or a

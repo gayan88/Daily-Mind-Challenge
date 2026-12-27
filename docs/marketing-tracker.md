@@ -63,7 +63,8 @@ Only the plan's existing channels (marketing-plan.md section 3). ✅ = done.
 | ✅ 21 Dec | – | First How to play reel (Sudoku) published 19:00 Colombo on Facebook + Instagram: FB 81 views, 12 of them 3 s+, avg watch 4 s, 1 reaction (read 23:40). Most scroll past the start: make the first 2 s stronger | 9 |
 | ✅ 22 Dec | Claude (owner approved) | Admin **Stats page** live (main f975c6c, rules + hosting): see source 0 above. Source tracking from 22 Dec | – |
 | Tue 22 Dec | Claude | Check pin 2 (7:30 pm) and the first TikTok (19:00) went out; are TikTok hashtags clickable? | new, 9 |
-| Sat 26 Dec | Claude | Weekly update of this file (players from the Stats page / source 1, GA, reels, pins) | – |
+| ✅ 27 Dec (due 26 Dec) | Claude | Weekly update: players and their sources done. GA, reels, pins and TikTok read the same day | – |
+| Before Sat 2 Jan | Claude | For the monthly review: read GA again, live site only (Host name = dailymindchallenge.com), and find out why TikTok shows 0 views | – |
 | Before 3 Jan | Claude | Next pin batch (campaign `pins2`), 1 a day | new |
 | Sat 2 Jan | Both | **Monthly review** (plan section 6): reels, Pinterest, TikTok, directories (search each for Quilt/Pounce), Stats page "Where new players came from" | – |
 
@@ -76,6 +77,7 @@ Only the plan's existing channels (marketing-plan.md section 3). ✅ = done.
 | 2026-12-13 (read 10:30 UTC) | **12** of 10 ✅ (7–13 Dec) | 29 | 77 |
 | 2026-12-19 (read 03:20 UTC) | **3** of 10 (12–18 Dec) | 31 | 88 |
 | 2026-12-22 (read 03:00 UTC) | **3** of 10 (15–21 Dec: Kind Lamb 784, Snappy Panda 322, Linda) | – | – |
+| 2026-12-27 (read 07:20 UTC) | **3** of 10 (20–26 Dec: Kind Lamb 784, Snappy Panda 322, Happy Heron 675, each on all 7 days) | 33 | 95 |
 
 ## Players per day (database, finished games, UTC days)
 
@@ -98,6 +100,22 @@ Only the plan's existing channels (marketing-plan.md section 3). ✅ = done.
 | 2026-12-19 | 3 | 0 | 3 | 6 | quilt 2, sudoku 2, pounce 1 |
 | 2026-12-20 | 4 | 2 | 2 | 15 | pounce 5, quilt 5, sudoku 2 |
 | 2026-12-21 | 4 | 1 | 3 | 10 | pounce 3, sudoku 2, quilt 2 |
+| 2026-12-22 | 4 | 1 | 3 | 9 | sudoku 2, pounce 2, quilt 2 |
+| 2026-12-23 | 4 | 1 | 3 | 44 | pounce 24, quilt 15, sudoku 2 |
+| 2026-12-24 | 4 | 0 | 4 | 50 | pounce 46, wordle 2, sudoku 1 |
+| 2026-12-25 | 4 | 1 | 3 | 40 | pounce 32, sudoku 2, quilt 2 |
+| 2026-12-26 | 4 | 1 | 3 | 53 | quilt 33, pounce 14, sudoku 2 |
+
+**Week 20–26 Dec:** 9 players, 7 of them new, 221 games (13–19 Dec, with the ad's last day: 22 players, 15 new, 86 games).
+161 of the 187 games on 23–26 Dec are one player, Snappy Panda 322 (Pounce and Quilt, Classic and Runs), so look at
+players, not games. Each tournament board counts as a game here; the Stats page counts a whole tournament once.
+Of the 7 new players, 2 came back on another day: Happy Heron 675 (daily) and Fuzzy Bear 440. Linda, a regular until 19 Dec,
+hasn't played since.
+
+**Where the 4 new players of 22–26 Dec came from** (`playerSources`): Yahoo search 2, Bing search 1 (all three to Wordle),
+Wordleverse listing 1 (Pounce). None from the reels, Pinterest or TikTok. The reels' links did open guest accounts on 23
+and 25 Dec, two each time, all at 13:31 UTC, within about a minute of the reel going out, and none finished a game: probably Facebook's
+own link check, not people.
 
 21 Dec players: Kind Lamb 784 (all 6 games), Snappy Panda 322, Happy Heron 675 (new on 20 Dec, came back, used Share), Kind Lion 174 (new, Pounce; maybe from Wordleverse). Last 7 days (15–21 Dec): 11 players, 8 new, 75 games; the 7 before (ad week): 65 players.
 
@@ -134,6 +152,25 @@ Audience: 65+ gave 238 of 284 views (84%) and 79% of spend; 55–64 gave 27 view
 | **14–20 Dec, no ad** (read 20 Dec 12:30 UTC) | 67 sessions (38 engaged) | 13 sessions (2 starters) | 69% | 13 sessions (4 starters, 38 starts) | 17 sessions (2 starters) | 10 users all sources (90 events) | 8 users all sources (66 events) |
 
 | **21 Dec** (read 22 Dec 20:30 UTC, nearly complete) | 10 (5 new; US 6, LK 3, UK 1) | 1 session | – | 1 session | 4 sessions | 7 users all sources (14 events) | 6 users all sources (13 events) |
+
+**21–26 Dec (read 27 Dec): totals not usable.** GA shows 237 users, 314 sessions (218 engaged), game_start 339 events / 90 users,
+game_complete 488 / 120 users, but the database has 9 players for 20–26 Dec. On GA's Home page 207 of 237 active users
+(20–26 Dec) are in Sri Lanka, and 233 sessions are "direct". Very likely cause: Claude's automated tests on the owner's
+computer (127.0.0.1), which reported to the live Analytics (SIT doesn't; fixed on 27 Dec, `IS_TEST` in `firebase-config.js`). Earlier rows may include some test visits too.
+Sources less likely to be affected, sessions (engaged): google organic 24 (23), pinterest.com referral 25 (14), bing 10 (8),
+facebook / paid 7 (6), facebook / page 4 (2), Yahoo 4 (3), wordleverse 4 (3), duckduckgo 1 (0); (not set) 20 (0).
+The Pinterest sessions are unexplained: Pinterest itself reports 0 outbound clicks.
+
+## Videos and pins (read 27 Dec)
+
+| Channel | Published | Result |
+|---|---|---|
+| Facebook reels | 21 Dec Sudoku, 23 Dec Wordle, 25 Dec Connections | 176 / 230 / 250 views; 1 / 0 / 1 reactions; no comments |
+| Instagram reels | the same three | 129 / 7 / 43 views; no likes or comments |
+| TikTok | 22 Dec Sudoku, 24 Dec Word Search, 26 Dec Quilt (all Public) | **0 views on all three**: check why |
+| Pinterest (20–27 Dec) | not every pin could be checked | 5 impressions, 0 saves, 0 outbound clicks |
+
+None of these brought a player who finished a game.
 
 21 Dec sessions (11 in total; a session can show under two sources): (not set) 6, direct 4, **wordleverse / directory 3**, bing 1, google 1, facebook / paid 1, pinterest 1; 35 views.
 
