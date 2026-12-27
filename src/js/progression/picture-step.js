@@ -2,12 +2,12 @@ import { getDoc } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-fires
 import { profileDocRef } from '../auth/profile-ref.js';
 import { checkPlayedTodayAll } from '../utils/points.js';
 import { trackEvent } from '../utils/game-events.js';
-import { escapeHtml } from '../utils/helpers.js';
+import { escapeHtml, getTodayDateString } from '../utils/helpers.js';
 import { LAUNCHED_GAMES, isGameLaunched } from './game-registry.js';
 import {
-    arrangePopup, isGamePage, nextButtonHtml, pictureHtml, seePictureHtml, todaysPicture, updateGamePagePicture,
+    arrangePopup, isGamePage, nextButtonHtml, pictureHtml, seePictureHtml, todaysPicture, updateGamePage,
 } from './game-page.js';
-import { praiseFor, solvedCount } from './game-journey.js';
+import { isFastestDaily, praiseFor, solvedCount } from './game-journey.js';
 import { EMPTY, PICTURE_SQUARES, PROGRESS_LINES, pictureState, replaceGame, starGame } from './my-games.js';
 import { collectPicture, getUserScores, loadPlayerSlots, saveSlots } from './picture-data.js';
 
@@ -60,7 +60,8 @@ export async function showPictureStep(uid, gameId, { feat = '' } = {}) {
         const slots = await loadPlayerSlots(uid, { raw }, raw.myGames ? [] : scores ?? await getUserScores(uid));
         const finished = new Set(Object.keys(played).filter((id) => played[id]));
         finished.add(gameId);
-        const praise = praiseFor(labelOf(gameId), scores ? solvedCount(scores, gameId) : 0, feat);
+        const praise = scores
+            ? praiseFor(labelOf(gameId), solvedCount(scores, gameId), feat, isFastestDaily(scores, gameId, getTodayDateString())) : feat;
         await render(step, { uid, gameId, slots, finished, scores, praise });
     } catch (err) {
         console.warn('picture step:', err);
@@ -73,7 +74,7 @@ async function render(step, ctx) {
     const collected = await collectPicture(uid, state).catch(() => null); // tried again on the home page
     const label = labelOf(gameId);
     if (isGamePage()) {
-        updateGamePagePicture(ctx);
+        updateGamePage(ctx);
         renderPictureFirst(step, ctx, state, collected, await todaysPicture());
         return;
     }

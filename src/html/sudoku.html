@@ -27,11 +27,13 @@
 
     <div class="content">
         <div class="section game-section">
-            <a href="/" class="picture-strip" id="picture-strip">
-                <span class="picture-strip-mini" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
-                <span class="picture-strip-text"><b>Today's picture</b><span>See your picture</span></span>
-                <span class="picture-strip-count"></span>
-            </a>
+            <div class="badge-bar" id="badge-bar">
+                <img src="/assets/images/achievements/sudoku-expert.png" alt="" class="badge-now badge-locked">
+                <div class="badge-bar-body">
+                    <div class="badge-bar-text"><b>Your Sudoku badge</b></div>
+                    <div class="badge-bar-track"></div>
+                </div>
+            </div>
             <div class="game-title-row">
                 <h1>Sudoku <span id="game-label"></span></h1>
                 <a href="#how-to-play">How to play</a>
@@ -41,10 +43,13 @@
                 <button class="sudoku-mode-tab" data-mode="classic" type="button">Classic</button>
                 <button class="sudoku-mode-tab" data-mode="tournament" type="button">Tournament</button>
             </div>
-            <div class="game-container">
-                <div id="game-mount">
-                    <div class="loading-text">Loading&hellip;</div>
+            <div class="game-play">
+                <div class="game-container">
+                    <div id="game-mount">
+                        <div class="loading-text">Loading&hellip;</div>
+                    </div>
                 </div>
+                <div class="journey-card" id="journey-card" hidden></div>
             </div>
         </div>
 
@@ -331,7 +336,7 @@
 
                 <details class="faq-item">
                     <summary class="faq-question">Are there Sudoku-specific achievements?</summary>
-                    <p class="faq-answer">Yes — Level tiers (Expert, Master, Grand Master, based on your lifetime Sudoku points) and Championship win-count badges, on top of every game-agnostic achievement Sudoku play can also count toward.</p>
+                    <p class="faq-answer">Yes — the Sudoku Expert, Master and Grand Master badges (25, 100 and 300 puzzles solved, in any mode) and Championship win-count badges, on top of every game-agnostic achievement Sudoku play can also count toward.</p>
                 </details>
 
                 <details class="faq-item">

@@ -690,3 +690,7 @@
 #game-mount .sudoku-difficulty-points {
     font-size: 16px;
 }
+
+#game-mount .sudoku-stat-label {
+    font-size: 16px;
+}
