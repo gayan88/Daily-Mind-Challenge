@@ -3,6 +3,7 @@
 > Created 2026-12-27. **Plan only: no development has started.** Names chosen and modes approved by the owner on
 > 2026-12-27. Playable mock-ups of the basic puzzles, without the new rules (private to the owner):
 > https://claude.ai/artifact/4UousAaC8Q76eNYK9UqVsN. Every game also follows [adding-a-new-game.md](adding-a-new-game.md).
+> **The standard for how every new game looks** (approved by the owner on 2026-12-27): the Skerry game page, https://claude.ai/artifact/Jisrwbu6aeNVcQ6AVc72zR (private), section 2.
 > The plan for games 7 to 9, which this one builds on: [next-three-games-plan.md](next-three-games-plan.md).
 
 ## 0. Start conditions
@@ -31,7 +32,8 @@ five new games are scored the old way and changed again later.
 | **Sat 1 May** | **Fleece** | 24 Apr | Fleece launch |
 | **Tue 1 Jun** | **Stipple** | 25 May | Stipple launch |
 
-Wordle and Connections get a new form and name in between, mid-month: [wordle-connections-plan.md](wordle-connections-plan.md).
+**Wordle and Connections get their new form and name first** (owner, 2026-12-27), before Skerry is developed:
+[wordle-connections-plan.md](wordle-connections-plan.md). If that takes longer than January, the dates above move by a month.
 
 - All five may be built early and wait hidden. Only the launch is monthly.
 - **A game that isn't ready a week before waits for the next 1st**, or swaps places with one that is. Never rush a launch.
@@ -45,12 +47,12 @@ Wordle and Connections get a new form and name in between, mid-month: [wordle-co
 | Part | Share of the whole | Sessions | Progress |
 |---|---|---|---|
 | Shared work | 8% | 5 | 0% |
-| 1. Skerry | 18% | 14 | 0% |
+| 1. Skerry | 18% | 14 | 6% |
 | 2. Guyline | 19% | 14 | 0% |
 | 3. Plumage | 16% | 14 | 0% |
 | 4. Fleece | 18% | 14 | 0% |
 | 5. Stipple | 21% | 19 | 0% |
-| **Overall** | **100%** | **80** | **0%** |
+| **Overall** | **100%** | **80** | **1%** |
 
 **Claude's working time, from last time:** Tally's sessions from solver to full test took about 65 minutes in all on
 22 December, and a set of 18 badges in ChatGPT took 20 to 30 minutes. Expect **roughly 2 hours of Claude's time per game**
@@ -60,13 +62,22 @@ Wordle and Connections get a new form and name in between, mid-month: [wordle-co
 
 | Game | Basic puzzle | **The new rule (what makes it ours)** | Finish |
 |---|---|---|---|
-| **Skerry** | Join islands with bridges (Hashi) | **The ferry:** one ferry joins two islands like a bridge, but must pass under exactly one bridge | Villages light up, the ferry sails |
+| **Skerry** | Join islands with bridges (Hashi) | ✅ **No extra rule** (owner, 2026-12-27). What makes it ours is the drawn board: islands with cottages, wooden bridges, a sea with small boats | Evening falls, windows and bridge lanterns light up |
 | **Guyline** | A tent for every tree (Tents and Trees) | **The ropes:** a tent may be up to 3 squares from its tree, tied by a straight rope; ropes can't cross | Tents glow at dusk |
 | **Plumage** | Equal robins and blue tits, never three in a line (Binairo) | **The cuckoo:** every row and column also hides exactly one cuckoo | The flock takes flight |
 | **Fleece** | One closed fence (Slitherlink) | **The sheepdog:** its number is how many of the 8 squares around it are inside the fence | Sheep fill the field |
 | **Stipple** | Numbers reveal a picture (nonogram) | **Name the picture:** guess it early for a bonus; a wrong guess costs no points | The picture in colour |
 
-**The gate:** each game starts with a **rule test** (session 01). A quick search found no game with the same rule, but nobody has
+**How every new game looks (owner, 2026-12-27):** the site's normal game page, unchanged: badge bar, title row, mode tabs, stats strip,
+framed square board, buttons and week card, with the shared styles. **Only the inside of the board is drawn in the game's own
+theme**, in the flat, bold style of Waypoint and Tally. On a phone the whole board and its buttons fit the first screen. No
+full-screen scenes and no 3D. Example: the Skerry game page, https://claude.ai/artifact/Jisrwbu6aeNVcQ6AVc72zR.
+
+**Tried for Skerry and turned down by the owner:** a ferry that sails under one bridge ("doesn't have much impact", although its
+boards were fair) and a full-screen 3D island world (it broke the site's layout). Lesson for the other four rules: a new rule must
+change the whole board and be seen at once, not add one extra piece.
+
+**The gate:** Skerry's rule and look are decided. The other four games each start with a **rule test** (session 01). A quick search found no game with the same rule, but nobody has
 proved yet that these rules give fair, fun boards. If a rule fails its test, it is changed or the game is dropped **before**
 any logo, badge or page is made.
 
@@ -77,11 +88,13 @@ used by Pawmoku and Meowoof) for Plumage; wolves in Fleece ("Sheep and Wolves" e
 
 | Game | Daily | Classic Easy / Medium / Hard | Tournament: 5 boards against the clock |
 |---|---|---|---|
-| Skerry | 9×9 | 7×7 (ferry shown) / 9×9 / 11×11 | 7×7 to 11×11 |
+| Skerry | 9×9 | 7×7 / 9×9 / 9×9 with more islands | 7×7 to 9×9 |
 | Guyline | 8×8 | 6×6 / 8×8 / 10×10 | 6×6 to 10×10 |
 | Plumage | 7×7 | 5×5 / 7×7 / 9×9 | 5×5 to 9×9 |
 | Fleece | 6×6 | 5×5 / 6×6 / 7×7 | 5×5 to 7×7 |
 | Stipple | 10×10 | 5×5 / 10×10 / 15×15 | 10×10, one theme |
+
+Skerry stops at 9×9: on an 11×11 board the islands would be too small to tap on a phone.
 
 Plumage's sizes are odd because of the cuckoo: 7 squares = 3 robins + 3 blue tits + 1 cuckoo. The mock-up is still 6×6.
 
@@ -90,7 +103,7 @@ Plumage's sizes are odd because of the cuckoo: 7 squares = 3 robins + 3 blue tit
 | # | Decision | Claude's proposal |
 |---|---|---|
 | S1 | Launch together or one by one? | ✅ **Decided 2026-12-27: one by one, on the 1st of each month** (section 0) |
-| S2 | Order | Skerry, Guyline, Plumage, Fleece, Stipple. The two strongest new rules first, the game that needs the most content last |
+| S2 | Order | Skerry, Guyline, Plumage, Fleece, Stipple. Skerry is the furthest along; the game that needs the most content last |
 | S3 | When to go on | Build early, launch monthly; after each launch look at the players before the next goes live. **Stopping after any game is fine** |
 | S4 | Scoring | Same as Waypoint and Tally: Daily up to 25, Classic × 0.8 / 1 / 1.3, tournament 30 per board; or the new points system if it is decided first |
 | S5 | "All games" badges (All-Rounder, Puzzle Enthusiast, Mind Master) | Need **any 9 games**, not all, so more games don't push them out of reach |
@@ -126,14 +139,14 @@ Start one by saying, for example, *"Run session SK-01"*. 80 sessions in all. "Ne
 
 | Session | Work | Who | Needs | Done when | Weight | Status |
 |---|---|---|---|---|---|---|
-| **SK-01** Rule test | Small solver and 20 trial boards with a ferry; ferry added to the mock-up; answers: is there one solution, can it be solved without guessing, is it fun? | 🤖 + 👤 | NF-01 | **Owner plays it and says go, change or drop** | 6 | ⬜ |
+| **SK-01** Rule and look | Rule and design chosen from playable mock-ups. Result: the plain bridges rule in the normal game page, with a drawn board (https://claude.ai/artifact/Jisrwbu6aeNVcQ6AVc72zR) | 🤖 + 👤 | | Owner says go: "Correct. Let's stick to this" | 6 | ✅ 2026-12-27 |
 | **SK-02** Logo (ChatGPT) | Logo from the brief in section 5; saved to OneDrive `logos/skerry.png`; home tile and card logo made from it | 👤 signs in + picks, 🤖 makes | 01 passed, NF-04 | Logo approved, tiles ready | 3 | ⬜ |
-| **SK-03** Solver and generator | Solver with single and double bridges, everything connected, and the ferry; seeded generator. The ferry must cross exactly one bridge, and the board must not be solvable without it | 🤖 | 01 passed, NF-02 | Test: 100 boards per level, all valid, one solution each | 10 | ⬜ |
-| **SK-04** Hints, grading, long test | Harbour hints in the order a person thinks (full islands, forced bridges, cut-off islands, where the ferry can fit); difficulty from the hardest step needed | 🤖 | 03 | Test: 1,000 boards per level; hints alone finish every board | 8 | ⬜ |
-| **SK-05** Board | Islands, bridges by tap or by dragging from island to island, a separate ferry button, island turns green when its number is right, undo; tap areas at least 44 px on the 11×11 board | 🤖 | 03 | Browser test in Chrome and WebKit; works at 360 px and with a keyboard | 12 | ⬜ |
-| **SK-06** Round | Stopwatch, hints, statistics, finish: night falls, villages light up and the ferry sails | 🤖 | 04, 05 | Preview page the owner can play on a phone | 8 | ⬜ |
+| **SK-03** Solver and generator | Solver with single and double bridges, and everything connected; seeded generator | 🤖 | 01 passed, NF-02 | Test: 100 boards per level, all valid, one solution each | 10 | ⬜ |
+| **SK-04** Hints, grading, long test | Harbour hints in the order a person thinks (full islands, forced bridges, cut-off islands); difficulty from the hardest step needed | 🤖 | 03 | Test: 1,000 boards per level; hints alone finish every board | 8 | ⬜ |
+| **SK-05** Board | As in the approved mock-up: drawn islands, wooden bridges by tap or by dragging from island to island, a tap goes to the nearest line, island turns green when its number is right, undo; comfortable to tap on the 9×9 board at 360 px | 🤖 | 03 | Browser test in Chrome and WebKit; works at 360 px and with a keyboard | 12 | ⬜ |
+| **SK-06** Round | Stopwatch, hints, statistics, finish: evening falls, windows and bridge lanterns light up | 🤖 | 04, 05 | Preview page the owner can play on a phone | 8 | ⬜ |
 | **SK-07** Daily, start to finish | Page `/skerry` in the new look, Daily data, scoring, popup with the picture step, share text with tagged link, security rules, registry entry with `launched: false` | 🤖 | 06, NF-02 | End-to-end test on the emulators as guest and member | 13 | ⬜ |
-| **SK-08** Classic and tournament | Classic Easy 7×7 (ferry shown), Medium 9×9, Hard 11×11, unsolved boards first; tournament of 5 boards against the clock | 🤖 | 07 | End-to-end test of both modes, including leaving halfway | 10 | ⬜ |
+| **SK-08** Classic and tournament | Classic Easy 7×7, Medium 9×9, Hard 9×9 with more islands, unsolved boards first; tournament of 5 boards against the clock | 🤖 | 07 | End-to-end test of both modes, including leaving halfway | 10 | ⬜ |
 | **SK-09** Admin | Tables by month and level, Generate button, tournament builder, settings, import and export | 🤖 | 08 | Admin end-to-end test: generate, import, export, build a tournament | 9 | ⬜ |
 | **SK-10** Achievements (ChatGPT) | 18 badges from section 5, one at a time; saved to OneDrive `badges/skerry/`; background removed, 240 px copies, checked on dark and light, ids added to the site and the security rules | 👤 signs in, 🤖 makes | 02 | Contact sheet approved, all 18 show on the profile page | 5 | ⬜ |
 | **SK-11** Page content and documents | How to play, tips, about 20 questions and answers, share image (tagline from the owner), game `CLAUDE.md`, content guide | 🤖, 👤 tagline | 02, 07 | Page complete; documents match the code | 5 | ⬜ |
@@ -225,7 +238,7 @@ Start one by saying, for example, *"Run session SK-01"*. 80 sessions in all. "Ne
 Stipple's picture batches (P1 to P5) can run any time after ST-03, but must be finished before ST-13. Claude draws them as small
 pixel pictures. ChatGPT images are not used here: they don't land cleanly on a 10×10 grid.
 
-**Order of work:** NF-01 → NF-02 → NF-03 → NF-04 → Skerry → Guyline → Plumage → Fleece → Stipple → NF-05. The rule tests (01) of all five may be done
+**Order of work:** NF-01 → NF-02 → NF-03 → NF-04 → Skerry → Guyline → Plumage → Fleece → Stipple → NF-05. The rule tests (01) of the other four may be done
 early and together, so the owner can compare them before anything bigger is built. **Recommended.**
 
 ## 5. Logos and achievements in ChatGPT
@@ -254,7 +267,7 @@ Attach `waypoint.png`, `tally.png` and `pounce.png`.
 
 | Name | Picture | Letter detail |
 |---|---|---|
-| SKERRY | Three small green islands with red-roofed houses, joined by wooden bridges, a little ferry sailing under one bridge | A small lighthouse stands on top of the K |
+| SKERRY | Three small green islands with red-roofed houses, joined by wooden bridges, a little sailing boat beside them | A small lighthouse stands on top of the K |
 | GUYLINE | An orange tent tied by a rope to a green pine tree on a grid of grass squares | The rope runs on and forms the underline of the name |
 | PLUMAGE | A robin and a blue tit side by side on a branch, a grey cuckoo peeking from behind a grid of squares | A blue feather as the stem of the P |
 | FLEECE | A fluffy white sheep inside a wooden fence on a grid, a black and white sheepdog beside it | The letters have a soft, woolly edge |
@@ -272,13 +285,13 @@ Attach the game's logo and `waypoint-expert.png` (levels) or `waypoint-weekly-ch
 | Id ends with | Banner, count | Skerry | Guyline | Plumage | Fleece | Stipple |
 |---|---|---|---|---|---|---|
 | `-expert` | EXPERT | Two islands and a bridge | Tent and pine tree | Robin on a branch | One sheep and a fence | Pencil and pixel heart |
-| `-master` | MASTER | Ferry under a bridge | Tent with tied ropes | Robin and blue tit | Sheep and sheepdog | Pixel boat |
+| `-master` | MASTER | Sailing boat under a bridge | Tent with tied ropes | Robin and blue tit | Sheep and sheepdog | Pixel boat |
 | `-grandmaster` | GRAND MASTER | Whole lit archipelago at night | Camp under the milky way | Robin, blue tit and cuckoo | Whole flock in a closed field | Gallery wall of pixel pictures |
 | `-daily-champion` | DAILY CHAMPION | Sunrise over one island | Morning tent and sunrise | Robin at sunrise | Lamb at sunrise | Pixel sun |
 | `-daily-champion-7` | DAILY CHAMPION, 7 | Red rowing boat | Campfire | Blue tit on a flowerpot | Wooden gate | Pixel apple |
 | `-daily-champion-30` | DAILY CHAMPION, 30 | Fishing harbour | Kettle on a stove | Nest with eggs | Sheepdog running | Pixel cat |
 | `-daily-champion-50` | DAILY CHAMPION, 50 | Stone bridge and gulls | Rucksack and boots | Birdhouse | Ball of wool | Pixel flower |
-| `-daily-champion-100` | DAILY CHAMPION, 100 | Ferry at full steam | Canoe by a lake | Flock on a fence | Shepherd's crook and hat | Pixel teapot |
+| `-daily-champion-100` | DAILY CHAMPION, 100 | Sailing boat at full speed | Canoe by a lake | Flock on a fence | Shepherd's crook and hat | Pixel teapot |
 | `-weekly-champion` | WEEKLY CHAMPION | Lighthouse | Lantern in a tree | Cuckoo on an oak | Flock on a hill | Pixel lighthouse |
 | `-weekly-champion-5` | WEEKLY CHAMPION, 5 | Seals on rocks | Mountain hut | Winter robin on a spade | Black sheep among white | Pixel balloon |
 | `-weekly-champion-10` | WEEKLY CHAMPION, 10 | Stormy crossing | Owl on a branch | Birds at a feeder | Stone wall and sheep | Pixel fish |
@@ -288,7 +301,7 @@ Attach the game's logo and `waypoint-expert.png` (levels) or `waypoint-weekly-ch
 | `-monthly-champion-3` | MONTHLY CHAMPION, 3 | Moon over the sea | Tents in autumn wood | Owl and moon | Sheep under stars | Pixel butterfly |
 | `-monthly-champion-6` | MONTHLY CHAMPION, 6 | Whale beside an island | Stag at dawn | Swans on a lake | Sheepdog on a rock | Pixel owl |
 | `-monthly-champion-9` | MONTHLY CHAMPION, 9 | Harbour lanterns | Summit flag | Birdsong at dawn | Snowy field | Pixel rocket |
-| `-monthly-champion-12` | MONTHLY CHAMPION, 12 | Golden ferry and fireworks | Golden tent on a peak | Golden bird with open wings | Golden fleece | Golden frame with a pixel star |
+| `-monthly-champion-12` | MONTHLY CHAMPION, 12 | Golden sailing boat and fireworks | Golden tent on a peak | Golden bird with open wings | Golden fleece | Golden frame with a pixel star |
 
 Lesson from Tally: ChatGPT draws puzzles wrongly. Ask for **scenes, not finished boards**, except on the logo.
 
@@ -297,7 +310,7 @@ Lesson from Tally: ChatGPT draws puzzles wrongly. Ask for **scenes, not finished
 | When | Task |
 |---|---|
 | Before the start | ~~Lift marketing rule 1; S1~~ ✅; decide S2 to S8 (NF-01) |
-| Every rule test (01) | Play about 10 minutes on a phone: go, change or drop |
+| The other four rule tests (01) | Play about 10 minutes on a phone: go, change or drop |
 | Logo and badges (02, 10) | Sign in to ChatGPT; approve the logo, then the sheet of badges |
 | Page content (11) | One tagline for the share image |
 | Stipple batches | Look over each contact sheet: can you tell what it is? |
@@ -321,3 +334,4 @@ Lesson from Tally: ChatGPT draws puzzles wrongly. Ask for **scenes, not finished
 |---|---|---|
 | 2026-12-27 | Plan | Written. Names, modes and the wish for a new rule per game come from the owner; the rules in section 2 and the proposals in section 3 are waiting for the owner. No development |
 | 2026-12-27 | Dates | Owner: a new game on the 1st of each month from 1 February 2027, with marketing in phases. Marketing rule 1 lifted for these five games |
+| 2026-12-27 | SK-01 | Ferry rule built and tested (20 boards, one solution each, no guessing) and turned down; 3D world turned down; **normal game page with a drawn board and the plain rule approved**. It is the standard for all new games. Mock-up only, no site code |

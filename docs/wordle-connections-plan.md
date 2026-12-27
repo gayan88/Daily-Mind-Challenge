@@ -5,6 +5,8 @@
 > [living painting](https://claude.ai/artifact/K2MRcZ84w3npzaGRoqwM4n) and
 > [constellations](https://claude.ai/artifact/T23NyaC4ddctvkqW4wambv).
 > The five new games have their own plan: [next-five-games-plan.md](next-five-games-plan.md).
+> **Order (owner, 2026-12-27): these two are developed before the five new games.** Like every game, they keep the site's normal
+> game page; only the inside of the board is drawn in the game's own theme (section 2 of that plan).
 
 ## 1. What changes
 
@@ -34,7 +36,7 @@ from search to Wordle, so check new players for four weeks after the change.
 | # | Decision | Claude's proposal |
 |---|---|---|
 | N1 | Names | **Decided by the owner, 27 Dec 2026:** **Underpaint** (living painting; the grey first layer a painter colours over) and **Skyglow** (constellations). No game with either name found. Skyglow: one US software-class trademark from 2011 (Optronic Technologies, serial 85240419), and the word also means light pollution. Ruled out: Easel, Stargaze (live trademarks), Brushwork (puzzle game on Steam, 2026), Sepia, Starline, Asterism, Pigment (games) |
-| N2 | Order and dates | Constellations on **Mon 15 February**, living painting on **Thu 15 April 2027**: mid-month, away from the new games on the 1st. The one with little search traffic goes first |
+| N2 | Order and dates | **Order decided by the owner, 27 Dec 2026: both before Skerry.** The dates have to be set again; the first proposal was: Constellations on **Mon 15 February**, living painting on **Thu 15 April 2027**: mid-month, away from the new games on the 1st. The one with little search traffic goes first |
 | N3 | Living painting: missed days | This week's earlier days can still be played, for the picture but not for points or the streak |
 | N4 | Living painting: not solved in 6 guesses | The word is shown and its part is coloured anyway, without the win points. Every player gets the whole painting. (Today's Wordle hides the word and lets you try again every hour) |
 | N5 | Living painting: when to show the glow | After the 4th guess, not the 3rd, because the painting already helps |
@@ -48,7 +50,7 @@ The living painting must also feel different from "Today's picture" on the home 
 ## 4. Sessions
 
 Same rules as in [next-five-games-plan.md](next-five-games-plan.md) section 4. Start with, for example, *"Run session RC-01"*. 24 sessions in all.
-They start after the 1 January launch and the new home page, and never delay a game planned for the 1st.
+They go live only after the 1 January launch and the new home page.
 
 ### Constellations (Connections)
 
@@ -98,3 +100,4 @@ They start after the 1 January launch and the new home page, and never delay a g
 |---|---|---|
 | 2026-12-27 | Plan | Written after the owner chose both ideas from the mock-ups. No development |
 | 2026-12-27 | Names | Owner chose Underpaint (living painting) and Skyglow (constellations). N2 to N8 still open |
+| 2026-12-27 | Order | Owner: develop these two before the five new games. First step: both mock-ups moved into the normal game page (RC-01, RW-01) |
