@@ -26,10 +26,11 @@
 - Check what XP a badge gives before changing how it is earned, so ranks don't jump.
 - Guests earn the same as members.
 
-## Known bug to fix with it or before it
+## Guest XP bug: fixed 2026-12-27
 
-All 9 game pages award Daily XP and the streak only to members (`profile.kind === 'registered'`), although
-`guest-play.md` says guests earn them. Live too. Waiting for the owner's go-ahead.
+All 9 game pages gave Daily XP and the streak only to members. Fixed on `feature/home-revamp` (SIT) with one
+shared call, `progression/daily-rewards.js#rewardDailyCompletion()`. The live site still has the bug until the
+revamp goes live. Days guests played before the fix are not given back.
 
 ## Where it lives
 

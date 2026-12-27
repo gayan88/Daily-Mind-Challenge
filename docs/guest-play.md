@@ -5,6 +5,8 @@
 > before trying a single puzzle. Guests also earned no Rank, XP, streak or badges, and signing up
 > created a *new* account, so a guest lost everything they had earned. This change removes the
 > barrier, gives guests the full ranking system, and makes "save your progress" the reason to sign up.
+> 2026-12-27: Dailies really give guests XP and a streak now (the game pages had skipped guests), and a
+> sign-up popup and a small "Log in" line replace the card and the bar (home page revamp; not live yet).
 > 2026-11-15: guests are now created **automatically** on game pages (no tap), with bot detection and
 > an "Already have an account? Log in" bar for members on a new device.
 
@@ -12,18 +14,18 @@
 
 | Moment | What happens |
 |---|---|
-| A new visitor opens a game | **Since 2026-11-15: a guest is created automatically and the puzzle loads straight away**, with no tap. A slim bar above the game says *"You're playing as Clever Fox 482. Already have an account? Log in"* until it's dismissed, they log in, or they finish a Daily. |
+| A new visitor opens a game | **Since 2026-11-15: a guest is created automatically and the puzzle loads straight away**, with no tap. A small line under the game says *"Already have an account? Log in"* until they finish a Daily. |
 | When it is *not* automatic | **Home page** (browsing needs no account), **search-engine bots / automated browsers** (they see the **"Play now"** card, so the page stays crawlable), a **browser a member has used** ("Welcome back, Log in" first), and right after a **guest logged out on purpose** ("Play now" instead, so logging out works). |
 | Guest name | Automatic and unique: **adjective + animal + 3 digits**, e.g. "Clever Fox 482" (4 digits after repeated clashes). Guests can't rename themselves; choosing a name is a member perk. |
 | Guests earn | Points, **XP, Rank, Level, streak, achievements, missions**, Cat Café: everything members earn. |
 | Members only | Weekly/Monthly/Daily **championships** (titles and champion badges), **Challenge a Friend**, the daily login bonus, Settings. |
-| After finishing a Daily | A "Nice one, Clever Fox 482!" card: progress lives on this browser for 30 days after the last visit, so save it. At most once a day per browser. |
+| After winning a Daily | Once the finish popup is closed (or on their next home page visit, if they went straight to another page): a **"Keep your pictures and points"** popup with username (suggested), display name, password and optional email. They become a member on the spot. At most once every 3 days, never again after closing it 3 times, never on arrival or during a puzzle. |
 | Profile / home | Real rank, level, streak, missions and badges, plus a "Your progress isn't saved yet" banner / line. |
 | Header menu (guest) | **Save my progress** and **Log in to an account**, instead of Settings. |
 | Save my progress | `/?save=1` opens Sign Up in "Save your progress" mode with a suggested username ("CleverFox482"). The **same account** becomes a member, so every point, badge, streak and score is kept. |
 | A guest logs in to an existing account | If the guest has progress, a warning first: it can't be merged into an existing account and is left behind. Cancel keeps the guest signed in. |
 | A member's browser | Game pages show **"Welcome back! Log In to Play"** first (with "Play as a guest" as the alternative), so returning members don't end up with stray guest accounts. |
-| Taken username | "That username is already taken. If it's yours, use the Log In tab instead." |
+| Taken username | "That username is already taken. If it's yours, log in instead." |
 | Display names | Members can't pick a name in the guest pattern (word word digits), so a member never looks like a guest. |
 
 ## How it works
@@ -31,9 +33,11 @@
 - **Starting a guest:** `app.js#trySessionOrGuest()` (all six game pages) and `utils/guest-start.js`:
   - `trySessionOrGuest()` resolves the session, or creates a guest automatically when `shouldAutoStartGuest()` allows it;
   - `shouldAutoStartGuest()` = not a bot (`isLikelyBot()`: `navigator.webdriver` or a crawler/headless/link-preview user agent), no member flag on this browser, and no "guest logged out" flag (`dmc_no_auto_guest`, set by app.js on a guest's logout, cleared when a guest starts again);
-  - `renderAutoGuestBar()` shows the "Already have an account?" bar while `dmc_new_auto_guest` is set;
+  - `renderGuestLoginLine()` shows the "Already have an account?" line while `dmc_new_auto_guest` is set;
   - `renderPlayGate()` is the game pages' no-session view (bots, members' browsers, after logout);
   - `startGuestSession()` does the anonymous sign-in plus the profile.
+- **XP and streak:** every game page calls `progression/daily-rewards.js#rewardDailyCompletion(uid)` after saving a Daily, for members and guests alike. For guests it also fires `dmc:guest-daily-complete`.
+- **Sign-up popup:** `utils/save-progress-popup.js`, wired by `app.js`. Its limits are per browser (`dmc_save_popup_due`, `_shown`, `_closed`). The field checks and the save are in `auth/save-guest.js`, shared with the home page's Sign Up form.
 - **Slow first read:** `app.js` retries the profile read twice when Firestore says it can't reach the server yet ("client is offline"), so a slow phone connection no longer bounces a signed-in player to the home page.
 - **Unique names:** `utils/guest-names.js` and `auth/user-profile.js#createGuestProfile()`.
   - The guest doc and `guestNames/{nameKey}` (e.g. `clever-fox-482`) are written in one batch.
@@ -96,16 +100,16 @@ Admin → General → **Guest Clean-up** (`admin/guest-cleanup.js`):
 
 ## Testing
 
-`tools/guest-e2e-test.mjs` (emulators; setup as in `pounce-e2e-test.mjs`) covers 43 checks. Pages act as a real visitor (normal user agent, `navigator.webdriver` false); one page keeps headless Chrome's signals to act as a bot:
+`tools/guest-e2e-test.mjs` (emulators; setup as in `pounce-e2e-test.mjs`) covers 45 checks. Pages act as a real visitor (normal user agent, `navigator.webdriver` false); one page keeps headless Chrome's signals to act as a bot:
 
-- a bot gets the Play now gate and no account; a real visitor gets a guest automatically, the Daily and the "Already have an account?" bar; the home page and later game visits keep the same guest;
+- a bot gets the Play now gate and no account; a real visitor gets a guest automatically, the Daily and the "Already have an account?" line; the home page and later game visits keep the same guest;
 - a guest who logs out gets Play now (not a new guest), and Play now still works;
 - unique names;
 - guest XP, streak and achievements, plus the rules that refuse:
   - inflated XP;
   - an anonymous member doc;
   - overwriting a taken name;
-- the save card, and the profile banner and rank;
+- the profile banner and rank (the sign-up popup is covered by `game-page-test.mjs`);
 - conversion: same uid, carried-over XP and streak, guest docs removed, achievement kept, scores relabelled, session kept after reload;
 - the account-creation fix (no self-admin, no free XP);
 - the log-in warning (cancel keeps the guest);

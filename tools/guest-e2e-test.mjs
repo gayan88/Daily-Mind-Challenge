@@ -74,12 +74,10 @@ const recordProgress = (page, gameType, score) => page.evaluate(async (gameType,
     const { auth } = await import('/js/api/firebase-init.js');
     const { loadSessionProfile } = await import('/js/auth/user-profile.js');
     const { recordGameScore } = await import('/js/utils/points.js');
-    const { awardDailyCompletionXp } = await import('/js/progression/xp-service.js');
-    const { advanceStreakForDailyCompletion } = await import('/js/progression/streak-service.js');
+    const { rewardDailyCompletion } = await import('/js/progression/daily-rewards.js');
     const profile = await loadSessionProfile(auth.currentUser);
     await recordGameScore(auth.currentUser.uid, profile, gameType, score, 30);
-    await awardDailyCompletionXp(auth.currentUser.uid, false, false);
-    await advanceStreakForDailyCompletion(auth.currentUser.uid);
+    await rewardDailyCompletion(auth.currentUser.uid);
 }, gameType, score);
 // Attempts a raw Firestore write in the page as the signed-in user; returns 'ok' or the error code.
 const tryWrite = (page, path, data, merge = false) => page.evaluate(async (path, data, merge) => {
@@ -104,8 +102,8 @@ const ctxA = await browser.createBrowserContext();
 const a = await newPage(ctxA);
 const guestA = await startGuestOnPounce(a);
 check(guestA?.anonymous === true, 'a real visitor gets a guest automatically and the Daily board loads with no tap');
-await a.waitForSelector('#auto-guest-bar', { timeout: 10000 }).catch(() => {});
-check(await a.$eval('#auto-guest-bar', (el) => /Already have an account\? Log in/.test(el.textContent)).catch(() => false), 'the "Already have an account? Log in" bar shows above the game');
+await a.waitForSelector('#guest-login-line', { timeout: 10000 }).catch(() => {});
+check(await a.$eval('#guest-login-line', (el) => /Already have an account\? Log in/.test(el.textContent)).catch(() => false), 'the "Already have an account? Log in" line shows under the game');
 await a.screenshot({ path: `${out}/g1b-auto-guest.png` });
 await a.goto(`${site}/`, { waitUntil: 'domcontentloaded' });
 await wait(4000);
@@ -124,9 +122,7 @@ check(await a.$eval('#save-progress-link', (el) => !el.hidden) && await a.$eval(
 await recordProgress(a, 'pounce', 20);
 let g = (await fsGet(`guests/${guestA.uid}`)).fields;
 check(val(g.xp) === 10 && val(g.currentStreak) === 1, `guest earns XP and a streak on their own doc (xp ${val(g.xp)}, streak ${val(g.currentStreak)})`);
-await a.waitForSelector('#save-progress-nudge', { timeout: 8000 }).catch(() => {});
-check(!!(await a.$('#save-progress-nudge')), 'the "save your progress" card appears after a guest finishes a Daily');
-await a.screenshot({ path: `${out}/g2-nudge.png` });
+check(await a.$('#guest-login-line') === null, 'the "Log in" line goes once the guest has finished a Daily');
 check(await tryWrite(a, `playerAchievements/${guestA.uid}_perfect-day`, { uid: guestA.uid, achievementId: 'perfect-day', category: 'special', count: 1 }) === 'ok', 'a guest can earn an achievement (rules)');
 check(await tryWrite(a, `guests/${guestA.uid}`, { xp: 5000 }, true) !== 'ok', 'a guest cannot jump their XP by 4,990 (rules)');
 check(await tryWrite(a, `registeredUsers/${guestA.uid}`, { username: 'x', displayName: 'x', isAdmin: false, isBanned: false, xp: 10 }) !== 'ok', 'a still-anonymous guest cannot create a member doc (rules)');
