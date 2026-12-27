@@ -234,7 +234,7 @@ async function run(name, launch) {
         }
         await page.screenshot({ path: `${out}/game-${name}-expert.png`, fullPage: false });
         await page.goto(`${site}/profile`, { waitUntil: 'domcontentloaded' });
-        await page.waitForSelector('[data-tooltip*="Sudoku Expert"], [data-tooltip*="Solve 25 Sudoku puzzles"]', { timeout: 45000 });
+        await page.waitForSelector('#profile-special:not([hidden])', { timeout: 45000 });
         const res = await fetch(`http://127.0.0.1:8080/v1/projects/playdailymindchallenge/databases/(default)/documents/playerAchievements/${uid}_sudoku-expert`, { headers: { Authorization: 'Bearer owner' } });
         check(res.ok, `${name}: the profile page gives the same badge`);
     };

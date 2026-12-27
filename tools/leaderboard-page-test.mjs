@@ -79,10 +79,10 @@ async function run(name, launch) {
     check(stars.length > 0 && !stars.includes('Banned Person'), `${name} visitor: stars ${stars.join(', ')}`);
     const news = await text('#lb-news');
     check(/Player 1 earned Sudoku Master and 1 more badge Today/.test(news) && /Player 6 is on a 12-day streak/.test(news) && !/Pounce Expert/.test(news), `${name} visitor: the three newest good news (${news})`);
-    await page.click('#lb-news .lb-more');
-    check(/Player 4 earned Pounce Expert/.test(await text('#lb-news')) && !(await page.$('#lb-news .lb-more')), `${name} visitor: "See more" shows the rest`);
+    await page.click('#lb-news .row-more');
+    check(/Player 4 earned Pounce Expert/.test(await text('#lb-news')) && !(await page.$('#lb-news .row-more')), `${name} visitor: "See more" shows the rest`);
     check((await page.$$eval('#lb-points li:not([hidden]) b', (e) => e.map((b) => b.textContent))).join() === 'Player 1,Player 2,Christopherson-Montgomery the Third,Player 4,Player 5', `${name} visitor: the top 5`);
-    await page.click('#lb-points .lb-more');
+    await page.click('#lb-points .row-more');
     check(await page.$$eval('#lb-points li:not([hidden])', (e) => e.length) === 10 && !(await page.$('.lb-mine')), `${name} visitor: "Show all 10"`);
     await page.click('#lb-champions summary');
     check(/Champions Day Day: .* Sudoku Player 1/.test(await text('#lb-champions')), `${name} visitor: the newest day with a champion (${await text('#lb-champions')})`);
@@ -120,13 +120,13 @@ async function run(name, launch) {
     await open();
     check(/^My week 8 puzzles solved 1 day played 5:40 best Sudoku 7 more puzzles than last week!$/.test(await text('#lb-my-week')), `${name} player: my week (${await text('#lb-my-week')})`);
     check(/You/.test(await text('#lb-stars')), `${name} player: a star of their own (${await text('#lb-stars')})`);
-    await page.click('#lb-news .lb-more');
+    await page.click('#lb-news .row-more');
     check(/You earned Tally Expert/.test(await text('#lb-news')), `${name} player: "You earned ..."`);
     check(await text('#lb-points .is-you') === '1 You 5,390', `${name} player: own row in the top 10`);
     await look('player');
     check(await page.$$eval('#lb-stars img', (e) => e.length >= 3 && e.every((i) => i.complete && i.naturalWidth)), `${name}: the star icons load`);
     const faces = await page.$$eval('#lb-points .lb-row', (rows) => Promise.all(rows.map(async (r) => {
-        const src = getComputedStyle(r.querySelector('.lb-face')).backgroundImage.slice(5, -2);
+        const src = getComputedStyle(r.querySelector('.rank-face')).backgroundImage.slice(5, -2);
         return `${r.querySelector('b').textContent}=${(await fetch(src)).headers.get('content-type')} ${src.split('/').pop()}`;
     })));
     check(faces.length === 10 && faces.every((f) => f.includes('image/')) && faces[0].includes('novice-1.') && faces.some((f) => f.startsWith('Player 1=') && !f.includes('novice-1.')), `${name}: every row has its rank picture (${faces.slice(0, 2).join(', ')})`);

@@ -7,8 +7,6 @@ import {
     collection,
     query,
     where,
-    orderBy,
-    limit,
     getDocs,
 } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
 import { db } from '../api/firebase-init.js';
@@ -119,25 +117,19 @@ export async function getUserLifetimeStats(uid) {
     return { totalScore, gamesPlayedCount: snap.size };
 }
 
-/** Same underlying query as getUserLifetimeStats(), plus a per-gameType breakdown (score total
- * *and* doc count) -- used by profile.js to feed the progression layer's per-game Points and
- * "modes played" aggregation (progression/progression-service.js#getGameProgressByGame) without
- * a second Firestore read for what would otherwise be the same "all of this user's gameScores
- * docs" query. */
-export async function getUserScoreByGameType(uid) {
-    const q = query(collection(db, 'gameScores'), where('userId', '==', uid));
-    const snap = await getDocs(q);
+/** A player's scores (picture-data.js#getUserScores) added up per gameType, for
+ * progression-service.js#getGameProgressByGame(): { byGameType: { [type]: { score, count, solved } }, totalScore }. */
+export function sumByGameType(scores) {
     const byGameType = {};
     let totalScore = 0;
-    snap.docs.forEach((d) => {
-        const { gameType, score } = d.data();
-        if (!byGameType[gameType]) byGameType[gameType] = { score: 0, count: 0, solved: 0 };
-        byGameType[gameType].score += score;
-        byGameType[gameType].count += 1;
-        if (isSolvedPuzzle(d.data())) byGameType[gameType].solved += 1;
-        totalScore += score;
+    scores.forEach((s) => {
+        const sum = (byGameType[s.gameType] ??= { score: 0, count: 0, solved: 0 });
+        sum.score += s.score;
+        sum.count += 1;
+        if (isSolvedPuzzle(s)) sum.solved += 1;
+        totalScore += s.score;
     });
-    return { byGameType, totalScore, gamesPlayedCount: snap.size };
+    return { byGameType, totalScore };
 }
 
 /**
@@ -184,15 +176,4 @@ export async function markSharedWithFriends(uid, gameType, gameDate) {
     });
     if (result.applied) await awardShareXp(uid);
     return result;
-}
-
-export async function getUserGameHistory(uid, limitCount = 20) {
-    const q = query(
-        collection(db, 'gameScores'),
-        where('userId', '==', uid),
-        orderBy('createdAt', 'desc'),
-        limit(limitCount)
-    );
-    const snap = await getDocs(q);
-    return snap.docs.map((d) => d.data());
 }

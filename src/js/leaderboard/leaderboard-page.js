@@ -2,7 +2,7 @@ import { trySession, showLoggedOutHeader } from '../app.js';
 import {
     findUserInLeaderboard, getGameLeaderboard, getOverallLeaderboard, getPlayers, getRecentBadges, getRecentScores,
 } from './leaderboard-data.js';
-import { dayName, goodNews, myWeek, starsOfTheWeek, together, weeksOf } from './community.js';
+import { goodNews, myWeek, starsOfTheWeek, together, weeksOf } from './community.js';
 import { showPlayerProfileModal } from './player-profile-modal.js';
 import { ACHIEVEMENTS } from '../progression/achievement-registry.js';
 import { getLatestChampions } from '../progression/championship-service.js';
@@ -12,7 +12,7 @@ import { finishedDailies, pictureState } from '../progression/my-games.js';
 import { getUserScores, loadPlayerSlots } from '../progression/picture-data.js';
 import { isSolvedPuzzle } from '../progression/progression-service.js';
 import { calculateRankProgress } from '../progression/rank-service.js';
-import { addDaysToDateString, escapeHtml, getTodayDateString } from '../utils/helpers.js';
+import { addDaysToDateString, dayName, escapeHtml, getTodayDateString, plural, wireMore } from '../utils/helpers.js';
 import { icon } from '../utils/icons.js';
 
 // The Leaderboard page (docs/home-page-revamp.md, "Leaderboard page"): first what the players did
@@ -30,8 +30,6 @@ function show(id, html) {
     el(id).innerHTML = html;
     el(id).hidden = !html;
 }
-
-const plural = (n, word) => `${n.toLocaleString()} ${word}${n === 1 ? '' : 's'}`;
 
 /** Player names from their newest scores; a guest who signed up has their member name. */
 function namesOf(scores) {
@@ -83,10 +81,10 @@ function starsHtml({ lastWeek, shared, rows }, names, uid) {
     return `
         <h2>Stars of ${lastWeek ? 'last week' : 'the week'}</h2>
         <p>${shared ? 'One star per player, so more players can shine.' : 'There are many ways to shine.'}</p>
-        <ul class="lb-list">${rows.map((r) => `
+        <ul class="row-list">${rows.map((r) => `
             <li class="${r.uid === uid ? 'is-you' : ''}">
                 <img src="/assets/images/stars/${r.id}.svg" alt="">
-                <span class="lb-text">${r.label}<b>${r.uid === uid ? 'You' : escapeHtml(names.get(r.uid))}</b></span>
+                <span class="row-text">${r.label}<b>${r.uid === uid ? 'You' : escapeHtml(names.get(r.uid))}</b></span>
                 <strong>${r.text}</strong>
             </li>`).join('')}
         </ul>`;
@@ -96,7 +94,7 @@ function newsHtml(news, names, uid) {
     if (!news.length) return '';
     return `
         <h2>Good news</h2>
-        <ul class="lb-list">${news.map((n, i) => {
+        <ul class="row-list">${news.map((n, i) => {
             const you = n.uid === uid;
             const who = you ? 'You' : escapeHtml(names.get(n.uid));
             const text = n.kind === 'streak'
@@ -104,23 +102,11 @@ function newsHtml(news, names, uid) {
                 : `${who} earned ${escapeHtml(n.badge.label)}${n.others ? ` and ${plural(n.others, 'more badge')}` : ''}`;
             const picture = n.badge?.image
                 ? `<img src="${n.badge.image}" alt="" loading="lazy">`
-                : `<span class="lb-icon" aria-hidden="true">${icon(n.kind === 'streak' ? 'FLAME' : 'TROPHY')}</span>`;
-            return `<li${i >= NEWS_ROWS ? ' hidden' : ''}>${picture}<span class="lb-text"><b>${text}</b>${dayName(n.date, today)}</span></li>`;
+                : `<span class="row-icon" aria-hidden="true">${icon(n.kind === 'streak' ? 'FLAME' : 'TROPHY')}</span>`;
+            return `<li${i >= NEWS_ROWS ? ' hidden' : ''}>${picture}<span class="row-text"><b>${text}</b>${dayName(n.date, today)}</span></li>`;
         }).join('')}
         </ul>
-        ${news.length > NEWS_ROWS ? '<button class="lb-more" type="button">See more</button>' : ''}`;
-}
-
-/** The rest of a list, one tap away. The focus moves on, since the button disappears. */
-function wireMore(card, focusable = '') {
-    card.querySelector('.lb-more')?.addEventListener('click', (e) => {
-        const hidden = [...card.querySelectorAll('li[hidden]')];
-        hidden.forEach((li) => { li.hidden = false; });
-        e.target.remove();
-        const next = focusable ? hidden[0].querySelector(focusable) : hidden[0];
-        if (!focusable) next.tabIndex = -1;
-        next.focus({ preventScroll: true });
-    });
+        ${news.length > NEWS_ROWS ? '<button class="row-more" type="button">See more</button>' : ''}`;
 }
 
 async function renderNews(scores, names, uid) {
@@ -148,7 +134,7 @@ async function loadPictures(uids) {
     missing.forEach((uid) => pictures.set(uid, calculateRankProgress(xp.get(uid) ?? 0).subRankImage));
 }
 
-const pictureOf = (uid) => `<span class="lb-face" style="background-image: url('${pictures.get(uid)}')"></span>`;
+const pictureOf = (uid) => `<span class="rank-face" style="background-image: url('${pictures.get(uid)}')"></span>`;
 
 function initPoints(uid) {
     const gameSelect = el('lb-game-select');
@@ -178,7 +164,7 @@ function initPoints(uid) {
             if (mine !== turn) return; // another choice was made meanwhile
             rows = top;
             table.innerHTML = !rows.length ? `<p class="lb-center">${EMPTY[period] ?? 'No points yet. The first puzzle counts!'}</p>` : `
-                <ol class="lb-list">${rows.map((r, i) => `
+                <ol class="row-list">${rows.map((r, i) => `
                     <li class="${r.uid === uid ? 'is-you' : ''}"${i >= FIRST_ROWS ? ' hidden' : ''}>
                         <button class="lb-row" type="button" data-uid="${escapeHtml(r.uid)}">
                             <span class="lb-place">${r.rank}</span>
@@ -188,7 +174,7 @@ function initPoints(uid) {
                         </button>
                     </li>`).join('')}
                 </ol>
-                ${rows.length > FIRST_ROWS ? `<button class="lb-more" type="button">Show all ${rows.length}</button>` : ''}
+                ${rows.length > FIRST_ROWS ? `<button class="row-more" type="button">Show all ${rows.length}</button>` : ''}
                 ${me && me.rank > TOP ? `<p class="lb-mine">${pictureOf(uid)}<b>You</b><strong>${plural(me.points, 'point')}</strong></p>` : ''}`;
             wireMore(table, 'button');
         } catch (err) {
@@ -221,11 +207,11 @@ function championsHtml(periods) {
         month: ({ startDate }) => `Month: ${shortDate(startDate, { month: 'long' })}`,
     };
     return `
-        <details class="summary-fold lb-champions">
+        <details class="summary-fold card-fold">
             <summary><span>Champions</span><span class="summary-fold-total">${periods.map((p) => p.periodType).join(', ').replace(/^./, (c) => c.toUpperCase())}</span></summary>
             ${periods.map((p) => `
                 <h3>${title[p.periodType](p)}</h3>
-                <ul class="lb-list">${p.winners.map((w) => `<li><span class="lb-text">${escapeHtml(GAMES[w.gameId].label)}</span><b>${escapeHtml(w.name)}</b></li>`).join('')}</ul>`).join('')}
+                <ul class="row-list">${p.winners.map((w) => `<li><span class="row-text">${escapeHtml(GAMES[w.gameId].label)}</span><b>${escapeHtml(w.name)}</b></li>`).join('')}</ul>`).join('')}
         </details>`;
 }
 

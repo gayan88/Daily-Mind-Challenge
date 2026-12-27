@@ -47,7 +47,8 @@ export async function syncPlayerAchievements(uid, context) {
     // they're skipped here rather than crashing on a missing function.
     const newlyEarned = ACHIEVEMENTS.filter((a) => a.evaluate && !earnedIds.has(a.id) && a.evaluate(context));
 
-    await Promise.all(newlyEarned.map(async (achievement) => {
+    // One at a time: they all add XP to the same profile doc, and writes made together can fail each other.
+    for (const achievement of newlyEarned) {
         try {
             await setDoc(doc(db, 'playerAchievements', achievementDocId(uid, achievement.id)), {
                 uid,
@@ -62,7 +63,7 @@ export async function syncPlayerAchievements(uid, context) {
         } catch {
             // Lost a race with another write creating the same doc -- already earned, harmless no-op.
         }
-    }));
+    }
 
     return [
         ...existing,

@@ -1,904 +1,202 @@
-.profile-hero {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    margin-bottom: 20px;
-}
-
-/* Rank badge image (Section 14 of the progression spec) -- replaces the old letter-initial
-   avatar. object-fit: cover keeps the 400x400 source badges from distorting at this size. */
-.profile-hero-avatar {
-    flex: 0 0 auto;
-    width: 56px;
-    height: 56px;
-    border-radius: 50%;
-    object-fit: cover;
-    background: var(--color-primary-tint);
-}
-
-.profile-hero-name {
-    font-size: 20px;
-    font-weight: 700;
-    color: var(--color-text);
-}
-
-.profile-hero-tagline {
-    font-size: 13px;
-    color: var(--color-text-muted);
-    margin-top: 2px;
-}
-
-.profile-hero-streak {
-    font-size: 14px;
-    font-weight: 600;
-    margin-top: 6px;
-    color: var(--color-text);
-}
-
-/* Milestone visual highlight only (7/30/100/365 days) -- escalating weight/color, no new data of
-   its own, see progression/streak-service.js#getStreakMilestoneTier(). The matching real badges
-   (streak-7/30/100/365) now live in the Achievements section below, as of Phase 5. */
-.profile-hero-streak-tier-7 {
-    color: var(--color-wordsearch-start);
-}
-
-.profile-hero-streak-tier-30 {
-    color: var(--color-wordsearch-end);
-    font-size: 15px;
-}
-
-.profile-hero-streak-tier-100 {
-    color: var(--color-danger);
-    font-size: 16px;
-}
-
-.profile-hero-streak-tier-365 {
-    color: #B8860B;
-    font-size: 17px;
-}
-
-/* ---------- Single-column profile card -- a 2-column hero+side-panel layout was tried first but
-   left a lot of dead white space (the left column had nothing below its progress bar, the right
-   column's ladder didn't fill its own height either); this denser stacked layout replaced it. ---------- */
-.profile-card {
-    position: relative; /* anchors the corner edit-profile icon button below */
-}
-
-.edit-profile-icon-btn {
-    position: absolute;
-    top: 20px;
-    right: 20px;
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    border: 0.5px solid var(--color-border);
-    background: var(--color-surface);
-    font-size: 15px;
-    cursor: pointer;
-    transition: background 0.2s;
-}
-
-.edit-profile-icon-btn:hover {
-    background: var(--color-bg);
-}
-
-/* ---------- Rank progress bar (under the hero) -- sub-rank progress (1,000 XP wide, e.g.
-   "Novice I" -> "Novice II"), flanked by the current/next sub-rank's badge, with a large centered
-   XP readout. ---------- */
-.rank-progress-card {
-    background: var(--color-bg);
-    border: 0.5px solid var(--color-border);
-    border-radius: var(--radius-md);
-    padding: 16px;
-    margin-top: 20px;
-}
-
-.rank-progress-bar-row {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-}
-
-.rank-progress-side {
-    flex: 0 0 auto;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    width: 56px;
-}
-
-.rank-progress-bar-icon {
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    object-fit: cover;
-}
-
-.rank-progress-side-label {
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--color-text);
-    text-align: center;
-}
-
-.rank-progress-bar-center {
-    flex: 1 1 auto;
-    min-width: 0;
-    text-align: center;
-}
-
-/* Overrides the shared .progress-bar's height just for this one (bigger, more prominent bar) --
-   not touched globally, since .progress-bar is also used by the smaller per-game/mission bars
-   elsewhere on this page, which shouldn't grow along with this one. */
-.rank-progress-bar {
-    height: 20px;
-    border-radius: 10px;
-    margin-top: 0;
-}
-
-.rank-progress-bar .progress-bar-fill {
-    border-radius: 10px;
-}
-
-.rank-progress-xp-big {
-    font-size: 26px;
-    font-weight: 700;
-    color: var(--color-primary);
-    margin-top: 10px;
-}
-
-.rank-progress-xp-big-muted {
-    font-size: 16px;
-    font-weight: 400;
-    color: var(--color-text-muted);
-}
-
-.rank-progress-next {
-    font-size: 12px;
-    color: var(--color-text-muted);
-    margin-top: 2px;
-}
-
-/* ---------- "All Ranks" strip -- a flat, always-visible row of all 10 main ranks (replacing an
-   earlier vertical ladder + separate Current/Next Rank boxes, which took much more vertical space
-   for the same 10 icons). Wraps on narrow screens rather than scrolling horizontally. ---------- */
-.rank-panel {
-    margin-top: 20px;
-    padding-top: 20px;
-    border-top: 0.5px solid var(--color-border);
-}
-
-.rank-panel-title {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 6px;
-    font-size: 12px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    color: var(--color-text-muted);
+/* The profile, on top of .plain-page (components.css). */
+.content > .card {
     margin-bottom: 16px;
 }
 
-.rank-panel-hint {
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--color-primary);
-    text-transform: none;
-    letter-spacing: normal;
-}
-
-.rank-strip {
+.profile-who {
     display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 12px;
-}
-
-.rank-strip-item {
-    position: relative; /* anchors the custom tooltip below */
-    flex: 1 1 0;
-    min-width: 64px;
-    display: flex;
-    flex-direction: column;
     align-items: center;
-    text-align: center;
-    cursor: help;
-    outline: none; /* the item is tabindex="0" for keyboard/:focus access to the tooltip, but
-                      shouldn't show the browser's default focus ring on top of its own hover
-                      styling -- the tooltip itself is the visible focus feedback */
+    gap: 14px;
 }
 
-/* Custom tooltip -- not the native `title` attribute, which has an inconsistent hover delay and
-   renders unreliably across browsers (hovering just changed the cursor to "?" with no text ever
-   appearing). Pure CSS, shows instantly on hover/keyboard focus via a `data-tooltip` attribute. */
-.rank-strip-item::after {
-    content: attr(data-tooltip);
-    position: absolute;
-    bottom: 100%;
-    left: 50%;
-    transform: translateX(-50%) translateY(-8px);
-    background: var(--color-text);
-    color: white;
-    font-size: 11px;
-    font-weight: 500;
-    white-space: nowrap;
-    padding: 6px 10px;
-    border-radius: var(--radius-sm);
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 0.15s;
-    z-index: 10;
-    pointer-events: none;
+.profile-who > div {
+    flex: 1;
+    min-width: 0;
 }
 
-.rank-strip-item:hover::after,
-.rank-strip-item:focus::after,
-.rank-strip-item:focus-within::after {
-    opacity: 1;
-    visibility: visible;
+.profile-who h1 {
+    font-size: 25px;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+    color: var(--home-ink);
 }
 
-.rank-strip-icon {
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    object-fit: cover;
+.profile-who .rank-face {
+    width: 80px;
+    height: 80px;
 }
 
-.rank-strip-item-current .rank-strip-icon {
-    outline: 3px solid var(--color-primary);
-    outline-offset: 2px;
-}
-
-.rank-strip-name {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--color-text);
-    margin-top: 6px;
-}
-
-.rank-strip-current-marker {
-    font-size: 10px;
+.profile-edit {
+    align-self: flex-start;
+    padding: 0 6px;
+    line-height: 48px;
     font-weight: 700;
     color: var(--color-primary);
-    line-height: 1.3;
-    margin-top: 2px;
-    min-height: 24px; /* reserves space so non-current items don't shift the row's alignment */
 }
 
-/* ---------- Bottom stat row: icon-circle tiles with a subtitle caption ---------- */
-.profile-stats {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
-    margin-top: 20px;
+.profile-bar {
+    display: block;
+    height: 12px;
+    margin-top: 12px;
+    background: #E4DEF9;
+    border-radius: 99px;
+    overflow: hidden;
 }
 
-@media (min-width: 480px) {
-    .profile-stats {
-        grid-template-columns: repeat(4, 1fr);
-    }
+.profile-bar i {
+    display: block;
+    height: 100%;
+    background: var(--color-primary);
+    border-radius: 99px;
 }
 
-/* Higher specificity than the media-query rule above, so it wins at every width -- guests get a
-   2-tile row (Total Points, Games Played only -- XP/Achievements are registered-only concepts). */
-.profile-stats.profile-stats-two {
-    grid-template-columns: repeat(2, 1fr);
-}
-
-.profile-stat-tile {
-    background: var(--color-bg);
-    border: 0.5px solid var(--color-border);
-    border-radius: var(--radius-md);
-    padding: 16px 12px;
+.profile-center {
+    margin-top: 6px;
     text-align: center;
 }
 
-.profile-stat-icon {
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
+/* "See all ranks" reads as a link, like the other cards' "See all". */
+.profile-ranks summary {
     display: flex;
-    align-items: center;
     justify-content: center;
-    margin: 0 auto 8px;
+    align-items: center;
+    min-height: 48px;
+    margin-bottom: -8px;
+    font-weight: 700;
+    text-decoration: underline;
+    color: var(--color-primary);
+    cursor: pointer;
+    list-style: none;
+}
+
+.profile-ranks summary::-webkit-details-marker {
+    display: none;
+}
+
+.profile-ranks > p {
+    margin-top: 12px;
+}
+
+.profile-games {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px 8px;
+    margin-top: 14px;
+}
+
+.profile-games a {
+    display: block;
+    text-align: center;
+    line-height: 1.3;
+    text-decoration: none;
+    color: var(--home-text);
+}
+
+.profile-games img {
+    width: 84px;
+    height: 84px;
+    margin: 0 auto 4px;
+    object-fit: contain;
+}
+
+.profile-games b {
+    display: block;
+    font-size: 16px;
+    color: var(--home-ink);
+}
+
+.profile-games .profile-bar {
+    height: 8px;
+    margin: 5px 10px 3px;
+}
+
+.profile-games a > span:last-child {
     font-size: 16px;
 }
 
-.profile-stat-icon-points {
-    background: var(--color-primary-tint);
-    color: var(--color-primary);
-}
-
-.profile-stat-icon-xp {
-    background: #E3F2FD;
-    color: #1976D2;
-}
-
-.profile-stat-icon-games {
-    background: #E8F5E9;
-    color: var(--color-success);
-}
-
-.profile-stat-icon-achievements {
-    background: #FFF8E1;
-    color: #B8860B;
-}
-
-.profile-stat-value {
-    font-size: 22px;
-    font-weight: 700;
-    color: var(--color-text);
-}
-
-.profile-stat-label {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--color-text);
-    margin-top: 2px;
-}
-
-.profile-stat-subtitle {
-    font-size: 10px;
-    color: var(--color-text-muted);
-    margin-top: 2px;
-}
-
-.game-progress-load-more {
-    display: block;
-    width: 100%;
-    margin-top: 12px;
-}
-
-.game-progress-guest-note {
-    font-size: 13px;
-    color: var(--color-text-muted);
-    margin-bottom: 12px;
-}
-
-.game-progress-grid {
+.mission-tick {
+    flex: none;
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 12px;
-}
-
-.game-progress-card {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    background: var(--color-surface);
-    border: 0.5px solid var(--color-border);
-    border-radius: var(--radius-md);
-    padding: 16px;
-}
-
-.game-progress-logo {
-    flex: 0 0 auto;
-    width: 96px;
-    height: 96px;
-    border-radius: var(--radius-md);
-    object-fit: contain;
-}
-
-.game-progress-body {
-    flex: 1 1 auto;
-    min-width: 0;
-}
-
-.game-progress-top-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-}
-
-.game-progress-name {
-    font-weight: 600;
-    color: var(--color-text);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.game-progress-level {
-    flex: 0 0 auto;
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--color-primary);
-}
-
-.game-progress-level-locked {
-    color: var(--color-text-muted);
-}
-
-.game-progress-card-guest .game-progress-points {
-    margin-top: 0;
-}
-
-.game-progress-points {
-    font-size: 13px;
-    color: var(--color-text-muted);
-    margin-top: 4px;
-}
-
-.game-progress-modes {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 10px;
-}
-
-@media (max-width: 380px) {
-    .game-progress-logo {
-        width: 64px;
-        height: 64px;
-    }
-}
-
-.mode-chip {
-    font-size: 11px;
-    color: var(--color-text-muted);
-    background: var(--color-bg);
-    border: 0.5px solid var(--color-border);
-    border-radius: 999px;
-    padding: 3px 8px;
-}
-
-.mode-chip strong {
-    color: var(--color-text);
-}
-
-.progress-bar {
-    height: 6px;
-    border-radius: 3px;
-    background: var(--color-border);
-    margin-top: 10px;
-    overflow: hidden;
-}
-
-.progress-bar-fill {
-    height: 100%;
-    background: var(--color-primary);
-    border-radius: 3px;
-}
-
-.game-progress-next {
-    font-size: 12px;
-    color: var(--color-text-muted);
-    margin-top: 6px;
-}
-
-.missions-guest-note {
-    font-size: 13px;
-    color: var(--color-text-muted);
-    margin-bottom: 12px;
-}
-
-.missions-list {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 12px;
-}
-
-@media (min-width: 560px) {
-    .missions-list {
-        grid-template-columns: repeat(2, 1fr);
-    }
-}
-
-@media (min-width: 960px) {
-    .missions-list {
-        grid-template-columns: repeat(3, 1fr);
-    }
-}
-
-.mission-card {
-    display: flex;
-    align-items: flex-start;
-    gap: 14px;
-    background: var(--color-surface);
-    border: 0.5px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    padding: 16px;
-}
-
-.mission-card-done {
-    border-color: var(--color-success);
-}
-
-.mission-icon-circle {
-    flex: 0 0 auto;
-    width: 48px;
-    height: 48px;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border: 2px solid #C9C0AE;
     border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 20px;
+    font-weight: 800;
+    color: white;
 }
 
-.mission-icon-circle.variant-0 {
-    background: var(--color-primary-tint);
-    color: var(--color-primary);
+.mission-tick.done {
+    border-color: var(--color-primary);
+    background: var(--color-primary);
 }
 
-.mission-icon-circle.variant-1 {
-    background: #E3F2FD;
-    color: #1976D2;
+#profile-missions strong {
+    color: var(--home-gold-text);
 }
 
-.mission-icon-circle.variant-2 {
-    background: #E8F5E9;
-    color: var(--color-success);
+#profile-special .profile-bar {
+    height: 8px;
+    margin: 6px 0 3px;
 }
 
-.mission-icon-circle.variant-3 {
-    background: #FFF8E1;
-    color: #B8860B;
-}
-
-.mission-icon-circle.variant-4 {
-    background: #E0F7FA;
-    color: #00838F;
-}
-
-.mission-body {
-    flex: 1 1 auto;
-    min-width: 0;
-}
-
-.mission-top-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 8px;
-}
-
-.mission-label {
-    font-weight: 600;
-    color: var(--color-text);
-    font-size: 14px;
+.plain-page .card .profile-earned,
+.plain-page .card .cafe-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    gap: 14px 8px;
+    margin: 8px 0 16px;
+    padding: 0;
+    list-style: none;
+    text-align: center;
+    font-size: 16px;
     line-height: 1.3;
 }
 
-.mission-reward {
-    flex: 0 0 auto;
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--color-primary);
-    background: var(--color-primary-tint);
-    border-radius: 999px;
-    padding: 3px 10px;
-    white-space: nowrap;
-}
-
-.mission-progress {
-    font-size: 18px;
-    font-weight: 700;
-    color: var(--color-text);
-    margin-top: 10px;
-}
-
-.mission-progress-muted {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--color-text-muted);
-}
-
-.mission-card-done .mission-progress {
-    color: var(--color-success);
-}
-
-.mission-card .progress-bar {
-    margin-top: 8px;
-}
-
-.mission-card-done .progress-bar-fill {
-    background: var(--color-success);
-}
-
-.achievements-guest-note {
-    font-size: 13px;
-    color: var(--color-text-muted);
-    margin-bottom: 12px;
-}
-
-/* ---------- Achievements: status-grouped layout (Completed / In Progress / Not Started) ---------- */
-
-.achievements-summary {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    margin-bottom: 20px;
-}
-
-.achievements-summary-text {
-    flex: 0 0 auto;
-    display: flex;
-    flex-direction: column;
-}
-
-.achievements-summary-count {
-    font-size: 20px;
-    font-weight: 800;
-    color: var(--color-text);
-    line-height: 1.2;
-}
-
-.achievements-summary-label {
-    font-size: 11px;
-    color: var(--color-text-muted);
-    white-space: nowrap;
-}
-
-.achievements-summary-bar {
-    flex: 1 1 auto;
-}
-
-.achievements-status-group {
-    margin-bottom: 22px;
-}
-
-.achievements-status-group:last-child {
-    margin-bottom: 0;
-}
-
-.achievements-status-title {
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--color-text-secondary);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    margin-bottom: 10px;
-}
-
-.achievements-status-count {
-    font-weight: 600;
-    color: var(--color-text-muted);
-    text-transform: none;
-    letter-spacing: normal;
-}
-
-/* Compact icon-strip (Completed / Not Started) -- same custom-tooltip mechanism as the "All Ranks"
-   strip above on this page (see .rank-strip-item for the fuller rationale comment). A fixed
-   5-column grid rather than flex-wrap-as-many-as-fit -- the latter packed a dozen-plus tiny 48px
-   icons per row on a wide card, which looked cramped. */
-.achievement-strip {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 12px 8px;
-}
-
-.achievement-strip-item {
-    position: relative;
-    display: flex;
-    justify-content: center;
-    cursor: help;
-    outline: none;
-}
-
-.achievement-strip-item::after {
-    content: attr(data-tooltip);
-    position: absolute;
-    bottom: 100%;
-    left: 50%;
-    transform: translateX(-50%) translateY(-8px);
-    background: var(--color-text);
-    color: white;
-    font-size: 12px;
-    font-weight: 500;
-    white-space: normal;
-    width: 200px;
-    text-align: center;
-    padding: 8px 10px;
-    border-radius: var(--radius-sm);
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 0.15s;
-    z-index: 10;
-    pointer-events: none;
-}
-
-.achievement-strip-item:hover::after,
-.achievement-strip-item:focus::after,
-.achievement-strip-item:focus-within::after {
-    opacity: 1;
-    visibility: visible;
-}
-
-.achievement-strip-icon {
-    width: 100%;
-    aspect-ratio: 1;
-    max-width: 140px;
-    border-radius: 50%;
-    background: var(--color-primary-tint);
-    color: var(--color-primary);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 44px;
-}
-
-.achievement-strip-item-locked .achievement-strip-icon {
-    filter: grayscale(100%);
-    opacity: 0.5;
-}
-
-/* Custom illustrated badge art (achievement-registry.js's CUSTOM_IMAGES) -- already a complete,
-   full-color badge illustration, so drop the generic emoji-icon circle tint rather than double up
-   a colored ring behind another one. The grayscale-when-locked rule above still applies to the
-   img itself, same as it would to emoji text. */
-.achievement-strip-icon-image {
-    background: none;
-}
-
-.achievement-icon-image {
-    width: 100%;
-    height: 100%;
+.profile-earned img,
+.profile-earned .row-icon {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 4px;
     object-fit: contain;
 }
 
-/* Detailed rows (In Progress only) */
-.achievement-progress-list {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+.profile-earned b,
+.cafe-grid b {
+    display: block;
+    overflow-wrap: anywhere;
+    color: var(--home-ink);
 }
 
-.achievement-progress-row {
-    display: flex;
-    gap: 12px;
-    background: var(--color-surface);
-    border: 0.5px solid var(--color-border);
-    border-radius: var(--radius-md);
-    padding: 14px;
-}
-
-.achievement-progress-icon {
-    flex: 0 0 auto;
-    width: 72px;
-    height: 72px;
-    border-radius: 50%;
-    background: var(--color-primary-tint);
-    color: var(--color-primary);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 30px;
-}
-
-.achievement-progress-icon-image {
-    background: none;
-}
-
-.achievement-progress-body {
-    flex: 1 1 auto;
-    min-width: 0;
-}
-
-.achievement-progress-top-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 8px;
-}
-
-.achievement-progress-label {
-    font-weight: 600;
-    color: var(--color-text);
-    font-size: 14px;
-}
-
-.achievement-progress-fraction {
-    flex: 0 0 auto;
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--color-primary);
-    white-space: nowrap;
-}
-
-.achievement-progress-fraction-muted {
-    font-weight: 600;
-    color: var(--color-text-muted);
-}
-
-.achievement-progress-description {
-    font-size: 12px;
-    color: var(--color-text-muted);
-    margin-top: 2px;
-    margin-bottom: 8px;
-}
-
-.history-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 12px 0;
-    border-bottom: 0.5px solid var(--color-border);
-    font-size: 14px;
-}
-
-.history-row:last-child {
-    border-bottom: none;
-}
-
-.history-game {
-    font-weight: 600;
-    color: var(--color-text);
-}
-
-.history-detail {
-    color: var(--color-text-muted);
-    font-size: 13px;
-}
-
-
-/* ---------- Cat Café (Pounce: one cat per solved Daily, see profile.js#renderCafe) ---------- */
-.cafe-summary {
-    margin-bottom: 12px;
-    font-weight: 600;
-    color: var(--color-text-secondary);
-}
-
-.cafe-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
-    gap: 12px;
-}
-
-.cafe-cat {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2px;
-    padding: 10px 6px;
-    border-radius: var(--radius-md);
+.cafe-grid li {
+    padding: 10px 4px;
+    border-radius: 14px;
     background: var(--color-pounce-cream);
-    border: 0.5px solid var(--color-pounce-soft);
-    text-align: center;
 }
 
 .cafe-cat-art {
-    width: 64px;
-    height: 64px;
+    display: block;
+    width: 68px;
+    height: 68px;
+    margin: 0 auto;
 }
 
-.cafe-cat-art svg,
-.cafe-empty-cat svg {
+.cafe-cat-art svg {
     width: 100%;
     height: 100%;
 }
 
-.cafe-cat-name {
-    font-weight: 700;
-    color: var(--color-text);
-}
-
-.cafe-cat-date {
-    font-size: 12px;
-    color: var(--color-text-muted);
-}
-
-.cafe-more {
-    margin-top: 12px;
-}
-
 .cafe-empty {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-    padding: 8px 0;
     text-align: center;
-    color: var(--color-text-secondary);
 }
 
-.cafe-empty-cat {
-    width: 72px;
-    height: 72px;
-    opacity: 0.85;
+@media (min-width: 700px) {
+    .profile-games {
+        gap: 24px 16px;
+    }
+
+    .profile-games img {
+        width: 104px;
+        height: 104px;
+    }
 }
