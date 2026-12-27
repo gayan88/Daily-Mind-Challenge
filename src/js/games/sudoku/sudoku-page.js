@@ -66,7 +66,6 @@ function renderAlreadyPlayedDaily(mount, played) {
     gamePage.setLabel(`#${played.challengeId}`);
     gamePage.renderDailyDone(mount, {
         title: "Today's Sudoku is done!",
-        text: `You earned ${played.score.toLocaleString()} points. A new puzzle comes tomorrow.`,
         moreLabel: 'Play Classic Sudoku',
         onMore: () => document.querySelector('.sudoku-mode-tab[data-mode="classic"]').click(),
     });
@@ -147,7 +146,7 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
                 onShareFriends: () => markSharedWithFriends(uid, 'sudoku', getTodayDateString()),
                 onClose: () => renderDailyMode(mount, uid, profile, setActiveRound), // today's is done
             });
-            showPictureStep(uid, 'sudoku');
+            showPictureStep(uid, 'sudoku', { feat: errors === 0 ? 'No mistakes!' : '' });
             showToast(`+${result.score.toLocaleString()} points!`);
         },
     }));
