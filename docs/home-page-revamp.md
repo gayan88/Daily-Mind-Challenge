@@ -171,7 +171,8 @@ other 8).
 Settings, About, Privacy Policy, Terms, Cookie Consent and the 404 page have the same look through
 `<body class="plain-page">` (`components.css`, "Plain pages"); a guest who opens Settings gets "Save my
 progress". Tested by `tools/plain-pages-test.mjs`. **Still in the old look:** Profile and Leaderboard (owner:
-later, after these). Admin and Stats stay as they are (only the owner sees them).
+later, after these). Admin and Stats have the new colours only, through `<body class="admin-page">` (top of
+`admin.css`); their layout and sizes are unchanged. Tested by `tools/admin-colours-test.mjs`.
 
 ## Changes from the SIT test
 

@@ -1,3 +1,28 @@
+/* ---------- Admin and Stats in the site's warm colours: only colours change, never sizes or layout ---------- */
+.admin-page {
+    background: var(--home-bg);
+}
+
+.admin-page .content {
+    --color-bg: var(--home-bg);
+    --color-text: var(--home-ink);
+    --color-text-secondary: var(--home-text);
+    --color-text-muted: #6B665C;
+    --color-border: #E8DFCC;
+    --color-border-strong: #C9C0AE;
+    --color-success: #0F6E56;
+    color: var(--color-text);
+}
+
+.admin-page .section-title,
+.admin-page .admin-section-header {
+    color: var(--home-ink);
+}
+
+.admin-page .admin-section-header::before {
+    color: var(--color-primary);
+}
+
 /* ---------- Collapsible admin sections (General / Advertisements) ----------
    Plain divs + buttons, not <details>/<summary> -- the box's own width must never depend on
    whether it's expanded or collapsed, and toggling display:none/block on an inner content div
