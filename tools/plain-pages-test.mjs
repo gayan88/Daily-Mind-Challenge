@@ -1,0 +1,85 @@
+// The plain pages in the revamp look (Settings, About, Privacy Policy, Terms, Cookie Consent, 404), in
+// system Chrome and WebKit against the local emulators: readable at every width, and Settings works for a
+// guest and a member. From the repo root:
+//   PATH="/opt/homebrew/opt/openjdk/bin:$PATH" firebase emulators:exec --only firestore,auth,hosting \
+//     --project playdailymindchallenge "node tools/plain-pages-test.mjs <screenshot-dir>"
+import { chromium, webkit } from 'playwright';
+
+const out = process.argv[2] ?? '.';
+const site = 'http://127.0.0.1:5002';
+let failures = 0;
+const check = (cond, msg) => { if (!cond) failures++; console.log(`${cond ? 'PASS' : 'FAIL'} ${msg}`); };
+
+async function run(name, launch) {
+    const browser = await launch();
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await context.addInitScript(() => localStorage.setItem('dmc_cookie_consent', 'rejected'));
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', (e) => { if (!/due to access control checks|Load failed/.test(e.message)) errors.push(e.message); });
+    const look = async (id) => {
+        for (const width of [1280, 768, 320, 390]) {
+            await page.setViewportSize({ width, height: 844 });
+            const bad = await page.evaluate(() => {
+                const list = [];
+                for (const e of document.querySelectorAll('.content *')) {
+                    const r = e.getBoundingClientRect();
+                    if (!e.checkVisibility() || !r.width) continue;
+                    if ([...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 16) list.push(`text ${e.className || e.tagName}`);
+                    if (e.matches('button, input, a.btn') && r.height < 47.5) list.push(`tap ${e.id || e.className} ${r.height}`);
+                    if (r.right > innerWidth + 1) list.push(`wide ${e.className || e.tagName}`);
+                }
+                if (document.documentElement.scrollWidth > innerWidth) list.push('page scrolls sideways');
+                if (getComputedStyle(document.body).backgroundColor !== 'rgb(251, 247, 239)') list.push('old background');
+                if (document.querySelectorAll('h1').length !== 1) list.push('not one h1');
+                return [...new Set(list)].join(', ');
+            });
+            check(!bad, `${name} ${id}: readable at ${width} px ${bad}`);
+            if (width === 1280 || width === 390) await page.screenshot({ path: `${out}/plain-${name}-${id}-${width}.png` });
+        }
+    };
+    for (const id of ['about', 'privacy-policy', 'terms-of-service', 'cookie-consent', 'no-such-page']) {
+        const res = await page.goto(`${site}/${id}`, { waitUntil: 'domcontentloaded' });
+        check(res.status() === (id === 'no-such-page' ? 404 : 200), `${name} ${id}: status ${res.status()}`);
+        await page.waitForSelector('#site-footer a');
+        await look(id);
+    }
+    check(await page.$$eval('.notfound-actions a', (e) => e.map((a) => a.getAttribute('href')).join()) === '/,/#all-games', `${name} 404: links to the picture and all games`);
+
+    await page.evaluate(async () => { await (await import('/js/utils/guest-start.js')).startGuestSession(); });
+    await page.goto(`${site}/settings`, { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('a.btn[href="/?save=1"]', { timeout: 45000 });
+    check(!await page.$('#display-name-input'), `${name} settings: a guest gets the way to save their progress`);
+    await look('settings-guest');
+
+    const username = `p${name}${Date.now() % 1e8}`;
+    await page.evaluate(async (username) => {
+        const { linkGuestToPassword } = await import('/js/auth/auth.js');
+        const { convertGuestToMember } = await import('/js/auth/user-profile.js');
+        const linked = await linkGuestToPassword(username, 'Passw0rd1', '');
+        await convertGuestToMember(linked.user.uid, { usernameLower: username, displayName: 'Margaret', email: null, authEmail: linked.authEmail });
+    }, username);
+    const open = async () => {
+        await page.goto(`${site}/settings`, { waitUntil: 'domcontentloaded' });
+        await page.waitForFunction(() => document.getElementById('display-name-input')?.value, null, { timeout: 45000 });
+    };
+    const toast = (text) => page.waitForFunction((t) => document.body.innerText.includes(t), text, { timeout: 15000 }).then(() => true, () => false);
+    await open();
+    await look('settings');
+    await page.fill('#display-name-input', 'Maggie');
+    await page.click('#save-account-btn');
+    check(await toast('Account updated'), `${name} settings: saving says so`);
+    await open();
+    check(await page.inputValue('#display-name-input') === 'Maggie', `${name} settings: the new name is kept`);
+    await page.fill('#new-password-input', 'short');
+    await page.click('#change-password-btn');
+    check(await toast('Password needs at least 8'), `${name} settings: a weak password is refused`);
+    await page.fill('#new-password-input', 'NewPassw0rd');
+    await page.click('#change-password-btn');
+    check(await toast('Password changed'), `${name} settings: the password changes`);
+    check(errors.length === 0, `${name}: no page errors ${errors.slice(0, 3).join(' | ')}`);
+    await browser.close();
+}
+await Promise.all([run('chrome', () => chromium.launch({ channel: 'chrome' })), run('webkit', () => webkit.launch())]);
+console.log(failures ? `\n${failures} check(s) failed` : '\nAll checks passed');
+process.exit(failures ? 1 : 0);

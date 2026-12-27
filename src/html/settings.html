@@ -20,34 +20,35 @@
     <link rel="stylesheet" href="/css/components.css">
     <link rel="stylesheet" href="/css/pages/settings.css">
 </head>
-<body>
+<body class="plain-page">
     <div id="site-header"></div>
 
     <div class="content" id="settings-content">
+        <h1 class="section-title">Settings</h1>
         <div class="section">
-            <div class="section-title">Account</div>
             <div class="card">
+                <h2>Account</h2>
                 <div class="form-field">
                     <label for="display-name-input">Display name</label>
-                    <input type="text" id="display-name-input" maxlength="24">
+                    <input type="text" id="display-name-input" maxlength="24" autocomplete="nickname">
                 </div>
                 <div class="form-field">
                     <label for="email-input">Recovery email (optional, used for password reset)</label>
-                    <input type="email" id="email-input">
+                    <input type="email" id="email-input" autocomplete="email">
                 </div>
-                <button class="btn primary" id="save-account-btn" type="button">Save</button>
+                <button class="btn primary" id="save-account-btn" type="button">Save changes</button>
             </div>
         </div>
 
         <div class="section">
-            <div class="section-title">Password</div>
             <div class="card">
+                <h2>Password</h2>
                 <div class="form-field">
                     <label for="new-password-input">New password</label>
-                    <input type="password" id="new-password-input">
+                    <input type="password" id="new-password-input" autocomplete="new-password" aria-describedby="password-hint">
                 </div>
-                <div class="form-hint">At least 8 characters, with 1 uppercase letter and 1 number.</div>
-                <button class="btn primary" id="change-password-btn" type="button">Change Password</button>
+                <div class="form-hint" id="password-hint">At least 8 characters, with 1 uppercase letter and 1 number.</div>
+                <button class="btn primary" id="change-password-btn" type="button">Change password</button>
             </div>
         </div>
     </div>

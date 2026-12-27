@@ -9,11 +9,11 @@ const PASSWORD_RULE = /^(?=.*[A-Z])(?=.*\d).{8,}$/;
 
 function blockGuestAccess() {
     document.getElementById('settings-content').innerHTML = `
-        <div class="section">
-            <div class="empty-state">
-                Guest accounts don't have a settings page.
-                <a href="/?save=1">Save your progress</a> (sign up, keeping everything you've earned) to unlock settings.
-            </div>
+        <h1 class="section-title">Settings</h1>
+        <div class="card">
+            <h2>You're playing as a guest</h2>
+            <p>Save your progress to choose your own name and password. You keep everything you've earned.</p>
+            <a href="/?save=1" class="btn primary">Save my progress</a>
         </div>
     `;
 }

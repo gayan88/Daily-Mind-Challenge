@@ -166,6 +166,13 @@ first, the other 8 on 2026-12-27). They go live after the home page, as a separa
 Tested by `tools/game-page-test.mjs` (Sudoku and the shared parts) and `tools/game-looks-test.mjs` (every screen of the
 other 8).
 
+## Other pages (owner, 2026-12-27)
+
+Settings, About, Privacy Policy, Terms, Cookie Consent and the 404 page have the same look through
+`<body class="plain-page">` (`components.css`, "Plain pages"); a guest who opens Settings gets "Save my
+progress". Tested by `tools/plain-pages-test.mjs`. **Still in the old look:** Profile and Leaderboard (owner:
+later, after these). Admin and Stats stay as they are (only the owner sees them).
+
 ## Changes from the SIT test
 
 - 2026-12-26 (owner: empty bars look like a fault to a first-time player): the rank line is hidden until the
