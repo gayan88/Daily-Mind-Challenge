@@ -64,10 +64,10 @@ const plural = (n, word) => `${n.toLocaleString()} ${word}${n === 1 ? '' : 's'}`
 // yet), and the words shown. A higher `value` is better.
 const atLeastTwo = (n) => (n >= 2 ? n : null);
 const STARS = [
-    { id: 'days', icon: 'CALENDAR', label: 'Most days played', value: (s) => atLeastTwo(daysIn(s)), text: (n) => plural(n, 'day') },
-    { id: 'games', icon: 'COMPASS', label: 'Most games tried', value: (s) => atLeastTwo(gamesIn(s)), text: (n) => plural(n, 'game') },
-    { id: 'sudoku', icon: 'BOLT', label: 'Fastest Sudoku', value: (s) => (dailyTimes(s, 'sudoku')[0] ? -dailyTimes(s, 'sudoku')[0].seconds : null), text: (n) => `${Math.floor(-n / 60)}:${String(-n % 60).padStart(2, '0')}` },
-    { id: 'solved', icon: 'PUZZLE', label: 'Most puzzles solved', value: (s) => atLeastTwo(solvedIn(s)), text: (n) => n.toLocaleString() },
+    { id: 'days', label: 'Most days played', value: (s) => atLeastTwo(daysIn(s)), text: (n) => plural(n, 'day') },
+    { id: 'games', label: 'Most games tried', value: (s) => atLeastTwo(gamesIn(s)), text: (n) => plural(n, 'game') },
+    { id: 'sudoku', label: 'Fastest Sudoku', value: (s) => (dailyTimes(s, 'sudoku')[0] ? -dailyTimes(s, 'sudoku')[0].seconds : null), text: (n) => `${Math.floor(-n / 60)}:${String(-n % 60).padStart(2, '0')}` },
+    { id: 'solved', label: 'Most puzzles solved', value: (s) => atLeastTwo(solvedIn(s)), text: (n) => n.toLocaleString() },
 ];
 
 const permutations = (list) => (list.length < 2 ? [list] : list.flatMap((x, i) => permutations(list.filter((_, j) => j !== i)).map((rest) => [x, ...rest])));
@@ -100,11 +100,11 @@ function starsIn(scores) {
     const given = best ? best.given.sort((a, b) => a[0] - b[0]) : filled.map((i) => [i, lists[i][0]]);
     return {
         shared: Boolean(best?.cost),
-        rows: given.map(([i, p]) => ({ id: STARS[i].id, icon: STARS[i].icon, label: STARS[i].label, uid: p.uid, text: STARS[i].text(p.value) })),
+        rows: given.map(([i, p]) => ({ id: STARS[i].id, label: STARS[i].label, uid: p.uid, text: STARS[i].text(p.value) })),
     };
 }
 
-/** { lastWeek, shared, rows: [{ id, icon, label, uid, text }] }. Early in the week, before every star has
+/** { lastWeek, shared, rows: [{ id, label, uid, text }] }. Early in the week, before every star has
  * someone, last week's are shown. `shared` = someone gave way because of the one-star rule. */
 export function starsOfTheWeek(scores, today) {
     const { thisWeek, lastWeek } = weeksOf(today);

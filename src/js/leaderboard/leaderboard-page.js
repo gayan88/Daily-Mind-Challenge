@@ -1,6 +1,6 @@
 import { trySession, showLoggedOutHeader } from '../app.js';
 import {
-    findUserInLeaderboard, getGameLeaderboard, getOverallLeaderboard, getRecentBadges, getRecentScores, getStreaks,
+    findUserInLeaderboard, getGameLeaderboard, getOverallLeaderboard, getPlayers, getRecentBadges, getRecentScores,
 } from './leaderboard-data.js';
 import { dayName, goodNews, myWeek, starsOfTheWeek, together, weeksOf } from './community.js';
 import { showPlayerProfileModal } from './player-profile-modal.js';
@@ -11,6 +11,7 @@ import { GAMES, isGameLaunched } from '../progression/game-registry.js';
 import { finishedDailies, pictureState } from '../progression/my-games.js';
 import { getUserScores, loadPlayerSlots } from '../progression/picture-data.js';
 import { isSolvedPuzzle } from '../progression/progression-service.js';
+import { calculateRankProgress } from '../progression/rank-service.js';
 import { addDaysToDateString, escapeHtml, getTodayDateString } from '../utils/helpers.js';
 import { icon } from '../utils/icons.js';
 
@@ -84,7 +85,7 @@ function starsHtml({ lastWeek, shared, rows }, names, uid) {
         <p>${shared ? 'One star per player, so more players can shine.' : 'There are many ways to shine.'}</p>
         <ul class="lb-list">${rows.map((r) => `
             <li class="${r.uid === uid ? 'is-you' : ''}">
-                <span class="lb-icon" aria-hidden="true">${icon(r.icon)}</span>
+                <img src="/assets/images/stars/${r.id}.svg" alt="">
                 <span class="lb-text">${r.label}<b>${r.uid === uid ? 'You' : escapeHtml(names.get(r.uid))}</b></span>
                 <strong>${r.text}</strong>
             </li>`).join('')}
@@ -126,7 +127,7 @@ async function renderNews(scores, names, uid) {
     const { lastWeek } = weeksOf(today);
     const yesterday = addDaysToDateString(today, -1);
     const active = [...new Set(scores.filter((s) => s.scoreDate >= yesterday).map((s) => s.userId))].slice(0, 50);
-    const [badges, streaks] = await Promise.all([getRecentBadges(lastWeek[0]), getStreaks(active)]);
+    const [badges, streaks] = await Promise.all([getRecentBadges(lastWeek[0]), getPlayers(active)]);
     show('lb-news', newsHtml(goodNews({ badges, streaks, known: names, achievements: ACHIEVEMENTS, today }), names, uid));
     wireMore(el('lb-news'));
 }
@@ -137,6 +138,17 @@ const EMPTY = {
     today: 'No points yet today. The first puzzle counts!',
     week: 'No points in the last 7 days yet. The first puzzle counts!',
 };
+
+const pictures = new Map(); // uid -> the picture of their rank, as on their profile
+
+async function loadPictures(uids) {
+    const missing = uids.filter((uid) => !pictures.has(uid));
+    const players = await getPlayers(missing).catch(() => []);
+    const xp = new Map(players.map((p) => [p.uid, p.xp]));
+    missing.forEach((uid) => pictures.set(uid, calculateRankProgress(xp.get(uid) ?? 0).subRankImage));
+}
+
+const pictureOf = (uid) => `<span class="lb-face" style="background-image: url('${pictures.get(uid)}')"></span>`;
 
 function initPoints(uid) {
     const gameSelect = el('lb-game-select');
@@ -160,21 +172,24 @@ function initPoints(uid) {
             const all = gameSelect.value === 'overall'
                 ? await getOverallLeaderboard(period, Infinity)
                 : await getGameLeaderboard(gameSelect.value, period, Infinity);
-            if (mine !== turn) return; // another choice was made meanwhile
-            rows = all.slice(0, TOP);
+            const top = all.slice(0, TOP);
             const me = findUserInLeaderboard(all, uid);
+            await loadPictures([...new Set([...top, ...(me ? [me] : [])].map((r) => r.uid))]);
+            if (mine !== turn) return; // another choice was made meanwhile
+            rows = top;
             table.innerHTML = !rows.length ? `<p class="lb-center">${EMPTY[period] ?? 'No points yet. The first puzzle counts!'}</p>` : `
                 <ol class="lb-list">${rows.map((r, i) => `
                     <li class="${r.uid === uid ? 'is-you' : ''}"${i >= FIRST_ROWS ? ' hidden' : ''}>
                         <button class="lb-row" type="button" data-uid="${escapeHtml(r.uid)}">
                             <span class="lb-place">${r.rank}</span>
+                            ${pictureOf(r.uid)}
                             <b>${r.uid === uid ? 'You' : escapeHtml(r.displayName)}</b>
                             <strong>${r.points.toLocaleString()}</strong>
                         </button>
                     </li>`).join('')}
                 </ol>
                 ${rows.length > FIRST_ROWS ? `<button class="lb-more" type="button">Show all ${rows.length}</button>` : ''}
-                ${me && me.rank > TOP ? `<p class="lb-mine"><b>You</b><strong>${plural(me.points, 'point')}</strong></p>` : ''}`;
+                ${me && me.rank > TOP ? `<p class="lb-mine">${pictureOf(uid)}<b>You</b><strong>${plural(me.points, 'point')}</strong></p>` : ''}`;
             wireMore(table, 'button');
         } catch (err) {
             console.warn('leaderboard:', err);
