@@ -8,15 +8,15 @@
  * Deliberately no <noscript> fallback image: that would fire a tracking request even without
  * consent, which is exactly what this gating exists to prevent.
  */
-import { IS_SIT } from '../api/firebase-config.js';
+import { IS_TEST } from '../api/firebase-config.js';
 
 const PIXEL_ID = '1883519629480679';
 
 let loaded = false;
 
 export function loadMetaPixel() {
-    // Never on the SIT test site: test visits must not reach the live Pixel.
-    if (loaded || IS_SIT) return;
+    // Never on the SIT test site or a developer's computer: test visits must not reach the live Pixel.
+    if (loaded || IS_TEST) return;
     loaded = true;
 
     // Standard Meta Pixel bootstrap, inlined as a function so it can run on demand instead of as

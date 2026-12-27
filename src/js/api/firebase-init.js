@@ -2,7 +2,7 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebas
 import { getAuth, connectAuthEmulator } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
 import { initializeFirestore, connectFirestoreEmulator } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
 import { getAnalytics } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-analytics.js';
-import { firebaseConfig, IS_SIT } from './firebase-config.js';
+import { firebaseConfig, IS_LOCAL, IS_SIT, IS_TEST } from './firebase-config.js';
 
 const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
@@ -11,9 +11,10 @@ export const auth = getAuth(app);
 // (some in-app webviews, private-browsing modes) -- every consumer treats a null `analytics` as
 // "tracking silently disabled" rather than a hard failure, so one unsupported browser can never
 // break session init / page rendering for that visitor.
-// On the SIT test site Analytics stays off (null), so test visits never reach the live stats.
+// On the SIT test site and on a developer's computer Analytics stays off (null), so test visits never
+// reach the live stats. tools/home-page-test.mjs swaps in a fake SDK and sets dmcFakeAnalytics to check the events.
 let analyticsInstance = null;
-if (!IS_SIT) {
+if (!IS_TEST || globalThis.dmcFakeAnalytics) {
     try {
         analyticsInstance = getAnalytics(app);
     } catch {
@@ -38,7 +39,7 @@ export const db = initializeFirestore(app, {
 // instance before ever being deployed to production. Never triggers for the real deployed site
 // (a real hostname), so this can't affect production. Start the emulators first with
 // `firebase emulators:start` (ports match `firebase.json`'s `emulators` config below).
-if (typeof location !== 'undefined' && (location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+if (IS_LOCAL) {
     connectFirestoreEmulator(db, 'localhost', 8080);
     connectAuthEmulator(auth, 'http://localhost:9099', { disableWarnings: true });
 }

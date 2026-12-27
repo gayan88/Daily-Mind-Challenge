@@ -66,6 +66,7 @@ async function run(name, launch) {
         await context.addInitScript(() => { try { localStorage.setItem('dmc_cookie_consent', 'rejected'); } catch { /* */ } });
         await context.route('**/assets/pictures/*', (route) => route.fulfill({ contentType: 'image/webp', body: PICTURE }));
         // Analytics events are recorded in the page instead of being sent to Google.
+        await context.addInitScript(() => { window.dmcFakeAnalytics = true; });
         await context.route('**/firebase-analytics.js', (route) => route.fulfill({ contentType: 'text/javascript', headers: { 'Access-Control-Allow-Origin': '*' }, body: `
             export const getAnalytics = () => ({}); export const initializeAnalytics = getAnalytics; export const isSupported = async () => true;
             export const logEvent = (a, name, params) => { (window.gaEvents ??= []).push({ name, params }); };
