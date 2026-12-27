@@ -17,7 +17,7 @@ a visitor without an account sees everything except "My week".
     player. Periods are **rolling** (last 7 / 30 / 365 days), unlike the calendar week of the cards and the
     championships. Month, year and all time are their own queries.
   - `getGameScoresForDateRange()` / `getOverallScoresForDateRange()`: for championships and Admin's Top 10.
-  - `getRecentBadges(since)` and `getStreaks(uids)`: for the good news.
+  - `getRecentBadges(since)`: for the good news; `getPlayers(uids)`: XP (the rank pictures) and streaks.
   - `getRegisteredUserSummary(uid)`: one player, for the popup.
 - **`player-profile-modal.js`** — the popup when a row in the points table is tapped: rank, points, XP,
   streak, level and earned badges. No position among all players.

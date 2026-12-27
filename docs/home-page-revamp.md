@@ -182,10 +182,10 @@ What the players did together comes first, the points last. A card with nothing 
    more puzzles than last week!" only when true. With one puzzle or none: a friendly line and the next puzzle.
 3. **Stars of the week:** most days played, most games tried, fastest Sudoku (Daily), most puzzles solved. With enough
    players each gets one star at most; when someone gives way for that, the card says "One star per player".
-   Until every star has someone, last week's stars are shown.
+   Until every star has someone, last week's stars are shown. Medal icons: `src/assets/images/stars/`.
 4. **Good news:** badges earned since last Monday (one line per player and day) and running streaks of 3 days or
    more. Reaching a rank isn't listed: its date isn't saved.
-5. **Points:** the last 7 days first, by game and period. Top 5, then top 10. A player below that sees their own
+5. **Points:** the last 7 days first, by game and period, each player with the picture of their rank. Top 5, then top 10. A player below that sees their own
    points and no position; the player popup shows none either.
 6. **Champions:** the newest finalized day, week and month.
 

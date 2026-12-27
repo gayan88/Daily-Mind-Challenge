@@ -124,6 +124,12 @@ async function run(name, launch) {
     check(/You earned Tally Expert/.test(await text('#lb-news')), `${name} player: "You earned ..."`);
     check(await text('#lb-points .is-you') === '1 You 5,390', `${name} player: own row in the top 10`);
     await look('player');
+    check(await page.$$eval('#lb-stars img', (e) => e.length >= 3 && e.every((i) => i.complete && i.naturalWidth)), `${name}: the star icons load`);
+    const faces = await page.$$eval('#lb-points .lb-row', (rows) => Promise.all(rows.map(async (r) => {
+        const src = getComputedStyle(r.querySelector('.lb-face')).backgroundImage.slice(5, -2);
+        return `${r.querySelector('b').textContent}=${(await fetch(src)).headers.get('content-type')} ${src.split('/').pop()}`;
+    })));
+    check(faces.length === 10 && faces.every((f) => f.includes('image/')) && faces[0].includes('novice-1.') && faces.some((f) => f.startsWith('Player 1=') && !f.includes('novice-1.')), `${name}: every row has its rank picture (${faces.slice(0, 2).join(', ')})`);
     await page.focus('#lb-points .lb-row');
     await page.keyboard.press('Enter');
     await page.waitForSelector('.player-profile-stats', { timeout: 15000 });

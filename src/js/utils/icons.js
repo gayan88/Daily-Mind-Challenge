@@ -24,9 +24,6 @@ export const ICONS = {
     SUN: '\u{2600}\u{FE0F}',       // ☀️ Daily mode
     PLAY: '\u{25B6}\u{FE0F}',      // ▶️ Classic mode
     THREAD: '\u{1F9F5}',           // 🧵 Quilt
-    COMPASS: '\u{1F9ED}',          // 🧭
-    BOLT: '\u{26A1}',              // ⚡
-    PUZZLE: '\u{1F9E9}',           // 🧩
     UNDO: '\u{21A9}\u{FE0F}',      // ↩️
 };
 
