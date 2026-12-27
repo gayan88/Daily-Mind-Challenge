@@ -136,7 +136,13 @@ with `<body class="game-page">`. Pages without it keep the old look.
 - **Popup after the Daily:** the picture with the new piece, "Next piece: Quilt" as the one main button,
   "See your picture"; points and the two share bonuses are folded under one line each. Classic and
   Tournament keep their old popup.
-- **Daily tab once finished:** the picture, the next game and "Play Classic Sudoku".
+- **Praise in the popup** (owner, 2026-12-27; `progression/game-journey.js`): one good, true line. The
+  first and round-number puzzles come first ("Your 10th Sudoku. Well done!"), then what was good about
+  this round ("No mistakes!", passed by the page as `feat`), else "That's your 12th Sudoku!".
+- **Daily tab once finished:** the picture, the next game, **this week** (seven circles, Monday to
+  Sunday, any mode counts), "Play Classic Sudoku" and "New Sudoku in 5h 20m".
+- **Later, with the new points rules** (`points-system-revamp.md`): the player's badge beside the game's
+  name, and the badge with a progress bar in the popup and on the finished screen.
 - **Ads:** the former top ad is now under the puzzle, the other one between How to play and the FAQ.
 - The "save your progress" card waits until the popup is closed.
 - **Known, not fixed here:** all 9 game pages call `awardDailyCompletionXp()` and the streak only for

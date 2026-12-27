@@ -19,8 +19,8 @@ const check = (cond, msg) => { if (!cond) failures++; console.log(`${cond ? 'PAS
 // Wiring: once per page, in the Daily handler (after recordDailyResult, before the Classic one).
 for (const g of GAMES) {
     const code = readFileSync(join(root, `src/js/games/${g}/${g}-page.js`), 'utf8');
-    const calls = code.split(`showPictureStep(uid, '${g}')`).length - 1;
-    const at = code.indexOf(`showPictureStep(uid, '${g}')`);
+    const calls = code.split(`showPictureStep(uid, '${g}'`).length - 1;
+    const at = code.indexOf(`showPictureStep(uid, '${g}'`);
     const daily = code.indexOf('await recordDailyResult(');
     const others = [...code.matchAll(/await record(?!Daily)\w+Result\(/g)].map((m) => m.index);
     check(calls === 1 && at > daily && others.every((i) => i < daily || i > at), `${g}: called once, only for the Daily`);
