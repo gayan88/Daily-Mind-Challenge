@@ -21,6 +21,59 @@
     <link rel="stylesheet" href="/css/base.css">
     <link rel="stylesheet" href="/css/components.css">
     <link rel="stylesheet" href="/css/pages/sudoku.css">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": [
+        "VideoGame",
+        "WebApplication"
+      ],
+      "@id": "https://dailymindchallenge.com/sudoku#game",
+      "name": "Daily Sudoku",
+      "url": "https://dailymindchallenge.com/sudoku",
+      "description": "Play free Sudoku online — a new 9x9 puzzle every day, plus Classic mode with Easy/Medium/Hard difficulty and timed Tournament runs. No download required.",
+      "image": "https://dailymindchallenge.com/assets/images/fb-share-sudoku.png",
+      "genre": "Puzzle",
+      "applicationCategory": "GameApplication",
+      "operatingSystem": "Any",
+      "gamePlatform": "Web browser",
+      "playMode": "SinglePlayer",
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Daily Mind Challenge",
+        "url": "https://dailymindchallenge.com/",
+        "logo": "https://dailymindchallenge.com/assets/images/logo-header.png"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Daily Mind Challenge",
+          "item": "https://dailymindchallenge.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Sudoku",
+          "item": "https://dailymindchallenge.com/sudoku"
+        }
+      ]
+    }
+  ]
+}
+    </script>
 </head>
 <body class="game-page">
     <div id="site-header"></div>
@@ -62,7 +115,7 @@
             <div class="card htp-card">
                 <div class="htp-banner">
                     <img src="/assets/images/tile-sudoku.png" alt="Sudoku" class="htp-logo">
-                    <h2>How to Play</h2>
+                    <h2>How to play Sudoku</h2>
                 </div>
 
                 <div class="htp-row">
@@ -70,7 +123,7 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3"/><path d="m9 14 2 2 4-4"/></svg>
                     </span>
                     <div class="htp-row-body">
-                        <div class="htp-row-title">Rules</div>
+                        <h3 class="htp-row-title">Rules</h3>
                         <p>Fill the 9&times;9 grid so that every row, every column, and every 3&times;3 box contains the numbers <strong>1&ndash;9</strong> exactly once.</p>
                     </div>
                     <div class="htp-visual" aria-hidden="true">
@@ -167,7 +220,7 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51z"/></svg>
                     </span>
                     <div class="htp-row-body">
-                        <div class="htp-row-title">Controls</div>
+                        <h3 class="htp-row-title">Controls</h3>
                         <p>Tap a cell to select it, then tap a number below to fill it in &mdash; or, once a cell is selected, type the number on your keyboard.</p>
                     </div>
                     <div class="htp-visual" aria-hidden="true">
@@ -192,7 +245,7 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M17 4h3a2 2 0 0 1 2 2v1a4 4 0 0 1-4 4"/><path d="M7 4H4a2 2 0 0 0-2 2v1a4 4 0 0 0 4 4"/></svg>
                     </span>
                     <div class="htp-row-body">
-                        <div class="htp-row-title">Game Modes</div>
+                        <h3 class="htp-row-title">Game Modes</h3>
                         <div class="htp-modes">
                             <div class="htp-mode-item">
                                 <span class="htp-mode-icon">
@@ -232,7 +285,7 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5.73.73 1.28 1.5 1.5 2.5"/></svg>
                     </span>
                     <div class="htp-row-body">
-                        <div class="htp-row-title">Tips &amp; Strategy</div>
+                        <h3 class="htp-row-title">Tips &amp; Strategy</h3>
                         <ul class="htp-tips-list">
                             <li>Scan each row, column, and 3&times;3 box for the numbers that are already mostly filled in — those are usually the fastest places to find your next confident number.</li>
                             <li>Look for a number that's missing from two of the three boxes in a row or column band — it often narrows down to just one possible cell.</li>
@@ -252,107 +305,146 @@
 
         <div class="section">
             <div class="card faq-card">
-                <div class="faq-title">Sudoku FAQ</div>
+                <h2 class="faq-title">Sudoku FAQ</h2>
 
                 <details class="faq-item">
-                    <summary class="faq-question">Is there a new Sudoku puzzle every day?</summary>
+                    <summary class="faq-question"><h3>Is there a new Sudoku puzzle every day?</h3></summary>
                     <p class="faq-answer">Yes — one Daily Challenge puzzle unlocks for everyone each calendar day.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">What's the difference between Daily Challenge, Classic, and Tournament?</summary>
+                    <summary class="faq-question"><h3>What's the difference between Daily Challenge, Classic, and Tournament?</h3></summary>
                     <p class="faq-answer">Daily Challenge is one shared puzzle per day. Classic lets you play any time at Easy, Medium, or Hard difficulty, as often as you like. Tournament is a timed run through several puzzles in a row with a limited number of mistakes allowed, competing for the best combined result.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">Does making a mistake end the puzzle?</summary>
+                    <summary class="faq-question"><h3>Does making a mistake end the puzzle?</h3></summary>
                     <p class="faq-answer">Not in Daily Challenge or Classic — you can correct a wrong number and keep going. Only Tournament mode fails a puzzle once you exceed its error limit.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">Are there hints?</summary>
+                    <summary class="faq-question"><h3>Are there hints?</h3></summary>
                     <p class="faq-answer">Not currently — Sudoku here is solved purely from logic, with no hint button.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">Do I need an account to play?</summary>
+                    <summary class="faq-question"><h3>Do I need an account to play?</h3></summary>
                     <p class="faq-answer">No — guests can play and earn points too. A free account additionally unlocks streaks, XP, Rank, and Achievements.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">What are the Sudoku rules, exactly?</summary>
+                    <summary class="faq-question"><h3>What are the Sudoku rules, exactly?</h3></summary>
                     <p class="faq-answer">Every row, every column, and every 3&times;3 box must end up containing the numbers 1 through 9 exactly once each. The numbers already filled in when you start (the "givens") can't be changed.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">How is Daily Challenge scoring calculated?</summary>
+                    <summary class="faq-question"><h3>How is Daily Challenge scoring calculated?</h3></summary>
                     <p class="faq-answer">Completing the puzzle earns 25 points, plus a time bonus (25/15/10 points, faster is better) and an accuracy bonus (50 down to 10 points, fewer mistakes is better).</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">Does a new Daily puzzle unlock at the same time for everyone?</summary>
+                    <summary class="faq-question"><h3>Does a new Daily puzzle unlock at the same time for everyone?</h3></summary>
                     <p class="faq-answer">No — it unlocks at your own device's local midnight, not one fixed global time. Everyone still gets the same puzzle on the same calendar date.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">How many difficulty levels does Classic have, and how does scoring differ?</summary>
+                    <summary class="faq-question"><h3>How many difficulty levels does Classic have, and how does scoring differ?</h3></summary>
                     <p class="faq-answer">Easy, Medium, and Hard. Base completion points scale with difficulty (10/15/25), and you still earn the same time and accuracy bonuses as the Daily Challenge on top of that.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">Does the timer start the moment the puzzle loads?</summary>
+                    <summary class="faq-question"><h3>Does the timer start the moment the puzzle loads?</h3></summary>
                     <p class="faq-answer">No — for Daily Challenge and Classic, the timer only starts once you select your first cell, so reading the puzzle over first doesn't cost you any time.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">How does Sudoku Tournament work?</summary>
+                    <summary class="faq-question"><h3>How does Sudoku Tournament work?</h3></summary>
                     <p class="faq-answer">You solve a series of puzzles back to back, each with its own time limit and a limited number of allowed mistakes. Each puzzle scores points for passing or failing, plus a one-shot completion bonus once you finish the whole run.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">What happens if I run out of allowed mistakes in a Tournament puzzle?</summary>
+                    <summary class="faq-question"><h3>What happens if I run out of allowed mistakes in a Tournament puzzle?</h3></summary>
                     <p class="faq-answer">That puzzle ends immediately as a fail and banks the lower "failed" score instead of the "passed" one — but the tournament continues on to the next puzzle.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">Can I share my Sudoku result?</summary>
+                    <summary class="faq-question"><h3>Can I share my Sudoku result?</h3></summary>
                     <p class="faq-answer">Yes — "Copy Result & Share with Community" and "Share with Friends" are two independent, one-time bonuses you can both claim after finishing a puzzle.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">Does playing Sudoku affect my streak?</summary>
+                    <summary class="faq-question"><h3>Does playing Sudoku affect my streak?</h3></summary>
                     <p class="faq-answer">Yes — completing the Daily Challenge (any game, not just Sudoku) advances your daily streak, as long as you play on consecutive calendar days.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">What's the Sudoku leaderboard based on?</summary>
+                    <summary class="faq-question"><h3>What's the Sudoku leaderboard based on?</h3></summary>
                     <p class="faq-answer">Total points earned across every Sudoku mode — Daily Challenge, Classic, and Tournament — for whichever period you have selected (Today, Week, Month, Year, or All-time).</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">Can I win a Sudoku Championship?</summary>
+                    <summary class="faq-question"><h3>Can I win a Sudoku Championship?</h3></summary>
                     <p class="faq-answer">Yes — the top-scoring Sudoku player each day, week, and month is crowned Champion for that period, with tiered badges for repeat wins.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">Are there Sudoku-specific achievements?</summary>
+                    <summary class="faq-question"><h3>Are there Sudoku-specific achievements?</h3></summary>
                     <p class="faq-answer">Yes — the Sudoku Expert, Master and Grand Master badges (25, 100 and 300 puzzles solved, in any mode) and Championship win-count badges, on top of every game-agnostic achievement Sudoku play can also count toward.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">Can I replay the exact same Classic puzzle?</summary>
+                    <summary class="faq-question"><h3>Can I replay the exact same Classic puzzle?</h3></summary>
                     <p class="faq-answer">Classic serves a random puzzle from the pool for your chosen difficulty each time you play, rather than a fixed rotation, so you won't reliably see the same one twice in a row.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">Does Sudoku work on mobile?</summary>
+                    <summary class="faq-question"><h3>Does Sudoku work on mobile?</h3></summary>
                     <p class="faq-answer">Yes — tap a cell to select it, then tap a number below the grid to fill it in, or type on a physical keyboard if you have one connected.</p>
                 </details>
 
                 <details class="faq-item">
-                    <summary class="faq-question">What's the difference between Points and XP?</summary>
+                    <summary class="faq-question"><h3>What's the difference between Points and XP?</h3></summary>
                     <p class="faq-answer">Points are per-game and drive that game's Level and the leaderboard. XP is a separate, global currency shared across every game that drives your Overall Level and Rank — earned from Daily Challenge completions, achievements, missions, and sharing, not from Points directly.</p>
                 </details>
+            </div>
+        </div>
+
+        <div class="section more-games">
+            <h2>More daily puzzles</h2>
+            <p>All free, with a new puzzle in every game each day.</p>
+            <div class="more-games-list">
+                <a href="/quilt" class="more-game">
+                    <img src="/assets/images/home-tile-quilt.png" alt="" width="400" height="320" loading="lazy">
+                    <span><b>Quilt</b>Solve it, reveal a picture</span>
+                </a>
+                <a href="/pounce" class="more-game">
+                    <img src="/assets/images/home-tile-pounce.png" alt="" width="400" height="320" loading="lazy">
+                    <span><b>Pounce</b>Place the cats, none touching</span>
+                </a>
+                <a href="/wordle" class="more-game">
+                    <img src="/assets/images/home-tile-wordle.png" alt="" width="400" height="320" loading="lazy">
+                    <span><b>Wordle</b>Guess the word in 6 tries</span>
+                </a>
+                <a href="/wordsearch" class="more-game">
+                    <img src="/assets/images/home-tile-wordsearch.png" alt="" width="400" height="320" loading="lazy">
+                    <span><b>Word Search</b>Find the hidden words</span>
+                </a>
+                <a href="/connections" class="more-game">
+                    <img src="/assets/images/home-tile-connections.png" alt="" width="400" height="320" loading="lazy">
+                    <span><b>Connections</b>Sort 16 words into 4 groups</span>
+                </a>
+                <a href="/waypoint" class="more-game">
+                    <img src="/assets/images/home-tile-waypoint.png" alt="" width="400" height="320" loading="lazy">
+                    <span><b>Waypoint</b>One line past every map pin</span>
+                </a>
+                <a href="/tally" class="more-game">
+                    <img src="/assets/images/home-tile-tally.png" alt="" width="400" height="320" loading="lazy">
+                    <span><b>Tally</b>Join numbers to hit the target</span>
+                </a>
+                <a href="/bygone" class="more-game">
+                    <img src="/assets/images/home-tile-bygone.png" alt="" width="400" height="320" loading="lazy">
+                    <span><b>Bygone</b>Put six events on the timeline</span>
+                </a>
             </div>
         </div>
     </div>
