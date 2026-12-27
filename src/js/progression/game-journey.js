@@ -29,7 +29,7 @@ function parseDuration(text) {
 
 /** The solved Dailies' times, fastest first: [{ date, seconds, text }]. Dailies only: an Easy Classic
  * puzzle would nearly always win. */
-function dailyTimes(scores, gameId) {
+export function dailyTimes(scores, gameId) {
     return solvedOf(scores, gameId)
         .filter((s) => s.gameType === GAMES[gameId].modes.daily[0])
         .map((s) => ({ date: s.gameDate, seconds: parseDuration(s.timeTaken), text: s.timeTaken }))

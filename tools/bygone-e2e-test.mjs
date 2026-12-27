@@ -147,9 +147,9 @@ async function run(browserType, name, launchOptions) {
     await page.waitForSelector('#lb-game-select option[value="pounce"]', { timeout: 60000 }).catch(() => {});
     check(!!(await page.$('#lb-game-select option[value="bygone"]')) === LAUNCHED, LAUNCHED ? 'leaderboard: Bygone in the picker (launched)' : 'leaderboard: Bygone not in the picker (hidden)');
     await page.goto(`${site}/leaderboard?game=bygone`, { waitUntil: 'domcontentloaded' });
-    await page.waitForFunction((n) => document.querySelector('.content')?.innerText.includes(n), guestName, { timeout: 60000 }).catch(() => {});
-    const lb = await page.textContent('.content');
-    check(lb.includes(guestName) && lb.includes('43'), `leaderboard ?game=bygone: ${guestName} listed with 43 points`);
+    await page.waitForSelector('#lb-points .is-you', { timeout: 60000 }).catch(() => {});
+    const lb = await page.textContent('#lb-points .is-you').catch(() => '');
+    check(lb.includes('You') && lb.includes('43'), `leaderboard ?game=bygone: ${guestName} listed with 43 points`);
     await page.goto(`${site}/profile`, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => /Bygone/.test(document.querySelector('.content')?.innerText || ''), null, { timeout: 60000 }).catch(() => {});
     await wait(2000);

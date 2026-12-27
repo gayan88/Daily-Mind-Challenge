@@ -258,6 +258,28 @@ export async function getPeriodResult(gameId, periodType, periodKey) {
     return snap.exists() ? snap.data() : null;
 }
 
+// How far back getLatestChampions() looks for each period: an admin finalizes them by hand, so the newest
+// one may still be open.
+const CHAMPIONS_LOOKBACK = { day: 3, week: 2, month: 2 };
+
+/** The newest finalized day, week and month that had winners, for the Leaderboard page:
+ * [{ periodType, startDate, endDate, winners: [{ gameId, name }] }]. A period without any is left out. */
+export async function getLatestChampions() {
+    const found = await Promise.all(Object.entries(CHAMPIONS_LOOKBACK).map(async ([periodType, steps]) => {
+        const results = await Promise.all(Array.from({ length: steps }, async (_, i) => {
+            const { periodKey, startDate, endDate } = getPeriodNStepsBack(periodType, i + 1);
+            const ids = Object.keys(GAMES).map((gameId) => periodResultDocId(gameId, periodType, periodKey));
+            const snap = await getDocs(query(collection(db, 'periodResults'), where(documentId(), 'in', ids)));
+            const winners = snap.docs.map((d) => d.data())
+                .filter((r) => r.winnerUid)
+                .map((r) => ({ gameId: r.gameId, name: r.winnerDisplayName }));
+            return { periodType, startDate, endDate, winners };
+        }));
+        return results.find((r) => r.winners.length);
+    }));
+    return found.filter(Boolean);
+}
+
 const PERIOD_LABEL = { day: 'daily', week: 'weekly', month: 'monthly' };
 
 /**

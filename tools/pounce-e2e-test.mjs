@@ -144,9 +144,9 @@ const hasOption = await page.$('#lb-game-select option[value="pounce"]');
 check(!!hasOption, 'leaderboard: Pounce in the game picker');
 if (hasOption) {
     await page.select('#lb-game-select', 'pounce');
-    await page.waitForFunction((n) => document.querySelector('.content').innerText.includes(n), { timeout: 60000 }, NAME).catch(() => {});
-    const lbText = await page.$eval('.content', (el) => el.innerText);
-    check(lbText.includes(NAME) && lbText.includes('35'), 'leaderboard: guest listed with 35 points under Pounce');
+    await page.waitForFunction(() => document.querySelector('#lb-points .is-you'), { timeout: 60000 }).catch(() => {});
+    const lbText = await page.$eval('#lb-points .is-you', (el) => el.innerText).catch(() => '');
+    check(lbText.includes('You') && lbText.includes('35'), 'leaderboard: guest listed with 35 points under Pounce');
     await page.screenshot({ path: `${out}/e6-leaderboard.png`, fullPage: true });
 }
 
