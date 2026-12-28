@@ -76,15 +76,15 @@ Dates: seven-games-plan.md section 2.
 |---|---|---|---|---|
 | **RW-01** Decisions and play-test | N1 to N6; is it too easy? Try a painting with less obvious words | 👤 + 🤖 | 6 | 🔄 |
 | **RW-02** Logo (ChatGPT) | Logo in the style of the other games; home tile and card logo | 👤 signs in + picks, 🤖 makes | 4 | ✅ |
-| **RW-03** Painting tool | Takes a painting, its seven words and the outline of each part; checks the words (five letters, real, not repeated for a year) and shows how each day will look | 🤖 | 10 | ⬜ |
-| **RW-04** First 8 paintings (ChatGPT) | Words first, then the painting that contains them. Each checked: all seven things clear, separate and easy to name; outlines made; no text or people | 👤 signs in, 🤖 makes, 👤 approves | 16 | ⬜ |
-| **RW-05** Board | Painting, week strip, round letter marks (no green and yellow tiles), keyboard, glow, colour coming in; painting and keyboard both visible on a phone; Chrome and WebKit | 🤖 | 14 | ⬜ |
-| **RW-06** Daily | Week and day logic, earlier days, word check, scoring, streak, finish popup, share picture without giving the word away | 🤖 | 14 | ⬜ |
-| **RW-07** Themed tournament, challenge, My pictures | One picture with ten words, colours kept after a miss; Challenge a Friend with a plain word; finished paintings saved to My pictures (database rule shown to the owner first) | 🤖 | 11 | ⬜ |
-| **RW-08** Admin | Add a painting with its words, plan the weeks, warning below 3 weeks | 🤖 | 6 | ⬜ |
+| **RW-03** Painting tool | Takes a painting, its seven words and the outline of each part; checks the words (five letters, real, not repeated for a year) and shows how each day will look | 🤖 | 10 | ✅ |
+| **RW-04** First 8 paintings (ChatGPT) | Words first, then the painting that contains them. Each checked: all seven things clear, separate and easy to name; outlines made; no text or people | 👤 signs in, 🤖 makes, 👤 approves | 16 | 🔄 |
+| **RW-05** Board | Painting, week strip, round letter marks (no green and yellow tiles), keyboard, glow, colour coming in; painting and keyboard both visible on a phone; Chrome and WebKit | 🤖 | 14 | ✅ |
+| **RW-06** Daily | Week and day logic, earlier days, word check, scoring, streak, finish popup, share picture without giving the word away | 🤖 | 14 | ✅ |
+| **RW-07** Themed tournament, challenge, My pictures | One picture with ten words, colours kept after a miss; Challenge a Friend with a plain word; finished paintings saved to My pictures (database rule shown to the owner first) | 🤖 | 11 | ✅ |
+| **RW-08** Admin | Add a painting with its words, plan the weeks, warning below 3 weeks | 🤖 | 6 | ✅ |
 | **RW-09** Achievements (ChatGPT) | 18 badges with new pictures, same ids: painter's studio scenes | 👤 signs in, 🤖 makes | 5 | ⬜ |
-| **RW-10** Rename and page content | Names, texts, questions and answers, share image, forwarding from `/wordle`, sitemap, documents, every place that lists the games | 🤖 | 6 | ⬜ |
-| **RW-11** Full test | All tests; **an existing player keeps points, streak, badges and history**; old links forward | 🤖 | 5 | ⬜ |
+| **RW-10** Rename and page content | Names, texts, questions and answers, share image, forwarding from `/wordle`, sitemap, documents, every place that lists the games | 🤖 | 6 | ✅ |
+| **RW-11** Full test | All tests; **an existing player keeps points, streak, badges and history**; old links forward | 🤖 | 5 | 🔄 |
 | **RW-12** SIT and switch-over | Owner phone test on SIT; approval; live; indexing; then watch new players for four weeks | 👤 + 🤖 | 3 | ⬜ |
 
 **After launch:** 4 or 5 new paintings a month, made in the same ChatGPT session as the home page's daily pictures.
@@ -104,3 +104,4 @@ Dates: seven-games-plan.md section 2.
 | 2026-12-27 | Order | Owner: develop these two before the five new games. First step: both mock-ups moved into the normal game page (RC-01, RW-01) |
 | 2026-12-27 | RC-01, RW-01 (half) | Both mock-ups rebuilt in the normal game page: [Skyglow](https://claude.ai/artifact/73jh6vgShUGocbTAfdPbGL) and [Underpaint](https://claude.ai/artifact/R7LbWqHbsQrQ3n6fD8NBht) (private). Skyglow has Easy, Medium and Hard skies; a test board maker found one single answer in over 90% of random layouts, even with five words that fit two groups. Underpaint: painting beside the guesses, full width once solved. Waiting for the owner: play-test on a phone, N2 to N8 |
 | 2026-12-28 | Skyglow puzzles | Skyglow uses the same puzzle format as Connections (four groups of four words); the page places the words on the sky itself. So the database, Admin and saved history don't change |
+| 2026-12-28 | Splotch built: RW-03, RW-05 to RW-08, RW-10 | On branch `feature/splotch`, not on SIT yet. No database rule change was needed: a painting is finished when its seven days are solved. Paintings are added with `tools/splotch-paintings.mjs`, not in Admin; Admin shows how many weeks are ready. One test painting so far. Left: the first 8 paintings and the Valentine's one (requests ready in `content/splotch/painting-requests.md`), badges (RW-09), phone test |

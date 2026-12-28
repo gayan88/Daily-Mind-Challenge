@@ -24,7 +24,7 @@ export async function listDailyWords() {
     const snap = await getDocs(collection(db, WORDS_COLLECTION));
     return snap.docs
         .filter((d) => d.id !== '_meta')
-        .map((d) => ({ date: d.id, challengeNumber: d.data().challengeNumber, word: d.data().word }))
+        .map((d) => ({ date: d.id, challengeNumber: d.data().challengeNumber, word: d.data().splotch?.word ?? d.data().word, painting: d.data().splotch?.title ?? null })) // `splotch`: the word in the week's painting, the one players see
         .sort((a, b) => a.date.localeCompare(b.date));
 }
 
@@ -176,6 +176,12 @@ async function renumberDailyWords() {
     });
 }
 
+/** A day of a Splotch painting can't be changed on its own: word, picture and outline belong together. */
+async function refusePaintingDay(date) {
+    const painting = (await getDoc(doc(db, WORDS_COLLECTION, date))).data()?.splotch;
+    if (painting) throw new Error(`This word is part of the painting "${painting.title}". Change it in content/splotch and store it with tools/splotch-paintings.mjs.`);
+}
+
 /**
  * Corrects an already-seeded word's text and/or date. Changing the date moves it to a new doc
  * (Firestore doc ids can't be renamed in place) -- deletes the old doc, writes a new one under
@@ -185,6 +191,7 @@ async function renumberDailyWords() {
  * date or a challengeNumber) -- just edit it with the date it should actually have.
  */
 export async function updateDailyWord(currentDate, { word, date }) {
+    await refusePaintingDay(currentDate);
     const trimmedWord = word.trim().toUpperCase();
     if (date && date !== currentDate) {
         const targetSnap = await getDoc(doc(db, WORDS_COLLECTION, date));

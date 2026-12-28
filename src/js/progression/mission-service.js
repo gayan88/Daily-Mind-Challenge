@@ -27,8 +27,8 @@ export const MISSION_XP = {
 
 /**
  * Daily mission definitions -- user-specified redesign (5 missions, replacing the original 3).
- * Unlike the original set, mission #4 is deliberately Wordle-specific (the user's own spec names
- * it) -- a one-off exception to Section 23's "no hardcoded specific game" rule, since Wordle is
+ * Unlike the original set, mission #4 is deliberately Splotch-specific (the user's own spec names
+ * it) -- a one-off exception to Section 23's "no hardcoded specific game" rule, since Splotch is
  * the only game with a "Challenge a Friend" feature to hang this mission on at all. Each
  * `evaluate(context)`/`progress(context)` is a pure function over `getTodayMissionContext()`'s
  * output below.
@@ -62,12 +62,12 @@ export const DAILY_MISSIONS = [
         evaluate: (ctx) => ctx.pointsEarnedToday >= 1000,
     },
     {
-        // Strict same-day mission, per explicit user decision: must create a NEW Wordle challenge
+        // Strict same-day mission, per explicit user decision: must create a NEW Splotch challenge
         // today AND have it reach 3 plays that same day -- rare, matching its outsized 300 XP
         // reward, rather than a one-time unlock whose progress carries across days.
         id: 'daily-wordle-challenge-3-plays',
-        label: 'Create a Wordle Challenge & Get 3 Plays',
-        description: 'Create a new Wordle challenge today and have 3 people play it today.',
+        label: 'Create a Splotch Challenge & Get 3 Plays',
+        description: 'Create a new Splotch challenge today and have 3 people play it today.',
         xp: 300,
         target: 3,
         progress: (ctx) => Math.min(ctx.wordleChallengeAttemptsToday, 3),
@@ -96,7 +96,7 @@ Object.entries(GAMES).forEach(([gameId, game]) => {
     game.scoreTypes.forEach((type) => GAME_TYPE_TO_GAME_ID.set(type, gameId));
 });
 
-/** Highest attempt count across any Wordle challenge this user created since local midnight --
+/** Highest attempt count across any Splotch challenge this user created since local midnight --
  * 0 if they haven't created one today. Two-step read (list today's challenges, then count each
  * one's attempts), so it's kept separate from the single-query fields below rather than forced
  * into the same Promise.all entry. */
@@ -113,7 +113,7 @@ async function getTodaysWordleChallengeMaxAttempts(uid) {
  * "played a game" and "earned points"), plus `utils/points.js#checkPlayedTodayAll()` specifically
  * for "completed a Daily Challenge" (that function's `gameDate` filter is only reliable for the
  * base Daily Challenge gameTypes (one per game), which is exactly what this one mission needs -- see its
- * own doc comment), plus `getTodaysWordleChallengeMaxAttempts()` for the Wordle-specific mission.
+ * own doc comment), plus `getTodaysWordleChallengeMaxAttempts()` for the Splotch-specific mission.
  * `sharedToFacebookToday` costs no extra read -- it's just checked off the same `gameScores` docs
  * already fetched for `pointsEarnedToday`/`distinctGamesPlayedToday`. No mission progress is
  * stored anywhere; it's recomputed on every call, same "prefer deriving over storing" principle

@@ -171,3 +171,4 @@ one before, and the owner says go on, wait or stop.
 | 2026-12-28 | Dates and Underpaint | Owner: Waypoint and Skyglow on 1 January, Underpaint on 11 January with a countdown on the home page, Tally in February, Bygone in March. Gallery becomes part of My pictures; themed tournaments added |
 | 2026-12-28 | Skyglow built | RC-03 to RC-08 and RC-10 done with interim logo; all automatic tests passed in Chrome and WebKit; put on SIT for the owner's phone test. Left: logo (RC-02), badges (RC-09), phone test, live approval |
 | 2026-12-28 | Skyglow logo; Underpaint renamed | Skyglow's logo made in ChatGPT and on SIT. Owner: Underpaint is weak for marketing; the game is now called **Splotch** (basic web check: no game with this name found) |
+| 2026-12-28 | Splotch built | On branch `feature/splotch`; details in wordle-connections-plan.md. Waiting for the paintings from ChatGPT |

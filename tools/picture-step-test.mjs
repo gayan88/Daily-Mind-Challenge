@@ -5,6 +5,7 @@
 //   PATH="/opt/homebrew/opt/openjdk/bin:$PATH" firebase emulators:exec --only firestore,auth,hosting \
 //     --project playdailymindchallenge "node tools/picture-step-test.mjs <screenshot-dir>"
 import { chromium, webkit } from 'playwright';
+import { useFirebaseFiles } from './firebase-files.mjs';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,13 +13,14 @@ import { fileURLToPath } from 'node:url';
 const out = process.argv[2] ?? '.';
 const site = `http://127.0.0.1:${process.argv[3] || 5002}`;
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const PAGES = { wordle: 'splotch', connections: 'skyglow' }; // renewed games keep their id
 const GAMES = ['wordle', 'sudoku', 'wordsearch', 'connections', 'quilt', 'pounce', 'waypoint'];
 let failures = 0;
 const check = (cond, msg) => { if (!cond) failures++; console.log(`${cond ? 'PASS' : 'FAIL'} ${msg}`); };
 
 // Wiring: once per page, in the Daily handler (after recordDailyResult, before the Classic one).
 for (const g of GAMES) {
-    const code = readFileSync(join(root, `src/js/games/${g}/${g}-page.js`), 'utf8');
+    const code = readFileSync(join(root, `src/js/games/${PAGES[g] ?? g}/${PAGES[g] ?? g}-page.js`), 'utf8');
     const calls = code.split(`showPictureStep(uid, '${g}'`).length - 1;
     const at = code.indexOf(`showPictureStep(uid, '${g}'`);
     const daily = code.indexOf('await recordDailyResult(');
@@ -30,6 +32,7 @@ async function run(name, launch) {
     const browser = await launch();
     const freshGuest = async () => {
         const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+        await useFirebaseFiles(context);
         await context.addInitScript(() => { localStorage.setItem('dmc_cookie_consent', 'rejected'); });
         const page = await context.newPage();
         await page.goto(`${site}/privacy-policy`, { waitUntil: 'domcontentloaded' });
@@ -105,7 +108,7 @@ async function run(name, launch) {
         await page.goto(`${site}/${game}`, { waitUntil: 'domcontentloaded' });
         const ok = await page.waitForSelector('.daily-done a[href="/"]', { timeout: 60000 }).then(() => true).catch(() => false);
         check(ok, `${name} ${game}: the done screen links to the picture (${((Date.now() - start) / 1000).toFixed(1)} s)`);
-        if (!ok) console.log(`  page shows: ${(await page.$eval('main', (e) => e.innerText)).replace(/\s+/g, ' ').slice(0, 250)}`);
+        if (!ok) console.log(`  page shows: ${(await page.$eval('.content', (e) => e.innerText)).replace(/\s+/g, ' ').slice(0, 250)}`);
         await page.context().close();
     };
     // Three at a time, so the computer isn't overloaded.

@@ -186,11 +186,9 @@ async function run(name, launch) {
         await page.goto(`${site}/`, { waitUntil: 'domcontentloaded' });
         await page.waitForSelector('#signup-card:not([hidden])', { timeout: 90000 });
         check(await text(page, 'h1') === "Reveal today's picture", `${name} visitor: greeting`);
-        check(await page.$$eval('#picture-squares a', (els) => els.map((a) => a.getAttribute('href')).join()) === '/sudoku,/quilt,/pounce,/wordle', `${name} visitor: the popular 4 in the picture`);
+        check(await page.$$eval('#picture-squares a', (els) => els.map((a) => a.getAttribute('href')).join()) === '/sudoku,/quilt,/pounce,/splotch', `${name} visitor: the popular 4 in the picture`);
         check(await text(page, '#picture-count') === '0 of 4' && await text(page, '#picture-cta') === 'Play Sudoku to reveal your first piece \u2192' && await page.$$eval('#picture-steps li', (e) => e.map((s) => s.textContent).join('')) === '1234' && await page.$eval('#picture-cta', (a) => a.getAttribute('href')) === '/sudoku', `${name} visitor: 0 of 4, first game next`);
         check(await page.$$eval('#game-grid .game-card a', (els) => els.length) === 7, `${name} visitor: all 7 games are linked`);
-        check(/^In \d+ (day|hour|minute)/.test(await text(page, '#soon-countdown')) || await page.$eval('#soon-card', (e) => e.hidden), `${name} visitor: Splotch's countdown (${await text(page, '#soon-countdown')})`);
-        check(await page.$('#soon-card .game-card-star') === null, `${name} visitor: no star on the game that isn't here yet`);
         check(await page.$eval('#home-rank', (el) => el.hidden) && await page.evaluate(() => !document.querySelector('.hlb-card, #leaderboard-preview')), `${name} visitor: no rank line, no leaderboard`);
         await page.waitForSelector('.picture-piece-hidden', { state: 'attached', timeout: 30000 });
         check(await page.$$eval('.picture-piece-hidden', (els) => els.length === 4 && els.every((e) => /blur/.test(getComputedStyle(e).filter))), `${name} visitor: 4 blurred hints`);
@@ -202,7 +200,7 @@ async function run(name, launch) {
         await page.click('.star-box-choice[data-out="quilt"]');
         await page.reload({ waitUntil: 'domcontentloaded' });
         await page.waitForSelector('.game-card-star', { timeout: 90000 });
-        check(await squares(page) === '/sudoku,/waypoint,/pounce,/wordle', `${name} visitor: a star change is remembered after a reload`);
+        check(await squares(page) === '/sudoku,/waypoint,/pounce,/splotch', `${name} visitor: a star change is remembered after a reload`);
         await page.click('#signup-card-btn');
         check(await page.isVisible('#auth-modal #panel-signup'), `${name} visitor: Create free account opens Sign Up`);
     };

@@ -7,10 +7,12 @@
 //     --project playdailymindchallenge "node tools/game-looks-test.mjs <screenshot-dir> [chrome|webkit] [game,game]"
 import { readFileSync } from 'node:fs';
 import { chromium, webkit } from 'playwright';
+import { useFirebaseFiles } from './firebase-files.mjs';
 import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isGameLaunched } from '../src/js/progression/game-registry.js';
+import { datesOfWeek, mondayOf } from '../src/js/games/splotch/splotch-painting.js';
 import { buildPatchwork, generatePuzzle } from '../src/js/games/quilt/quilt-generator.js';
 
 const PICTURES = JSON.parse(readFileSync(new URL('./daily-pictures.json', import.meta.url)));
@@ -48,6 +50,12 @@ for (const [col, puzzle] of Object.entries(daily)) {
     await put(`${col}/_meta`, { totalCount: 1, firstDate: today, lastDate: today });
     await put(`${col}/${today}`, { challengeNumber: 1, ...puzzle });
 }
+// Splotch: this week's painting.
+const [paintingHead, ...paintingDays] = readFileSync(new URL('../content/splotch/sit-only/weeks-2026-12.txt', import.meta.url), 'utf8').split('\n').filter((l) => l && !l.startsWith('#')).map((l) => l.split('|').map((c) => c.trim()));
+for (const [i, date] of datesOfWeek(mondayOf(today)).entries()) {
+    const [word, shape, at, line] = paintingDays[i];
+    await put(`wordleDailyWords/${date}`, { challengeNumber: 1, word: 'plant', splotch: { word, shape, at: at.split(',').map(Number), line, file: paintingHead[1], title: paintingHead[2] } });
+}
 await put(`dailyPictures/${today}`, { file: PICTURES[0].file, title: 'Snowy village' });
 for (const difficulty of ['easy', 'medium', 'hard']) {
     await put(`wordsearchClassicPuzzles/${difficulty}`, { theme: 'In the garden', words, difficulty });
@@ -63,10 +71,10 @@ await put('quiltTournaments/t1', { ...run1, completionBonus: 50, ...buildPatchwo
 const WON = {
     won: true, attempts: 3, guessStates: [['absent', 'correct', 'present', 'absent', 'absent'], Array(5).fill('correct')], guessHistory: [[0, 0, 0, 0], [1, 1, 1, 1], [2, 2, 2, 2], [3, 3, 3, 3]],
     guesses: [true, true, true, true], mistakes: 0, timeTakenSeconds: 200, wordsFound: 10, totalWords: 10, perfect: true, undos: 0, removals: 0, tips: 0, clears: 0,
-    trueNorth: true, joins: 3, nudges: 0, restarts: 0, bullseye: true, checksUsed: 1, correct: 6, clues: 0, spotOn: true,
+    trueNorth: true, joins: 3, nudges: 0, restarts: 0, bullseye: true, checksUsed: 1, correct: 6, clues: 0, spotOn: true, settled: true,
 };
 const GAMES = {
-    wordle: { label: 'Wordle', cls: 'wordle', run: 'tournaments', praise: 'Solved in 3 tries!', number: '1 in 3 tries or less' },
+    wordle: { path: 'splotch', label: 'Splotch', cls: 'wordle', run: 'tournaments', praise: 'Solved in 3 tries!', number: '1 in 3 tries or less' },
     wordsearch: { label: 'Word Search', cls: 'wordsearch', run: 'tournament', praise: null, number: '20 words found' },
     connections: { path: 'skyglow', label: 'Skyglow', cls: 'cx', run: 'tournaments', praise: 'No mistakes!', number: '2 without mistakes', fold: true },
     quilt: { label: 'Quilt', cls: 'quilt', run: 'tournament', praise: 'Perfect Stitch!', number: '2 Perfect Stitch', fold: true, scene: /Your finished quilt/ },
@@ -82,6 +90,7 @@ async function run(name, launch) {
         const { path = id, label, cls, run: runMode, praise, number, fold, scene } = GAMES[id];
         const T = `${name} ${id}:`;
         const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+        await useFirebaseFiles(context);
         await context.addInitScript(() => { localStorage.setItem('dmc_cookie_consent', 'rejected'); localStorage.setItem('dmc_save_popup_closed', '3'); });
         // The real board, plus window.finishRound() to end it with a win.
         await context.route(/\/js\/games\/(\w+)\/\1-engine\.js/, async (route) => {
@@ -109,18 +118,18 @@ async function run(name, launch) {
         const text = (sel) => page.$eval(sel, (e) => e.innerText.replace(/\s+/g, ' ').trim());
         const shot = (state, options = {}) => page.screenshot({ path: `${out}/look-${name}-${id}-${state}.png`, ...options });
         const readable = (root) => page.evaluate((root) => {
-            const bad = [];
+            const bad = []; // seven day buttons side by side can't be 48 px wide on a small phone
             for (const e of document.querySelectorAll(`${root} *`)) {
                 const r = e.getBoundingClientRect();
                 if (!e.checkVisibility() || !r.width) continue;
                 const cls = `.${[...e.classList].join('.')}` === '.' ? `${e.tagName}<.${e.parentElement.className}` : `.${[...e.classList].join('.')}`;
                 const own = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
                 const size = parseFloat(getComputedStyle(e).fontSize);
-                // Long words in Skyglow's sky, and on small phones the Enter key, the labels under a
+                // Long words in Skyglow's sky, and on small phones the labels under a
                 // run's steps and Quilt's numbers, are as big as their place allows.
-                const least = e.matches('.sg-board text') ? 11 : (innerWidth < 390 && e.matches('.wordle-key.wide')) || (innerWidth < 360 && e.matches('[class$="-label"], .qt-clue')) ? 13 : 16;
+                const least = e.matches('.sg-board text') ? 11 : innerWidth < 360 && e.matches('[class$="-label"], .qt-clue') ? 13 : 16;
                 if (own && size < least && !e.closest('[aria-hidden="true"], .pn-dog-z')) bad.push(`text ${cls} ${size}`);
-                if (e.matches('a, button, summary, input') && !e.closest('label') && Math.min(r.height, r.width) < (e.closest('[class*="board"], [class*="grid"]') ? 24 : 47.5)) bad.push(`tap ${cls} ${Math.round(r.width)}x${Math.round(r.height)}`);
+                if (e.matches('a, button, summary, input') && !e.closest('label') && Math.min(r.height, r.width) < (innerWidth < 390 && e.matches('.sp-week button') ? 37 : e.closest('[class*="board"], [class*="grid"]') ? 24 : 47.5)) bad.push(`tap ${cls} ${Math.round(r.width)}x${Math.round(r.height)}`);
                 if (r.right > innerWidth + 1) bad.push(`wide ${cls} ${Math.round(r.right)}`);
             }
             if (document.documentElement.scrollWidth > innerWidth) bad.push('page scrolls sideways');

@@ -10,7 +10,8 @@ export const MORE_PICTURES = 12;
 const el = (id) => document.getElementById(id);
 const formatDate = (date, options) => new Date(`${date}T12:00:00`).toLocaleDateString('en-GB', options);
 
-export const pictureUrl = (picture) => `/assets/pictures/${encodeURIComponent(picture.file)}`;
+/** `folder`: "paintings" for a finished Splotch painting, else a picture of the day. */
+export const pictureUrl = (picture) => `/assets/${picture.folder ?? 'pictures'}/${encodeURIComponent(picture.file)}`;
 
 /** One quarter of a picture (nothing while there is none). Hidden quarters are blurred under a lavender
  * tint: colours and shapes, not what it is. */
@@ -20,19 +21,20 @@ export function pieceHtml(picture, index, hidden) {
 }
 
 /**
- * Fills `album` with these collected pictures ([{ date, goldFrame }], newest first). With fewer than 4 the
+ * Fills `album` with these collected pictures ([{ date, goldFrame, painting? }], newest first; `painting` = a finished
+ * Splotch painting, { file, title, folder }). With fewer than 4 the
  * row is completed by today's picture as far as it is revealed, and "?" places still to fill, so it
  * never looks empty. `today` = { state, picture, href }, null when today's is collected already.
  */
 export async function fillAlbum(album, entries, today) {
-    const pictures = await Promise.all(entries.map((entry) => getPicture(entry.date).catch(() => null)));
+    const pictures = await Promise.all(entries.map((entry) => entry.painting ?? getPicture(entry.date).catch(() => null)));
     album.replaceChildren(...entries.map((entry, i) => {
         const picture = pictures[i];
         const button = document.createElement('button');
         button.type = 'button';
         button.className = `album-picture${entry.goldFrame ? ' album-picture-gold' : ''}`;
-        button.innerHTML = `<span class="album-image"></span><span>${formatDate(entry.date, { day: 'numeric', month: 'short' })}</span>`;
-        button.setAttribute('aria-label', `${picture?.title ?? 'Picture of the day'}, ${formatDate(entry.date, { day: 'numeric', month: 'long' })}${entry.goldFrame ? ', gold frame' : ''}`);
+        button.innerHTML = `<span class="album-image"></span><span>${entry.painting ? 'Splotch' : formatDate(entry.date, { day: 'numeric', month: 'short' })}</span>`;
+        button.setAttribute('aria-label', `${picture?.title ?? 'Picture of the day'}, ${formatDate(entry.date, { day: 'numeric', month: 'long' })}${entry.goldFrame ? ', gold frame' : ''}${entry.painting ? ', Splotch painting' : ''}`);
         if (picture) {
             button.firstElementChild.style.backgroundImage = `url('${pictureUrl(picture)}')`;
             button.addEventListener('click', () => openPicture(entry, picture, button));
@@ -62,9 +64,10 @@ let opener = null;
 function openPicture(entry, picture, openedBy) {
     opener = openedBy;
     el('picture-dialog-img').src = pictureUrl(picture);
-    el('picture-dialog-img').classList.toggle('album-picture-gold', entry.goldFrame);
+    el('picture-dialog-img').classList.toggle('album-picture-gold', Boolean(entry.goldFrame));
     el('picture-dialog-title').textContent = picture.title;
-    el('picture-dialog-date').textContent = formatDate(entry.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    el('picture-dialog-date').textContent = entry.painting ? `Splotch painting, finished in the week to ${formatDate(entry.date, { day: 'numeric', month: 'long', year: 'numeric' })}`
+        : formatDate(entry.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     el('picture-modal').hidden = false;
     el('picture-modal-close').focus();
 }

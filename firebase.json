@@ -27,7 +27,8 @@
       }
     ],
     "redirects": [
-      { "source": "/connections", "destination": "/skyglow", "type": 302 }
+      { "source": "/connections", "destination": "/skyglow", "type": 302 },
+      { "source": "/wordle", "destination": "/splotch", "type": 302 }
     ],
     "rewrites": [
       { "source": "/", "destination": "/html/index.html" },
@@ -36,7 +37,7 @@
       { "source": "/settings", "destination": "/html/settings.html" },
       { "source": "/admin", "destination": "/html/admin.html" },
       { "source": "/stats", "destination": "/html/stats.html" },
-      { "source": "/wordle", "destination": "/html/wordle.html" },
+      { "source": "/splotch", "destination": "/html/splotch.html" },
       { "source": "/sudoku", "destination": "/html/sudoku.html" },
       { "source": "/wordsearch", "destination": "/html/wordsearch.html" },
       { "source": "/skyglow", "destination": "/html/skyglow.html" },
