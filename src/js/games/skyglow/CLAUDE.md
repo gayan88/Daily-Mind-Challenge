@@ -22,5 +22,5 @@ and Admin use `sky` when it is there, and the older puzzle stays in `groups`.
 
 **Tests:** `tools/skyglow-sky-test.mjs` (logic), `tools/skyglow-e2e-test.mjs` (whole game, both browsers), `tools/game-looks-test.mjs`.
 
-**Interim art:** the two tiles and `fb-share-skyglow.png` are drawn by `tools/make-interim-tiles.mjs` until the logo is made in ChatGPT;
-the 18 badges still show the Connections pictures.
+**Art:** the logo was made in ChatGPT on 28 Dec 2026 (see `src/assets/CLAUDE.md`). The badges are still the Connections ones until the
+Skyglow set is made (RC-09).

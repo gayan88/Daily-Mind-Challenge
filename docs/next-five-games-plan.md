@@ -17,7 +17,7 @@ private mock-up page, so they can run earlier:
 3. ~~The owner lifts marketing rule 1.~~ ✅ Lifted for these five games on 2026-12-27
    ([marketing-plan.md](marketing-plan.md), log).
 4. **The decisions in section 3 are made** (session NF-01).
-5. **Phase 1 (Skyglow and Underpaint) is on SIT**, ready to go live.
+5. **Phase 1 (Skyglow and Splotch) is on SIT**, ready to go live.
 
 Good to settle before the first Daily session (SK-07): the [points system revamp](points-system-revamp.md). Otherwise
 five new games are scored the old way and changed again later.
