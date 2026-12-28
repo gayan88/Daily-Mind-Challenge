@@ -25,7 +25,7 @@ const score = (uid, name, gameType, date, points, extra = {}) => put(`gameScores
 // 12 players today (Player 1 the most points), one banned, 25 puzzles last week, badges, a streak, champions.
 await Promise.all([
     ...Array.from({ length: 12 }, (_, i) => score(`p${i + 1}`, i === 2 ? 'Christopherson-Montgomery the Third' : `Player ${i + 1}`, i % 2 ? 'quilt' : 'sudoku', today, 2000 - i * 100)),
-    score('p1', 'Player 1', 'pounce', today, 1000), score('p1', 'Player 1', 'tally', today, 1000),
+    score('p1', 'Player 1', 'pounce', today, 1000), score('p1', 'Player 1', 'wordsearch', today, 1000),
     score('bad', 'Banned Person', 'sudoku', today, 99999, { timeTaken: '0:05' }),
     put('registeredUsers/bad', { isBanned: true, username: 'bad', displayName: 'Banned Person' }),
     ...Array.from({ length: 25 }, (_, i) => score(`p${(i % 12) + 1}`, `Player ${(i % 12) + 1}`, 'quilt-classic', lastMonday, 10)),
@@ -96,11 +96,11 @@ async function run(name, launch) {
         await page.waitForSelector('#lb-points .lb-row, #lb-points .lb-center', { timeout: 15000 }).catch(() => {});
         check(await page.$$eval('#lb-points li', (e) => e.length) === 10, `${name}: Quilt, ${period}`);
     }
-    await page.selectOption('#lb-game-select', 'bygone');
+    await page.selectOption('#lb-game-select', 'connections');
     await page.waitForSelector('#lb-points .lb-center', { timeout: 15000 }).catch(() => {});
     check(/No points yet/.test(await text('#lb-points')), `${name}: a friendly line when there is nothing`);
     await open('?game=tally');
-    check(await page.inputValue('#lb-game-select') === 'tally', `${name}: ?game=tally opens Tally`);
+    check(await page.inputValue('#lb-game-select') === 'tally', `${name}: ?game=tally opens the hidden game`);
 
     // A new guest: nothing played, one puzzle, then a regular player.
     const uid = await page.evaluate(async () => {
@@ -115,13 +115,13 @@ async function run(name, launch) {
     check(/Your first puzzle is solved.*Next puzzle: Quilt/.test(await text('#lb-my-week')), `${name} guest: first puzzle, next one offered (${await text('#lb-my-week')})`);
     check(await text('.lb-mine') === 'You 90 points' && !(await page.$('#lb-points .is-you')), `${name} guest: own points, no position outside the top 10`);
     await look('guest');
-    await Promise.all([score(uid, 'Me', 'wordle', today, 5000), ...['quilt-classic', 'pounce-classic', 'tally-classic', 'waypoint-classic', 'bygone-classic', 'sudoku-classic'].map((t) => score(uid, 'Me', t, today, 50)),
-        score(uid, 'Me', 'quilt', lastMonday, 50), put(`playerAchievements/${uid}_tally-expert`, { uid, achievementId: 'tally-expert', category: 'game', count: 1, earnedAt: new Date() })]);
+    await Promise.all([score(uid, 'Me', 'wordle', today, 5000), ...['quilt-classic', 'pounce-classic', 'wordsearch-classic', 'waypoint-classic', 'connections-classic', 'sudoku-classic'].map((t) => score(uid, 'Me', t, today, 50)),
+        score(uid, 'Me', 'quilt', lastMonday, 50), put(`playerAchievements/${uid}_wordsearch-expert`, { uid, achievementId: 'wordsearch-expert', category: 'game', count: 1, earnedAt: new Date() })]);
     await open();
     check(/^My week 8 puzzles solved 1 day played 5:40 best Sudoku 7 more puzzles than last week!$/.test(await text('#lb-my-week')), `${name} player: my week (${await text('#lb-my-week')})`);
     check(/You/.test(await text('#lb-stars')), `${name} player: a star of their own (${await text('#lb-stars')})`);
     await page.click('#lb-news .row-more');
-    check(/You earned Tally Expert/.test(await text('#lb-news')), `${name} player: "You earned ..."`);
+    check(/You earned Word Search Expert/.test(await text('#lb-news')), `${name} player: "You earned ..."`);
     check(await text('#lb-points .is-you') === '1 You 5,390', `${name} player: own row in the top 10`);
     await look('player');
     check(await page.$$eval('#lb-stars img', (e) => e.length >= 3 && e.every((i) => i.complete && i.naturalWidth)), `${name}: the star icons load`);

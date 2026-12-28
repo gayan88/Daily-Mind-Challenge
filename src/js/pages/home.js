@@ -3,7 +3,7 @@ import { icon } from '../utils/icons.js';
 import { getQueryParam, getTodayDateString } from '../utils/helpers.js';
 import { calculateRankProgress } from '../progression/rank-service.js';
 import { syncDailyMissions } from '../progression/mission-service.js';
-import { LAUNCHED_GAMES } from '../progression/game-registry.js';
+import { LAUNCHED_GAMES, gamePath } from '../progression/game-registry.js';
 import {
     PICTURE_SQUARES, PROGRESS_LINES, collectionCounts, finishedDailies, pictureState,
     replaceGame, starGame, unstarGame,
@@ -278,13 +278,13 @@ function squareHtml({ gameId, revealed }, index, nextGameId) {
     const label = labelOf(gameId);
     if (revealed) {
         return `
-            <a href="/${gameId}" class="picture-square picture-square-revealed" aria-label="${label}, piece revealed">
+            <a href="${gamePath(gameId)}" class="picture-square picture-square-revealed" aria-label="${label}, piece revealed">
                 ${pieceHtml(view.picture, index, false)}
                 <span class="picture-square-done">${label} \u2713</span>
             </a>`;
     }
     return `
-        <a href="/${gameId}" class="picture-square${gameId === nextGameId ? ' picture-square-next' : ''}">
+        <a href="${gamePath(gameId)}" class="picture-square${gameId === nextGameId ? ' picture-square-next' : ''}">
             ${pieceHtml(view.picture, index, true)}
             <span class="picture-square-label">
                 <img src="/assets/images/home-tile-${gameId}.png" alt="" class="picture-square-logo">
@@ -323,7 +323,7 @@ function renderPicture() {
     el('picture-count').textContent = `${state.revealedCount} of ${PICTURE_SQUARES}`;
     const cta = el('picture-cta');
     if (state.nextGameId) {
-        cta.href = `/${state.nextGameId}`;
+        cta.href = gamePath(state.nextGameId);
         cta.textContent = `Play ${labelOf(state.nextGameId)} to reveal ${state.revealedCount === 0 ? 'your first' : 'the next'} piece \u2192`;
     } else {
         cta.href = '#all-games';
@@ -341,11 +341,28 @@ function renderPicture() {
     if (first.nextElementSibling !== second) first.parentElement.insertBefore(first, second);
 }
 
+/** "In 10 days, 5 hours" on the card of the game that comes next, until its day. */
+function startSoonCountdown() {
+    const card = el('soon-card');
+    if (!card) return;
+    const [year, month, day] = card.dataset.date.split('-').map(Number);
+    const launch = new Date(year, month - 1, day);
+    const count = (n, unit) => `${n} ${unit}${n === 1 ? '' : 's'}`;
+    const tick = () => {
+        const minutes = Math.ceil((launch - Date.now()) / 60000);
+        card.hidden = minutes <= 0;
+        const [days, hours, mins] = [Math.floor(minutes / 1440), Math.floor((minutes % 1440) / 60), minutes % 60];
+        el('soon-countdown').textContent = days ? `In ${count(days, 'day')}${hours ? `, ${count(hours, 'hour')}` : ''}` : `In ${hours ? `${count(hours, 'hour')}, ` : ''}${count(mins, 'minute')}`;
+    };
+    tick();
+    setInterval(tick, 20000);
+}
+
 /** The cards are static in index.html; this marks NEW games, starred ones and today's finished ones. */
 function renderGameCards() {
     const today = getTodayDateString();
     document.querySelectorAll('.game-card-new').forEach((tag) => { tag.hidden = today >= tag.dataset.newUntil; });
-    document.querySelectorAll('.game-card').forEach((card) => {
+    document.querySelectorAll('.game-card[data-game]').forEach((card) => {
         const { game } = card.dataset;
         const done = view.finished.has(game);
         const starred = view.slots.includes(game);
@@ -567,6 +584,7 @@ async function init() {
     renderDate();
     wirePictureModal();
     wireShareModal();
+    startSoonCountdown();
     el('picture-share').addEventListener('click', shareToday);
     loadTodaysPicture();
 

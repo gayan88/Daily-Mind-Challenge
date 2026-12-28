@@ -100,7 +100,7 @@ export async function listDailyConnectionsPuzzles() {
     const snap = await getDocs(collection(db, DAILY_COLLECTION));
     return snap.docs
         .filter((d) => d.id !== '_meta')
-        .map((d) => ({ date: d.id, ...d.data() }))
+        .map((d) => ({ date: d.id, ...d.data(), groups: d.data().sky ?? d.data().groups })) // the one players see
         .sort((a, b) => a.date.localeCompare(b.date));
 }
 
@@ -159,7 +159,9 @@ export async function addDailyConnectionsPuzzles(puzzles, startDate) {
 export async function updateDailyConnectionsPuzzle(date, puzzle) {
     const error = validatePuzzle(puzzle);
     if (error) throw new Error(error);
-    await setDoc(doc(db, DAILY_COLLECTION, date), { groups: puzzle.groups, updatedAt: serverTimestamp() }, { merge: true });
+    const ref = doc(db, DAILY_COLLECTION, date);
+    const field = (await getDoc(ref)).data()?.sky ? 'sky' : 'groups'; // `sky`: written for Skyglow, shown instead of `groups`
+    await setDoc(ref, { [field]: puzzle.groups, updatedAt: serverTimestamp() }, { merge: true });
 }
 
 /* ----------------------------------- Classic ----------------------------------- */

@@ -59,15 +59,15 @@ Dates: seven-games-plan.md section 2.
 |---|---|---|---|---|
 | **RC-01** Decisions and play-test | N1, N2, N7, N8; two harder skies in the mock-up; check on a real phone that drawing doesn't fight with scrolling | 👤 + 🤖 | 6 | 🔄 |
 | **RC-02** Logo (ChatGPT) | Logo in the style of the other games; home tile and card logo | 👤 signs in + picks, 🤖 makes | 4 | ⬜ |
-| **RC-03** Sky maker and checker | Places 16 words so that every group is a line of neighbours and no lines cross; checks that only one answer works on the board; warns about words that fit two groups | 🤖 | 14 | ⬜ |
-| **RC-04** Drawings | About 60 line drawings with four star points each (animals, food, tools, music, sport …) and a plain star shape for groups without one | 🤖, 👤 looks | 10 | ⬜ |
-| **RC-05** Board | Draw or tap, finished lines, "three of these", hints, big drawing on each find, final sky; Chrome and WebKit; keyboard | 🤖 | 14 | ⬜ |
-| **RC-06** All modes | Daily, Classic and tournament moved to the new board; scoring unchanged; finish popup and share picture of the sky | 🤖 | 12 | ⬜ |
-| **RC-07** Puzzles | Reuse what may be reused; write the rest: 120 Daily, 40 per Classic level, 10 tournaments; each one checked by the tool and read by a second pass | 🤖, 👤 samples | 14 | ⬜ |
-| **RC-08** Admin | Sky preview, drawing picker, import and export, warning below 30 days of Dailies | 🤖 | 7 | ⬜ |
+| **RC-03** Sky maker and checker | Places 16 words so that every group is a line of neighbours and no lines cross; checks that only one answer works on the board; warns about words that fit two groups | 🤖 | 14 | ✅ |
+| **RC-04** Drawings | About 60 line drawings with four star points each (animals, food, tools, music, sport …) and a plain star shape for groups without one | 🤖, 👤 looks | 10 | ✅ |
+| **RC-05** Board | Draw or tap, finished lines, "three of these", hints, big drawing on each find, final sky; Chrome and WebKit; keyboard | 🤖 | 14 | ✅ |
+| **RC-06** All modes | Daily, Classic and tournament moved to the new board; scoring unchanged; finish popup and share picture of the sky | 🤖 | 12 | ✅ |
+| **RC-07** Puzzles | Reuse what may be reused; write the rest: 120 Daily, 40 per Classic level, 10 tournaments; each one checked by the tool and read by a second pass | 🤖, 👤 samples | 14 | 🔄 |
+| **RC-08** Admin | Sky preview, drawing picker, import and export, warning below 30 days of Dailies | 🤖 | 7 | 🔄 |
 | **RC-09** Achievements (ChatGPT) | 18 badges with new pictures, same ids: night sky scenes | 👤 signs in, 🤖 makes | 5 | ⬜ |
-| **RC-10** Rename and page content | Names, texts, questions and answers, share image, forwarding from `/connections`, sitemap, documents, every place that lists the games | 🤖 | 6 | ⬜ |
-| **RC-11** Full test | All tests; **an existing player keeps points, streak, badges and history**; old links forward | 🤖 | 5 | ⬜ |
+| **RC-10** Rename and page content | Names, texts, questions and answers, share image, forwarding from `/connections`, sitemap, documents, every place that lists the games | 🤖 | 6 | 🔄 |
+| **RC-11** Full test | All tests; **an existing player keeps points, streak, badges and history**; old links forward | 🤖 | 5 | 🔄 |
 | **RC-12** SIT and switch-over | Owner phone test on SIT; approval; live; Bing by IndexNow; Google indexing and post by the owner | 👤 + 🤖 | 3 | ⬜ |
 
 ### Living painting (Wordle)

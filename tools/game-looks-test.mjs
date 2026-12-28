@@ -10,6 +10,7 @@ import { chromium, webkit } from 'playwright';
 import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isGameLaunched } from '../src/js/progression/game-registry.js';
 import { buildPatchwork, generatePuzzle } from '../src/js/games/quilt/quilt-generator.js';
 
 const PICTURES = JSON.parse(readFileSync(new URL('./daily-pictures.json', import.meta.url)));
@@ -61,13 +62,13 @@ await put('quiltTournaments/t1', { ...run1, completionBonus: 50, ...buildPatchwo
 
 const WON = {
     won: true, attempts: 3, guessStates: [['absent', 'correct', 'present', 'absent', 'absent'], Array(5).fill('correct')], guessHistory: [[0, 0, 0, 0], [1, 1, 1, 1], [2, 2, 2, 2], [3, 3, 3, 3]],
-    mistakes: 0, timeTakenSeconds: 200, wordsFound: 10, totalWords: 10, perfect: true, undos: 0, removals: 0, tips: 0, clears: 0,
+    guesses: [true, true, true, true], mistakes: 0, timeTakenSeconds: 200, wordsFound: 10, totalWords: 10, perfect: true, undos: 0, removals: 0, tips: 0, clears: 0,
     trueNorth: true, joins: 3, nudges: 0, restarts: 0, bullseye: true, checksUsed: 1, correct: 6, clues: 0, spotOn: true,
 };
 const GAMES = {
     wordle: { label: 'Wordle', cls: 'wordle', run: 'tournaments', praise: 'Solved in 3 tries!', number: '1 in 3 tries or less' },
     wordsearch: { label: 'Word Search', cls: 'wordsearch', run: 'tournament', praise: null, number: '20 words found' },
-    connections: { label: 'Connections', cls: 'cx', run: 'tournaments', praise: 'No mistakes!', number: '2 without mistakes' },
+    connections: { path: 'skyglow', label: 'Skyglow', cls: 'cx', run: 'tournaments', praise: 'No mistakes!', number: '2 without mistakes', fold: true },
     quilt: { label: 'Quilt', cls: 'quilt', run: 'tournament', praise: 'Perfect Stitch!', number: '2 Perfect Stitch', fold: true, scene: /Your finished quilt/ },
     pounce: { label: 'Pounce', cls: 'pounce', run: 'tournament', praise: 'Purrfect!', number: '2 Purrfect', fold: true, scene: /\w/ },
     waypoint: { label: 'Waypoint', cls: 'waypoint', run: 'tournament', praise: 'True North!', number: '2 True North', fold: true },
@@ -78,7 +79,7 @@ const GAMES = {
 async function run(name, launch) {
     const browser = await launch();
     const oneGame = async (id) => {
-        const { label, cls, run: runMode, praise, number, fold, scene } = GAMES[id];
+        const { path = id, label, cls, run: runMode, praise, number, fold, scene } = GAMES[id];
         const T = `${name} ${id}:`;
         const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
         await context.addInitScript(() => { localStorage.setItem('dmc_cookie_consent', 'rejected'); localStorage.setItem('dmc_save_popup_closed', '3'); });
@@ -115,9 +116,9 @@ async function run(name, launch) {
                 const cls = `.${[...e.classList].join('.')}` === '.' ? `${e.tagName}<.${e.parentElement.className}` : `.${[...e.classList].join('.')}`;
                 const own = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
                 const size = parseFloat(getComputedStyle(e).fontSize);
-                // Long words in Connections' tiles, and on small phones the Enter key, the labels under a
+                // Long words in Skyglow's sky, and on small phones the Enter key, the labels under a
                 // run's steps and Quilt's numbers, are as big as their place allows.
-                const least = e.matches('.cx-tile') ? (innerWidth < 390 ? 8.5 : 11) : (innerWidth < 390 && e.matches('.wordle-key.wide')) || (innerWidth < 360 && e.matches('[class$="-label"], .qt-clue')) ? 13 : 16;
+                const least = e.matches('.sg-board text') ? 11 : (innerWidth < 390 && e.matches('.wordle-key.wide')) || (innerWidth < 360 && e.matches('[class$="-label"], .qt-clue')) ? 13 : 16;
                 if (own && size < least && !e.closest('[aria-hidden="true"], .pn-dog-z')) bad.push(`text ${cls} ${size}`);
                 if (e.matches('a, button, summary, input') && !e.closest('label') && Math.min(r.height, r.width) < (e.closest('[class*="board"], [class*="grid"]') ? 24 : 47.5)) bad.push(`tap ${cls} ${Math.round(r.width)}x${Math.round(r.height)}`);
                 if (r.right > innerWidth + 1) bad.push(`wide ${cls} ${Math.round(r.right)}`);
@@ -137,7 +138,7 @@ async function run(name, launch) {
         };
         const boardReady = () => page.waitForFunction(() => window.finishRound, null, { timeout: 45000 });
 
-        await page.goto(`${site}/${id}`, { waitUntil: 'domcontentloaded' });
+        await page.goto(`${site}/${path}`, { waitUntil: 'domcontentloaded' });
         await boardReady();
         await page.waitForSelector('#badge-bar i', { state: 'attached', timeout: 45000 });
         await page.waitForTimeout(500);
@@ -203,6 +204,15 @@ async function run(name, launch) {
         await page.click(`.${cls}-mode-tab[data-mode="daily"]`);
         await boardReady();
         await page.evaluate(() => { window.finishRound(); });
+        if (!isGameLaunched(id)) { // hidden games keep the plain popup until their launch day
+            await page.waitForSelector('.modal-dialog [class$="-summary-breakdown"]', { timeout: 45000 });
+            await page.waitForTimeout(1300);
+            check(!await page.$('.summary-with-picture'), `${T} hidden game: plain popup without a picture piece`);
+            await look('popup', '.modal-dialog');
+            check(errors.length === 0, `${T} no page errors ${errors.slice(0, 3).join(' | ')}`);
+            await context.close();
+            return;
+        }
         await page.waitForSelector('.summary-with-picture', { timeout: 45000 });
         await page.waitForFunction(() => /Next piece/.test(document.querySelector('.picture-step .picture-next').innerText), null, { timeout: 45000 });
         await page.waitForTimeout(1300);

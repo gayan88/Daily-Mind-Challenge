@@ -1,13 +1,20 @@
 // Unit tests for the "Today's picture" rules (home page revamp, HR-02): src/js/progression/my-games.js.
 // No emulators needed.   node tools/my-games-test.mjs
+import * as rules from '../src/js/progression/my-games.js';
 import {
-    cleanSlots, startingSlots, finishedDailies, pictureState, starGame, unstarGame, replaceGame,
-    collectionCounts, resolveSlots,
+    pictureState, starGame, unstarGame, replaceGame,
+    collectionCounts,
 } from '../src/js/progression/my-games.js';
 import { badgeProgress, gameNumbers, isFastestDaily, praiseFor, solvedCount, timeToNextDaily, weekOf } from '../src/js/progression/game-journey.js';
 import { ACHIEVEMENTS } from '../src/js/progression/achievement-registry.js';
 import { getGameProgressByGame } from '../src/js/progression/progression-service.js';
-import { GAMES } from '../src/js/progression/game-registry.js';
+import { GAMES, LAUNCHED_GAMES } from '../src/js/progression/game-registry.js';
+
+// The rules with every game on, so a hidden game doesn't change these tests.
+const cleanSlots = (saved, games = GAMES) => rules.cleanSlots(saved, games);
+const startingSlots = (scores, today, games = GAMES) => rules.startingSlots(scores, today, games);
+const finishedDailies = (scores, date, games = GAMES) => rules.finishedDailies(scores, date, games);
+const resolveSlots = (saved, games = GAMES) => rules.resolveSlots(saved, games);
 
 let failures = 0;
 const check = (cond, msg) => { if (!cond) failures++; console.log(`${cond ? 'PASS' : 'FAIL'} ${msg}`); };
@@ -103,7 +110,7 @@ same([isFastestDaily(timed, 'sudoku', TODAY), isFastestDaily(timed, 'sudoku', '2
 const earned = (solved) => ACHIEVEMENTS.filter((a) => a.family === 'sudoku-level' && a.evaluate({ gameProgress: { sudoku: { solved, level: 0 } } })).map((a) => a.id);
 same([24, 25, 100, 300].map((n) => earned(n).length), [0, 1, 2, 3], 'the profile page gives the same badges at the same numbers');
 same(ACHIEVEMENTS.find((a) => a.id === 'sudoku-expert').description, 'Solve 25 Sudoku puzzles.', 'its description');
-same([...Object.keys(GAMES)].map((g) => ACHIEVEMENTS.filter((a) => a.family === `${g}-level`).map((a) => a.target).join()), Object.keys(GAMES).map(() => '25,100,300'), 'every game has the same three badges');
+same([...Object.keys(LAUNCHED_GAMES)].map((g) => ACHIEVEMENTS.filter((a) => a.family === `${g}-level`).map((a) => a.target).join()), Object.keys(LAUNCHED_GAMES).map(() => '25,100,300'), 'every game has the same three badges');
 const challenge = (score, extra) => s('wordle-challenge', `c${score}`, { score, ...extra });
 const wordle = [s('wordle', TODAY, { attempts: 3, won: true }), s('wordle', '2027-01-19', { attempts: 5, won: true }), challenge(30), challenge(10), challenge(60, { sharedToFacebook: true, sharedWithFriends: true }), challenge(40, { sharedToFacebook: true, sharedWithFriends: true }), s('wordle-challenge-creator', 'x', { score: 10 })];
 same([solvedCount(wordle, 'wordle'), gameNumbers(wordle, 'wordle').highlight], [4, 1], 'Wordle: a lost challenge and points for a friend\'s try are not puzzles solved; 3 tries or less are counted');

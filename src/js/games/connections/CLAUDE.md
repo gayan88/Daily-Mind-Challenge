@@ -1,5 +1,8 @@
 # src/js/games/connections
 
+> **Since 1 January 2027 players see this game as Skyglow** (`../skyglow/`). The data, scoring and popup files here are still used by it;
+> `connections-page.js`, `connections-engine.js` and `connections.html` only stay for a way back.
+
 `connections.html` (served at `/connections`) has three modes selected by a tab row: **Daily Challenge**, **Classic**, **Tournament**. NYT-style puzzle: 16 words, 4 hidden groups of 4 ordered easiest→hardest (yellow/green/blue/purple), 4 mistakes allowed. Deep links: `?tab=classic`, `?tab=tournaments`.
 
 **Status: live in code** -- registered in `GAMES`, home tile, leaderboard tab, profile labels, `checkPlayedTodayAll()`, Stats page activity rows (`stats/stats-calc.js#ACTIVITY_ROWS`), sitemap, achievement badge art (`connections-*.png`, wired via `CUSTOM_IMAGES`), admin section. Adding it to `checkPlayedTodayAll()` means Perfect Day / "Daily Mind Champion" now need all four Dailies (achievement/mission copy was reworded from "all 3" accordingly; `.game-grid`'s odd-tile-spans-full rule in components.css handles 3 or 4 tiles).

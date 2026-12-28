@@ -169,3 +169,4 @@ one before, and the owner says go on, wait or stop.
 |---|---|---|
 | 2026-12-27 | Plan | Owner: Skyglow and Underpaint are Phase 1, the other five Phase 2. Skerry's design approved; mock-ups of both Phase 1 games made in the normal game page |
 | 2026-12-28 | Dates and Underpaint | Owner: Waypoint and Skyglow on 1 January, Underpaint on 11 January with a countdown on the home page, Tally in February, Bygone in March. Gallery becomes part of My pictures; themed tournaments added |
+| 2026-12-28 | Skyglow built | RC-03 to RC-08 and RC-10 done with interim logo; all automatic tests passed in Chrome and WebKit; put on SIT for the owner's phone test. Left: logo (RC-02), badges (RC-09), phone test, live approval |
