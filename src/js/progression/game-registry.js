@@ -97,7 +97,7 @@ export const GAMES = {
             tournament: ['pounce-tournament', 'pounce-tournament-bonus'],
         },
     },
-    // Launched 2027-01-01 together with Tally and Bygone (docs/next-three-games-plan.md, SH-4).
+    // Launched 2027-01-01 (docs/seven-games-plan.md section 2).
     waypoint: {
         label: 'Waypoint',
         launched: true,
@@ -109,10 +109,10 @@ export const GAMES = {
             tournament: ['waypoint-tournament', 'waypoint-tournament-bonus'],
         },
     },
-    // Launched 2027-01-01 together with Waypoint (docs/next-three-games-plan.md, SH-4).
+    // Hidden until its launch on 1 February (Tally) or 1 March (Bygone), docs/seven-games-plan.md.
     tally: {
         label: 'Tally',
-        launched: true,
+        launched: false,
         logo: '/assets/images/tile-tally.png',
         scoreTypes: ['tally', 'tally-classic', 'tally-tournament', 'tally-tournament-bonus'],
         modes: {
@@ -123,7 +123,7 @@ export const GAMES = {
     },
     bygone: {
         label: 'Bygone',
-        launched: true,
+        launched: false,
         logo: '/assets/images/tile-bygone.png',
         scoreTypes: ['bygone', 'bygone-classic', 'bygone-tournament', 'bygone-tournament-bonus'],
         modes: {
