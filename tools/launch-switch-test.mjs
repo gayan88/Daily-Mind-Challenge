@@ -42,27 +42,28 @@ const NOINDEX = /<meta\s+name="robots"\s+content="[^"]*noindex/i;
 check(Object.values(GAMES).every((g) => typeof g.launched === 'boolean'), 'every game in GAMES has a launched true/false switch');
 
 for (const [id, game] of Object.entries(GAMES)) {
-    const pagePath = join(src, 'html', `${id}.html`);
+    const address = (game.path ?? `/${id}`).slice(1); // Skyglow is the game with the id `connections`
+    const pagePath = join(src, 'html', `${address}.html`);
     const pageExists = existsSync(pagePath);
     const page = pageExists ? read(pagePath) : '';
-    const inSitemap = sitemap.includes(`<loc>https://dailymindchallenge.com/${id}</loc>`);
+    const inSitemap = sitemap.includes(`<loc>https://dailymindchallenge.com/${address}</loc>`);
     const hasTile = homeHtml.includes(`id="tile-${id}"`);
-    const hasRewrite = rewrites.some((r) => r.source === `/${id}`);
-    const linkRe = new RegExp(`href="/${id}(["?#/])`);
+    const hasRewrite = rewrites.some((r) => r.source === `/${address}`);
+    const linkRe = new RegExp(`href="/${address}(["?#/])`);
     const linkedFrom = htmlFiles
         .filter((f) => f !== pagePath && linkRe.test(read(f)))
         .map((f) => f.slice(src.length + 1));
 
     if (game.launched) {
-        check(pageExists, `${id} (launched): page src/html/${id}.html exists`);
+        check(pageExists, `${id} (launched): page src/html/${address}.html exists`);
         check(!NOINDEX.test(page), `${id} (launched): page has no noindex`);
-        check(hasRewrite, `${id} (launched): /${id} rewrite in firebase.json`);
+        check(hasRewrite, `${id} (launched): /${address} rewrite in firebase.json`);
         check(inSitemap, `${id} (launched): in sitemap.xml`);
         check(hasTile, `${id} (launched): home tile id="tile-${id}" in index.html`);
     } else {
         if (pageExists) {
             check(NOINDEX.test(page), `${id} (hidden): page has <meta name="robots" content="noindex">`);
-            check(hasRewrite, `${id} (hidden): /${id} rewrite in firebase.json (page works at its address)`);
+            check(hasRewrite, `${id} (hidden): /${address} rewrite in firebase.json (page works at its address)`);
         } else {
             console.log(`INFO ${id} (hidden): no page yet`);
         }

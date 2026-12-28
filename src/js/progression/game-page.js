@@ -1,7 +1,7 @@
 import { getUserScores, getPicture, loadPlayerSlots } from './picture-data.js';
 import { PICTURE_SQUARES, pictureState } from './my-games.js';
 import { badgeProgress, gameNumbers, solvedCount, timeToNextDaily, weekOf } from './game-journey.js';
-import { GAMES, LAUNCHED_GAMES, isGameLaunched } from './game-registry.js';
+import { GAMES, LAUNCHED_GAMES, gamePath, isGameLaunched } from './game-registry.js';
 import { checkPlayedTodayAll } from '../utils/points.js';
 import { escapeHtml, getTodayDateString } from '../utils/helpers.js';
 
@@ -31,7 +31,7 @@ export function pictureHtml(state, picture, justRevealed = null) {
 
 /** The one main button: the next game, or the picture when there is none left. */
 export function nextButtonHtml(state) {
-    if (state?.nextGameId) return `<a href="/${state.nextGameId}" class="picture-next">Next piece: ${LAUNCHED_GAMES[state.nextGameId].label} \u2192</a>`;
+    if (state?.nextGameId) return `<a href="${gamePath(state.nextGameId)}" class="picture-next">Next piece: ${LAUNCHED_GAMES[state.nextGameId].label} \u2192</a>`;
     if (state && !state.complete) return '<a href="/#all-games" class="picture-next">Star a game to fill your picture \u2192</a>';
     return `<a href="/" class="picture-next">See ${state ? "today's" : 'your'} picture</a>`;
 }

@@ -7,7 +7,7 @@ import { FIRST_PICTURES, MORE_PICTURES, fillAlbum, wirePictureModal } from '../p
 import { claimChampionshipAchievements, getChampionshipTallies } from '../progression/championship-service.js';
 import { badgeProgress, solvedCount } from '../progression/game-journey.js';
 import { nextButtonHtml } from '../progression/game-page.js';
-import { LAUNCHED_GAMES } from '../progression/game-registry.js';
+import { LAUNCHED_GAMES, gamePath } from '../progression/game-registry.js';
 import { DAILY_MISSIONS, syncDailyMissions } from '../progression/mission-service.js';
 import { finishedDailies, pictureState } from '../progression/my-games.js';
 import { getCollection, getPicture, getUserScores, loadPlayerSlots } from '../progression/picture-data.js';
@@ -37,9 +37,9 @@ const GAME_LABELS = {
     'wordsearch-classic': 'Word Search Classic',
     'wordsearch-tournament': 'Word Search Tournament',
     'wordsearch-tournament-bonus': 'Word Search Tournament Bonus',
-    connections: 'Connections',
-    'connections-classic': 'Connections Classic',
-    'connections-tournament': 'Connections Tournament',
+    connections: 'Skyglow',
+    'connections-classic': 'Skyglow Classic',
+    'connections-tournament': 'Skyglow Tournament',
     quilt: 'Quilt',
     'quilt-classic': 'Quilt Classic',
     'quilt-tournament': 'Patchwork Run Tile',
@@ -158,7 +158,7 @@ function renderBadges(scores) {
             const { current, next, percent } = badgeProgress(solved);
             const count = next ? `${number(solved)} of ${next.puzzles}` : `${number(solved)} solved`;
             return `
-            <a href="/${id}">
+            <a href="${gamePath(id)}">
                 <img src="/assets/images/achievements/${id}-${(current ?? next).suffix}.png" alt="${current ? `${label} ${current.label}` : 'No badge yet'}"${current ? '' : ' class="badge-locked"'}>
                 <b>${label}</b>
                 ${barHtml(percent, next ? `${count} puzzles for ${label} ${next.label}` : count)}

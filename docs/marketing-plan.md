@@ -13,7 +13,7 @@
 
 ## 2. Fixed rules
 
-1. **No new games or big features** until the goal is met. *(Lifted on 2026-12-06 for the next three games only; see the log.)* Bug fixes and
+1. **No new games or big features** until the goal is met. *(Lifted on 2026-12-06 for games 7 to 9, and on 2026-12-27 for games 10 to 14 and the renewed Wordle and Connections; see the log.)* Bug fixes and
    changes that help players stay (sharing, first-visit experience) are allowed.
 2. **Every link we post is tagged** (section 5), so Google Analytics shows where players came from.
 3. **No self-promotion from new or low-karma accounts** on Reddit or similar sites. Our first
@@ -145,4 +145,7 @@ For a fuller description of every game, aimed at an agency, see
 | 2026-12-21 | **Pinterest video pins:** the 6 How to play videos scheduled 28 Dec – 2 Jan, one a day (`utm_source=pinterest`, `utm_campaign=howto`). **Game directories:** 9 checked and listed with ready text ([directories.md](marketing-campaigns/directories.md)); Quilt and Pounce submitted to DLES.gg, The Dles, Wordleverse and puzzled.online (owner approved; dailydle skipped). |
 | 2026-12-22 | **Admin Stats page live** (/stats): players, new, regulars and where new players came from, straight from the database (sources recorded from 22 Dec). Replaces the Guest Clean-up count in the weekly routine. Wordleverse listed Quilt and Pounce on 21 Dec and sent 3 visits that day. 21 Dec: 4 players, 1 new, 10 games; goal 3 of 10. |
 | 2026-12-24 | **Owner decision: no paid ads for now** (not only DMC test 2). Reason: about $40 spent, but only about 3 of the ~80 ad players still play. Work only on free channels and on keeping the players who do come (most new players never finish a first game). Revisit only if the owner raises it. |
+| 2026-12-27 | **Owner decision: rule 1 lifted for games 10 to 14** (Skerry, Guyline, Plumage, Fleece, Stipple), following docs/next-five-games-plan.md. One new game goes live on the 1st of each month from 1 February to 1 June 2027, and each launch is that month's marketing theme. No paid ads. The goal and its review on 31 January stay as they are. |
+| 2026-12-27 | **Owner decision: the renewed Wordle (Underpaint) and Connections (Skyglow) come first**, as Phase 1 of docs/seven-games-plan.md; rule 1 is lifted for them too. The five new games follow as Phase 2. Their first launch therefore moves from 1 February to 1 March (proposed dates, in that plan). |
+| 2026-12-28 | **Owner decision: one launch at a time.** Waypoint and Skyglow on 1 January, Underpaint on 11 January (countdown on the home page), Tally on 1 February, Bygone on 1 March, then the five new games from 1 April to 1 August. Dates in docs/seven-games-plan.md section 2. |
 | 2027-01-02 | *Due:* first monthly review. Judge the How to play reels (views, `utm_campaign=howto` visits, new players those days) and decide whether the video channel and the daily playing series continue. |

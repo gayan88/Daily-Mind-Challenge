@@ -27,6 +27,8 @@
  * -- tools/launch-switch-test.mjs checks all of that. Launch = set `launched: true`, then add the
  * tile + sitemap entry and remove `noindex` (the test lists what's still missing).
  *
+ * `path` is the page's address when it isn't `/<gameId>`; link with gamePath().
+ *
  * Adding a new game: add one entry here with its gameId, label, `launched: false`, logo,
  * scoreTypes, and modes. Nothing in progression-service.js needs to change.
  */
@@ -65,7 +67,8 @@ export const GAMES = {
         },
     },
     connections: {
-        label: 'Connections',
+        label: 'Skyglow', // the renewed Connections (1 January 2027): same id, new name, board and address
+        path: '/skyglow',
         launched: true,
         logo: '/assets/images/tile-connections.png',
         scoreTypes: ['connections', 'connections-classic', 'connections-tournament'],
@@ -97,7 +100,7 @@ export const GAMES = {
             tournament: ['pounce-tournament', 'pounce-tournament-bonus'],
         },
     },
-    // Launched 2027-01-01 together with Tally and Bygone (docs/next-three-games-plan.md, SH-4).
+    // Launched 2027-01-01 (docs/seven-games-plan.md section 2).
     waypoint: {
         label: 'Waypoint',
         launched: true,
@@ -109,10 +112,10 @@ export const GAMES = {
             tournament: ['waypoint-tournament', 'waypoint-tournament-bonus'],
         },
     },
-    // Launched 2027-01-01 together with Waypoint (docs/next-three-games-plan.md, SH-4).
+    // Hidden until 1 February (Tally) and 1 March (Bygone) 2027, docs/seven-games-plan.md section 2.
     tally: {
         label: 'Tally',
-        launched: true,
+        launched: false,
         logo: '/assets/images/tile-tally.png',
         scoreTypes: ['tally', 'tally-classic', 'tally-tournament', 'tally-tournament-bonus'],
         modes: {
@@ -123,7 +126,7 @@ export const GAMES = {
     },
     bygone: {
         label: 'Bygone',
-        launched: true,
+        launched: false,
         logo: '/assets/images/tile-bygone.png',
         scoreTypes: ['bygone', 'bygone-classic', 'bygone-tournament', 'bygone-tournament-bonus'],
         modes: {
@@ -138,6 +141,9 @@ export const GAMES = {
 export const LAUNCHED_GAMES = Object.fromEntries(
     Object.entries(GAMES).filter(([, game]) => game.launched === true)
 );
+
+/** The address of a game's page. */
+export const gamePath = (gameId) => GAMES[gameId].path ?? `/${gameId}`;
 
 export function isGameLaunched(gameId) {
     return GAMES[gameId]?.launched === true;

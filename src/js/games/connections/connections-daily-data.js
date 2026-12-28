@@ -29,7 +29,9 @@ export async function getTodayChallenge(dateString = getTodayDateString()) {
     const puzzleSnap = await getDoc(doc(db, PUZZLES_COLLECTION, lookupDate));
     if (!puzzleSnap.exists()) return null;
 
-    return { challengeId: puzzleSnap.data().challengeNumber, groups: puzzleSnap.data().groups };
+    // `sky`: a puzzle written for Skyglow (tools/skyglow-dailies.mjs), used instead of the loaded one.
+    const { challengeNumber, groups, sky } = puzzleSnap.data();
+    return { challengeId: challengeNumber, groups: sky ?? groups };
 }
 
 function attemptDocId(uid, dateString) {
