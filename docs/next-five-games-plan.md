@@ -1,5 +1,6 @@
 # Build plan: Skerry, Guyline, Plumage, Fleece and Stipple (games 10 to 14)
 
+> **This is Phase 2 of [seven-games-plan.md](seven-games-plan.md), which holds the dates, the overall progress and the order.**
 > Created 2026-12-27. **Plan only: no development has started.** Names chosen and modes approved by the owner on
 > 2026-12-27. Playable mock-ups of the basic puzzles, without the new rules (private to the owner):
 > https://claude.ai/artifact/4UousAaC8Q76eNYK9UqVsN. Every game also follows [adding-a-new-game.md](adding-a-new-game.md).
@@ -8,32 +9,22 @@
 
 ## 0. Start conditions
 
-Anything that touches the live site starts when all four are true. The rule tests (session 01 of each game) use only the
+Anything that touches the live site starts when all five are true. The rule tests (session 01 of each game) use only the
 private mock-up page, so they can run earlier:
 
-1. **Waypoint, Tally and Bygone are launched** (1 January 2027) and stable.
+1. **Waypoint, Tally and Bygone are launched** (1 January, 1 February and 1 March 2027) and stable.
 2. **The home page revamp is live** (HR-11). The new games are built in the new look, not in both.
 3. ~~The owner lifts marketing rule 1.~~ ✅ Lifted for these five games on 2026-12-27
    ([marketing-plan.md](marketing-plan.md), log).
 4. **The decisions in section 3 are made** (session NF-01).
+5. **Phase 1 (Skyglow and Underpaint) is on SIT**, ready to go live.
 
 Good to settle before the first Daily session (SK-07): the [points system revamp](points-system-revamp.md). Otherwise
 five new games are scored the old way and changed again later.
 
-### Launch dates (owner, 2026-12-27): a new game on the 1st of each month
+### Launch dates
 
-| Date | Goes live | Ready and hidden on live by | Marketing |
-|---|---|---|---|
-| Fri 1 Jan 2027 | Waypoint, Tally, Bygone (own plan) | done | 3 new games for the new year |
-| Early January | New home page (HR-11), after the owner's phone test | | A new picture to uncover every day |
-| **Mon 1 Feb** | **Skerry** | 25 Jan | Skerry launch |
-| **Mon 1 Mar** | **Guyline** | 22 Feb | Guyline launch |
-| **Thu 1 Apr** | **Plumage** | 25 Mar | Plumage launch; make clear it is real, it is April Fools' Day |
-| **Sat 1 May** | **Fleece** | 24 Apr | Fleece launch |
-| **Tue 1 Jun** | **Stipple** | 25 May | Stipple launch |
-
-**Wordle and Connections get their new form and name first** (owner, 2026-12-27), before Skerry is developed:
-[wordle-connections-plan.md](wordle-connections-plan.md). If that takes longer than January, the dates above move by a month.
+One new game on the 1st of each month (owner, 2026-12-27), after Phase 1. The dates are in [seven-games-plan.md](seven-games-plan.md) section 2.
 
 - All five may be built early and wait hidden. Only the launch is monthly.
 - **A game that isn't ready a week before waits for the next 1st**, or swaps places with one that is. Never rush a launch.
@@ -42,17 +33,7 @@ five new games are scored the old way and changed again later.
 
 ## 1. Progress
 
-⬜ to do = 0%, 🔄 in progress = half, ✅ done = all of a session's weight. Claude updates this at the end of every session.
-
-| Part | Share of the whole | Sessions | Progress |
-|---|---|---|---|
-| Shared work | 8% | 5 | 0% |
-| 1. Skerry | 18% | 14 | 6% |
-| 2. Guyline | 19% | 14 | 0% |
-| 3. Plumage | 16% | 14 | 0% |
-| 4. Fleece | 18% | 14 | 0% |
-| 5. Stipple | 21% | 19 | 0% |
-| **Overall** | **100%** | **80** | **1%** |
+In [seven-games-plan.md](seven-games-plan.md) section 3, updated at the end of every session. The status of each session is in the tables below.
 
 **Claude's working time, from last time:** Tally's sessions from solver to full test took about 65 minutes in all on
 22 December, and a set of 18 badges in ChatGPT took 20 to 30 minutes. Expect **roughly 2 hours of Claude's time per game**
@@ -102,7 +83,7 @@ Plumage's sizes are odd because of the cuckoo: 7 squares = 3 robins + 3 blue tit
 
 | # | Decision | Claude's proposal |
 |---|---|---|
-| S1 | Launch together or one by one? | ✅ **Decided 2026-12-27: one by one, on the 1st of each month** (section 0) |
+| S1 | Launch together or one by one? | ✅ **Decided 2026-12-27: one by one, on the 1st of each month** |
 | S2 | Order | Skerry, Guyline, Plumage, Fleece, Stipple. Skerry is the furthest along; the game that needs the most content last |
 | S3 | When to go on | Build early, launch monthly; after each launch look at the players before the next goes live. **Stopping after any game is fine** |
 | S4 | Scoring | Same as Waypoint and Tally: Daily up to 25, Classic × 0.8 / 1 / 1.3, tournament 30 per board; or the new points system if it is decided first |
@@ -119,7 +100,7 @@ Start one by saying, for example, *"Run session SK-01"*. 80 sessions in all. "Ne
 
 1. Read this plan, [adding-a-new-game.md](adding-a-new-game.md) and the game's `CLAUDE.md` once it exists.
 2. Work on branch `feature/next-five-games`; then `develop`, `sit`, `master` as usual.
-3. End with tests green, the session marked ✅ here, sections 1 and 7 updated, and a commit. Sessions run one after another
+3. End with tests green, the session marked ✅ here, section 7 here and the progress table in seven-games-plan.md updated, and a commit. Sessions run one after another
    without asking, and stop only where 👤 is needed.
 4. **Push, deploy, SIT and launch always need the owner's approval.**
 5. Boards are checked in Chrome **and** WebKit (Safari), and by the owner on a real phone.

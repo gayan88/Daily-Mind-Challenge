@@ -1,6 +1,7 @@
 # Plan: a new Wordle and a new Connections
 
-> Created 2026-12-27. **Plan only: no development has started.** The owner wants to keep both games, but with a wow of
+> **This is Phase 1 of [seven-games-plan.md](seven-games-plan.md), which holds the dates, the overall progress and the order of the sessions.**
+> Created 2026-12-27. Development started 2026-12-28 with Skyglow. The owner wants to keep both games, but with a wow of
 > their own, a new look and a new name. Both ideas were chosen by the owner on 2026-12-27 from playable mock-ups (private):
 > [living painting](https://claude.ai/artifact/K2MRcZ84w3npzaGRoqwM4n) and
 > [constellations](https://claude.ai/artifact/T23NyaC4ddctvkqW4wambv).
@@ -24,7 +25,7 @@ named the word "Wordle", the green and yellow tiles and the 5×6 grid
 
 - **Points, streaks, solved puzzles, badges and leaderboard places all stay.** Inside the code and database the games keep
   their ids `wordle` and `connections`; only what people see changes.
-- `/wordle` and `/connections` forward to the new addresses for good, so old links and shared results keep working.
+- `/wordle` and `/connections` forward to the new addresses (temporary for four weeks, then for good), so old links and shared results keep working.
 - The 18 badges of each game keep their ids and get new pictures.
 - A short note on the page for the first month: "Wordle is now NAME. Everything you earned is still here."
 
@@ -36,11 +37,11 @@ from search to Wordle, so check new players for four weeks after the change.
 | # | Decision | Claude's proposal |
 |---|---|---|
 | N1 | Names | **Decided by the owner, 27 Dec 2026:** **Underpaint** (living painting; the grey first layer a painter colours over) and **Skyglow** (constellations). No game with either name found. Skyglow: one US software-class trademark from 2011 (Optronic Technologies, serial 85240419), and the word also means light pollution. Ruled out: Easel, Stargaze (live trademarks), Brushwork (puzzle game on Steam, 2026), Sepia, Starline, Asterism, Pigment (games) |
-| N2 | Order and dates | **Order decided by the owner, 27 Dec 2026: both before Skerry.** The dates have to be set again; the first proposal was: Constellations on **Mon 15 February**, living painting on **Thu 15 April 2027**: mid-month, away from the new games on the 1st. The one with little search traffic goes first |
-| N3 | Living painting: missed days | This week's earlier days can still be played, for the picture but not for points or the streak |
-| N4 | Living painting: not solved in 6 guesses | The word is shown and its part is coloured anyway, without the win points. Every player gets the whole painting. (Today's Wordle hides the word and lets you try again every hour) |
+| N2 | Order and dates | **Order decided by the owner, 27 Dec 2026: Phase 1, before the five new games.** Skyglow first, because it brings little search traffic. Dates: seven-games-plan.md section 2 |
+| N3 | Living painting: missed days | Earlier days of this week (and last week's painting for one more week) can be played for the picture, not for points or the streak. "Show me" fills a part in |
+| N4 | Living painting: not solved in 6 guesses | As Wordle today: the word stays hidden and the player can try again after an hour for full points (changed proposal, 28 Dec 2026) |
 | N5 | Living painting: when to show the glow | After the 4th guess, not the 3rd, because the painting already helps |
-| N6 | Living painting: modes | Daily; **Gallery** (past paintings, as Classic); tournament (one painting, five words against the clock); Challenge a Friend stays with a plain word |
+| N6 | Living painting: modes | Daily, Tournament (themed: one picture, ten words; owner's idea), Challenge a Friend with a plain word. **Owner, 28 Dec 2026: no Gallery tab; finished paintings go to My pictures on the Profile page** |
 | N7 | Constellations: Easy / Medium / Hard | Easy: no word fits two groups. Medium: 2 such words. Hard: 4 or more |
 | N8 | Current Connections puzzles | **Owner to say whether any were copied from the New York Times.** Those are deleted (after asking), the rest can be reused |
 
@@ -50,13 +51,13 @@ The living painting must also feel different from "Today's picture" on the home 
 ## 4. Sessions
 
 Same rules as in [next-five-games-plan.md](next-five-games-plan.md) section 4. Start with, for example, *"Run session RC-01"*. 24 sessions in all.
-They go live only after the 1 January launch and the new home page.
+Dates: seven-games-plan.md section 2.
 
 ### Constellations (Connections)
 
 | Session | Work | Who | Weight | Status |
 |---|---|---|---|---|
-| **RC-01** Decisions and play-test | N1, N2, N7, N8; two harder skies in the mock-up; check on a real phone that drawing doesn't fight with scrolling | 👤 + 🤖 | 6 | ⬜ |
+| **RC-01** Decisions and play-test | N1, N2, N7, N8; two harder skies in the mock-up; check on a real phone that drawing doesn't fight with scrolling | 👤 + 🤖 | 6 | 🔄 |
 | **RC-02** Logo (ChatGPT) | Logo in the style of the other games; home tile and card logo | 👤 signs in + picks, 🤖 makes | 4 | ⬜ |
 | **RC-03** Sky maker and checker | Places 16 words so that every group is a line of neighbours and no lines cross; checks that only one answer works on the board; warns about words that fit two groups | 🤖 | 14 | ⬜ |
 | **RC-04** Drawings | About 60 line drawings with four star points each (animals, food, tools, music, sport …) and a plain star shape for groups without one | 🤖, 👤 looks | 10 | ⬜ |
@@ -73,13 +74,13 @@ They go live only after the 1 January launch and the new home page.
 
 | Session | Work | Who | Weight | Status |
 |---|---|---|---|---|
-| **RW-01** Decisions and play-test | N1 to N6; is it too easy? Try a painting with less obvious words | 👤 + 🤖 | 6 | ⬜ |
+| **RW-01** Decisions and play-test | N1 to N6; is it too easy? Try a painting with less obvious words | 👤 + 🤖 | 6 | 🔄 |
 | **RW-02** Logo (ChatGPT) | Logo in the style of the other games; home tile and card logo | 👤 signs in + picks, 🤖 makes | 4 | ⬜ |
 | **RW-03** Painting tool | Takes a painting, its seven words and the outline of each part; checks the words (five letters, real, not repeated for a year) and shows how each day will look | 🤖 | 10 | ⬜ |
 | **RW-04** First 8 paintings (ChatGPT) | Words first, then the painting that contains them. Each checked: all seven things clear, separate and easy to name; outlines made; no text or people | 👤 signs in, 🤖 makes, 👤 approves | 16 | ⬜ |
 | **RW-05** Board | Painting, week strip, round letter marks (no green and yellow tiles), keyboard, glow, colour coming in; painting and keyboard both visible on a phone; Chrome and WebKit | 🤖 | 14 | ⬜ |
 | **RW-06** Daily | Week and day logic, earlier days, word check, scoring, streak, finish popup, share picture without giving the word away | 🤖 | 14 | ⬜ |
-| **RW-07** Gallery, tournament, challenge | Past paintings, five words against the clock, Challenge a Friend with a plain word | 🤖 | 11 | ⬜ |
+| **RW-07** Themed tournament, challenge, My pictures | One picture with ten words, colours kept after a miss; Challenge a Friend with a plain word; finished paintings saved to My pictures (database rule shown to the owner first) | 🤖 | 11 | ⬜ |
 | **RW-08** Admin | Add a painting with its words, plan the weeks, warning below 3 weeks | 🤖 | 6 | ⬜ |
 | **RW-09** Achievements (ChatGPT) | 18 badges with new pictures, same ids: painter's studio scenes | 👤 signs in, 🤖 makes | 5 | ⬜ |
 | **RW-10** Rename and page content | Names, texts, questions and answers, share image, forwarding from `/wordle`, sitemap, documents, every place that lists the games | 🤖 | 6 | ⬜ |
@@ -101,3 +102,5 @@ They go live only after the 1 January launch and the new home page.
 | 2026-12-27 | Plan | Written after the owner chose both ideas from the mock-ups. No development |
 | 2026-12-27 | Names | Owner chose Underpaint (living painting) and Skyglow (constellations). N2 to N8 still open |
 | 2026-12-27 | Order | Owner: develop these two before the five new games. First step: both mock-ups moved into the normal game page (RC-01, RW-01) |
+| 2026-12-27 | RC-01, RW-01 (half) | Both mock-ups rebuilt in the normal game page: [Skyglow](https://claude.ai/artifact/73jh6vgShUGocbTAfdPbGL) and [Underpaint](https://claude.ai/artifact/R7LbWqHbsQrQ3n6fD8NBht) (private). Skyglow has Easy, Medium and Hard skies; a test board maker found one single answer in over 90% of random layouts, even with five words that fit two groups. Underpaint: painting beside the guesses, full width once solved. Waiting for the owner: play-test on a phone, N2 to N8 |
+| 2026-12-28 | Skyglow puzzles | Skyglow uses the same puzzle format as Connections (four groups of four words); the page places the words on the sky itself. So the database, Admin and saved history don't change |

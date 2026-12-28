@@ -4,6 +4,10 @@
 > all building done, content loaded and play-tested; the three games are live but **hidden** since
 > 2026-12-23. Nothing is needed from the owner before 1 January. What's left is below. Claude updates this file as items are cleared. Full history: `docs/next-three-games-plan.md`.
 
+> **Changed by the owner on 2026-12-28: only Waypoint launches on 1 January. Tally follows on 1 February and Bygone on 1 March**, so
+> each gets its own launch. Together with Waypoint: the new look and Skyglow, if the owner says go on 31 December at noon
+> ([seven-games-plan.md](seven-games-plan.md) section 2). Otherwise Waypoint goes alone from `feature/launch-day`.
+
 ## Owner, before launch
 
 | # | Task | By | Status |
