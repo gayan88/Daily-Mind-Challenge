@@ -58,7 +58,7 @@ Dates: seven-games-plan.md section 2.
 | Session | Work | Who | Weight | Status |
 |---|---|---|---|---|
 | **RC-01** Decisions and play-test | N1, N2, N7, N8; two harder skies in the mock-up; check on a real phone that drawing doesn't fight with scrolling | 👤 + 🤖 | 6 | 🔄 |
-| **RC-02** Logo (ChatGPT) | Logo in the style of the other games; home tile and card logo | 👤 signs in + picks, 🤖 makes | 4 | ⬜ |
+| **RC-02** Logo (ChatGPT) | Logo in the style of the other games; home tile and card logo | 👤 signs in + picks, 🤖 makes | 4 | ✅ |
 | **RC-03** Sky maker and checker | Places 16 words so that every group is a line of neighbours and no lines cross; checks that only one answer works on the board; warns about words that fit two groups | 🤖 | 14 | ✅ |
 | **RC-04** Drawings | About 60 line drawings with four star points each (animals, food, tools, music, sport …) and a plain star shape for groups without one | 🤖, 👤 looks | 10 | ✅ |
 | **RC-05** Board | Draw or tap, finished lines, "three of these", hints, big drawing on each find, final sky; Chrome and WebKit; keyboard | 🤖 | 14 | ✅ |
