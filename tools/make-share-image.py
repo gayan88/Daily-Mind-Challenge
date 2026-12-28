@@ -18,6 +18,8 @@ Taglines used 2026-12-23 (the next three games, hidden until launch):
   waypoint     Draw one line through every square.
   tally        Join the tiles, hit the target.
   bygone       Put six moments on the timeline.
+Tagline used 2026-12-28:
+  skyglow      Join the words, light up the sky.
 Then set og:image / twitter:image (width 1200, height 630) in src/html/<game>.html and copy the PNG
 to the reference folder's share-images/.
 """
