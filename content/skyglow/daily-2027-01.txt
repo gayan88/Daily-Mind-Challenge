@@ -1,0 +1,158 @@
+# Skyglow Dailies, January 2027. One puzzle per block: a date, then 4 groups "Name | drawing | WORDS".
+# WORD>2 = this word also fits group 2 (1 to 4) of the same puzzle: the trap. tools/skyglow-dailies.mjs
+# checks that the lines on the sky still leave only one answer.
+2027-01-01
+At a party | cake | BALLOON CAKE CANDLE HAT>4
+Shades of white | brush | IVORY PEARL CREAM SNOW>3
+Weather | cloud | RAIN HAIL FOG WIND
+Winter clothes | hat | SCARF GLOVES BOOTS COAT
+2027-01-02
+Fruit | apple | PEAR PLUM FIG DATE>4
+Shades of green | brush | LIME>1 OLIVE>1 MINT>3 JADE
+Herbs | leaf | SAGE>2 BASIL THYME DILL
+Units of time | clock | DAY WEEK MONTH YEAR
+2027-01-03
+Chess pieces | crown | QUEEN KNIGHT ROOK>2 BISHOP
+Birds | bird | KITE CRANE SWIFT MARTIN
+Parts of a ship | boat | DECK MAST KEEL BOW
+Played by their strings | harp | HARP LUTE CELLO BANJO
+2027-01-04
+Trees | tree | ASH PINE ELM FIR
+In a toolbox | hammer | BOLT NAIL SCREW FILE
+Fish | fish | PIKE SOLE PERCH SKATE
+Hot drinks | cup | COCOA TEA LATTE MOCHA
+2027-01-05
+Shoes | shoe | BOOT CLOG LOAFER SANDAL
+Dances | note | TANGO SALSA>3 WALTZ POLKA
+Sauces and dips | fork | PESTO GRAVY KETCHUP HUMMUS
+Parts of a foot | star | HEEL>1 TOE ARCH ANKLE
+2027-01-06
+Planets | planet | MARS VENUS SATURN EARTH>2
+Under your feet | mountain | SOIL MUD SAND CLAY
+Metals | hammer | IRON>4 COPPER TIN ZINC
+On a golf course | flag | TEE GREEN BUNKER FLAG
+2027-01-07
+Bodies of water | boat | LAKE RIVER STREAM POND
+On a keyboard | key | SHIFT ENTER SPACE ESCAPE>3
+Run away | comet | FLEE BOLT DASH SCRAM
+For baking | cake | FLOUR SUGAR YEAST BUTTER
+2027-01-08
+Money | coin | COIN NOTE>2 CHEQUE CASH
+In music | note | SCALE>3 CHORD TUNE BEAT
+Parts of a fish | fish | FIN GILL TAIL MOUTH>4
+Parts of a river | boat | BANK>1 BED SOURCE DELTA
+2027-01-09
+Playing cards | cards | KING QUEEN JACK>2 ACE
+In a car | car | WHEEL BRAKE HORN>3 SEAT>4
+Instruments | note | DRUM FLUTE PIANO VIOLIN
+Furniture | chair | TABLE SOFA STOOL BENCH
+2027-01-10
+Before "light" | bulb | DAY FLASH>4 SPOT MOON>3
+In space | planet | STAR COMET PLANET ASTEROID
+Pets | cat | HAMSTER RABBIT PARROT KITTEN
+Photography | eye | LENS ZOOM TRIPOD FILTER
+2027-01-11
+Kinds of bread | bread | BAGEL>3 ROLL>2 PITA NAAN
+Turn around | star | SPIN TURN TWIST FLIP
+Breakfast | cup | CEREAL PORRIDGE WAFFLE YOGURT
+On a plane | plane | WING PILOT AISLE ENGINE
+2027-01-12
+Nuts | tree | ALMOND CASHEW WALNUT PECAN
+Parts of a plant | flower | ROOT STEM LEAF>3 PETAL
+In a book | book | PAGE COVER INDEX SPINE>4
+Bones | tooth | RIB SKULL JAW HIP
+2027-01-13
+In a theatre | mask | STAGE CURTAIN>2 ACTOR SCRIPT
+Around a window | house | BLIND SHUTTER GLASS>3 FRAME>4
+Drink from it | cup | MUG CUP TUMBLER FLASK
+In snooker | ball | CUE POCKET CHALK TRIANGLE
+2027-01-14
+Sweet things | cake | HONEY>3 SYRUP JAM TOFFEE
+On the road | car | TRUCK BUS TAXI VAN
+What you call a loved one | heart | DARLING DEAR ANGEL LOVE
+Kinds of deer | cow | MOOSE ELK REINDEER ROE
+2027-01-15
+Fabrics | hat | SILK>3 WOOL>3 DENIM COTTON>3
+Farm animals | cow | SHEEP GOAT COW PIG
+Soft things | cloud | FEATHER PILLOW CLOUD CUSHION
+With a computer | bulb | MOUSE SCREEN CABLE LAPTOP
+2027-01-16
+Sports | ball | TENNIS GOLF RUGBY HOCKEY
+Insects | bee | CRICKET>1 BEE MOTH ANT
+In a courtroom | hammer | JUDGE JURY WITNESS LAWYER
+Things with strings | kite | RACKET GUITAR KITE PUPPET
+2027-01-17
+Colours | brush | RED ORANGE>3 PINK>2 PURPLE
+Flowers | flower | ROSE TULIP DAISY LILY
+Fruit | apple | APPLE PEACH>1 MANGO LEMON
+Jewels | gem | RUBY OPAL PEARL AMBER>1
+2027-01-18
+Hats | hat | CAP>2 BERET BOWLER FEZ
+On a bottle | cup | LID CORK LABEL NECK>3
+Parts of the body | heart | SHOULDER KNEE CHEST>4 THUMB
+Keep your things in it | house | DRAWER SHELF WARDROBE CABINET
+2027-01-19
+Dogs | dog | POODLE BOXER>2 PUG BEAGLE
+Fighters | crown | WRESTLER FENCER NINJA SAMURAI
+At bedtime | moon | PILLOW BLANKET DREAM PYJAMAS
+Soups | fork | TOMATO ONION LENTIL NOODLE
+2027-01-20
+On a mountain | mountain | PEAK SLOPE CLIFF RIDGE
+A quick look | eye | PEEP GLANCE GLIMPSE GANDER>3
+Farm birds | bird | GOOSE DUCK HEN TURKEY>4
+Countries | flag | CHAD PERU CUBA FIJI
+2027-01-21
+Parts of a tree | tree | BARK>2 TRUNK>3 BRANCH TWIG
+Sounds a dog makes | dog | GROWL WOOF HOWL WHINE
+Luggage | bag | SUITCASE BACKPACK HOLDALL SATCHEL
+Drinks | cup | JUICE WATER SODA MILK
+2027-01-22
+Ways to cook | fork | FRY BOIL>2 ROAST GRILL
+Be very angry | comet | FUME RAGE SEETHE STEAM>1
+Forms of water | snowflake | ICE DEW FROST MIST
+In a garden | flower | LAWN FENCE SHED POND
+2027-01-23
+Tennis shots | ball | SERVE>3 LOB VOLLEY SMASH>2
+Break apart | star | CRACK SNAP SHATTER BURST
+In a restaurant | fork | MENU WAITER TABLE BILL>4
+On a bird | bird | BEAK FEATHER CLAW WING
+2027-01-24
+Shapes | ring | CIRCLE SQUARE>2 OVAL CUBE
+In a city | house | STREET PARK STATION MARKET
+Cold things | snowflake | ICEBERG FRIDGE SNOWMAN IGLOO
+At the fair | flag | CAROUSEL SWINGS SLIDE TENT
+2027-01-25
+Pasta | fork | PENNE ORZO FUSILLI LASAGNE
+Write or draw with it | pencil | PEN>3 CHALK CRAYON MARKER
+Animal homes | bee | NEST DEN HIVE BURROW
+They tell the time | clock | WATCH SUNDIAL TIMER CLOCK
+2027-01-26
+Kinds of music | note | JAZZ BLUES SOUL ROCK>2
+Stones | mountain | PEBBLE BOULDER GRAVEL MARBLE
+Playground games | kite | TAG HOPSCOTCH CHASE SKIPPING
+Seafood | fish | CRAB MUSSEL PRAWN SQUID
+2027-01-27
+Ways to walk | shoe | STROLL MARCH>2 AMBLE HIKE
+Months | clock | MAY JUNE APRIL AUGUST
+In charge | crown | BOSS CHIEF LEADER HEAD>4
+On your face | eye | NOSE CHIN CHEEK MOUTH
+2027-01-28
+Before "ball" | ball | SNOW FOOT>2 BASKET>3 BASE
+Units of length | ruler | INCH YARD MILE METRE
+Containers | bag | BOX CRATE BUCKET BARREL
+In the army | flag | MAJOR CAPTAIN GENERAL PRIVATE
+2027-01-29
+They stick | heart | GLUE TAPE>2 PASTE GUM>4
+Measure with it | ruler | RULER>3 SCALES TIMER COMPASS
+Royal people | crown | KING EMPEROR TSAR QUEEN
+From a sweet shop | cake | FUDGE MINT LOLLY CARAMEL
+2027-01-30
+Boats | boat | FERRY CANOE YACHT RAFT
+In a storm | cloud | THUNDER RAIN GALE LIGHTNING
+In fairy tales | moon | WITCH GIANT>4 DRAGON PRINCE
+Very big | mountain | HUGE VAST MASSIVE ENORMOUS
+2027-01-31
+In space | rocket | ROCKET>2 ORBIT PLANET>3 GALAXY
+Salad | leaf | LETTUCE RADISH CUCUMBER TOMATO
+Round things | ball | RING>4 COIN WHEEL PLATE
+At a wedding | heart | BRIDE CAKE VEIL GROOM

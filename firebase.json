@@ -26,6 +26,9 @@
         "headers": [{ "key": "Cache-Control", "value": "max-age=3600" }]
       }
     ],
+    "redirects": [
+      { "source": "/connections", "destination": "/skyglow", "type": 302 }
+    ],
     "rewrites": [
       { "source": "/", "destination": "/html/index.html" },
       { "source": "/leaderboard", "destination": "/html/leaderboard.html" },
@@ -36,7 +39,7 @@
       { "source": "/wordle", "destination": "/html/wordle.html" },
       { "source": "/sudoku", "destination": "/html/sudoku.html" },
       { "source": "/wordsearch", "destination": "/html/wordsearch.html" },
-      { "source": "/connections", "destination": "/html/connections.html" },
+      { "source": "/skyglow", "destination": "/html/skyglow.html" },
       { "source": "/quilt", "destination": "/html/quilt.html" },
       { "source": "/pounce", "destination": "/html/pounce.html" },
       { "source": "/waypoint", "destination": "/html/waypoint.html" },

@@ -73,7 +73,7 @@ async function run(name, launch) {
     await open();
     check(/Playing as a guest 490 XP to Novice II Save my progress Keep it for good, on any device. See all ranks$/.test(await text('#profile-hero')), `${name} guest: hero (${await text('#profile-hero')})`);
     check(await text('#profile-pictures') === 'My pictures Today ? ? ? Next piece: Quilt →', `${name} guest: today's piece and the next one (${await text('#profile-pictures')})`);
-    check(/^My badges .* Sudoku 1 of 25 /.test(await text('#profile-badges')) && await page.$$eval('.profile-games img.badge-locked', (e) => e.length) === 9, `${name} guest: 9 badges to earn, their game first`);
+    check(/^My badges .* Sudoku 1 of 25 /.test(await text('#profile-badges')) && await page.$$eval('.profile-games img.badge-locked', (e) => e.length) === 7, `${name} guest: 7 badges to earn, their game first`);
     check(/Complete 3 Daily Challenges 1 of 3 \+75 XP/.test(await text('#profile-missions')) && !/Facebook/.test(await text('#profile-missions')), `${name} guest: three missions`);
     await page.click('#profile-missions .row-more');
     check(/Facebook/.test(await text('#profile-missions')) && !await page.$('#profile-missions .row-more'), `${name} guest: "See all 5"`);

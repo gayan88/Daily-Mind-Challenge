@@ -188,7 +188,9 @@ async function run(name, launch) {
         check(await text(page, 'h1') === "Reveal today's picture", `${name} visitor: greeting`);
         check(await page.$$eval('#picture-squares a', (els) => els.map((a) => a.getAttribute('href')).join()) === '/sudoku,/quilt,/pounce,/wordle', `${name} visitor: the popular 4 in the picture`);
         check(await text(page, '#picture-count') === '0 of 4' && await text(page, '#picture-cta') === 'Play Sudoku to reveal your first piece \u2192' && await page.$$eval('#picture-steps li', (e) => e.map((s) => s.textContent).join('')) === '1234' && await page.$eval('#picture-cta', (a) => a.getAttribute('href')) === '/sudoku', `${name} visitor: 0 of 4, first game next`);
-        check(await page.$$eval('#game-grid .game-card a', (els) => els.length) === 9, `${name} visitor: all 9 games are linked`);
+        check(await page.$$eval('#game-grid .game-card a', (els) => els.length) === 7, `${name} visitor: all 7 games are linked`);
+        check(/^In \d+ (day|hour|minute)/.test(await text(page, '#soon-countdown')) || await page.$eval('#soon-card', (e) => e.hidden), `${name} visitor: Underpaint's countdown (${await text(page, '#soon-countdown')})`);
+        check(await page.$('#soon-card .game-card-star') === null, `${name} visitor: no star on the game that isn't here yet`);
         check(await page.$eval('#home-rank', (el) => el.hidden) && await page.evaluate(() => !document.querySelector('.hlb-card, #leaderboard-preview')), `${name} visitor: no rank line, no leaderboard`);
         await page.waitForSelector('.picture-piece-hidden', { state: 'attached', timeout: 30000 });
         check(await page.$$eval('.picture-piece-hidden', (els) => els.length === 4 && els.every((e) => /blur/.test(getComputedStyle(e).filter))), `${name} visitor: 4 blurred hints`);
@@ -196,19 +198,19 @@ async function run(name, launch) {
         check(!(await page.isVisible('#picture-share')), `${name} visitor: nothing to share yet`);
         check(await page.$$eval('#site-footer a', (e) => ['/leaderboard', 'https://www.facebook.com/groups/playdailymindchallenge', 'https://www.instagram.com/playdailymindchallenge'].every((h) => e.some((a) => a.getAttribute('href') === h))), `${name} visitor: Leaderboard, Facebook Group and Instagram are in the footer`);
         await look(page, 'visitor');
-        await star(page, 'tally');
+        await star(page, 'waypoint');
         await page.click('.star-box-choice[data-out="quilt"]');
         await page.reload({ waitUntil: 'domcontentloaded' });
         await page.waitForSelector('.game-card-star', { timeout: 90000 });
-        check(await squares(page) === '/sudoku,/tally,/pounce,/wordle', `${name} visitor: a star change is remembered after a reload`);
+        check(await squares(page) === '/sudoku,/waypoint,/pounce,/wordle', `${name} visitor: a star change is remembered after a reload`);
         await page.click('#signup-card-btn');
         check(await page.isVisible('#auth-modal #panel-signup'), `${name} visitor: Create free account opens Sign Up`);
     };
     const guest = async () => {
         const page = await newContext();
-        await withAccount(page, null, ['sudoku', 'quilt', 'tally']);
+        await withAccount(page, null, ['sudoku', 'quilt', 'waypoint']);
         // Most played first: the 3 games just played (a tie, so in the usual order), then popular.
-        check(await page.$$eval('#picture-squares a', (els) => els.map((a) => a.getAttribute('href')).join()) === '/sudoku,/quilt,/tally,/pounce', `${name} guest: played games first, then popular`);
+        check(await page.$$eval('#picture-squares a', (els) => els.map((a) => a.getAttribute('href')).join()) === '/sudoku,/quilt,/waypoint,/pounce', `${name} guest: played games first, then popular`);
         check(await text(page, '#picture-count') === '3 of 4' && await page.$$eval('#picture-steps li', (e) => e.map((s) => s.textContent).join('')) === '\u2713\u2713\u27134' && await text(page, '#picture-cta') === 'Play Pounce to reveal the next piece \u2192', `${name} guest: 3 of 4, Pounce next`);
         check(await next(page) === '/pounce', `${name} guest: the next game's square is outlined`);
         check(await text(page, 'h1') === 'Just 1 piece to go!' && /^Solve 1 more puzzle to /.test(await text(page, '#home-lead')), `${name} guest: greeting (${await text(page, 'h1')}) and progress line`);
@@ -231,28 +233,28 @@ async function run(name, launch) {
         await star(page, 'sudoku');
         check(/already revealed today, so it stays/.test(await box(page)), `${name} guest: a revealed game can't be unstarred`);
         await page.setViewportSize(SIZES.phone);
-        await star(page, 'bygone');
-        check(/Put Bygone in your picture instead of:/.test(await box(page)) && await page.$$eval('.star-box-choice', (e) => e.map((b) => b.dataset.out).join()) === 'pounce' && /Sudoku, Quilt and Tally are/.test(await box(page)), `${name} guest: asks which to replace, only the hidden one offered`);
+        await star(page, 'wordsearch');
+        check(/Put Word Search in your picture instead of:/.test(await box(page)) && await page.$$eval('.star-box-choice', (e) => e.map((b) => b.dataset.out).join()) === 'pounce' && /Sudoku, Quilt and Waypoint are/.test(await box(page)), `${name} guest: asks which to replace, only the hidden one offered`);
         const asked = await page.evaluate(readabilityProblems);
         check(asked.length === 0, `${name} guest: the question is readable and tappable${asked.length ? `: ${asked}` : ''}`);
         check(await page.$eval('#star-box', (el) => { const r = el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }), `${name} guest: the question is on screen next to the tapped card`);
         await page.screenshot({ path: `${out}/home-${name}-ask.png` });
         await page.click('.star-box-cancel');
-        check(await box(page) === '' && await squares(page) === '/sudoku,/quilt,/tally,/pounce', `${name} guest: Cancel changes nothing`);
+        check(await box(page) === '' && await squares(page) === '/sudoku,/quilt,/waypoint,/pounce', `${name} guest: Cancel changes nothing`);
         await star(page, 'pounce');
-        check(/^Saved\. Star another/.test(await box(page)) && await squares(page) === '/sudoku,/quilt,/tally,#all-games', `${name} guest: unstar leaves an empty square`);
-        await star(page, 'bygone');
-        check(/^Saved\. Bygone is now/.test(await box(page)) && await squares(page) === '/sudoku,/quilt,/tally,/bygone', `${name} guest: the next star fills it`);
+        check(/^Saved\. Star another/.test(await box(page)) && await squares(page) === '/sudoku,/quilt,/waypoint,#all-games', `${name} guest: unstar leaves an empty square`);
+        await star(page, 'wordsearch');
+        check(/^Saved\. Word Search is now/.test(await box(page)) && await squares(page) === '/sudoku,/quilt,/waypoint,/wordsearch', `${name} guest: the next star fills it`);
         await page.waitForFunction(async () => {
             const { auth, db } = await import('/js/api/firebase-init.js');
             const { doc, getDoc } = await import('https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js');
-            return (await getDoc(doc(db, 'guests', auth.currentUser.uid))).data().myGames.join() === 'sudoku,quilt,tally,bygone';
+            return (await getDoc(doc(db, 'guests', auth.currentUser.uid))).data().myGames.join() === 'sudoku,quilt,waypoint,wordsearch';
         }, null, { timeout: 30000, polling: 500 });
-        check((await page.evaluate(() => window.gaEvents.filter((e) => e.name === 'star_changed').map((e) => `${e.params.game}:${e.params.action}`).join())) === 'pounce:remove,bygone:add', `${name} guest: star events sent`);
+        check((await page.evaluate(() => window.gaEvents.filter((e) => e.name === 'star_changed').map((e) => `${e.params.game}:${e.params.action}`).join())) === 'pounce:remove,wordsearch:add', `${name} guest: star events sent`);
         await page.goto(`${site}/#all-games`, { waitUntil: 'domcontentloaded' });
         await page.reload({ waitUntil: 'domcontentloaded' });
         await ready(page);
-        check(await squares(page) === '/sudoku,/quilt,/tally,/bygone', `${name} guest: stars survive a reload`);
+        check(await squares(page) === '/sudoku,/quilt,/waypoint,/wordsearch', `${name} guest: stars survive a reload`);
         check(!/Your stars choose/.test(await text(page, '#picture-note')), `${name} guest: the hint shows only once`);
         await page.waitForTimeout(300);
         check(await page.$eval('#all-games', (e) => Math.abs(e.getBoundingClientRect().top) < 200), `${name} guest: /#all-games opens at the games`);
@@ -289,7 +291,7 @@ async function run(name, launch) {
     };
     const member = async () => {
         const page = await newContext();
-        await withAccount(page, `m${name}${Date.now() % 1e7}`, ['sudoku', 'quilt', 'pounce', 'wordle', 'bygone']);
+        await withAccount(page, `m${name}${Date.now() % 1e7}`, ['sudoku', 'quilt', 'pounce', 'wordle', 'wordsearch']);
         check(await text(page, '#picture-count') === '4 of 4' && await page.$$eval('#picture-steps li', (e) => e.map((s) => s.textContent).join('')) === '\u2713\u2713\u2713\u2713' && await page.$eval('.picture-card', (e) => e.matches('.picture-complete.picture-gold')), `${name} member: picture complete, gold frame`);
         check(/Novice/.test(await text(page, '#home-rank')) && /[1-9]\d* \/ 500 XP/.test(await text(page, '#home-rank')), `${name} member: rank line shows real XP`);
         check(await next(page) === '', `${name} member: no outline once complete`);

@@ -1,5 +1,5 @@
 // "Today's picture" from first game to gold frame (home page revamp, HR-09), in Chrome and WebKit: a
-// guest who signs up part-way and a member each finish all 9 Dailies on the real game pages, then open
+// guest who signs up part-way and a member each finish all 7 Dailies on the real game pages, then open
 // the home page. Only the board is replaced (it finishes when the test says so); saving, XP, streak,
 // popup and picture are each page's own code. From the repo root:
 //   PATH="/opt/homebrew/opt/openjdk/bin:$PATH" firebase emulators:exec --only firestore,auth,hosting \
@@ -18,7 +18,7 @@ let failures = 0;
 const check = (cond, msg) => { if (!cond) failures++; console.log(`${cond ? 'PASS' : 'FAIL'} ${msg}`); };
 
 // ---- Content: the newer games have seed scripts; the other five need only a readable puzzle.
-for (const g of ['pounce', 'waypoint', 'tally', 'bygone']) execFileSync('node', [join(tools, `${g}-emulator-seed.mjs`)], { stdio: 'ignore' });
+for (const g of ['pounce', 'waypoint']) execFileSync('node', [join(tools, `${g}-emulator-seed.mjs`)], { stdio: 'ignore' });
 const enc = (v) => (Array.isArray(v) ? { arrayValue: { values: v.map(enc) } }
     : v && typeof v === 'object' ? { mapValue: { fields: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, enc(x)])) } }
         : typeof v === 'number' ? { integerValue: String(v) } : { stringValue: v });
@@ -31,7 +31,7 @@ const PUZZLES = {
     wordle: { word: 'plant' },
     sudoku: { puzzle: '0'.repeat(81), solution: '1'.repeat(81) },
     wordsearch: { theme: 'Garden', words: ['ROSE', 'TULIP'] },
-    connections: { groups: [1, 2, 3, 4].map((n) => ({ category: `Group ${n}`, words: ['A', 'B', 'C', 'D'].map((w) => w + n), difficulty: n })) },
+    connections: { groups: [1, 2, 3, 4].map((n) => ({ name: `Group ${n}`, words: ['A', 'B', 'C', 'D'].map((w) => w + n), difficulty: n })) },
     quilt: { title: 'Heart', difficulty: 'easy', width: 2, height: 1, palette: ['#ff0000'], pixels: ['00'], rects: [{ x: 0, y: 0, w: 2, h: 1 }], clues: [{ x: 0, y: 0, n: 2 }] },
 };
 for (const [g, puzzle] of Object.entries(PUZZLES)) {
@@ -40,7 +40,7 @@ for (const [g, puzzle] of Object.entries(PUZZLES)) {
 }
 
 const RESULT = {
-    won: true, attempts: 3, guessStates: [['correct', 'correct', 'correct', 'correct', 'correct']], guessHistory: [], mistakes: 0, errors: 0,
+    won: true, attempts: 3, guessStates: [['correct', 'correct', 'correct', 'correct', 'correct']], guessHistory: [], guesses: [], mistakes: 0, errors: 0,
     timeTakenSeconds: 200, wordsFound: 2, totalWords: 2, perfect: false, undos: 0, removals: 0, tips: 0, clears: 0,
     trueNorth: false, joins: 3, nudges: 0, restarts: 0, bullseye: false, checksUsed: 1, correct: 6, clues: 0, spotOn: false,
 };
@@ -105,7 +105,7 @@ async function run(name, launch) {
         for (const [game, expected] of list) {
             const text = await play(page, game);
             check(expected.test(text), `${name} ${who} ${game}: "${text.slice(0, 80)}"`);
-            if (who === 'guest' && (game === 'tally' || game === 'bygone')) { await page.waitForTimeout(700); await page.screenshot({ path: `${out}/journey-${name}-${game}.png` }); }
+            if (who === 'guest' && (game === 'waypoint' || game === 'wordsearch')) { await page.waitForTimeout(700); await page.screenshot({ path: `${out}/journey-${name}-${game}.png` }); }
         }
     };
     const home = async (page, who) => {
@@ -118,7 +118,7 @@ async function run(name, launch) {
             collected: document.querySelectorAll('.album-picture-gold').length,
             signup: !document.getElementById('signup-card').hidden,
         }));
-        check(seen.count === '4 of 4' && seen.gold && seen.done === 9 && seen.collected === 1 && !seen.signup, `${name} ${who}: home shows all 9 finished, a gold picture in the collection, no sign-up box (${JSON.stringify(seen)})`);
+        check(seen.count === '4 of 4' && seen.gold && seen.done === 7 && seen.collected === 1 && !seen.signup, `${name} ${who}: home shows all 7 finished, a gold picture in the collection, no sign-up box (${JSON.stringify(seen)})`);
         check(page.errors.length === 0, `${name} ${who}: no page errors${page.errors.length ? `: ${page.errors.slice(0, 3).join(' | ')}` : ''}`);
     };
     const none = /^(?!.*(Enjoyed|revealed)).*Your first .*See today's picture$/;
@@ -127,19 +127,19 @@ async function run(name, launch) {
     const guest = async () => {
         const page = await newPlayer();
         await page.evaluate(async () => { await (await import('/js/utils/guest-start.js')).startGuestSession(); });
-        await steps(page, 'guest', [['tally', /revealed a piece! Your first Tally! Next piece/], ['sudoku', /revealed a piece! Your first Sudoku!/], ['bygone', /Enjoyed Bygone\?.*instead of: Quilt Pounce/]]);
+        await steps(page, 'guest', [['waypoint', /revealed a piece! Your first Waypoint! Next piece/], ['sudoku', /revealed a piece! Your first Sudoku!/], ['wordsearch', /Enjoyed Word Search\?.*instead of: Quilt Pounce/]]);
         await signUp(page, `g${name}${Date.now() % 1e8}`, true);
-        await steps(page, 'guest who signed up', [['quilt', /revealed a piece! Your first Quilt!/], ['pounce', /whole picture/], ['wordle', none], ['wordsearch', none], ['connections', none], ['waypoint', none]]);
+        await steps(page, 'guest who signed up', [['quilt', /revealed a piece! Your first Quilt!/], ['pounce', /whole picture/], ['wordle', none], ['connections', none]]);
         await home(page, 'guest who signed up');
     };
     const member = async () => {
         const page = await newPlayer();
         await signUp(page, `m${name}${Date.now() % 1e8}`, false);
-        await steps(page, 'member', [['wordle', /revealed a piece! Your first Wordle!/], ['connections', /Enjoyed Connections\?/]]);
+        await steps(page, 'member', [['wordle', /revealed a piece! Your first Wordle!/], ['connections', /Enjoyed Skyglow\?/]]);
         await page.click('.picture-step [data-out="quilt"]');
         await page.waitForFunction(() => /^Saved/.test(document.querySelector('.picture-step').innerText), null, { timeout: 20000 });
-        check((await page.$$('.picture-step .picture-piece')).length === 2, `${name} member: starring Connections on its page reveals its piece`);
-        await steps(page, 'member', [['sudoku', /revealed a piece! Your first Sudoku!/], ['pounce', /whole picture/], ['quilt', /gold frame/], ['wordsearch', none], ['waypoint', none], ['tally', none], ['bygone', none]]);
+        check((await page.$$('.picture-step .picture-piece')).length === 2, `${name} member: starring Skyglow on its page reveals its piece`);
+        await steps(page, 'member', [['sudoku', /revealed a piece! Your first Sudoku!/], ['pounce', /whole picture/], ['quilt', /gold frame/], ['wordsearch', none], ['waypoint', none]]);
         await home(page, 'member');
     };
     await Promise.all([guest, member].map((f) => f().catch((e) => check(false, `${name} ${f.name}: ${e.message.split('\n')[0]}`))));

@@ -18,7 +18,7 @@ read-only/derived-only follow-up to Phase 3, picked back up after being deferred
 
 ## Files
 
-- **`game-registry.js`** — `GAMES`: stable `gameId` -> `{ label, launched, logo, scoreTypes, modes }`.
+- **`game-registry.js`** — `GAMES`: stable `gameId` -> `{ label, launched, logo, scoreTypes, modes, path? }` (`path`: address when not `/<gameId>`, link with `gamePath()`).
   **`launched` (2026-12-06) is the hidden-launch switch:** player-facing code reads `LAUNCHED_GAMES`
   (achievement-registry, progression-service, championship-service, mission-service, points.js#checkPlayedTodayAll,
   the leaderboard picker and Overall totals via `UNLAUNCHED_SCORE_TYPES`); Admin sections and

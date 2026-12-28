@@ -31,6 +31,9 @@ in.
 | [pounce-backlog.md](pounce-backlog.md) | Pounce tickets (Claude + owner) with per-sprint notes and test results |
 | [pounce-release-notes.md](pounce-release-notes.md) | Pounce release notes, test results, deploy order and rollback steps |
 | [next-three-games-plan.md](next-three-games-plan.md) | **The build plan for games 7–9** (Waypoint, Tally, Bygone): weighted tasks with % progress per game and overall, hidden-until-launch rule, progress log |
+| [seven-games-plan.md](seven-games-plan.md) | **The main plan for the next 7 games**: Phase 1 = Skyglow and Underpaint (renewed Connections and Wordle), Phase 2 = Skerry, Guyline, Plumage, Fleece, Stipple. Timetable, progress, open decisions |
+| [next-five-games-plan.md](next-five-games-plan.md) | **The build plan for games 10–14** (Skerry, Guyline, Plumage, Fleece, Stipple): rules, the look every new game follows, sessions, logo and badge briefs for ChatGPT, progress. Not started |
+| [wordle-connections-plan.md](wordle-connections-plan.md) | **Plan for renewing Wordle and Connections**: Underpaint (living painting) and Skyglow (constellations), what players keep, sessions. Not started |
 | [launch-tracker.md](launch-tracker.md) | **What's left before and on launch day (1 January 2027)** for Waypoint, Tally and Bygone: owner and Claude items, ticked off as they're done |
 | [home-page-revamp.md](home-page-revamp.md) | **The new home page, "Today's picture"** (decided 2026-12-24/25, build after launch): 4 squares from "My 4 games", page layout, changing games, daily ChatGPT picture, share cards |
 | [content-loading-checklist.md](content-loading-checklist.md) | Step-by-step Admin loading for the three new games (Dailies, Classic, tournaments, Bygone's event bank) |

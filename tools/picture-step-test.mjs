@@ -1,4 +1,4 @@
-// "Today's picture" on all 9 game pages (home page revamp, HR-07), in system Chrome and WebKit against
+// "Today's picture" on all game pages (home page revamp, HR-07), in system Chrome and WebKit against
 // the local emulators: the done screen on every page, and the popup's picture part in
 // every game's own summary popup (piece revealed, offer, star, not now, gold frame). A real finished
 // Daily is covered by tools/pounce-e2e-test.mjs. From the repo root:
@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 const out = process.argv[2] ?? '.';
 const site = `http://127.0.0.1:${process.argv[3] || 5002}`;
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const GAMES = ['wordle', 'sudoku', 'wordsearch', 'connections', 'quilt', 'pounce', 'waypoint', 'tally', 'bygone'];
+const GAMES = ['wordle', 'sudoku', 'wordsearch', 'connections', 'quilt', 'pounce', 'waypoint'];
 let failures = 0;
 const check = (cond, msg) => { if (!cond) failures++; console.log(`${cond ? 'PASS' : 'FAIL'} ${msg}`); };
 
@@ -73,8 +73,8 @@ async function run(name, launch) {
             await (await import('/js/progression/picture-data.js')).saveSlots(auth.currentUser.uid, ['sudoku', 'quilt', 'pounce', 'wordle']);
         });
         check(/revealed a piece[\s\S]*Your first Sudoku![\s\S]*Next piece: Quilt/.test(await finish(page, 'sudoku')), `${name}: a starred game reveals a piece`);
-        const offer = await finish(page, 'tally');
-        check(/Enjoyed Tally\?/.test(offer) && /Sudoku is already revealed today, so it stays/.test(offer), `${name}: a game not starred is offered`);
+        const offer = await finish(page, 'waypoint');
+        check(/Enjoyed Waypoint\?/.test(offer) && /Sudoku is already revealed today, so it stays/.test(offer), `${name}: a game not starred is offered`);
         check(await page.$$eval('.picture-step [data-out]', (e) => e.map((b) => b.dataset.out).join()) === 'quilt,pounce,wordle', `${name}: only games not revealed can be replaced`);
         const sizes = await page.$$eval('.picture-step button, .picture-step a', (e) => e.map((b) => b.getBoundingClientRect()).every((r) => r.height >= 47.5 && r.right <= innerWidth && r.left >= 0));
         check(sizes, `${name}: buttons are at least 48 px and fit the phone`);
@@ -82,20 +82,20 @@ async function run(name, launch) {
         await page.screenshot({ path: `${out}/step-${name}-offer.png` });
         await page.click('.picture-step-no');
         check(!/Enjoyed/.test(await stepText(page)) && await myGames(page) === 'sudoku,quilt,pounce,wordle', `${name}: Not now changes nothing`);
-        await finish(page, 'bygone');
+        await finish(page, 'wordsearch');
         await page.click('.picture-step [data-out="wordle"]');
         await page.waitForFunction(() => /^Saved/.test(document.querySelector('.picture-step').innerText));
-        check(/revealed a piece/.test(await stepText(page)) && (await page.$$('.picture-step .picture-piece')).length === 2 && await myGames(page) === 'sudoku,quilt,pounce,bygone', `${name}: starring it swaps it in and reveals its piece at once`);
+        check(/revealed a piece/.test(await stepText(page)) && (await page.$$('.picture-step .picture-piece')).length === 2 && await myGames(page) === 'sudoku,quilt,pounce,wordsearch', `${name}: starring it swaps it in and reveals its piece at once`);
         await finish(page, 'quilt');
         check(/whole picture/.test(await finish(page, 'pounce')), `${name}: the 4th piece completes the picture`);
         const saved = () => page.evaluate(async () => { const { auth } = await import('/js/api/firebase-init.js'); return (await import('/js/progression/picture-data.js')).getCollection(auth.currentUser.uid); });
         const list = await saved();
-        // Tally was also played today without being in the picture, so the frame is already gold.
-        check(list.length === 1 && list[0].goldFrame, `${name}: collected from the game page, gold because Tally was extra`);
-        check(!/Enjoyed/.test(await finish(page, 'waypoint')), `${name}: no offer once all 4 are revealed`);
+        // Waypoint was also played today without being in the picture, so the frame is already gold.
+        check(list.length === 1 && list[0].goldFrame, `${name}: collected from the game page, gold because Waypoint was extra`);
+        check(!/Enjoyed/.test(await finish(page, 'connections')), `${name}: no offer once all 4 are revealed`);
     };
     // One browser session per game: tabs of one session share 6 connections to the emulator, and each
-    // open page holds one, so 9 tabs side by side would block each other.
+    // open page holds one, so 7 tabs side by side would block each other.
     const oneGame = async (game) => {
         const page = await freshGuest();
         const text = await finish(page, game);
