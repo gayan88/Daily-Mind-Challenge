@@ -36,7 +36,7 @@ from search to Wordle, so check new players for four weeks after the change.
 
 | # | Decision | Claude's proposal |
 |---|---|---|
-| N1 | Names | **Decided by the owner, 27 Dec 2026:** **Underpaint** (living painting; the grey first layer a painter colours over) and **Skyglow** (constellations). No game with either name found. Skyglow: one US software-class trademark from 2011 (Optronic Technologies, serial 85240419), and the word also means light pollution. Ruled out: Easel, Stargaze (live trademarks), Brushwork (puzzle game on Steam, 2026), Sepia, Starline, Asterism, Pigment (games) |
+| N1 | Names | **28 Dec 2026: Underpaint is now called Splotch (owner; stronger for marketing, basic web check found no game with the name).** **Decided by the owner, 27 Dec 2026:** **Underpaint** (living painting; the grey first layer a painter colours over) and **Skyglow** (constellations). No game with either name found. Skyglow: one US software-class trademark from 2011 (Optronic Technologies, serial 85240419), and the word also means light pollution. Ruled out: Easel, Stargaze (live trademarks), Brushwork (puzzle game on Steam, 2026), Sepia, Starline, Asterism, Pigment (games) |
 | N2 | Order and dates | **Order decided by the owner, 27 Dec 2026: Phase 1, before the five new games.** Skyglow first, because it brings little search traffic. Dates: seven-games-plan.md section 2 |
 | N3 | Living painting: missed days | Earlier days of this week (and last week's painting for one more week) can be played for the picture, not for points or the streak. "Show me" fills a part in |
 | N4 | Living painting: not solved in 6 guesses | As Wordle today: the word stays hidden and the player can try again after an hour for full points (changed proposal, 28 Dec 2026) |
@@ -75,7 +75,7 @@ Dates: seven-games-plan.md section 2.
 | Session | Work | Who | Weight | Status |
 |---|---|---|---|---|
 | **RW-01** Decisions and play-test | N1 to N6; is it too easy? Try a painting with less obvious words | 👤 + 🤖 | 6 | 🔄 |
-| **RW-02** Logo (ChatGPT) | Logo in the style of the other games; home tile and card logo | 👤 signs in + picks, 🤖 makes | 4 | ⬜ |
+| **RW-02** Logo (ChatGPT) | Logo in the style of the other games; home tile and card logo | 👤 signs in + picks, 🤖 makes | 4 | ✅ |
 | **RW-03** Painting tool | Takes a painting, its seven words and the outline of each part; checks the words (five letters, real, not repeated for a year) and shows how each day will look | 🤖 | 10 | ⬜ |
 | **RW-04** First 8 paintings (ChatGPT) | Words first, then the painting that contains them. Each checked: all seven things clear, separate and easy to name; outlines made; no text or people | 👤 signs in, 🤖 makes, 👤 approves | 16 | ⬜ |
 | **RW-05** Board | Painting, week strip, round letter marks (no green and yellow tiles), keyboard, glow, colour coming in; painting and keyboard both visible on a phone; Chrome and WebKit | 🤖 | 14 | ⬜ |
