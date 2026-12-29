@@ -29,7 +29,21 @@
     "redirects": [
       { "source": "/connections", "destination": "/skyglow", "type": 302 },
       { "source": "/wordle", "destination": "/", "type": 302 },
-      { "source": "/html/wordle.html", "destination": "/", "type": 302 }
+      { "source": "/html/wordle.html", "destination": "/", "type": 302 },
+      { "source": "/fb/launch", "destination": "/?utm_source=facebook&utm_medium=page&utm_campaign=launch", "type": 302 },
+      { "source": "/fb", "destination": "/?utm_source=facebook&utm_medium=page&utm_campaign=short", "type": 302 },
+      { "source": "/fb/sudoku", "destination": "/sudoku?utm_source=facebook&utm_medium=page&utm_campaign=short", "type": 302 },
+      { "source": "/fb/wordsearch", "destination": "/wordsearch?utm_source=facebook&utm_medium=page&utm_campaign=short", "type": 302 },
+      { "source": "/fb/quilt", "destination": "/quilt?utm_source=facebook&utm_medium=page&utm_campaign=short", "type": 302 },
+      { "source": "/fb/pounce", "destination": "/pounce?utm_source=facebook&utm_medium=page&utm_campaign=short", "type": 302 },
+      { "source": "/fb/skyglow", "destination": "/skyglow?utm_source=facebook&utm_medium=page&utm_campaign=short", "type": 302 },
+      { "source": "/fb/waypoint", "destination": "/waypoint?utm_source=facebook&utm_medium=page&utm_campaign=short", "type": 302 },
+      { "source": "/fb/tally", "destination": "/tally?utm_source=facebook&utm_medium=page&utm_campaign=short", "type": 302 },
+      { "source": "/fb/bygone", "destination": "/bygone?utm_source=facebook&utm_medium=page&utm_campaign=short", "type": 302 },
+      { "source": "/ig", "destination": "/?utm_source=instagram&utm_medium=social&utm_campaign=short", "type": 302 },
+      { "source": "/tt", "destination": "/?utm_source=tiktok&utm_medium=social&utm_campaign=short", "type": 302 },
+      { "source": "/yt", "destination": "/?utm_source=youtube&utm_medium=video&utm_campaign=short", "type": 302 },
+      { "source": "/pin", "destination": "/?utm_source=pinterest&utm_medium=organic&utm_campaign=short", "type": 302 }
     ],
     "rewrites": [
       { "source": "/", "destination": "/html/index.html" },

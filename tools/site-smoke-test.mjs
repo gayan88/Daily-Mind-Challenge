@@ -58,5 +58,16 @@ await visit('/profile', '#profile-history', 'profile (Cat Café panel present)',
     if (!(await page.$('#profile-cafe'))) errors.push('no Cat Café panel');
 });
 
+// Short links for social posts (docs/marketing-campaigns/README.md): right page, right tags, never a missing page.
+for (const [link, want] of Object.entries({
+    '/fb': '/ facebook page short', '/fb/launch': '/ facebook page launch', ...Object.fromEntries(['sudoku', 'wordsearch', 'quilt', 'pounce', 'skyglow', 'waypoint', 'tally', 'bygone'].map((g) => [`/fb/${g}`, `/${g} facebook page short`])),
+    '/ig': '/ instagram social short', '/tt': '/ tiktok social short', '/yt': '/ youtube video short', '/pin': '/ pinterest organic short', '/fb?fbclid=abc': '/ facebook page short',
+})) {
+    const res = await fetch(`${site}${link}`);
+    const url = new URL(res.url);
+    const got = [url.pathname, ...['source', 'medium', 'campaign'].map((k) => url.searchParams.get(`utm_${k}`))].join(' ');
+    check(res.status === 200 && got === want, `short link ${link}: ${res.status} ${got}`);
+}
+
 await browser.close();
 process.exit(log.some((l) => l.startsWith('FAIL')) ? 1 : 0);
