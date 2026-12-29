@@ -69,11 +69,11 @@ async function run(name, launch) {
     let serial = 0;
     const score = (gameType, date, points = 50, extra = {}) => put(`gameScores/${uid}_${gameType}_${date}_${serial++}`, { userId: uid, displayName: 'Me', isGuest: true, gameType, gameDate: date, scoreDate: date, score: points, won: true, timeTaken: '5:40', createdAt: new Date(Date.now() - serial * 1000), ...extra });
     await score('sudoku', today, 90);
-    await put(`guests/${uid}`, { xp: 10, currentStreak: 1, lastStreakDate: today, myGames: ['sudoku', 'quilt', 'pounce', 'wordle'] }, true);
+    await put(`guests/${uid}`, { xp: 10, currentStreak: 1, lastStreakDate: today, myGames: ['sudoku', 'quilt', 'pounce', 'wordsearch'] }, true);
     await open();
     check(/Playing as a guest 490 XP to Novice II Save my progress Keep it for good, on any device. See all ranks$/.test(await text('#profile-hero')), `${name} guest: hero (${await text('#profile-hero')})`);
     check(await text('#profile-pictures') === 'My pictures Today ? ? ? Next piece: Quilt →', `${name} guest: today's piece and the next one (${await text('#profile-pictures')})`);
-    check(/^My badges .* Sudoku 1 of 25 /.test(await text('#profile-badges')) && await page.$$eval('.profile-games img.badge-locked', (e) => e.length) === 9, `${name} guest: 9 badges to earn, their game first`);
+    check(/^My badges .* Sudoku 1 of 25 /.test(await text('#profile-badges')) && await page.$$eval('.profile-games img.badge-locked', (e) => e.length) === 8, `${name} guest: 8 badges to earn, their game first`);
     check(/Complete 3 Daily Challenges 1 of 3 \+75 XP/.test(await text('#profile-missions')) && !/Facebook/.test(await text('#profile-missions')), `${name} guest: three missions`);
     await page.click('#profile-missions .row-more');
     check(/Facebook/.test(await text('#profile-missions')) && !await page.$('#profile-missions .row-more'), `${name} guest: "See all 5"`);

@@ -42,7 +42,7 @@ its own news.
 |---|---|---|
 | 28 to 30 Dec | (building Skyglow; on SIT by 30 Dec) | Play the mock-up; pick the logo; **phone test on SIT on 30 Dec** |
 | **Thu 31 Dec, noon** | **Go or wait?** | Decide |
-| **Fri 1 Jan** | **Waypoint**, the **new look** (home page and game pages) and **Skyglow** (`/connections` forwards to it). The home page shows Splotch with a countdown to 11 January | Approve; indexing; post |
+| **Fri 1 Jan** | (Wordle is hidden from this day, owner 29 Dec: `/wordle` forwards to the home page; points and badges stay) **Waypoint**, the **new look** (home page and game pages) and **Skyglow** (`/connections` forwards to it). The home page shows Splotch with a countdown to 11 January | Approve; indexing; post |
 | **Mon 11 Jan** | **Splotch** (`/wordle` forwards to it). A Monday, because every painting starts on Monday | Phone test by 9 Jan; approve; indexing; post |
 | Sun 31 Jan | Review of the marketing goal | Decide with the numbers |
 | **Mon 1 Feb** | **Tally** (finished, hidden on live) | Approve; post |

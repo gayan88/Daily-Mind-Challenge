@@ -27,6 +27,9 @@
  * -- tools/launch-switch-test.mjs checks all of that. Launch = set `launched: true`, then add the
  * tile + sitemap entry and remove `noindex` (the test lists what's still missing).
  *
+ * `retired: true` (with `launched: false`) is a game players used to have: hidden in the same way, and
+ * its address redirects (firebase.json), but the points it gave still count in the Overall totals.
+ *
  * `path` is the page's address when it isn't `/<gameId>`; link with gamePath().
  *
  * Adding a new game: add one entry here with its gameId, label, `launched: false`, logo,
@@ -35,7 +38,8 @@
 export const GAMES = {
     wordle: {
         label: 'Wordle',
-        launched: true,
+        launched: false,
+        retired: true, // hidden from 1 January 2027 (owner, 2026-12-29); returns as Splotch on 11 January
         logo: '/assets/images/tile-wordle.png',
         scoreTypes: ['wordle', 'wordle-tournament', 'wordle-challenge', 'wordle-challenge-creator'],
         modes: {
@@ -150,7 +154,7 @@ export function isGameLaunched(gameId) {
 }
 
 /** Every gameType belonging to an unlaunched game -- left out of Overall leaderboard totals so test
- * plays of a hidden game don't show up for players. Empty while every game is launched. */
+ * plays of a hidden game don't show up for players. A retired game's points were earned, so they stay. */
 export const UNLAUNCHED_SCORE_TYPES = new Set(
-    Object.values(GAMES).filter((game) => game.launched !== true).flatMap((game) => game.scoreTypes)
+    Object.values(GAMES).filter((game) => game.launched !== true && !game.retired).flatMap((game) => game.scoreTypes)
 );

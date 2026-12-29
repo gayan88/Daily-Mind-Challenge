@@ -92,7 +92,7 @@ async function run(name, launch) {
     }, root);
 
     const starred = async () => {
-        const page = await newPage({ width: 390, height: 844 }, ['sudoku', 'quilt', 'pounce', 'wordle']);
+        const page = await newPage({ width: 390, height: 844 }, ['sudoku', 'quilt', 'pounce', 'wordsearch']);
         await page.evaluate(() => localStorage.setItem('dmc_new_auto_guest', '1')); // as if the page had created the guest
         await open(page);
         check(await text(page, '#badge-bar') === 'Your first badge 25 to Expert' && await page.$('#badge-bar .badge-now.badge-locked'), `${name}: new player: the first badge, faded, and how far it is`);
@@ -182,8 +182,8 @@ async function run(name, launch) {
         check(true, `${name}: the main button opens the next game`);
     };
     const lastPiece = async () => {
-        const page = await newPage({ width: 1280, height: 900 }, ['wordle', 'quilt', 'pounce', 'sudoku']);
-        for (const g of ['wordle', 'quilt', 'pounce']) await score(page, g);
+        const page = await newPage({ width: 1280, height: 900 }, ['wordsearch', 'quilt', 'pounce', 'sudoku']);
+        for (const g of ['wordsearch', 'quilt', 'pounce']) await score(page, g);
         await open(page);
         const beside = await page.evaluate(() => { const c = document.getElementById('journey-card').getBoundingClientRect(); const g = document.querySelector('#game-mount .sudoku-grid').getBoundingClientRect(); return c.left > g.right && c.top < g.bottom && c.right <= innerWidth; });
         check(beside, `${name}: on a computer the card is beside the puzzle`);
@@ -199,13 +199,13 @@ async function run(name, launch) {
         await page.screenshot({ path: `${out}/game-${name}-complete.png` });
     };
     const notStarred = async () => {
-        const page = await newPage({ width: 390, height: 844 }, ['tally', 'quilt', 'pounce', 'wordle']);
+        const page = await newPage({ width: 390, height: 844 }, ['tally', 'quilt', 'pounce', 'wordsearch']);
         await score(page, 'quilt');
         await score(page, 'sudoku-classic'); // so today's Daily is the 2nd Sudoku
         await open(page);
         check(await text(page, '#badge-bar') === 'Your first badge 24 to Expert', `${name}: a Classic puzzle counts for the badge`);
         await solve(page);
-        check(/^Solved! .*Enjoyed Sudoku\?.*instead of: Tally Pounce Wordle Not now.*Next piece: Tally →/.test(await text(page, '.picture-step')), `${name}: not starred: offered in the popup`);
+        check(/^Solved! .*Enjoyed Sudoku\?.*instead of: Tally Pounce Word Search Not now.*Next piece: Tally →/.test(await text(page, '.picture-step')), `${name}: not starred: offered in the popup`);
         await page.screenshot({ path: `${out}/game-${name}-offer.png` });
         await page.click('.picture-step [data-out="tally"]');
         await page.waitForFunction(() => /^Saved\. You revealed a piece!/.test(document.querySelector('.picture-step').innerText.trim()), null, { timeout: 30000 });
@@ -213,7 +213,7 @@ async function run(name, launch) {
     };
     // A regular player with 24 puzzles: today's Daily, their fastest, earns the first badge.
     const regular = async () => {
-        const page = await newPage({ width: 390, height: 844 }, ['sudoku', 'quilt', 'pounce', 'wordle']);
+        const page = await newPage({ width: 390, height: 844 }, ['sudoku', 'quilt', 'pounce', 'wordsearch']);
         const uid = await page.evaluate(async () => (await import('/js/api/firebase-init.js')).auth.currentUser.uid);
         const add = (id, data) => put(`gameScores/${uid}_${id}`, { userId: uid, displayName: 'x', score: 60, errors: 1, timeTaken: '9:30', scoreDate: '2026-01-05', ...data });
         await Promise.all([
@@ -242,7 +242,7 @@ async function run(name, launch) {
     };
     // The save popup: went on without closing the finish popup -> the home page; its limits; signing up in it.
     const savePopup = async () => {
-        const page = await newPage({ width: 390, height: 844 }, ['sudoku', 'quilt', 'pounce', 'wordle']);
+        const page = await newPage({ width: 390, height: 844 }, ['sudoku', 'quilt', 'pounce', 'wordsearch']);
         const home = async (query = '') => {
             await page.goto(`${site}/${query}`, { waitUntil: 'domcontentloaded' });
             await page.waitForSelector('#user-menu-loggedin:not([hidden])', { timeout: 45000 });
@@ -312,9 +312,9 @@ async function run(name, launch) {
     const search = async () => {
         const page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false })).newPage();
         await page.goto(`${site}/sudoku`, { waitUntil: 'load' });
-        const { LAUNCHED_GAMES } = await import('../src/js/progression/game-registry.js');
+        const { LAUNCHED_GAMES, gamePath } = await import('../src/js/progression/game-registry.js');
         const links = await page.$$eval('.more-game', (e) => e.map((a) => a.getAttribute('href').slice(1)));
-        check(links.sort().join() === Object.keys(LAUNCHED_GAMES).filter((id) => id !== 'sudoku').sort().join(), `${name}: More daily puzzles links to every other launched game`);
+        check(links.sort().join() === Object.keys(LAUNCHED_GAMES).filter((id) => id !== 'sudoku').map((id) => gamePath(id).slice(1)).sort().join(), `${name}: More daily puzzles links to every other launched game`);
         const levels = await page.$$eval('.content h1, .content h2, .content h3', (e) => e.map((h) => +h.tagName[1]));
         check(levels.filter((l) => l === 1).length === 1 && levels.every((l, i) => i === 0 ? l === 1 : l <= levels[i - 1] + 1) && await page.$$eval('.faq-question h3', (e) => e.length) === 20, `${name}: one main heading, the rest in order (${levels.length})`);
         const data = JSON.parse(await page.textContent('script[type="application/ld+json"]'))['@graph'];

@@ -55,7 +55,7 @@ const r = await page.evaluate(async () => {
 
     // Finish Dailies one by one; collect after each, as the pages will.
     out.steps = [];
-    for (const game of ['sudoku', 'tally', 'pounce', 'wordle', 'wordle', 'bygone', 'waypoint']) {
+    for (const game of ['sudoku', 'tally', 'pounce', 'wordsearch', 'wordsearch', 'bygone', 'waypoint']) {
         await recordGameScore(uid, profile, game, 10, '4:00');
         const finished = rules.finishedDailies(await data.getUserScores(uid), today);
         const state = rules.pictureState(out.guestSlots, finished);
@@ -64,7 +64,7 @@ const r = await page.evaluate(async () => {
     out.collection = await data.getCollection(uid);
 
     // Refused writes surface as errors, so the page can put the star back.
-    out.badSave = await data.saveSlots(uid, ['sudoku', 'sudoku', 'quilt', 'wordle']).then(() => 'saved', (e) => e.code);
+    out.badSave = await data.saveSlots(uid, ['sudoku', 'sudoku', 'quilt', 'wordsearch']).then(() => 'saved', (e) => e.code);
 
     const pic = async (d) => (await data.getPicture(d))?.sourceDate ?? null;
     out.pictures = [await pic('2026-03-20'), await pic('2026-03-29'), await pic('2026-03-23'), await pic('2026-01-10')];
@@ -72,13 +72,13 @@ const r = await page.evaluate(async () => {
 });
 await browser.close();
 
-same(r.visitor, ['sudoku', 'quilt', 'pounce', 'wordle'], 'a visitor sees the popular 4');
-same(r.visitorAgain, ['sudoku', 'tally', 'pounce', 'wordle'], 'their star change is remembered in the browser');
+same(r.visitor, ['sudoku', 'quilt', 'pounce', 'wordsearch'], 'a visitor sees the popular 4');
+same(r.visitorAgain, ['sudoku', 'tally', 'pounce', 'wordsearch'], 'their star change is remembered in the browser');
 same(r.guestSlots, r.visitorAgain, 'it is kept when they become a guest');
 same(r.savedOnProfile, r.visitorAgain, 'and saved on the guest profile');
 check(r.localLeft === null, 'the browser copy is removed');
-same(r.steps, [['sudoku', 1, null], ['tally', 2, null], ['pounce', 3, null], ['wordle', 4, 'collected'], ['wordle', 4, null], ['bygone', 4, 'gold'], ['waypoint', 4, null]], 'collected on the 4th piece, gold frame on the 5th Daily, nothing twice');
-same(r.collection, [{ date: r.today, games: ['sudoku', 'tally', 'pounce', 'wordle'], goldFrame: true }], 'the collection holds one gold-framed picture');
+same(r.steps, [['sudoku', 1, null], ['tally', 2, null], ['pounce', 3, null], ['wordsearch', 4, 'collected'], ['wordsearch', 4, null], ['bygone', 4, 'gold'], ['waypoint', 4, null]], 'collected on the 4th piece, gold frame on the 5th Daily, nothing twice');
+same(r.collection, [{ date: r.today, games: ['sudoku', 'tally', 'pounce', 'wordsearch'], goldFrame: true }], 'the collection holds one gold-framed picture');
 check(r.badSave === 'permission-denied', 'a refused save throws');
 same(r.pictures, ['2026-03-20', '2026-03-01', '2026-03-20', null], 'own picture; else from 4, 3, 2 or 1 weeks earlier; else the nearest past one; else none');
 

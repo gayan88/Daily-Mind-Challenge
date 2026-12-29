@@ -20,9 +20,10 @@
 ## Launch of 1 January 2027: Waypoint, Tally, Bygone, Skyglow and the new look (steps rewritten 2026-12-29)
 
 **Owner, 2026-12-29: 8 games on 1 January and Splotch as the 9th on 11 January.** Tally and Bygone go live with the others and are only
-*promoted* later (February, March). The version to launch is the branch **`feature/launch-8-games`** (Waypoint, Tally and Bygone on; Wordle
-stays playable until Splotch replaces it, with the Splotch countdown). First fallback: `feature/launch-1-january`, the same without Tally and
-Bygone. **Never launch from `sit` or `develop`:** they already contain Splotch, which is for 11 January.
+*promoted* later (February, March). The version to launch is the branch **`feature/launch-8-games`** (Waypoint, Tally and Bygone on;
+**Wordle hidden**, with the Splotch countdown on the home page). Owner, 2026-12-29: hide Wordle completely, delete nothing. `/wordle` forwards
+to the home page until 11 January, then to `/splotch`. Players keep every point and badge from Wordle (`retired: true` in `game-registry.js`). First fallback: `feature/launch-1-january`, the same without Tally and
+Bygone, and with Wordle still playable. **Never launch from `sit` or `develop`:** they already contain Splotch, which is for 11 January.
 
 | # | Task | Who | Status |
 |---|---|---|---|
@@ -32,7 +33,7 @@ Bygone. **Never launch from `sit` or `develop`:** they already contain Splotch, 
 | 8 | **1 Jan. Approve the launch** | Owner | ⬜ |
 | 9 | On `master`: `git merge --ff-only feature/launch-8-games`, then `firebase deploy --only hosting,firestore:rules --project playdailymindchallenge` (pages and rules together: the new pages need the new rules) | Claude | ⬜ |
 | 10 | Right after the deploy: `node tools/skyglow-dailies.mjs live`, then `node tools/daily-pictures.mjs load live --from 2027-01-01 --write` | Claude | ⬜ |
-| 11 | Check the live site on phone and desktop size, Chrome and WebKit: home page and today's picture, Waypoint, Tally, Bygone, Skyglow, `/connections` forwards, an existing player's points, streak and badges, no console errors | Claude | ⬜ |
+| 11 | Check the live site on phone and desktop size, Chrome and WebKit: home page and today's picture, Waypoint, Tally, Bygone, Skyglow, `/connections` and `/wordle` forward, no Wordle anywhere, an existing player's points, streak and badges, no console errors | Claude | ⬜ |
 | 12 | IndexNow for `/`, `/waypoint`, `/tally`, `/bygone` and `/skyglow` (deployment document, "IndexNow") | Claude | ⬜ |
 | 13 | Google Search Console: Request indexing for `/`, `/waypoint`, `/tally`, `/bygone` and `/skyglow` | Owner | ⬜ |
 | 14 | Launch posts (Facebook page and groups, share images); log them in the marketing tracker | Claude writes, owner posts | ⬜ |
@@ -45,7 +46,7 @@ database rules can stay, because they only allow more for the new pages. Decide 
 live after it was made), run `node tools/launch-switch-test.mjs`, then steps 8, 9 (with that branch), 11 to 14 for `/waypoint` only. Skyglow
 then moves to 11 January and Splotch to 25 January.
 
-**After 1 January:** Splotch 11 January; Tally is promoted in February and Bygone in March ([seven-games-plan.md](seven-games-plan.md) section 2). Daily
+**After 1 January:** Splotch 11 January; the old Wordle and Connections files (`src/html/wordle.html`, `archive/`) are deleted some time later, when the owner says so; Tally is promoted in February and Bygone in March ([seven-games-plan.md](seven-games-plan.md) section 2). Daily
 pictures reach 14 January only: 17 more are needed before then.
 
 ## Things to know

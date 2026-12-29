@@ -14,6 +14,7 @@ const page = await browser.newPage();
 await page.setViewport({ width: 400, height: 860 });
 let errors = [];
 page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
+page.on('response', (r) => { if (r.status() === 404) console.log(`  404: ${r.url()}`); });
 page.on('console', async (m) => {
     if (m.type() !== 'error') return;
     const parts = await Promise.all(m.args().map((a) => a.evaluate((v) => (v instanceof Error ? v.message : String(v))).catch(() => '')));
@@ -45,9 +46,9 @@ const tabs = async (selector) => {
 
 await visit('/', '#game-grid', 'home (every launched game)', async () => {
     const n = await page.$$eval('#game-grid .game-card[data-game]', (els) => els.length);
-    if (n !== 9) errors.push(`expected 9 game cards, saw ${n}`);
+    if (n !== 8) errors.push(`expected 8 game cards, saw ${n}`);
 });
-for (const game of ['wordle', 'sudoku', 'wordsearch', 'skyglow', 'quilt', 'pounce', 'waypoint', 'tally', 'bygone']) {
+for (const game of ['sudoku', 'wordsearch', 'skyglow', 'quilt', 'pounce', 'waypoint', 'tally', 'bygone']) {
     await visit(`/${game}`, '#game-mount', `${game}: every mode tab`, () => tabs(`.${game === 'skyglow' ? 'cx' : game}-mode-tab`).catch(() => {}));
 }
 await visit('/leaderboard', '.content', 'leaderboard (Pounce in the picker)', async () => {
