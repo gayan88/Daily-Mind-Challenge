@@ -25,7 +25,7 @@ The home page and the three game pages each have `<div class="ad-space" data-ad-
 | Page | Script | Clean URL (production) |
 |---|---|---|
 | `index.html` | `/js/pages/home.js` — dashboard **and** the sign-in surface (no separate login page) | `/` |
-| `wordle.html` | `/js/games/wordle/wordle-page.js` | `/wordle` |
+| `splotch.html` | `/js/games/splotch/splotch-page.js` | `/splotch` (`/wordle` forwards to it) |
 | `sudoku.html` | `/js/games/sudoku/sudoku-page.js` | `/sudoku` |
 | `wordsearch.html` | `/js/games/wordsearch/wordsearch-page.js` | `/wordsearch` |
 | `skyglow.html` | `/js/games/skyglow/skyglow-page.js` | `/skyglow` (`/connections` forwards to it) |

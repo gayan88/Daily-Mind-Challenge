@@ -42,7 +42,7 @@ for (const [g, puzzle] of Object.entries(PUZZLES)) {
 const RESULT = {
     won: true, attempts: 3, guessStates: [['correct', 'correct', 'correct', 'correct', 'correct']], guessHistory: [], guesses: [], mistakes: 0, errors: 0,
     timeTakenSeconds: 200, wordsFound: 2, totalWords: 2, perfect: false, undos: 0, removals: 0, tips: 0, clears: 0,
-    trueNorth: false, joins: 3, nudges: 0, restarts: 0, bullseye: false, checksUsed: 1, correct: 6, clues: 0, spotOn: false,
+    trueNorth: false, joins: 3, nudges: 0, restarts: 0, bullseye: false, checksUsed: 1, correct: 6, clues: 0, spotOn: false, settled: true,
 };
 
 async function run(name, launch) {
@@ -135,7 +135,7 @@ async function run(name, launch) {
     const member = async () => {
         const page = await newPlayer();
         await signUp(page, `m${name}${Date.now() % 1e8}`, false);
-        await steps(page, 'member', [['wordle', /revealed a piece! Your first Wordle!/], ['connections', /Enjoyed Skyglow\?/]]);
+        await steps(page, 'member', [['wordle', /revealed a piece! Your first Splotch!/], ['connections', /Enjoyed Skyglow\?/]]);
         await page.click('.picture-step [data-out="quilt"]');
         await page.waitForFunction(() => /^Saved/.test(document.querySelector('.picture-step').innerText), null, { timeout: 20000 });
         check((await page.$$('.picture-step .picture-piece')).length === 2, `${name} member: starring Skyglow on its page reveals its piece`);

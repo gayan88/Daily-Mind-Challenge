@@ -10,11 +10,12 @@ import { nextButtonHtml } from '../progression/game-page.js';
 import { LAUNCHED_GAMES, gamePath } from '../progression/game-registry.js';
 import { DAILY_MISSIONS, syncDailyMissions } from '../progression/mission-service.js';
 import { finishedDailies, pictureState } from '../progression/my-games.js';
+import { getFinishedPaintings } from '../games/splotch/splotch-data.js';
 import { getCollection, getPicture, getUserScores, loadPlayerSlots } from '../progression/picture-data.js';
 import { getGameProgressByGame, isSolvedPuzzle } from '../progression/progression-service.js';
 import { MAIN_RANKS, calculateRankProgress } from '../progression/rank-service.js';
 import { getXp } from '../progression/xp-service.js';
-import { dayName, escapeHtml, getTodayDateString, plural, wireMore } from '../utils/helpers.js';
+import { addDaysToDateString, dayName, escapeHtml, getTodayDateString, plural, wireMore } from '../utils/helpers.js';
 import { icon } from '../utils/icons.js';
 import { sumByGameType } from '../utils/points.js';
 
@@ -25,10 +26,10 @@ import { sumByGameType } from '../utils/points.js';
 
 // What each kind of score is called under "Recent games".
 const GAME_LABELS = {
-    wordle: 'Wordle',
-    'wordle-tournament': 'Wordle Tournament',
-    'wordle-challenge': 'Wordle Challenge',
-    'wordle-challenge-creator': 'Wordle Challenge Reward',
+    wordle: 'Splotch',
+    'wordle-tournament': 'Splotch Tournament',
+    'wordle-challenge': 'Splotch Challenge',
+    'wordle-challenge-creator': 'Splotch Challenge Reward',
     sudoku: 'Sudoku',
     'sudoku-classic': 'Sudoku Classic',
     'sudoku-tournament': 'Sudoku Tournament',
@@ -124,7 +125,7 @@ function renderHero(profile, scores, pictures) {
 
 function renderPictures(collection, state, picture) {
     let shown = FIRST_PICTURES;
-    const collectedToday = collection.some((p) => p.date === today);
+    const collectedToday = collection.some((p) => p.date === today && !p.painting);
     async function draw() {
         const card = el('profile-pictures');
         const entries = collection.slice(0, shown);
@@ -274,12 +275,18 @@ async function init() {
     const { uid, profile } = await initShell();
     wirePictureModal();
 
-    const [scores, collection, picture, cats] = await Promise.all([
+    const [scores, pictures, paintings, picture, cats] = await Promise.all([
         getUserScores(uid),
         getCollection(uid).catch(() => []),
+        getFinishedPaintings(uid).catch(() => []),
         getPicture(today).catch(() => null),
         getAdoptedCats(uid).catch(() => []),
     ]);
+    // Finished Splotch paintings hang among the pictures of the day, on the Sunday of their week.
+    const collection = [
+        ...paintings.map(({ monday, file, title }) => ({ date: addDaysToDateString(monday, 6), painting: { file, title, folder: 'paintings' } })),
+        ...pictures,
+    ].sort((a, b) => b.date.localeCompare(a.date));
     const { byGameType, totalScore } = sumByGameType(scores);
     const totalPoints = totalScore + (profile.kind === 'registered' ? profile.loginPoints || 0 : 0);
     const progress = getGameProgressByGame(byGameType);

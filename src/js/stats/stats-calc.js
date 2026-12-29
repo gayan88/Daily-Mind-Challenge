@@ -18,9 +18,9 @@
  */
 
 export const ACTIVITY_ROWS = [
-    { game: 'Wordle', label: 'Daily Challenge', gameType: 'wordle' },
-    { game: 'Wordle', label: 'Tournament', gameType: 'wordle-tournament' },
-    { game: 'Wordle', label: 'Challenge a Friend', gameType: 'wordle-challenge' },
+    { game: 'Splotch', label: 'Daily Challenge', gameType: 'wordle' },
+    { game: 'Splotch', label: 'Tournament', gameType: 'wordle-tournament' },
+    { game: 'Splotch', label: 'Challenge a Friend', gameType: 'wordle-challenge' },
     { game: 'Sudoku', label: 'Daily Challenge', gameType: 'sudoku' },
     { game: 'Sudoku', label: 'Classic', gameType: 'sudoku-classic' },
     { game: 'Sudoku', label: 'Tournament', gameType: 'sudoku-tournament-bonus' },

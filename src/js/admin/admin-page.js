@@ -322,6 +322,15 @@ async function renderAdSlotForms() {
     renderGroup('ad-slot-forms-bygone', 'bygone');
 }
 
+/** One line above Splotch's words: how many weeks of paintings are ready after today. */
+function paintingStock(words) {
+    const today = new Date().toLocaleDateString('en-CA');
+    const ahead = words.filter((w) => w.painting && w.date > today);
+    const weeks = Math.floor(ahead.length / 7);
+    const until = ahead.length ? `the last one ends on ${ahead.at(-1).date}` : 'none is planned, so players get plain words';
+    return `<p>${weeks < 3 ? '&#9888;&#65039; <strong>New paintings needed.</strong> ' : ''}Paintings ready: ${weeks} more ${weeks === 1 ? 'week' : 'weeks'}; ${until}.</p>`;
+}
+
 async function renderDailyWordsTable() {
     const container = document.getElementById('daily-words-table');
     const startDateField = document.getElementById('daily-word-start-date-field');
@@ -348,7 +357,7 @@ async function renderDailyWordsTable() {
     const monthGroups = groupWordsByMonth(words);
     const yearGroups = groupMonthsByYear(monthGroups);
 
-    container.innerHTML = Array.from(yearGroups.entries()).map(([year, yearMonths]) => {
+    container.innerHTML = paintingStock(words) + Array.from(yearGroups.entries()).map(([year, yearMonths]) => {
         const yearCount = Array.from(yearMonths.values()).reduce((sum, arr) => sum + arr.length, 0);
         return `
         <div class="admin-subsection" data-collapsible>

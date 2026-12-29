@@ -1,3 +1,5 @@
+// Splotch (/splotch): the renewed Wordle, with the same ids, data, scoring and history underneath
+// (docs/wordle-connections-plan.md). The painting, the board, the texts and the share line are its own.
 import { trySessionOrGuest, showLoggedOutHeader } from '../../app.js';
 import { renderPlayGate } from '../../utils/guest-start.js';
 import { icon } from '../../utils/icons.js';
@@ -7,18 +9,20 @@ import { rewardDailyCompletion } from '../../progression/daily-rewards.js';
 import { showPictureStep } from '../../progression/picture-step.js';
 import { initGamePage } from '../../progression/game-page.js';
 import { getConfig } from '../../utils/config.js';
-import { playWordleRound } from './wordle-engine.js';
-import { isRealWord } from './wordle-word-validation.js';
+import { playSplotchRound } from './splotch-engine.js';
+import { WEEK_DAYS, mondayOf, paintingHtml } from './splotch-painting.js';
+import { getUnfinishedLastWeek, getWeek, isWeekPainted, paintEarlierDay, sceneOf } from './splotch-data.js';
+import { isRealWord } from '../wordle/wordle-word-validation.js';
 import {
     getTodayChallenge, recordDailyResult, getDailyAttemptState, recordDailyAttempt,
     markSharedToFacebook as markDailySharedToFacebook,
     markSharedWithFriends as markDailySharedWithFriends,
-} from './wordle-daily-data.js';
+} from '../wordle/wordle-daily-data.js';
 import {
     listActiveTournaments, getAttempt, getOrStartAttempt, recordWordResult, finalizeTournament,
     markSharedToFacebook as markTournamentSharedToFacebook,
     markSharedWithFriends as markTournamentSharedWithFriends,
-} from './wordle-tournament-data.js';
+} from '../wordle/wordle-tournament-data.js';
 import {
     createWordleChallenge, getWordleChallenge, isWordleChallengeExpired,
     listPublicWordleChallengesPage, listMyWordleChallenges, listMyWordleChallengesPage,
@@ -27,17 +31,17 @@ import {
     recordWordleChallengeCompletion, syncCreatorRewards,
     markSharedToFacebook as markChallengeSharedToFacebook,
     markSharedWithFriends as markChallengeSharedWithFriends,
-} from './wordle-challenge-data.js';
-import { showWordleSummaryModal } from './wordle-summary-modal.js';
-import { trackGameCompleted, watchFirstMove } from '../../utils/game-events.js';
+} from '../wordle/wordle-challenge-data.js';
+import { showWordleSummaryModal } from '../wordle/wordle-summary-modal.js';
+import { trackEvent, trackGameCompleted, watchFirstMove } from '../../utils/game-events.js';
 
 const MAX_GUESSES = 6;
-const SHARE_EMOJI = { correct: '🟩', present: '🟨', absent: '⬜' };
+const SHARE_EMOJI = { correct: '🟠', present: '⭕', absent: '⚪' };
 const FACEBOOK_GROUP_URL = 'https://www.facebook.com/groups/playdailymindchallenge';
-const TOURNAMENTS_TAB_URL = `${window.location.origin}/wordle?tab=tournaments`;
+const TOURNAMENTS_TAB_URL = `${window.location.origin}/splotch?tab=tournaments`;
 
 // Daily Challenge: how long a failed attempt locks the player out before they can retry today's
-// word again. No answer reveal on a loss (see wordle-engine.js's revealAnswerOnLoss), and retries
+// word again. No answer reveal on a loss (see splotch-engine.js's revealAnswerOnLoss), and retries
 // are unlimited -- fail, wait an hour, try again -- until either they solve it or the calendar
 // date rolls over to a new word.
 const DAILY_RETRY_COOLDOWN_MS = 60 * 60 * 1000;
@@ -71,156 +75,229 @@ function renderAdminBlocked(mount) {
 }
 
 /** Shown in place of the game when there's no session, instead of the old hard redirect to `/` --
- * this keeps `/wordle` itself a real page with visible content (see the static "How to Play"
- * block in wordle.html) rather than one that always bounces an anonymous visitor away before
+ * this keeps `/splotch` itself a real page with visible content (see the static "How to Play"
+ * block in splotch.html) rather than one that always bounces an anonymous visitor away before
  * anything renders, which made the page invisible to crawlers/an AdSense reviewer. */
 function renderSignInPrompt(mount) {
-    renderPlayGate(mount, 'Wordle');
+    renderPlayGate(mount, 'Splotch');
 }
 
 function renderNoWordsSeeded(mount) {
-    mount.innerHTML = `<div class="empty-state">Today's Wordle isn't ready yet &mdash; check back soon.</div>`;
+    mount.innerHTML = `<div class="empty-state">Today's Splotch isn't ready yet &mdash; check back soon.</div>`;
 }
 
-// A `gameScores` doc for today only ever exists once the player has actually won (see
-// wordle-daily-data.js#recordDailyResult -- a loss no longer writes one at all, so a failed
-// attempt can retry instead), so this is only ever reachable in the solved case.
-function renderAlreadyPlayedDaily(mount, played) {
-    gamePage.setLabel(`#${played.challengeId}`);
-    gamePage.renderDailyDone(mount, {
-        title: "Today's Wordle is done!",
-        moreLabel: 'Play a Wordle Tournament',
-        onMore: () => document.querySelector('.wordle-mode-tab[data-mode="tournaments"]').click(),
-    });
-}
-
-/** Shown after a failed attempt (or on revisiting the page mid-cooldown) instead of revealing the
- * word -- ticks down live and calls `onReady` once the 1-hour cooldown elapses, so the board comes
- * back automatically without needing a manual refresh. Defensively no-ops once its own countdown
- * element is gone from the DOM (the player switched tabs away mid-countdown) rather than trying to
- * hook into wireModeTabs()'s activeRound-destroy mechanism, which only tracks the playable round
- * itself, not this static countdown view. */
-function renderRetryCountdown(mount, challengeId, retryAtMs, onReady) {
-    mount.innerHTML = `
-        <div class="empty-state">
-            😅 Not quite — out of guesses on today's Wordle #${challengeId}.
-            <br><br>
-            Try again in <strong id="wordle-retry-countdown"></strong>.
-        </div>
-    `;
-    const el = document.getElementById('wordle-retry-countdown');
-
+/** Counts down in `target` to the next try, then calls `onReady`. Stops by itself once `target` has left the page. */
+function startRetryCountdown(target, retryAtMs, onReady) {
     const tick = () => {
-        const liveEl = document.getElementById('wordle-retry-countdown');
-        if (!liveEl) {
-            clearInterval(interval);
-            return;
-        }
         const remaining = retryAtMs - Date.now();
-        if (remaining <= 0) {
-            clearInterval(interval);
-            onReady();
+        if (target.isConnected && remaining > 0) {
+            target.textContent = formatCountdown(remaining);
             return;
         }
-        liveEl.textContent = formatCountdown(remaining);
+        clearInterval(interval);
+        if (target.isConnected) onReady();
     };
-
-    el.textContent = formatCountdown(retryAtMs - Date.now());
     const interval = setInterval(tick, 1000);
+    tick();
 }
 
-// Only ever built on a win now (a loss no longer reaches the summary modal at all -- see
-// renderDailyMode() below), so this no longer needs a losing-case branch.
-function shareTextForDaily(challengeId, guessStates, attempts, score) {
-    const grid = guessStates.map((row) => row.map((state) => SHARE_EMOJI[state]).join('')).join('\n');
-    return `🧠 Daily Mind Challenge\n\n🟩 Daily Wordle #${challengeId}\n🎉 Solved in ${attempts}/${MAX_GUESSES}\n⭐ Score: ${score.toLocaleString()} points\n\n${grid}\n\nCan you beat my result? 👀\n\nPlay today's challenge:\n${window.location.href}`;
+const shareGrid = (guessStates) => guessStates.map((row) => row.map((state) => SHARE_EMOJI[state]).join('')).join('\n');
+
+function shareTextForDaily(challengeId, guessStates, attempts, score, week) {
+    const painting = week ? `🎨 Painting: ${week.days.filter((d) => d.painted).length} of 7 parts in colour\n` : '';
+    return `🧠 Daily Mind Challenge\n\n🖌️ Daily Splotch #${challengeId}\n🎉 Solved in ${attempts}/${MAX_GUESSES}\n${painting}⭐ Score: ${score.toLocaleString()} points\n\n${shareGrid(guessStates)}\n\nCan you beat my result? 👀\n\nPlay today's challenge:\n${window.location.origin}/splotch`;
 }
 
-async function renderDailyMode(mount, uid, profile, setActiveRound) {
-    // A gameScores doc for today only exists once actually won (see wordle-daily-data.js) --
-    // checked first since it's the terminal state for the day, regardless of how many failed
-    // attempts came before it.
-    const played = await checkPlayedToday(uid, 'wordle');
-    if (played) {
-        renderAlreadyPlayedDaily(mount, played);
-        return;
-    }
+const stillPainting = (week) => `<div class="sp-board sp-board-wide">${paintingHtml(sceneOf(week), 7)}</div>`;
 
-    const challenge = await getTodayChallenge();
-    if (!challenge) {
+/** The seven days of a painting: done, today, to catch up, or still to come. */
+function weekStripHtml(week, selected, today) {
+    const buttons = week.days.map((day, i) => {
+        const state = day.painted ? 'painted' : day.future ? 'comes later' : day.missing ? 'has no word' : day.date === today ? "today's word" : 'still grey, play it now';
+        return `<button type="button" data-date="${day.date}" class="${day.painted ? 'sp-day-done' : ''}" aria-current="${day.date === selected}" aria-label="${WEEK_DAYS[i]}, ${state}"${day.future || day.missing ? ' disabled' : ''}>${WEEK_DAYS[i].slice(0, 2)}<i></i></button>`;
+    }).join('');
+    const painted = week.days.filter((day) => day.painted).length;
+    const text = painted === 7 ? `<b>${escapeHtml(week.title)}</b> is finished. It hangs in <a href="/profile#profile-pictures">My pictures</a>.` : `${painted} of 7 parts in colour`;
+    return `<div class="sp-week" role="group" aria-label="The days of this painting">${buttons}</div><p class="sp-week-text">${text}</p>`;
+}
+
+/**
+ * The Daily tab. `date` = the day on view: today, or an earlier day of this week's (or last week's) painting. Earlier
+ * days are played for the painting only: no points, no streak.
+ */
+async function renderDailyMode(mount, uid, profile, setActiveRound, date = getTodayDateString()) {
+    const today = getTodayDateString();
+    const isToday = date === today;
+    const [played, challenge, week, lastWeek] = await Promise.all([
+        checkPlayedToday(uid, 'wordle'),
+        getTodayChallenge(),
+        getWeek(uid, date, today),
+        getUnfinishedLastWeek(uid, today).catch(() => null),
+    ]);
+    if (!challenge && !week && !(isToday && played)) {
         renderNoWordsSeeded(mount);
         return;
     }
-    gamePage.setLabel(`#${challenge.challengeId}`);
 
-    // Not yet solved -- check whether there's a failed attempt still cooling down before showing
-    // a fresh (or retry) board. `lastAttemptAt` is always a real serverTimestamp() write (never
-    // client-supplied), so this can't be bypassed by a client lying about its own clock.
-    const attemptState = await getDailyAttemptState(uid);
-    if (attemptState) {
-        const retryAtMs = (attemptState.lastAttemptAt?.toMillis?.() ?? 0) + DAILY_RETRY_COOLDOWN_MS;
+    const show = (day) => {
+        setActiveRound(null);
+        return renderDailyMode(mount, uid, profile, setActiveRound, day);
+    };
+    mount.innerHTML = '<div data-play></div><div data-week></div>';
+    const play = mount.querySelector('[data-play]');
+    const day = week?.days.find((d) => d.date === date);
+    // Today's word comes from the painting; a day without one falls back to the plain word of the calendar.
+    const word = day?.word ?? (isToday ? challenge?.word : null);
+    const number = isToday ? challenge?.challengeId : day?.challengeId;
+    gamePage.setLabel(number ? `#${number}` : '');
+
+    function drawWeek() {
+        const box = mount.querySelector('[data-week]');
+        if (!box) return;
+        const thisWeek = mondayOf(date) === mondayOf(today);
+        const other = thisWeek
+            ? (lastWeek ? `<button type="button" class="picture-second" data-date="${lastWeek.days.find((d) => d.word && !d.painted).date}">Finish last week's painting</button>` : '')
+            : `<button type="button" class="picture-second" data-date="${today}">Back to this week</button>`;
+        box.innerHTML = (week ? weekStripHtml(week, date, today) : '') + other;
+        box.onclick = (event) => {
+            const target = event.target.closest('button[data-date]');
+            if (target) show(target.dataset.date);
+        };
+    }
+    drawWeek();
+
+    if (isToday && played) {
+        const painting = document.createElement('div');
+        if (week) painting.innerHTML = `${stillPainting(week)}${day?.line ? `<p class="sp-line"><b>${escapeHtml(day.word)}</b> ${escapeHtml(day.line)}</p>` : ''}`;
+        mount.querySelector('[data-week]').prepend(painting);
+        gamePage.renderDailyDone(play, {
+            title: "Today's Splotch is done!",
+            moreLabel: 'Play a Splotch Tournament',
+            onMore: () => document.querySelector('.wordle-mode-tab[data-mode="tournaments"]').click(),
+        });
+        return;
+    }
+    if (!isToday && day?.painted) {
+        play.innerHTML = `${stillPainting(week)}<p class="sp-line"><b>${escapeHtml(day.word)}</b> ${escapeHtml(day.line ?? '')}</p>`;
+        return;
+    }
+    if (!word) {
+        renderNoWordsSeeded(play);
+        return;
+    }
+
+    // Today, after a failed try: the word stays hidden for an hour. `lastAttemptAt` is the server's time.
+    const waitForRetry = (retryAtMs) => {
+        play.innerHTML = `${week ? stillPainting(week) : ''}
+            <div class="empty-state">😅 Not quite: that was the last guess for today's Splotch #${number}.<br><br>Try again in <strong data-retry></strong>.</div>`;
+        startRetryCountdown(play.querySelector('[data-retry]'), retryAtMs, () => show(today));
+    };
+    if (isToday) {
+        const attempt = await getDailyAttemptState(uid);
+        const retryAtMs = (attempt?.lastAttemptAt?.toMillis?.() ?? 0) + DAILY_RETRY_COOLDOWN_MS;
         if (Date.now() < retryAtMs) {
-            renderRetryCountdown(mount, challenge.challengeId, retryAtMs, () => renderDailyMode(mount, uid, profile, setActiveRound));
+            waitForRetry(retryAtMs);
             return;
         }
     }
 
-    mount.innerHTML = `
-        <div id="wordle-round-mount"></div>
-        <p class="wordle-subtitle game-hint">Guess the 5-letter word in 6 tries. Everyone gets the same word today.</p>
-    `;
-    const roundMount = document.getElementById('wordle-round-mount');
+    play.innerHTML = '<div id="wordle-round-mount"></div>';
+    const roundMount = play.querySelector('#wordle-round-mount');
+    const hint = document.createElement('p');
+    hint.className = 'wordle-subtitle game-hint';
+    hint.textContent = !isToday ? 'An earlier day: play it for the painting. Points and streak come from today\'s word.'
+        : week ? 'Guess the five-letter word in 6 tries. It is something in the painting. Everyone gets the same word today.'
+            : 'Guess the five-letter word in 6 tries. Everyone gets the same word today.';
+    mount.append(hint);
 
-    setActiveRound(playWordleRound({
-        container: watchFirstMove(roundMount, 'wordle'),
-        targetWord: challenge.word,
+    setActiveRound(playSplotchRound({
+        container: isToday ? watchFirstMove(roundMount, 'wordle') : roundMount,
+        targetWord: word,
+        scene: day?.shape ? sceneOf(week, date) : null,
         maxGuesses: MAX_GUESSES,
         validateGuess: isRealWord,
         revealAnswerOnLoss: false,
-        onComplete: async ({ won, attempts, guessStates, timeTakenSeconds }) => {
-            await recordDailyAttempt(uid, won);
-
-            if (!won) {
-                // No points, no word reveal, no summary modal -- straight to the retry countdown.
-                // Streak/XP/Perfect-Day don't advance either (see xp-service.js/streak-service.js
-                // call sites below, only reached in the won branch) -- those now track an actual
-                // *completed* (solved) Daily Challenge, not merely an attempted one.
-                renderRetryCountdown(mount, challenge.challengeId, Date.now() + DAILY_RETRY_COOLDOWN_MS, () => renderDailyMode(mount, uid, profile, setActiveRound));
-                return;
-            }
-
-            const result = await recordDailyResult(uid, profile, {
-                challengeId: challenge.challengeId,
-                won,
-                attempts,
-                timeTakenSeconds,
-            });
-            if (!result) return;
-            trackGameCompleted('wordle');
-
-            await rewardDailyCompletion(uid); // XP and streak, members and guests
-
-            showWordleSummaryModal({
-                title: 'You solved it!',
-                subtitle: `Daily Wordle #${challenge.challengeId}`,
-                guessStates,
-                celebrate: true,
-                breakdown: [
-                    { label: 'Playing today', points: result.playPoints, icon: ICON_CALENDAR },
-                    { label: `Attempts bonus (${result.attempts}/${MAX_GUESSES})`, points: result.attemptsPoints, icon: ICON_TARGET },
-                    { label: `Speed bonus (${result.timeTaken})`, points: result.timePoints, icon: ICON_LIGHTNING },
-                ],
-                totalPoints: result.score,
-                shareText: shareTextForDaily(challenge.challengeId, guessStates, attempts, result.score),
-                communityUrl: FACEBOOK_GROUP_URL,
-                onShareCommunity: () => markDailySharedToFacebook(uid, getTodayDateString()),
-                onShareFriends: () => markDailySharedWithFriends(uid, getTodayDateString()),
-                onClose: () => document.querySelector('.wordle-mode-tab[data-mode="daily"]').click(), // now shows it is done
-            });
-            showPictureStep(uid, 'wordle', { feat: attempts <= 3 ? `Solved in ${attempts} ${attempts === 1 ? 'try' : 'tries'}!` : '' });
-            showToast(`+${result.score.toLocaleString()} points!`);
-        },
+        line: day?.line,
+        onComplete: (round) => (isToday ? finishToday(round) : finishEarlierDay(round)),
     }));
+
+    function painted() {
+        if (!day) return;
+        day.painted = true;
+        drawWeek();
+        if (isWeekPainted(week)) trackEvent('painting_completed', { week: week.monday });
+    }
+
+    async function finishEarlierDay({ won, settled }) {
+        if (won) {
+            await paintEarlierDay(uid, date);
+            painted();
+            return;
+        }
+        if (!await settled) return;
+        const message = play.querySelector('.sp-message');
+        message.insertAdjacentHTML('afterend', `
+            <div class="wordle-tournament-actions">
+                <button class="btn primary" data-again type="button">Try again</button>
+                <button class="btn" data-show type="button">Show me</button>
+            </div>`);
+        play.querySelector('[data-again]').addEventListener('click', () => show(date));
+        play.querySelector('[data-show]').addEventListener('click', async (event) => {
+            event.currentTarget.disabled = true; // one click, one write
+            await paintEarlierDay(uid, date);
+            painted();
+            show(date);
+        });
+    }
+
+    async function finishToday({ won, attempts, guessStates, timeTakenSeconds, settled }) {
+        await recordDailyAttempt(uid, won);
+        if (!won) {
+            // No points, no word, no popup: straight to the countdown.
+            const retryAtMs = Date.now() + DAILY_RETRY_COOLDOWN_MS;
+            if (await settled) {
+                hint.remove();
+                waitForRetry(retryAtMs);
+            }
+            return;
+        }
+        const result = await recordDailyResult(uid, profile, { challengeId: number, won, attempts, timeTakenSeconds });
+        painted();
+        if (!result) return;
+        trackGameCompleted('wordle');
+        await rewardDailyCompletion(uid); // XP and streak, members and guests
+        if (!await settled) return;
+
+        showWordleSummaryModal({
+            title: 'You solved it!',
+            subtitle: `Daily Splotch #${number}`,
+            celebrate: true,
+            breakdown: [
+                { label: 'Playing today', points: result.playPoints, icon: ICON_CALENDAR },
+                { label: `Guesses bonus (${result.attempts}/${MAX_GUESSES})`, points: result.attemptsPoints, icon: ICON_TARGET },
+                { label: `Speed bonus (${result.timeTaken})`, points: result.timePoints, icon: ICON_LIGHTNING },
+            ],
+            totalPoints: result.score,
+            shareText: shareTextForDaily(number, guessStates, attempts, result.score, week),
+            communityUrl: FACEBOOK_GROUP_URL,
+            shareLink: `${window.location.origin}/splotch`,
+            onShareCommunity: () => markDailySharedToFacebook(uid, today),
+            onShareFriends: () => markDailySharedWithFriends(uid, today),
+            onClose: () => document.querySelector('.wordle-mode-tab[data-mode="daily"]').click(), // now shows it is done
+        });
+        showPictureStep(uid, 'wordle', { feat: attempts <= 3 ? `Solved in ${attempts} ${attempts === 1 ? 'try' : 'tries'}!` : '' });
+        showToast(`+${result.score.toLocaleString()} points!`);
+    }
+}
+
+/**
+ * The painting of a themed tournament (`picture`: { file, title }, `parts`: one { shape, at, line } per word), with the first
+ * `solved` parts in colour. null for a tournament without a painting.
+ */
+function tournamentScene(tournament, solved) {
+    if (!tournament.picture) return null;
+    const parts = tournament.parts.map((part, i) => ({ ...part, painted: i < solved }));
+    return { ...tournament.picture, parts, count: parts.length, current: solved };
 }
 
 async function renderTournamentsMode(mount, uid, profile, setActiveRound) {
@@ -243,6 +320,7 @@ async function renderTournamentsMode(mount, uid, profile, setActiveRound) {
 
                 return `
                     <div class="wordle-tournament-card">
+                        ${t.picture ? `<div class="sp-tournament-picture">${paintingHtml(tournamentScene(t, attempt?.completed ? numWords : attempt?.currentWordIndex ?? 0), numWords)}</div>` : ''}
                         <div class="wordle-tournament-name">${escapeHtml(t.name)}</div>
                         <div class="wordle-tournament-divider"></div>
                         <div class="wordle-tournament-footer">
@@ -271,7 +349,7 @@ async function renderTournamentsMode(mount, uid, profile, setActiveRound) {
 
 function shareTextForTournament(tournament, numWords, score, wordAttempts) {
     const wordLines = wordAttempts.map((attempts, i) => `Word ${i + 1} - ${attempts}/${MAX_GUESSES}`).join('\n');
-    return `🏆 Wordle Tournament Complete!\n\nI completed ${tournament.name} 🎉\n\n🧩 Puzzles: ${numWords}/${numWords}\n⭐ Score: ${score.toLocaleString()} points\n\n${wordLines}\n\nThink you can beat my score? 👀\n\nJoin the tournament:\n${TOURNAMENTS_TAB_URL}`;
+    return `🏆 Splotch Tournament Complete!\n\nI completed ${tournament.name} 🎉\n\n🧩 Puzzles: ${numWords}/${numWords}\n⭐ Score: ${score.toLocaleString()} points\n\n${wordLines}\n\nThink you can beat my score? 👀\n\nJoin the tournament:\n${TOURNAMENTS_TAB_URL}`;
 }
 
 async function finishTournament(mount, uid, profile, tournament, numWords, setActiveRound) {
@@ -347,23 +425,29 @@ async function playTournamentRound(mount, uid, profile, tournament, setActiveRou
     `;
     const roundMount = document.getElementById('wordle-round-mount');
 
-    setActiveRound(playWordleRound({
+    // A painting keeps its colours: a missed word is played again, the solved ones stay solved.
+    const scene = tournamentScene(tournament, wordIndex);
+    setActiveRound(playSplotchRound({
         container: watchFirstMove(roundMount, 'wordle-tournament'),
         targetWord: word,
+        scene,
+        revealAnswerOnLoss: !scene,
+        line: scene?.parts[wordIndex].line,
         maxGuesses: MAX_GUESSES,
         timeLimitSeconds: tournament.timePerWordSeconds,
         roundLabel: `Word ${wordIndex + 1} of ${numWords}`,
         validateGuess: isRealWord,
-        onComplete: async ({ won, attempts }) => {
-            const updated = await recordWordResult(tournament.id, uid, won, attempts);
+        onComplete: async ({ won, attempts, settled }) => {
+            const updated = won || !scene ? await recordWordResult(tournament.id, uid, won, attempts) : attempt;
+            if (!await settled) return;
 
             if (!won) {
                 mount.innerHTML = `
                     <div class="empty-state">
-                        Word ${wordIndex + 1} failed &mdash; progress reset. Try "${escapeHtml(tournament.name)}" again from word 1 whenever you're ready.
+                        ${scene ? `Word ${wordIndex + 1} is still hidden. Everything you painted stays in colour.` : `Word ${wordIndex + 1} failed &mdash; progress reset. Try "${escapeHtml(tournament.name)}" again from word 1 whenever you're ready.`}
                     </div>
                     <div class="wordle-tournament-actions">
-                        <button class="btn primary" id="tournament-retry-btn" type="button">Retry from Word 1</button>
+                        <button class="btn primary" id="tournament-retry-btn" type="button">${scene ? 'Try this word again' : 'Retry from Word 1'}</button>
                         <button class="btn" id="tournament-back-btn" type="button">Back to Tournaments</button>
                     </div>
                 `;
@@ -403,7 +487,7 @@ function solveCountLabel(count) {
 }
 
 function challengeShareText(link) {
-    return `🟪 I’ve got a Wordle challenge for you!\n\nThink you can crack my word in 6 attempts or fewer? 👀🧠\n\nGive it a try and see how quickly you can solve it:\n\n${link}\n\nCan you beat the challenge? 🔥`;
+    return `🖌️ I’ve got a Splotch challenge for you!\n\nThink you can crack my word in 6 attempts or fewer? 👀🧠\n\nGive it a try and see how quickly you can solve it:\n\n${link}\n\nCan you beat the challenge? 🔥`;
 }
 
 function wireCopyLink(btn, link) {
@@ -485,7 +569,7 @@ function renderBrowseCard(c, solveCount) {
                 <div class="challenge-name">${escapeHtml(challengeTitle(c))}</div>
                 <div class="challenge-meta">${solveCountLabel(solveCount)}</div>
             </div>
-            <a href="/wordle?challenge=${encodeURIComponent(c.id)}" class="challenge-btn">Solve</a>
+            <a href="/splotch?challenge=${encodeURIComponent(c.id)}" class="challenge-btn">Solve</a>
         </div>
     `;
 }
@@ -703,8 +787,7 @@ async function renderChallengeMine(container, uid, profile) {
 
 function shareTextForChallenge(challenge, guessStates, won, attempts, score, challengeId) {
     const resultLine = won ? `Solved in ${attempts}/${MAX_GUESSES} 🎉` : `😅 X/${MAX_GUESSES} — so close!`;
-    const grid = guessStates.map((row) => row.map((state) => SHARE_EMOJI[state]).join('')).join('\n');
-    return `🎯 Daily Mind Challenge\n\n${challengeTitle(challenge)}\n${resultLine}\nScore: ${score.toLocaleString()} points\n\n${grid}\n\nCan you beat my result? 👀\nPlay here:\n${shareLinkForChallenge(challengeId)}`;
+    return `🎯 Daily Mind Challenge\n\n${challengeTitle(challenge)}\n${resultLine}\nScore: ${score.toLocaleString()} points\n\n${shareGrid(guessStates)}\n\nCan you beat my result? 👀\nPlay here:\n${shareLinkForChallenge(challengeId)}`;
 }
 
 async function renderChallengeSolve(mount, uid, profile, challengeId, setActiveRound) {
@@ -736,12 +819,12 @@ async function renderChallengeSolve(mount, uid, profile, challengeId, setActiveR
     `;
     const roundMount = document.getElementById('wordle-round-mount');
 
-    setActiveRound(playWordleRound({
+    setActiveRound(playSplotchRound({
         container: watchFirstMove(roundMount, 'wordle-challenge'),
         targetWord: challenge.word,
         maxGuesses: MAX_GUESSES,
         validateGuess: isRealWord,
-        onComplete: async ({ won, attempts, guessStates, timeTakenSeconds }) => {
+        onComplete: async ({ won, attempts, guessStates, timeTakenSeconds, settled }) => {
             const result = await recordWordleChallengeCompletion(challengeId, uid, profile, { won, attempts, timeTakenSeconds });
             if (!result) {
                 showToast("Couldn't save your points -- check the browser console for the error");
@@ -749,11 +832,11 @@ async function renderChallengeSolve(mount, uid, profile, challengeId, setActiveR
             }
             trackGameCompleted('wordle-challenge');
             gamePage.refresh();
+            if (!await settled) return;
 
             showWordleSummaryModal({
                 title: won ? 'Challenge solved!' : `The word was ${challenge.word}`,
                 subtitle: challengeTitle(challenge),
-                guessStates,
                 celebrate: won,
                 breakdown: [
                     { label: 'Attempting the challenge', points: 10 },
@@ -812,7 +895,7 @@ function wireModeTabs(uid, profile, initialMode, deepLinkChallengeId) {
     const mount = document.getElementById('game-mount');
     let pendingDeepLink = deepLinkChallengeId;
     let activeRound = null;
-    const setActiveRound = (round) => { activeRound = round; };
+    const setActiveRound = (round) => { activeRound?.destroy(); activeRound = round; };
 
     async function render(mode) {
         activeRound?.destroy();

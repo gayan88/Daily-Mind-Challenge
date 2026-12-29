@@ -1,6 +1,6 @@
 # Daily Mind Challenge
 
-A daily puzzle games site — Wordle, Sudoku, Word Search, Skyglow, Quilt, Pounce, and Waypoint — with guest/registered login, points, a daily leaderboard, and an admin panel. Wordle has three modes: Daily Challenge, Tournaments, and Challenge a Friend (shareable-link challenges).
+A daily puzzle games site — Splotch, Sudoku, Word Search, Skyglow, Quilt, Pounce, and Waypoint — with guest/registered login, points, a daily leaderboard, and an admin panel. Splotch (the renewed Wordle, still `wordle` in the code) has three modes: Daily Challenge, Tournaments, and Challenge a Friend (shareable-link challenges).
 
 Plain HTML/CSS/JS, no build tooling. Firebase (Auth + Firestore) for the backend.
 
@@ -24,7 +24,7 @@ python3 -m http.server 8000
 
 Then open `http://localhost:8000/html/index.html` (adjust the port if `npx serve` picked a different one).
 
-That gets working CSS/JS/partials, but not the clean production URLs (`/wordle` instead of `/html/wordle.html`) — those come from `firebase.json`'s `hosting.rewrites`, which plain `http.server`/`serve` don't know about. To test those exactly as they'll behave live, run the Firebase CLI's local hosting emulator instead, from the **project root**: `firebase emulators:start --only hosting`.
+That gets working CSS/JS/partials, but not the clean production URLs (`/sudoku` instead of `/html/sudoku.html`) — those come from `firebase.json`'s `hosting.rewrites`, which plain `http.server`/`serve` don't know about. To test those exactly as they'll behave live, run the Firebase CLI's local hosting emulator instead, from the **project root**: `firebase emulators:start --only hosting`.
 
 ## Firebase setup (one-time, manual)
 
@@ -74,7 +74,7 @@ Full data-flow write-up: `docs/data-flow.md`.
 > For AI-generated content specifically (e.g. "write 100 Wordle words"), see `docs/content-creation-guide.md` -- exact file format and validation rules per game/mode, taken straight from the admin import code.
 
 - **Wordle Daily Challenge words**: add words from `admin.html`'s Wordle section (append-only — the same "don't reorder, it shifts which day gets which word" rule applies, now enforced by the admin UI itself rather than by editing a source file). There's no source file to edit anymore — the old static `words-wordle.js` list was removed along with the generic Challenges feature that was its last consumer.
-- **Wordle Tournaments** and **Challenge a Friend** links: also created from `admin.html` (Tournaments) or in-page from `wordle.html` itself (Challenge a Friend) — no source file to edit for either.
+- **Wordle Tournaments** and **Challenge a Friend** links: also created from `admin.html` (Tournaments) or in-page from `splotch.html` itself (Challenge a Friend) — no source file to edit for either.
 - **Sudoku puzzles**: add from `admin.html`'s Sudoku section (Daily, Classic, Tournaments; paste or import CSV). Formats in `docs/content-creation-guide.md`.
 - **Quilt pictures**: add from `admin.html`'s Quilt section — PNG files at 1 pixel per cell or the text format; each picture is turned into a puzzle and proven to have exactly one solution before it's saved. Patchwork Runs can be bulk-imported from one file. Formats in `docs/content-creation-guide.md`; the test pictures that used to be in `docs/quilt-content/` were removed 2026-10-20 (recover with `git checkout deaffe8 -- docs/quilt-content`).
 - **Pounce boards**: nothing to write — `admin.html`'s Pounce section **generates** Daily and Classic boards in the browser (a year of Dailies in about a second, each proven uniquely solvable by logic), previews them, and adds them in one click; Nine Lives Runs are generated the same way, one or many at a time. Hand-made boards can be imported as JSON. See `docs/content-creation-guide.md`.

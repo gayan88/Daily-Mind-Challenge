@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="/assets/images/logo-header.png">
+    <title>Splotch: a Daily Word Game in a Painting</title>
+    <meta name="description" content="Play Splotch free: a daily five-letter word game inside a painting. Guess today's word, bring its part of the grey painting to life, and finish a new painting every week.">
+    <link rel="canonical" href="https://dailymindchallenge.com/splotch">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://dailymindchallenge.com/splotch">
+    <meta property="og:title" content="Splotch - Daily Mind Challenge">
+    <meta property="og:description" content="Play Splotch free: a daily five-letter word game inside a painting. Guess today's word, bring its part of the grey painting to life, and finish a new painting every week.">
+    <meta property="og:image" content="https://dailymindchallenge.com/assets/images/fb-share-splotch.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Splotch - Daily Mind Challenge">
+    <meta name="twitter:description" content="Play Splotch free: a daily five-letter word game inside a painting. Guess today's word, bring its part of the grey painting to life, and finish a new painting every week.">
+    <meta name="twitter:image" content="https://dailymindchallenge.com/assets/images/fb-share-splotch.png">
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/components.css">
+    <link rel="stylesheet" href="/css/pages/wordle.css">
+    <link rel="stylesheet" href="/css/pages/splotch.css">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": [
+        "VideoGame",
+        "WebApplication"
+      ],
+      "@id": "https://dailymindchallenge.com/splotch#game",
+      "name": "Daily Splotch",
+      "url": "https://dailymindchallenge.com/splotch",
+      "description": "Play Splotch free: a daily five-letter word game inside a painting. Guess today's word, bring its part of the grey painting to life, and finish a new painting every week.",
+      "image": "https://dailymindchallenge.com/assets/images/fb-share-splotch.png",
+      "genre": "Puzzle",
+      "applicationCategory": "GameApplication",
+      "operatingSystem": "Any",
+      "gamePlatform": "Web browser",
+      "playMode": "SinglePlayer",
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Daily Mind Challenge",
+        "url": "https://dailymindchallenge.com/",
+        "logo": "https://dailymindchallenge.com/assets/images/logo-header.png"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Daily Mind Challenge",
+          "item": "https://dailymindchallenge.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Splotch",
+          "item": "https://dailymindchallenge.com/splotch"
+        }
+      ]
+    }
+  ]
+}
+    </script>
+</head>
+<body class="game-page">
+    <div id="site-header"></div>
+
+    <div class="content">
+        <div class="section game-section">
+            <div class="badge-bar" id="badge-bar">
+                <img src="/assets/images/achievements/wordle-expert.png" alt="" class="badge-now badge-locked">
+                <div class="badge-bar-body">
+                    <div class="badge-bar-text"><b>Your Splotch badge</b></div>
+                    <div class="badge-bar-track"></div>
+                </div>
+            </div>
+            <div class="game-title-row">
+                <h1>Splotch <span id="game-label"></span></h1>
+                <a href="#how-to-play">How to play</a>
+            </div>
+            <div class="game-tabs">
+                <button class="wordle-mode-tab active" data-mode="daily" type="button">Daily</button>
+                <button class="wordle-mode-tab" data-mode="tournaments" type="button">Tournaments</button>
+                <button class="wordle-mode-tab" data-mode="challenges" type="button">Challenge a Friend</button>
+            </div>
+            <div class="game-play">
+                <div class="game-container">
+                    <div id="game-mount">
+                        <div class="loading-text">Loading&hellip;</div>
+                    </div>
+                </div>
+                <div class="journey-card" id="journey-card" hidden></div>
+            </div>
+        </div>
+
+        <div class="ad-block">
+            <span class="ad-label">Advertisement</span>
+            <div class="ad-space" data-ad-slot="wordle-top">Google AdSense - Ad Space (300x250)</div>
+        </div>
+
+        <div class="section" id="how-to-play">
+            <div class="card htp-card">
+                <div class="htp-banner">
+                    <img src="/assets/images/tile-wordle.png" alt="Splotch" class="htp-logo">
+                    <h2>How to play Splotch</h2>
+                </div>
+
+                <div class="htp-row">
+                    <span class="htp-icon-badge">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3"/><path d="m9 14 2 2 4-4"/></svg>
+                    </span>
+                    <div class="htp-row-body">
+                        <h3 class="htp-row-title">Rules</h3>
+                        <p>The painting is still grey. <strong>Today's word</strong> has five letters and is something you can see in the painting. You have <strong>six guesses</strong>. Find the word, and its part of the painting turns to colour. Seven days finish the painting.</p>
+                        <p>After each guess, a <strong>filled</strong> letter is in the right place. A <strong>ringed</strong> letter is in the word, but in another place. A plain letter is not in the word.</p>
+                    </div>
+                    <div class="htp-visual" aria-hidden="true">
+                        <div class="sp-guess sp-htp-row"><span data-state="absent">P</span><span data-state="correct">L</span><span data-state="present">A</span><span data-state="absent">N</span><span data-state="correct">E</span></div>
+                    </div>
+                </div>
+
+                <div class="htp-divider"></div>
+
+                <div class="htp-row">
+                    <span class="htp-icon-badge">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h12"/></svg>
+                    </span>
+                    <div class="htp-row-body">
+                        <h3 class="htp-row-title">Controls</h3>
+                        <p>Tap the letters, or type on your keyboard, then press Enter. After your fourth guess the painting <strong>glows</strong> where the answer is. Under the board you see the seven days of the painting: tap an earlier day to catch up.</p>
+                    </div>
+                </div>
+
+                <div class="htp-divider"></div>
+
+                <div class="htp-row">
+                    <span class="htp-icon-badge">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M17 4h3a2 2 0 0 1 2 2v1a4 4 0 0 1-4 4"/><path d="M7 4H4a2 2 0 0 0-2 2v1a4 4 0 0 0 4 4"/></svg>
+                    </span>
+                    <div class="htp-row-body">
+                        <h3 class="htp-row-title">Game Modes</h3>
+                        <div class="htp-modes">
+                            <div class="htp-mode-item">
+                                <span class="htp-mode-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                                </span>
+                                <div>
+                                    <div class="htp-mode-name">Daily Challenge</div>
+                                    <p>One new word every day, one new painting every week.</p>
+                                </div>
+                            </div>
+                            <div class="htp-mode-item">
+                                <span class="htp-mode-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/></svg>
+                                </span>
+                                <div>
+                                    <div class="htp-mode-name">Tournaments</div>
+                                    <p>Several timed words in a row, some with a painting of their own.</p>
+                                </div>
+                            </div>
+                            <div class="htp-mode-item">
+                                <span class="htp-mode-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                                </span>
+                                <div>
+                                    <div class="htp-mode-name">Challenge a Friend</div>
+                                    <p>Pick a word yourself and share it with anyone.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="htp-divider"></div>
+
+                <div class="htp-row">
+                    <span class="htp-icon-badge">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5.73.73 1.28 1.5 1.5 2.5"/></svg>
+                    </span>
+                    <div class="htp-row-body">
+                        <h3 class="htp-row-title">Tips &amp; Strategy</h3>
+                        <ul class="htp-tips-list">
+                            <li>Look at the painting first. Name the things you see and count the letters: only five-letter words can be right.</li>
+                            <li>Parts that are in colour already are done. The word is in the part that is still grey.</li>
+                            <li>Not sure? Start with a word that has common letters, such as STONE or LATER, to find out which letters are in play.</li>
+                            <li>A ringed letter belongs in the word. Try it in another place in your next guess.</li>
+                            <li>Stuck after four guesses? Look where the painting glows.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="ad-block">
+            <span class="ad-label">Advertisement</span>
+            <div class="ad-space" data-ad-slot="wordle-bottom">Google AdSense - Ad Space (300x250)</div>
+        </div>
+
+        <div class="section">
+            <div class="card faq-card">
+                <h2 class="faq-title">Splotch FAQ</h2>
+
+                <details class="faq-item">
+                    <summary class="faq-question"><h3>Is there a new Splotch word every day?</h3></summary>
+                    <p class="faq-answer">Yes. Everyone gets the same five-letter word, and a new one opens at the start of each day. All seven words of a week, Monday to Sunday, are in the same painting.</p>
+                </details>
+
+                <details class="faq-item">
+                    <summary class="faq-question"><h3>What happened to the daily word game that was here before?</h3></summary>
+                    <p class="faq-answer">Splotch is its new look and name. Your points, streak, badges, leaderboard places and solved puzzles are all still here.</p>
+                </details>
+
+                <details class="faq-item">
+                    <summary class="faq-question"><h3>What happens if I don't find the word in six guesses?</h3></summary>
+                    <p class="faq-answer">The word stays hidden. You can try the same word again after one hour, as often as you like, until the day ends. A solved word gives full points, whichever try it was.</p>
+                </details>
+
+                <details class="faq-item">
+                    <summary class="faq-question"><h3>How do I finish a painting?</h3></summary>
+                    <p class="faq-answer">Solve all seven words of the week. Each one brings its part of the painting to life, and after the seventh the whole painting is in colour.</p>
+                </details>
+
+                <details class="faq-item">
+                    <summary class="faq-question"><h3>I missed a day. Can I still finish the painting?</h3></summary>
+                    <p class="faq-answer">Yes. Tap the earlier day under the board and play its word. That counts for the painting, not for points or your streak. If you get stuck, "Show me" fills the part in. Last week's painting can be finished for one more week.</p>
+                </details>
+
+                <details class="faq-item">
+                    <summary class="faq-question"><h3>Where do my finished paintings go?</h3></summary>
+                    <p class="faq-answer">They hang in My pictures on your Profile page.</p>
+                </details>
+
+                <details class="faq-item">
+                    <summary class="faq-question"><h3>What do the marks on the letters mean?</h3></summary>
+                    <p class="faq-answer">A <strong>filled</strong> letter is in the right place. A <strong>ringed</strong> letter is in the word, but in another place. A plain letter is not in the word.</p>
+                </details>
+
+                <details class="faq-item">
+                    <summary class="faq-question"><h3>Why does the painting glow?</h3></summary>
+                    <p class="faq-answer">After your fourth wrong guess the painting glows where the answer is. It costs nothing.</p>
+                </details>
+
+                <details class="faq-item">
+                    <summary class="faq-question"><h3>How are points calculated?</h3></summary>
+                    <p class="faq-answer">Solving the daily word gives 10 points for playing, a guesses bonus (more points for fewer guesses) and a speed bonus (more points for a faster solve). The clock starts with your first letter, so looking at the painting is free.</p>
+                </details>
+
+                <details class="faq-item">
+                    <summary class="faq-question"><h3>Are my guesses checked against a dictionary?</h3></summary>
+                    <p class="faq-answer">Yes. A word the dictionary doesn't know is refused, and it doesn't cost you a guess.</p>
+                </details>
+
+                <details class="faq-item">
+                    <summary class="faq-question"><h3>Can the same letter be in the word twice?</h3></summary>
+                    <p class="faq-answer">Yes. If you guess a letter twice, the marks show how often it is really in the word.</p>
+                </details>
+
+                <details class="faq-item">
+                    <summary class="faq-question"><h3>Does the word change at the same time for everyone?</h3></summary>
+                    <p class="faq-answer">It changes at midnight on your own device. Everyone gets the same word on the same date.</p>
+                </details>
+
+                <details class="faq-item">
+                    <summary class="faq-question"><h3>How does a Splotch Tournament work?</h3></summary>
+                    <p class="faq-answer">You solve several words in a row against the clock. Finishing gives 30 points, 15 points for each word and the bonus of that tournament. Tournaments with a painting keep their colours: a word you miss is simply played again.</p>
+                </details>
+
+                <details class="faq-item">
+                    <summary class="faq-question"><h3>What happens if I miss a word in a Tournament without a painting?</h3></summary>
+                    <p class="faq-answer">You start again from the first word. You can try as often as you like.</p>
+                </details>
+
+                <details class="faq-item">
+                    <summary class="faq-question"><h3>How does Challenge a Friend work?</h3></summary>
+                    <p class="faq-answer">Pick your own five-letter word and share the link. Make it public, so anyone can find it, or private, for people with the link. These challenges have no painting, and links stop working after some days.</p>
+                </details>
+
+                <details class="faq-item">
+                    <summary class="faq-question"><h3>Do I earn points for making a challenge?</h3></summary>
+                    <p class="faq-answer">Yes, for each different player who tries it.</p>
+                </details>
+
+                <details class="faq-item">
+                    <summary class="faq-question"><h3>Do I need an account to play?</h3></summary>
+                    <p class="faq-answer">No. You can play as a guest, earn points and be on the leaderboard. A free account keeps your progress on all your devices.</p>
+                </details>
+
+                <details class="faq-item">
+                    <summary class="faq-question"><h3>Does Splotch count for my streak?</h3></summary>
+                    <p class="faq-answer">Yes. Solving any Daily, Splotch included, keeps your streak going.</p>
+                </details>
+
+                <details class="faq-item">
+                    <summary class="faq-question"><h3>Are there Splotch badges?</h3></summary>
+                    <p class="faq-answer">Yes: Expert, Master and Grand Master for 25, 100 and 300 solved puzzles in any mode, and badges for winning the day, week or month.</p>
+                </details>
+
+                <details class="faq-item">
+                    <summary class="faq-question"><h3>Does Splotch work on my phone?</h3></summary>
+                    <p class="faq-answer">Yes. The painting, your guesses and the keyboard fit on one screen. There is nothing to download.</p>
+                </details>
+            </div>
+        </div>
+
+        <div class="section more-games">
+            <h2>More daily puzzles</h2>
+            <p>All free, with a new puzzle in every game each day.</p>
+            <div class="more-games-list">
+                <a href="/sudoku" class="more-game">
+                    <img src="/assets/images/home-tile-sudoku.png" alt="" width="400" height="320" loading="lazy">
+                    <span><b>Sudoku</b>Fill the 9×9 grid</span>
+                </a>
+                <a href="/quilt" class="more-game">
+                    <img src="/assets/images/home-tile-quilt.png" alt="" width="400" height="320" loading="lazy">
+                    <span><b>Quilt</b>Solve it, reveal a picture</span>
+                </a>
+                <a href="/pounce" class="more-game">
+                    <img src="/assets/images/home-tile-pounce.png" alt="" width="400" height="320" loading="lazy">
+                    <span><b>Pounce</b>Place the cats, none touching</span>
+                </a>
+                <a href="/wordsearch" class="more-game">
+                    <img src="/assets/images/home-tile-wordsearch.png" alt="" width="400" height="320" loading="lazy">
+                    <span><b>Word Search</b>Find the hidden words</span>
+                </a>
+                <a href="/skyglow" class="more-game">
+                    <img src="/assets/images/home-tile-connections.png" alt="" width="400" height="320" loading="lazy">
+                    <span><b>Skyglow</b>Join the words into constellations</span>
+                </a>
+                <a href="/waypoint" class="more-game">
+                    <img src="/assets/images/home-tile-waypoint.png" alt="" width="400" height="320" loading="lazy">
+                    <span><b>Waypoint</b>One line past every map pin</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div id="site-footer"></div>
+
+    <script type="module" src="/js/games/splotch/splotch-page.js"></script>
+</body>
+</html>

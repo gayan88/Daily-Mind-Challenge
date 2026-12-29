@@ -208,7 +208,7 @@ export function arrangePopup(breakdown) {
     showTotal();
     // A share bonus changes the total inside.
     if (total) new MutationObserver(showTotal).observe(total, { childList: true, characterData: true, subtree: true });
-    const grid = part('summary-grid'); // the coloured squares of Wordle and Connections
+    const grid = part('summary-grid'); // the coloured squares of Splotch and Connections
     if (grid) points.append(grid);
     const share = part('share-options');
     if (share) fold('summary-fold-share', 'Share your result', share);

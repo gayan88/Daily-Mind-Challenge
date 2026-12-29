@@ -2,8 +2,8 @@
 
 > **Skyglow's art (28 Dec 2026):** made in the owner's ChatGPT logo chat, original in OneDrive `logos/skyglow.png`. The game keeps the id
 > `connections`, so its tiles are `tile-connections.png` and `home-tile-connections.png`; share image `fb-share-skyglow.png`.
-> Splotch (Wordle's successor, 11 January) has its logo too: `home-tile-splotch.png` on the "Soon" card, original in `logos/splotch.png`, card logo
-> ready in `logos/tiles/tile-splotch.png`.
+> Splotch (the renewed Wordle) likewise: `tile-wordle.png`, `home-tile-wordle.png`, `fb-share-splotch.png`, original in `logos/splotch.png`. Its
+> weekly paintings are in `paintings/`.
 
 `images/` holds every real image file the app uses: the header logo (`logo-header.png`), the square game tiles (`tile-<game>.png`, 400x400, used by profile cards and How to Play banners, see `docs/adding-a-new-game.md`), the home-grid tiles (`home-tile-<game>.png`, below), and the Rank badge set: `rank-novice.png` through `rank-legend.png` plus `rank-guest.png` (400x400, the *generic per-tier* badges — used for the "All Ranks" strip and the hero progress bar's flanking main-rank icons, see `src/js/progression/rank-service.js`), and `sub-ranks/` — 100 smaller (200x200) images, `{rankName}-{1..10}.png` (e.g. `sub-ranks/novice-7.png`), one per exact "{Rank} {Numeral}" combination, cropped from a separate user-supplied 10x10 reference sheet. These are what the profile page's avatar actually shows (the player's *exact* sub-rank, not just their coarser tier) — see `rank-service.js#subRankImagePath()`. All referenced by root-relative `/assets/images/...` paths, per `src/html/CLAUDE.md`'s convention.
 
