@@ -29,7 +29,6 @@ The home page and the three game pages each have `<div class="ad-space" data-ad-
 | `sudoku.html` | `/js/games/sudoku/sudoku-page.js` | `/sudoku` |
 | `wordsearch.html` | `/js/games/wordsearch/wordsearch-page.js` | `/wordsearch` |
 | `skyglow.html` | `/js/games/skyglow/skyglow-page.js` | `/skyglow` (`/connections` forwards to it) |
-| `connections.html` | `/js/games/connections/connections-page.js` | none since Skyglow, kept for a way back |
 | `quilt.html` | `/js/games/quilt/quilt-page.js` | `/quilt` |
 | `pounce.html` | `/js/games/pounce/pounce-page.js` | `/pounce` |
 | `waypoint.html` | `/js/games/waypoint/waypoint-page.js` -- **hidden until launch** (`noindex`, not in the sitemap or menus) | `/waypoint` |
