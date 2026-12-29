@@ -1,5 +1,9 @@
 # src/js/games/wordle
 
+> **Players see this game as Splotch** (`../splotch/`, from 11 January 2027). The data, scoring, word check and popup here are still used by
+> it. Of `wordle-engine.js` only `evaluateGuess()` is left; `wordle.html` and `wordle-page.js` became `splotch.html` and `splotch-page.js`.
+> What is said below about modes, points and retries still holds.
+
 `wordle.html` has three modes, selected by a tab row: **Daily Challenge**, **Tournaments**, and
 **Challenge a Friend** (internally still "wordleChallenges"/`wordle-challenge-data.js` in code and
 schema — only the user-facing label changed). All three are live.

@@ -4,6 +4,7 @@
 //     --project playdailymindchallenge "node tools/game-page-test.mjs <screenshot-dir> [chrome|webkit]"
 import { readFileSync } from 'node:fs';
 import { chromium, webkit } from 'playwright';
+import { useFirebaseFiles } from './firebase-files.mjs';
 
 const PICTURES = JSON.parse(readFileSync(new URL('./daily-pictures.json', import.meta.url)));
 const out = process.argv[2] ?? '.';
@@ -29,6 +30,7 @@ async function run(name, launch) {
     const errors = [];
     const newPage = async (viewport, slots) => {
         const context = await browser.newContext({ viewport });
+        await useFirebaseFiles(context);
         await context.addInitScript(() => { localStorage.setItem('dmc_cookie_consent', 'rejected'); });
         const page = await context.newPage();
         page.on('pageerror', (e) => { if (!/due to access control checks|Load failed/.test(e.message)) errors.push(e.message); });
@@ -199,15 +201,15 @@ async function run(name, launch) {
         await page.screenshot({ path: `${out}/game-${name}-complete.png` });
     };
     const notStarred = async () => {
-        const page = await newPage({ width: 390, height: 844 }, ['tally', 'quilt', 'pounce', 'wordle']);
+        const page = await newPage({ width: 390, height: 844 }, ['waypoint', 'quilt', 'pounce', 'wordle']);
         await score(page, 'quilt');
         await score(page, 'sudoku-classic'); // so today's Daily is the 2nd Sudoku
         await open(page);
         check(await text(page, '#badge-bar') === 'Your first badge 24 to Expert', `${name}: a Classic puzzle counts for the badge`);
         await solve(page);
-        check(/^Solved! .*Enjoyed Sudoku\?.*instead of: Tally Pounce Wordle Not now.*Next piece: Tally →/.test(await text(page, '.picture-step')), `${name}: not starred: offered in the popup`);
+        check(/^Solved! .*Enjoyed Sudoku\?.*instead of: Waypoint Pounce Splotch Not now.*Next piece: Waypoint →/.test(await text(page, '.picture-step')), `${name}: not starred: offered in the popup`);
         await page.screenshot({ path: `${out}/game-${name}-offer.png` });
-        await page.click('.picture-step [data-out="tally"]');
+        await page.click('.picture-step [data-out="waypoint"]');
         await page.waitForFunction(() => /^Saved\. You revealed a piece!/.test(document.querySelector('.picture-step').innerText.trim()), null, { timeout: 30000 });
         check(/No mistakes! Next piece: Pounce →/.test(await text(page, '.picture-step')), `${name}: starring it reveals its piece at once`);
     };
@@ -303,18 +305,22 @@ async function run(name, launch) {
     };
     // A crawler (no automatic guest) still gets a real page.
     const bot = async () => {
-        const page = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
+        const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+        await useFirebaseFiles(context);
+        const page = await context.newPage();
         await page.goto(`${site}/sudoku`, { waitUntil: 'domcontentloaded' });
         await page.waitForSelector('#game-mount :text("Play now")', { timeout: 45000 });
         check(await text(page, '#badge-bar') === 'Your Sudoku badge' && await page.isHidden('#journey-card') && /Rules/.test(await text(page, '#how-to-play')), `${name}: without a session: Play now, badge and How to play are there`);
     };
     // What search engines read: the page as served, before any script runs.
     const search = async () => {
-        const page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false })).newPage();
+        const context = await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false });
+        await useFirebaseFiles(context);
+        const page = await context.newPage();
         await page.goto(`${site}/sudoku`, { waitUntil: 'load' });
-        const { LAUNCHED_GAMES } = await import('../src/js/progression/game-registry.js');
+        const { LAUNCHED_GAMES, gamePath } = await import('../src/js/progression/game-registry.js');
         const links = await page.$$eval('.more-game', (e) => e.map((a) => a.getAttribute('href').slice(1)));
-        check(links.sort().join() === Object.keys(LAUNCHED_GAMES).filter((id) => id !== 'sudoku').sort().join(), `${name}: More daily puzzles links to every other launched game`);
+        check(links.sort().join() === Object.keys(LAUNCHED_GAMES).filter((id) => id !== 'sudoku').map((id) => gamePath(id).slice(1)).sort().join(), `${name}: More daily puzzles links to every other launched game`);
         const levels = await page.$$eval('.content h1, .content h2, .content h3', (e) => e.map((h) => +h.tagName[1]));
         check(levels.filter((l) => l === 1).length === 1 && levels.every((l, i) => i === 0 ? l === 1 : l <= levels[i - 1] + 1) && await page.$$eval('.faq-question h3', (e) => e.length) === 20, `${name}: one main heading, the rest in order (${levels.length})`);
         const data = JSON.parse(await page.textContent('script[type="application/ld+json"]'))['@graph'];

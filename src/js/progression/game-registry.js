@@ -1,7 +1,7 @@
 /**
  * Central game registry: stable gameId -> display label + every gameScores `gameType` string
  * that counts toward that game's lifetime Points. One logical game writes several distinct
- * gameTypes depending on mode (Daily Challenge, Classic, Tournament, Wordle's Challenge-a-Friend
+ * gameTypes depending on mode (Daily Challenge, Classic, Tournament, Splotch's Challenge-a-Friend
  * pair) -- see docs/adding-a-new-game.md and src/js/leaderboard/CLAUDE.md's GAME_TYPES note.
  *
  * This is the single source of truth other modules should import from, rather than keeping
@@ -34,7 +34,8 @@
  */
 export const GAMES = {
     wordle: {
-        label: 'Wordle',
+        label: 'Splotch', // the renewed Wordle (11 January 2027): same id, new name, board and address
+        path: '/splotch',
         launched: true,
         logo: '/assets/images/tile-wordle.png',
         scoreTypes: ['wordle', 'wordle-tournament', 'wordle-challenge', 'wordle-challenge-creator'],
