@@ -188,7 +188,7 @@ async function run(name, launch) {
         check(await text(page, 'h1') === "Reveal today's picture", `${name} visitor: greeting`);
         check(await page.$$eval('#picture-squares a', (els) => els.map((a) => a.getAttribute('href')).join()) === '/sudoku,/quilt,/pounce,/wordle', `${name} visitor: the popular 4 in the picture`);
         check(await text(page, '#picture-count') === '0 of 4' && await text(page, '#picture-cta') === 'Play Sudoku to reveal your first piece \u2192' && await page.$$eval('#picture-steps li', (e) => e.map((s) => s.textContent).join('')) === '1234' && await page.$eval('#picture-cta', (a) => a.getAttribute('href')) === '/sudoku', `${name} visitor: 0 of 4, first game next`);
-        check(await page.$$eval('#game-grid .game-card a', (els) => els.length) === 7, `${name} visitor: all 7 games are linked`);
+        check(await page.$$eval('#game-grid .game-card a', (els) => els.length) === 9, `${name} visitor: all 9 games are linked`);
         check(/^In \d+ (day|hour|minute)/.test(await text(page, '#soon-countdown')) || await page.$eval('#soon-card', (e) => e.hidden), `${name} visitor: Splotch's countdown (${await text(page, '#soon-countdown')})`);
         check(await page.$('#soon-card .game-card-star') === null, `${name} visitor: no star on the game that isn't here yet`);
         check(await page.$eval('#home-rank', (el) => el.hidden) && await page.evaluate(() => !document.querySelector('.hlb-card, #leaderboard-preview')), `${name} visitor: no rank line, no leaderboard`);

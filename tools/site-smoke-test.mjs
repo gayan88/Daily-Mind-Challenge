@@ -45,7 +45,7 @@ const tabs = async (selector) => {
 
 await visit('/', '#game-grid', 'home (every launched game)', async () => {
     const n = await page.$$eval('#game-grid .game-card[data-game]', (els) => els.length);
-    if (n !== 7) errors.push(`expected 7 game cards, saw ${n}`);
+    if (n !== 9) errors.push(`expected 9 game cards, saw ${n}`);
 });
 for (const game of ['wordle', 'sudoku', 'wordsearch', 'skyglow', 'quilt', 'pounce', 'waypoint', 'tally', 'bygone']) {
     await visit(`/${game}`, '#game-mount', `${game}: every mode tab`, () => tabs(`.${game === 'skyglow' ? 'cx' : game}-mode-tab`).catch(() => {}));

@@ -17,24 +17,26 @@
 | 3 | Load Bygone in Admin: import **one file**, `content/bygone-import/all-834-events.json` (all five batches combined), then 500 Dailies from 01/01/2027, 100 Classic per level, 30 Odysseys | 30 Dec | ✅ 2026-12-23 (owner) |
 | 4 | Play-test all three on phone, desktop and Safari (`/waypoint`, `/tally`, `/bygone`) | 31 Dec | ✅ 2026-12-23 owner played all three |
 
-## Launch of 1 January 2027: Waypoint, Skyglow and the new look (steps rewritten 2026-12-29)
+## Launch of 1 January 2027: Waypoint, Tally, Bygone, Skyglow and the new look (steps rewritten 2026-12-29)
 
-The version to launch is the branch **`feature/launch-1-january`** (Waypoint on; Tally and Bygone hidden; Wordle stays, with the
-Splotch countdown). **Never launch from `sit` or `develop`:** they already contain Splotch, which is for 11 January.
+**Owner, 2026-12-29: 8 games on 1 January and Splotch as the 9th on 11 January.** Tally and Bygone go live with the others and are only
+*promoted* later (February, March). The version to launch is the branch **`feature/launch-8-games`** (Waypoint, Tally and Bygone on; Wordle
+stays playable until Splotch replaces it, with the Splotch countdown). First fallback: `feature/launch-1-january`, the same without Tally and
+Bygone. **Never launch from `sit` or `develop`:** they already contain Splotch, which is for 11 January.
 
 | # | Task | Who | Status |
 |---|---|---|---|
-| 5 | Merge `master` into `feature/launch-1-january`, so the launch is a simple step forward; all launch tests green | Claude | ✅ 2026-12-29 |
-| 6 | **31 Dec, morning.** Recheck the live content: Waypoint Dailies for 30 days, Classic pools and tournaments; `node tools/skyglow-dailies.mjs` and `node tools/daily-pictures.mjs load live --from 2027-01-01` (both only check) | Claude | ⬜ |
+| 5 | Merge `master` into the launch branch, so the launch is a simple step forward; all launch tests green | Claude | ✅ 2026-12-29 |
+| 6 | **31 Dec, morning.** Recheck the live content: Waypoint, Tally and Bygone: Dailies for 30 days, Classic pools and tournaments; `node tools/skyglow-dailies.mjs` and `node tools/daily-pictures.mjs load live --from 2027-01-01` (both only check) | Claude | ⬜ |
 | 7 | **31 Dec, noon. Go or wait?** Wait = Waypoint alone in the current look, see "If the answer is wait" below | Owner | ⬜ |
 | 8 | **1 Jan. Approve the launch** | Owner | ⬜ |
-| 9 | On `master`: `git merge --ff-only feature/launch-1-january`, then `firebase deploy --only hosting,firestore:rules --project playdailymindchallenge` (pages and rules together: the new pages need the new rules) | Claude | ⬜ |
+| 9 | On `master`: `git merge --ff-only feature/launch-8-games`, then `firebase deploy --only hosting,firestore:rules --project playdailymindchallenge` (pages and rules together: the new pages need the new rules) | Claude | ⬜ |
 | 10 | Right after the deploy: `node tools/skyglow-dailies.mjs live`, then `node tools/daily-pictures.mjs load live --from 2027-01-01 --write` | Claude | ⬜ |
-| 11 | Check the live site on phone and desktop size, Chrome and WebKit: home page and today's picture, Waypoint, Skyglow, `/connections` forwards, an existing player's points, streak and badges, no console errors | Claude | ⬜ |
-| 12 | IndexNow for `/`, `/waypoint` and `/skyglow` (deployment document, "IndexNow") | Claude | ⬜ |
-| 13 | Google Search Console: Request indexing for `/`, `/waypoint` and `/skyglow` | Owner | ⬜ |
+| 11 | Check the live site on phone and desktop size, Chrome and WebKit: home page and today's picture, Waypoint, Tally, Bygone, Skyglow, `/connections` forwards, an existing player's points, streak and badges, no console errors | Claude | ⬜ |
+| 12 | IndexNow for `/`, `/waypoint`, `/tally`, `/bygone` and `/skyglow` (deployment document, "IndexNow") | Claude | ⬜ |
+| 13 | Google Search Console: Request indexing for `/`, `/waypoint`, `/tally`, `/bygone` and `/skyglow` | Owner | ⬜ |
 | 14 | Launch posts (Facebook page and groups, share images); log them in the marketing tracker | Claude writes, owner posts | ⬜ |
-| 15 | Bring `sit` and `develop` up to `master`; update the CLAUDE.md files that still say "hidden" for Waypoint | Claude | ⬜ |
+| 15 | Bring `sit` and `develop` up to `master`; update the CLAUDE.md files that still say "hidden" for Waypoint, Tally and Bygone | Claude | ⬜ |
 
 **If something goes badly wrong after the deploy:** Firebase console, Hosting, Release history, roll back to the release before. The new
 database rules can stay, because they only allow more for the new pages. Decide together before rolling back anything else.
@@ -43,7 +45,7 @@ database rules can stay, because they only allow more for the new pages. Decide 
 live after it was made), run `node tools/launch-switch-test.mjs`, then steps 8, 9 (with that branch), 11 to 14 for `/waypoint` only. Skyglow
 then moves to 11 January and Splotch to 25 January.
 
-**After 1 January:** Splotch 11 January, Tally 1 February, Bygone 1 March ([seven-games-plan.md](seven-games-plan.md) section 2). Daily
+**After 1 January:** Splotch 11 January; Tally is promoted in February and Bygone in March ([seven-games-plan.md](seven-games-plan.md) section 2). Daily
 pictures reach 14 January only: 17 more are needed before then.
 
 ## Things to know

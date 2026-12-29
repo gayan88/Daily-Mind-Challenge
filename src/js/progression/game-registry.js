@@ -112,10 +112,10 @@ export const GAMES = {
             tournament: ['waypoint-tournament', 'waypoint-tournament-bonus'],
         },
     },
-    // Hidden until 1 February (Tally) and 1 March (Bygone) 2027, docs/seven-games-plan.md section 2.
+    // Launched 2027-01-01 together with Waypoint (owner, 2026-12-29), docs/seven-games-plan.md section 2.
     tally: {
         label: 'Tally',
-        launched: false,
+        launched: true,
         logo: '/assets/images/tile-tally.png',
         scoreTypes: ['tally', 'tally-classic', 'tally-tournament', 'tally-tournament-bonus'],
         modes: {
@@ -126,7 +126,7 @@ export const GAMES = {
     },
     bygone: {
         label: 'Bygone',
-        launched: false,
+        launched: true,
         logo: '/assets/images/tile-bygone.png',
         scoreTypes: ['bygone', 'bygone-classic', 'bygone-tournament', 'bygone-tournament-bonus'],
         modes: {

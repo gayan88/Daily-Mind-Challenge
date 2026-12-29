@@ -32,6 +32,9 @@ is drawn in the game's own theme. One-word names. No paid ads. Nothing is pushed
 
 ## 2. Timetable
 
+> **Changed by the owner on 29 December 2026:** Tally and Bygone go live on **1 January** together with Waypoint, Skyglow and the new look
+> (8 games), and Splotch follows on 11 January as the 9th. February and March are for promoting Tally and Bygone, not for launching them.
+
 **Decided by the owner on 28 December 2026.** Waypoint, Tally and Bygone no longer launch together, so that every launch is
 its own news.
 
