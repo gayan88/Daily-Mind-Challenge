@@ -1,7 +1,7 @@
 # src/js/games/connections
 
 > **Since 1 January 2027 players see this game as Skyglow** (`../skyglow/`). The data, scoring and popup files here are still used by it;
-> `connections-page.js`, `connections-engine.js` and `connections.html` only stay for a way back.
+> `connections-page.js`, `connections-engine.js` only stay for a way back; `connections.html` was removed on 2026-12-29 (in git history).
 
 `connections.html` (served at `/connections`) has three modes selected by a tab row: **Daily Challenge**, **Classic**, **Tournament**. NYT-style puzzle: 16 words, 4 hidden groups of 4 ordered easiest→hardest (yellow/green/blue/purple), 4 mistakes allowed. Deep links: `?tab=classic`, `?tab=tournaments`.
 

@@ -43,7 +43,7 @@ from search to Wordle, so check new players for four weeks after the change.
 | N5 | Living painting: when to show the glow | After the 4th guess, not the 3rd, because the painting already helps |
 | N6 | Living painting: modes | Daily, Tournament (themed: one picture, ten words; owner's idea), Challenge a Friend with a plain word. **Owner, 28 Dec 2026: no Gallery tab; finished paintings go to My pictures on the Profile page** |
 | N7 | Constellations: Easy / Medium / Hard | Easy: no word fits two groups. Medium: 2 such words. Hard: 4 or more |
-| N8 | Current Connections puzzles | **Owner to say whether any were copied from the New York Times.** Those are deleted (after asking), the rest can be reused |
+| N8 | Current Connections puzzles | **Owner, 29 Dec 2026: no puzzles were copied from the New York Times; the old name and concept were.** So all puzzles can be reused, and the name must go everywhere players see it |
 
 The living painting must also feel different from "Today's picture" on the home page: one lasts a **week** and is about
 **words**; the other lasts a **day** and is about playing any four games.
@@ -68,7 +68,7 @@ Dates: seven-games-plan.md section 2.
 | **RC-09** Achievements (ChatGPT) | 18 badges with new pictures, same ids: night sky scenes | 👤 signs in, 🤖 makes | 5 | ⬜ |
 | **RC-10** Rename and page content | Names, texts, questions and answers, share image, forwarding from `/connections`, sitemap, documents, every place that lists the games | 🤖 | 6 | 🔄 |
 | **RC-11** Full test | All tests; **an existing player keeps points, streak, badges and history**; old links forward | 🤖 | 5 | 🔄 |
-| **RC-12** SIT and switch-over | Owner phone test on SIT; approval; live; Bing by IndexNow; Google indexing and post by the owner | 👤 + 🤖 | 3 | ⬜ |
+| **RC-12** SIT and switch-over | Owner phone test on SIT; approval; live; Bing by IndexNow; Google indexing and post by the owner | 👤 + 🤖 | 3 | 🔄 |
 
 ### Living painting (Wordle)
 
@@ -85,7 +85,7 @@ Dates: seven-games-plan.md section 2.
 | **RW-09** Achievements (ChatGPT) | 18 badges with new pictures, same ids: painter's studio scenes | 👤 signs in, 🤖 makes | 5 | ⬜ |
 | **RW-10** Rename and page content | Names, texts, questions and answers, share image, forwarding from `/wordle`, sitemap, documents, every place that lists the games | 🤖 | 6 | ✅ |
 | **RW-11** Full test | All tests; **an existing player keeps points, streak, badges and history**; old links forward | 🤖 | 5 | 🔄 |
-| **RW-12** SIT and switch-over | Owner phone test on SIT; approval; live; indexing; then watch new players for four weeks | 👤 + 🤖 | 3 | ⬜ |
+| **RW-12** SIT and switch-over | Owner phone test on SIT; approval; live; indexing; then watch new players for four weeks | 👤 + 🤖 | 3 | 🔄 |
 
 **After launch:** 4 or 5 new paintings a month, made in the same ChatGPT session as the home page's daily pictures.
 
@@ -105,3 +105,4 @@ Dates: seven-games-plan.md section 2.
 | 2026-12-27 | RC-01, RW-01 (half) | Both mock-ups rebuilt in the normal game page: [Skyglow](https://claude.ai/artifact/73jh6vgShUGocbTAfdPbGL) and [Underpaint](https://claude.ai/artifact/R7LbWqHbsQrQ3n6fD8NBht) (private). Skyglow has Easy, Medium and Hard skies; a test board maker found one single answer in over 90% of random layouts, even with five words that fit two groups. Underpaint: painting beside the guesses, full width once solved. Waiting for the owner: play-test on a phone, N2 to N8 |
 | 2026-12-28 | Skyglow puzzles | Skyglow uses the same puzzle format as Connections (four groups of four words); the page places the words on the sky itself. So the database, Admin and saved history don't change |
 | 2026-12-28 | Splotch built: RW-03, RW-05 to RW-08, RW-10 | On branch `feature/splotch`, not on SIT yet. No database rule change was needed: a painting is finished when its seven days are solved. Paintings are added with `tools/splotch-paintings.mjs`, not in Admin; Admin shows how many weeks are ready. One test painting so far. Left: the first 8 paintings and the Valentine's one (requests ready in `content/splotch/painting-requests.md`), badges (RW-09), phone test |
+| 2026-12-29 | RC-12, RW-12 (phone test) | Splotch put on SIT next to Skyglow. **Owner: both games work fine on an iPhone 13.** The 1 January version, without Splotch, is kept on the branch `feature/launch-1-january`; the launch goes out from there, not from `sit`. Left: launch approvals, N8, the paintings, new badges |

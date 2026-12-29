@@ -82,7 +82,7 @@ its own news.
 |---|---|---|---|
 | D1 | Dates | **Decided 28 Dec 2026**, section 2 | |
 | D2 | Are both game pages right? Is Splotch too easy with the painting in view? | Owner's play-test decides | RC-05, RW-04 |
-| D3 | **Were any current Connections puzzles copied from the New York Times?** | They stay out of Skyglow; the owner is asked before anything is deleted | RC-07 |
+| D3 | **Were any current Connections puzzles copied from the New York Times?** | **Answered 29 Dec 2026: no, only the name and concept.** All puzzles can be reused | RC-07 |
 | D4 | Skyglow's levels | Easy: every word fits one group. Medium: 2 words fit two groups. Hard: 4 or more | RC-03 |
 | D5 | Splotch: not solved in 6 guesses | **Changed proposal 28 Dec:** keep today's Wordle rule: the word stays hidden and the player can try again after an hour for full points | RW-06 |
 | D6 | Splotch: earlier days of the same week | Can be played for the painting, not for points or the streak; "Show me" fills the part in. Last week's painting can be finished for one more week | RW-06 |
