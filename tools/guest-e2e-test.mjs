@@ -136,7 +136,10 @@ await a.goto(`${site}/profile`, { waitUntil: 'domcontentloaded' });
 await a.waitForSelector('#profile-missions:not([hidden])', { timeout: 90000 }).catch(() => {});
 const hero = await a.$eval('#profile-hero', (el) => el.innerText.replace(/\s+/g, ' '));
 check(/Playing as a guest .*XP to Novice II/.test(hero) && await a.$('#profile-hero a[href="/?save=1"]'), `profile shows the guest's own rank and the way to save it (${hero})`);
-check((await a.$$('#profile-missions li')).length === 5, 'missions are open to guests');
+// The Wordle mission is only there while that game is (it returns with Splotch).
+const { isGameLaunched } = await import(new URL('../src/js/progression/game-registry.js', import.meta.url));
+const missions = isGameLaunched('wordle') ? 5 : 4;
+check((await a.$$('#profile-missions li')).length === missions, `all ${missions} missions are open to guests`);
 await a.screenshot({ path: `${out}/g3-profile-guest.png`, fullPage: true });
 
 // ---- 5. Save progress: guest -> member, same uid, everything carried over -------------------------
