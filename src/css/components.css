@@ -931,6 +931,61 @@
     margin-top: 12px;
 }
 
+/* ---------- Puzzle guides (/guides/*): worked examples drawn as inline SVG, and the links to the
+   guides from the home page and the game pages. ---------- */
+.guide-link {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--color-primary);
+    text-decoration: underline;
+}
+
+.guide-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 28px;
+}
+
+.guide .guide-links {
+    margin-top: 24px;
+}
+
+.guide .guide-links .btn {
+    flex: 0 0 auto;
+    color: white;
+    text-decoration: none;
+}
+
+.guide h3 {
+    margin: 22px 0 8px;
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--home-ink);
+}
+
+.guide-figure {
+    max-width: 340px;
+    margin: 20px auto 24px;
+}
+
+.guide-figure svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.guide-figure figcaption {
+    margin-top: 10px;
+    font-size: 16px;
+    line-height: 1.45;
+    text-align: center;
+    color: var(--home-text);
+}
+
 /* ---------- FAQ card (Wordle/Sudoku/Word Search game pages) ----------
    Plain <details>/<summary> per question -- no JS needed, keyboard/screen-reader accessible by
    default, and the answer content is already in the DOM (not fetched or revealed only on click),

@@ -65,7 +65,9 @@
       { "source": "/privacy-policy", "destination": "/html/privacy-policy.html" },
       { "source": "/terms-of-service", "destination": "/html/terms-of-service.html" },
       { "source": "/cookie-consent", "destination": "/html/cookie-consent.html" },
-      { "source": "/about", "destination": "/html/about.html" }
+      { "source": "/about", "destination": "/html/about.html" },
+      { "source": "/guides/shikaku", "destination": "/html/guides/shikaku.html" },
+      { "source": "/guides/star-battle", "destination": "/html/guides/star-battle.html" }
     ]
   }
 }
