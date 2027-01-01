@@ -38,5 +38,14 @@ is ready, coming back, another device, and the cases above.
 
 ## Measured
 
-See the table at the end, filled in from SIT with 170 ms added to every database request (a visitor in the US), on a
-phone-size screen, nothing in the browser's memory.
+On SIT, 2 January 2027: phone-size screen, nothing in the browser's memory, 170 ms added to every database request
+for a visitor in the US (110 ms for the UK). Middle value of 3 visits to each of the 8 live games. Timed from Sri Lanka
+with an added delay, so a real visitor's time will differ.
+
+| Time until the puzzle shows | Before | After (US) | After (UK, 1 visit each) |
+|---|---|---|---|
+| First visit | 5.5 s | 1.1 s | 1.0 s |
+| Coming back | 4.9 s | 0.9 s | 0.9 s |
+
+Splotch: 1.0 s on a first visit, 2.4 s coming back. There the account comes first, because the parts the player has
+already painted belong to the puzzle.

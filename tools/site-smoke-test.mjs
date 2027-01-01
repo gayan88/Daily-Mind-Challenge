@@ -20,7 +20,12 @@ async function newTab() {
     page = await context.newPage();
     const mine = errors = [];
     page.on('pageerror', (e) => mine.push(`pageerror: ${e.message}`));
-    page.on('console', (m) => { if (m.type() === 'error' && !NOISE.test(`${m.text()} ${m.location().url}`)) mine.push(m.text()); });
+    page.on('console', (m) => { 
+        const url = m.location().url;
+        // A day without a word or puzzle: utils/daily-doc.js asks for it and "not found" is the answer.
+        if (/localhost:8080.*(DailyPuzzles|DailyWords)\//.test(url) && /404/.test(m.text())) return;
+        if (m.type() === 'error' && !NOISE.test(`${m.text()} ${url}`)) mine.push(m.text());
+    });
 }
 
 await newTab();
