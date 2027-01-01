@@ -197,6 +197,13 @@ async function run(name, launch) {
         check(await next(page) === '/sudoku', `${name} visitor: the next game's square is outlined`);
         check(!(await page.isVisible('#picture-share')), `${name} visitor: nothing to share yet`);
         check(await page.$$eval('#site-footer a', (e) => ['/leaderboard', 'https://www.facebook.com/groups/playdailymindchallenge', 'https://www.instagram.com/playdailymindchallenge'].every((h) => e.some((a) => a.getAttribute('href') === h))), `${name} visitor: Leaderboard, Facebook Group and Instagram are in the footer`);
+        // "New here?": closed at first, every answer opens, readable when open.
+        check(await page.$$eval('.help-card', (e) => e.length) === 6 && await page.$$eval('details.help-card[open]', (e) => e.length) === 0, `${name} visitor: six help cards, all closed`);
+        for (const s of await page.$$('.help-card summary')) await s.click();
+        check(await page.$$eval('details.help-card', (e) => e.every((d) => d.open && d.lastElementChild.getBoundingClientRect().height > 40)), `${name} visitor: every help card opens`);
+        const helpProblems = await page.evaluate(readabilityProblems);
+        check(helpProblems.length === 0, `${name} visitor: help answers are readable ${helpProblems.join('; ')}`);
+        for (const s of await page.$$('.help-card summary')) await s.click();
         await look(page, 'visitor');
         await star(page, 'waypoint');
         await page.click('.star-box-choice[data-out="quilt"]');
