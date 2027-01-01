@@ -18,7 +18,7 @@ All paths are **root-relative** (`/css/...`, `/js/...`, `/partials/...`) rather 
 
 ## Ad slots
 
-The home page and the three game pages each have `<div class="ad-space" data-ad-slot="<id>">` elements (3 on the home page, 2 each on the game pages — top of the game, bottom of the page). The `data-ad-slot` id is what `src/js/utils/ads.js#applyAdSlots()` matches against `config/ads` to decide whether to hide the slot, leave its static placeholder text alone, or rewrite it into an image ad — see `src/js/admin/CLAUDE.md` for the full picture. Don't add a new ad `<div>` without also adding its id to `AD_SLOTS` in `ads.js`, or it won't show up in the admin panel to configure.
+The home page and the three game pages each have `<div class="ad-space" data-ad-slot="<id>">` elements (3 on the home page, 2 each on the game pages — top of the game, bottom of the page). The `data-ad-slot` id is what `src/js/utils/ads.js#applyAdSlots()` matches against `config/ads` to decide whether to hide the slot, show a placeholder in it, or rewrite it into an image ad — see `src/js/admin/CLAUDE.md` for the full picture. Don't add a new ad `<div>` without also adding its id to `AD_SLOTS` in `ads.js`, or it won't show up in the admin panel to configure.
 
 ## Pages
 

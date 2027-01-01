@@ -967,6 +967,19 @@
     color: var(--home-ink);
 }
 
+.about-games {
+    padding: 0;
+    list-style: none;
+}
+
+.prose-content .about-games {
+    margin-left: 0;
+}
+
+.about-games a {
+    font-weight: 700;
+}
+
 .guide-lead {
     margin-bottom: 18px;
     font-size: 17px;

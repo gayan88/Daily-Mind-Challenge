@@ -41,10 +41,10 @@ export const DEFAULT_ADS_CONFIG = {
 
 /**
  * Applies admin-configured ad settings to every [data-ad-slot="<id>"] element under `root`.
- * Disabled slots are hidden entirely. "google" slots (or "image" slots with no imageUrl set yet)
- * are left showing their static placeholder markup already in the HTML -- there's no real AdSense
- * integration, so that placeholder is the honest default. "image" slots with a URL set get
- * rewritten into a linked ad image.
+ * In the HTML every slot is empty and `hidden`, so a visitor (or an ad reviewer) never sees an unused
+ * one, not even while the settings load. Only enabled slots are shown: "image" slots with a URL as a
+ * linked ad image; "google" slots (or "image" slots with no imageUrl set yet) as a plain placeholder,
+ * because there's no real AdSense integration yet.
  */
 export async function applyAdSlots(root = document) {
     const els = root.querySelectorAll('[data-ad-slot]');
@@ -65,6 +65,7 @@ export async function applyAdSlots(root = document) {
             el.innerHTML = `<a href="${escapeHtml(slot.linkUrl || '#')}" target="_blank" rel="noopener noreferrer sponsored"><img src="${escapeHtml(slot.imageUrl)}" alt="Advertisement"></a>`;
         } else {
             el.classList.remove('ad-image');
+            el.textContent = 'Ad space';
         }
     });
 }
