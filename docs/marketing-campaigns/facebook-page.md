@@ -33,3 +33,5 @@ No earlier post used tracking tags. From now on Page posts use
 
 Daily Page posts again, written for the new audience (English, Sudoku first, simple wording), with
 tagged links; and one "invite people who reacted to the ad to like the Page".
+
+**Archived on 1 January 2027 (owner's OK), nothing deleted:** the reels "How to play Connections" (1751603746548566, 254 views), "How to play Wordle" (1158333223636849, 244 views) and "Can you solve it in 3?" (27174853898879280, 218 views). Restore: Page profile, activity log, Archive, "Restore to profile".

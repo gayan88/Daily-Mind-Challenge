@@ -1,6 +1,6 @@
 # Launch texts, January 2027
 
-> **1 January 2027: launch video (7 pm) and picture (11 pm) scheduled; Instagram bio, Pinterest about, YouTube link, Facebook Page intro and link, group description, rules and pinned welcome post are live.** Open: Instagram link `/ig` (phone app only, owner); the Page's longer description (no such field found).
+> **1 January 2027: launch video (7 pm) and picture (11 pm) scheduled; Instagram bio, Pinterest about, YouTube link, Facebook Page intro and link, group description, rules and pinned welcome post are live.** Instagram link `/ig` added by the owner. Open: the Page's longer description (no such field found).
 >
 > Prepared 31 December 2026. Everything here goes out only after the launch is live
 > and the owner has said OK. Dates: [january-2027.md](january-2027.md).
@@ -91,7 +91,7 @@ On Instagram the last line is "Play free: link in our profile".
 | Where | Limit | Text |
 |---|---|---|
 | Facebook Page, intro | 101 | 8 free daily puzzles: Sudoku, words, logic and pictures. New every day. No download, no sign-up. |
-| Instagram bio | 150 | 🧩 8 free puzzles, new every day<br>🖼️ Play four and reveal today's picture<br>No download, no sign-up<br>👇 Play today's |
+| Instagram bio | 150 | 🧩 8 free puzzles, new every day<br>🖼️ Play four and reveal today's picture<br>No download, no sign-up<br>👇 Play today's puzzles |
 | TikTok bio | 80 | 8 free daily puzzles 🧩 New every day at dailymindchallenge.com |
 | Pinterest, about | 500 | Free daily puzzles to play online: Sudoku, word search, Quilt picture puzzles, Pounce cat logic, Waypoint, Tally, Bygone and Skyglow. A new challenge every day, with no download and no sign-up. |
 
