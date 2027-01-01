@@ -609,3 +609,11 @@ async function init() {
 }
 
 init();
+
+// "New here?": where the cards stand side by side they open and close together, so they keep one size.
+document.querySelectorAll('.help-card summary').forEach((summary) => summary.addEventListener('click', (e) => {
+    if (!window.matchMedia('(min-width: 700px)').matches) return;
+    e.preventDefault();
+    const open = !summary.parentElement.open;
+    document.querySelectorAll('.help-card').forEach((card) => { card.open = open; });
+}));

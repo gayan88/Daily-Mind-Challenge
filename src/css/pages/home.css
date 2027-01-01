@@ -456,11 +456,11 @@ button.picture-cta {
     scroll-margin-top: 90px;
 }
 
-/* "New here?": small cards like the games above; the answers open on tap. */
+/* "New here?": small cards like the games above; the answers open on tap. Side by side (700px and
+   up) they open together (home.js) and all have the same height. */
 .help-cards {
     display: grid;
     gap: 10px;
-    align-items: start;
 }
 
 .help-card {
@@ -472,8 +472,7 @@ button.picture-cta {
     color: var(--home-text);
 }
 
-.help-card summary,
-.help-card-link {
+.help-card summary {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -488,16 +487,14 @@ button.picture-cta {
     display: none;
 }
 
-.help-card h3,
-.help-card-link {
+.help-card h3 {
     font-size: 17px;
     font-weight: 700;
     line-height: 1.3;
     color: var(--home-ink);
 }
 
-.help-card summary::after,
-.help-card-link::after {
+.help-card summary::after {
     content: '+';
     flex: none;
     font-size: 24px;
@@ -510,31 +507,18 @@ button.picture-cta {
     content: '\2212';
 }
 
-.help-card-link {
-    color: var(--color-primary);
-    text-decoration: none;
-}
-
-.help-card-link::after {
-    content: '\2192';
-}
-
-.help-card > p,
-.help-card > ul {
+.help-card > p {
     padding: 0 18px 16px;
 }
 
-.help-card > ul {
-    padding-left: 36px;
-}
-
-.help-card li + li {
-    margin-top: 6px;
+.help-card > .guide-link {
+    margin: -12px 18px 8px;
 }
 
 @media (min-width: 700px) {
     .help-cards {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-auto-rows: 1fr;
         gap: 12px;
     }
 }
