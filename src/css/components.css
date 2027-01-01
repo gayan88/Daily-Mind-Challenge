@@ -1875,7 +1875,7 @@
 }
 
 .game-title-row {
-    margin-top: 12px;
+    margin-top: 8px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -1897,9 +1897,9 @@
 
 /* What kind of puzzle it is, in the words people search for. */
 .game-kind {
-    margin: 2px 0 0;
-    font-size: 15px;
-    line-height: 1.35;
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.25;
     color: var(--home-text);
 }
 
