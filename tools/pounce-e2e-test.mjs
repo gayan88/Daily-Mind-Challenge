@@ -85,7 +85,7 @@ for (const idx of sol) {
 // 4. Summary modal.
 await page.waitForSelector('#pounce-summary-modal', { timeout: 60000 }).catch(async () => {
     console.log('NO SUMMARY. cats:', await page.$eval('[data-pn-cats]', (el) => el.textContent), 'message:', await page.$eval('.pn-message', (el) => el.textContent));
-    const l = await (await fetch(`${fsBase}/gameScores`, { headers: { Authorization: 'Bearer owner' } })).json();
+    const l = await (await fetch(`${fsBase}/gameScores?pageSize=300`, { headers: { Authorization: 'Bearer owner' } })).json();
     console.log('gameScores docs:', (l.documents || []).map((d) => d.name.split('/').pop()));
     console.log('errors:', errors.join(' | '));
     await page.screenshot({ path: `${out}/e-nosummary.png`, fullPage: true });
@@ -101,7 +101,7 @@ check(modal.includes('−5'), 'summary: hisses & tips line shows −5 (1 hiss �
 check(/Total Score\s*\+15/.test(modal), 'summary: total +15 (10 + 10 speed − 5)');
 await page.screenshot({ path: `${out}/e3-summary.png` });
 
-const list = await (await fetch(`${fsBase}/gameScores`, { headers: { Authorization: 'Bearer owner' } })).json();
+const list = await (await fetch(`${fsBase}/gameScores?pageSize=300`, { headers: { Authorization: 'Bearer owner' } })).json();
 const mine = (list.documents || []).find((d) => d.name.endsWith(`_pounce_${today}`) && val(d.fields.displayName) === NAME);
 check(!!mine, 'firestore: gameScores {uid}_pounce_{date} written');
 if (mine) {
