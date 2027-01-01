@@ -14,19 +14,19 @@ Claude updates this after every submission and at each monthly review. Nothing i
 | The Dles | Quilt, Pounce | 21 Dec 2026 | ⏳ Waiting, not seen yet | 1 Jan | not checked |
 | puzzled.online | Quilt, Pounce | 21 Dec 2026 | ⏳ Waiting, not seen yet (Pounce: no clear receipt) | 1 Jan | not checked |
 
-Do not send the same game to the same site twice.
+Do not send the same game to the same site twice. Count a game as live only after a new visitor can open its page.
 
 ## 2. Next to submit
 
 | Order | Site | Send now | Send from about 8 Jan | Who | Needs | Status |
 |---|---|---|---|---|---|---|
-| 1 | [Mydles](https://mydles.com/creators) | Quilt, Pounce | Waypoint, Tally, Bygone, Skyglow | Claude | Owner's OK | ☐ |
+| 1 | [Mydles](https://mydles.com/creators) | Quilt, Pounce | Waypoint, Tally, Bygone, Skyglow | Owner signs in, Claude sends | Account with a verified email | ⚠️ Tried 1 Jan: **not published**. Without a sign-in the form only saves in the browser that sent it |
 | 2 | [dledock](https://dledock.com/submit) | Quilt, Pounce | Waypoint, Tally, Bygone, Skyglow | Claude | Owner's OK + contact email | ☐ |
 | 3 | [Foundplay](https://foundplay.io/submit) | Quilt, Pounce | Waypoint, Tally, Bygone, Skyglow | Owner signs in, Claude fills in | Email sign-in | ☐ |
 | 4 | [Dailies.games](https://dailies.games/submit) | Quilt, Pounce | the new games | Owner, by hand | Only name + link | ☐ |
 | 5 | [browse.games](https://browse.games/submit) | Quilt, Pounce | the new games (3 a day at most) | Owner signs in | Google, Discord or GitHub | ☐ |
 | 6 | [Dle Hunt](https://dlehunt.com/submit) | Quilt, Pounce | the new games | Owner signs in | Google, Discord or email | ☐ |
-| 7 | [Dle Games](https://dlegames.io/submit) | Quilt, Pounce | the new games | Claude | Owner's OK; can take 3 months | ☐ |
+| 7 | [Dle Games](https://dlegames.io/submit) | Quilt, Pounce | the new games | Owner, by hand | Blocks Claude's browser; can take 3 months | ⚠️ Tried 1 Jan: page blocked, nothing sent |
 | 8 | Wordleverse, DLES.gg, The Dles, puzzled.online | – | Waypoint, Tally, Bygone, Skyglow | Claude | Owner's OK | ☐ |
 | 9 | Thinky Games, The Word Finder, Cloudhiker | look by hand first | – | Owner opens the page | They block Claude's check | ☐ |
 | 10 | Product Hunt, SaaSHub, Uneed, Launching Next, PeerPush | – | the whole site, last | Owner signs in | Low value: visitors are mostly makers | ☐ |
@@ -68,7 +68,7 @@ Submission pages read on 1 Jan 2027, except where marked "not opened".
 | Order | Site | Free? | Account? | What the page says |
 |---|---|---|---|---|
 | A1 | [Foundplay](https://foundplay.io/submit) | Yes (Boost from $7.50, skip) | Email code or Google: owner | Browser games. Play opens our own site. Live right away or after a review. Claims 164,424 plays sent to makers in 7 days |
-| A2 | [Mydles](https://mydles.com/creators) | Yes | Not checked | 1,099 daily games, 16 categories (Logic, Math, History...). Direct link to us. Its own form opens from "Submit a game" |
+| A2 | [Mydles](https://mydles.com/creators) | Yes | **Yes, with a verified email** (found 1 Jan) | 1,099 daily games, 16 categories (Logic, Math, History...). Direct link to us. Its own form opens from "Submit a game" |
 | A3 | [dledock](https://dledock.com/submit) | Yes | No, but an email is asked for | 454 games, an editor plays one round. Wants proof that the daily game has run for more than a day: Quilt and Pounce now, the new games from about 8 Jan. Close clones refused |
 | B1 | [Thinky Games](https://thinkygames.com/about/) | Not checked | Not checked | Puzzle news site, 1,000+ games, newsletter every two weeks. Has a "Submit a game" form. Not opened: blocks automated checks |
 | B2 | [The Word Finder library](https://www.thewordfinder.com/blog/?p=1761) | Not checked | Not checked | 500+ daily games, says makers can submit. Not opened: blocks automated checks |
