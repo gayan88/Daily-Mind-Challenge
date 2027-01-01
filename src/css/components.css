@@ -1897,7 +1897,8 @@
 
 /* What kind of puzzle it is, in the words people search for. */
 .game-kind {
-    margin: 0;
+    margin-top: 0; /* not "margin: 0": .game-section > * centres it with the side margins */
+    margin-bottom: 0;
     font-size: 16px;
     line-height: 1.25;
     color: var(--home-text);
