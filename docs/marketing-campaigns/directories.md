@@ -3,7 +3,7 @@
 Which sites list our games, what we sent, and what comes next. **Last updated: 1 Jan 2027.**
 Claude updates this after every submission and at each monthly review. Nothing is sent without the owner's OK.
 
-**Score: 4 sites sent, 1 live (Wordleverse), 3 waiting.**
+**Score: 5 sites sent, 2 live (Wordleverse, Mydles), 3 waiting.**
 
 ## 1. What we have submitted
 
@@ -13,6 +13,10 @@ Claude updates this after every submission and at each monthly review. Nothing i
 | DLES.gg | Quilt, Pounce | 21 Dec 2026 | ⏳ Waiting, not seen yet (the site said about 14 months) | 1 Jan | not checked |
 | The Dles | Quilt, Pounce | 21 Dec 2026 | ⏳ Waiting, not seen yet | 1 Jan | not checked |
 | puzzled.online | Quilt, Pounce | 21 Dec 2026 | ⏳ Waiting, not seen yet (Pounce: no clear receipt) | 1 Jan | not checked |
+| Mydles: [Quilt](https://mydles.com/games/quilt-mycs67yh), [Pounce](https://mydles.com/games/pounce-mycs6mcz) | Quilt, Pounce | 1 Jan 2027 | ✅ Live the same day, checked as a new visitor; Play opens our tagged link | 1 Jan | 0 (new) |
+
+Mydles notes: the owner's account (Google sign-in in Chrome on the Mac). It shows "Daily reset 00:00 UTC" by itself; ours is local midnight, and the
+notes say so. Its new pages answer with code 404 behind the scenes, so Google may not list them: count on visitors, not on search value.
 
 Do not send the same game to the same site twice. Count a game as live only after a new visitor can open its page.
 
@@ -20,7 +24,7 @@ Do not send the same game to the same site twice. Count a game as live only afte
 
 | Order | Site | Send now | Send from about 8 Jan | Who | Needs | Status |
 |---|---|---|---|---|---|---|
-| 1 | [Mydles](https://mydles.com/creators) | Quilt, Pounce | Waypoint, Tally, Bygone, Skyglow | Owner signs in, Claude sends | Account with a verified email | ⚠️ Tried 1 Jan: **not published**. Without a sign-in the form only saves in the browser that sent it |
+| 1 | [Mydles](https://mydles.com/creators) | ✅ done 1 Jan | Waypoint, Tally, Bygone, Skyglow | Claude, in the owner's Chrome | Owner's OK | ☐ new games |
 | 2 | [dledock](https://dledock.com/submit) | Quilt, Pounce | Waypoint, Tally, Bygone, Skyglow | Claude | Owner's OK + contact email | ☐ |
 | 3 | [Foundplay](https://foundplay.io/submit) | Quilt, Pounce | Waypoint, Tally, Bygone, Skyglow | Owner signs in, Claude fills in | Email sign-in | ☐ |
 | 4 | [Dailies.games](https://dailies.games/submit) | Quilt, Pounce | the new games | Owner, by hand | Only name + link | ☐ |
