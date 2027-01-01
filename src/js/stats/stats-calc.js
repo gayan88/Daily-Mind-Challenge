@@ -198,6 +198,14 @@ export function periodTotals(scores, start, end, histories) {
     return { uids, players: uids.size, newUids, newPlayers: newUids.length, games: inRange.filter(isPlay).length };
 }
 
+/** Completed "Today's pictures" of the days [start, end]: how many, how many of them with the gold
+ * frame, and Map uid -> picture (a single day has at most one per player). `pictures` =
+ * [{ uid, date, gold, ms }]; `cutoffMs` leaves out later ones ("yesterday by this time"). */
+export function pictureCounts(pictures, start, end = start, cutoffMs = null) {
+    const list = pictures.filter((p) => p.date >= start && p.date <= end && (cutoffMs == null || p.ms == null || p.ms <= cutoffMs));
+    return { total: list.length, gold: list.filter((p) => p.gold).length, byUid: new Map(list.map((p) => [p.uid, p])) };
+}
+
 /** True when a saved source belongs to the player's first visit: it was captured no later than
  * the day after their first game (a source saved for an older player, on their first visit after
  * tracking started, describes a later visit and is not shown). */

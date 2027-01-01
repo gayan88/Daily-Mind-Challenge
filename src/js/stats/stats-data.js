@@ -15,6 +15,7 @@ import { buildHistory } from './stats-calc.js';
  *  - scores since a date: one range query on `scoreDate` (single-field, no index needed), about
  *    one read per finished game in the period
  *  - each player's history: one `userId ==` query per player shown, cached for the page's life
+ *  - completed pictures since a date: one range query on `date` (admins only), one read each
  *  - each player's source: one read of `playerSources/{uid}` (admins only), cached
  * At today's traffic (a few players a day) a page load is a few hundred reads.
  */
@@ -36,6 +37,15 @@ function flatten(d) {
 export async function getScoresSince(startDate, excludedUids) {
     const snap = await getDocs(query(collection(db, 'gameScores'), where('scoreDate', '>=', startDate)));
     return snap.docs.map(flatten).filter((s) => s.uid && !excludedUids.has(s.uid));
+}
+
+/** Completed "Today's pictures" from `startDate` on ([{ uid, date, gold, ms }]), without the excluded players. */
+export async function getPicturesSince(startDate, excludedUids) {
+    const snap = await getDocs(query(collection(db, 'playerPictures'), where('date', '>=', startDate)));
+    return snap.docs.map((d) => {
+        const { uid, date, goldFrame, createdAt } = d.data();
+        return { uid, date, gold: goldFrame === true, ms: createdAt?.toMillis?.() ?? null };
+    }).filter((p) => !excludedUids.has(p.uid));
 }
 
 const historyCache = new Map();
