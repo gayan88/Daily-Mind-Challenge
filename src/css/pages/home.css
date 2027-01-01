@@ -456,6 +456,39 @@ button.picture-cta {
     scroll-margin-top: 90px;
 }
 
+/* The text about the site at the bottom of the page. */
+.about-site {
+    padding: 22px 20px;
+    border-radius: 20px;
+    background: white;
+    box-shadow: var(--home-shadow);
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--home-text);
+}
+
+.about-site > * {
+    width: 100%;
+    max-width: 760px;
+    margin-inline: auto;
+}
+
+.about-site h3 {
+    margin-top: 8px;
+    font-size: 19px;
+    font-weight: 800;
+    line-height: 1.3;
+    color: var(--home-ink);
+}
+
+.about-site ul {
+    padding-left: 20px;
+}
+
+.about-site li + li {
+    margin-top: 8px;
+}
+
 .home-section-head p {
     font-size: 17px;
     line-height: 1.4;

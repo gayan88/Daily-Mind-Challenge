@@ -42,6 +42,7 @@ The home page and the three game pages each have `<div class="ad-space" data-ad-
 | `terms-of-service.html` | inline module script (just `loadHeaderFooter()`, no page-specific logic) | `/terms-of-service` |
 | `cookie-consent.html` | inline module script (just `loadHeaderFooter()`, no page-specific logic) | `/cookie-consent` |
 | `about.html` | inline module script (just `loadHeaderFooter()`, no page-specific logic) | `/about` |
+| `guides/shikaku.html`, `guides/star-battle.html` | inline module script, as `about.html`; worked examples are inline SVG (each example has one solution, reachable by logic) | `/guides/shikaku`, `/guides/star-battle` |
 
 The clean URLs are defined once, in `firebase.json`'s `hosting.rewrites` at the repo root — that's the single source of truth for the mapping. Adding a new page means adding both the physical `.html` file here and a matching rewrite entry there.
 
