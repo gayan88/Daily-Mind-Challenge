@@ -11,6 +11,7 @@ import { XP_AMOUNTS } from './progression/xp-service.js';
 import { initSaveProgressPopup } from './utils/save-progress-popup.js';
 import { captureFirstTouch } from './utils/traffic-source.js';
 import { recordPlayerSource } from './auth/player-source.js';
+import { noteSignedIn } from './utils/early-start.js';
 import {
     shouldAutoStartGuest,
     startGuestSession,
@@ -47,6 +48,7 @@ function wireLogout(profile) {
         if (!window.confirm(message)) return;
         // A guest who logs out on purpose isn't silently given a new guest by the next game page.
         if (profile.kind === 'guest') noteGuestLoggedOut();
+        noteSignedIn(false);
         await signOutSession();
         window.location.href = '/';
     });
@@ -159,8 +161,8 @@ export async function loadHeaderFooter() {
     await Promise.all([
         injectPartial('site-header', '/partials/header.html'),
         injectPartial('site-footer', '/partials/footer.html'),
-        applyAdSlots(document),
     ]);
+    applyAdSlots(document).catch(() => {}); // reads its settings from the database: nothing waits for it
     applyIcons(document);
     markActiveNavLink();
     wireUserDropdown();
@@ -195,6 +197,7 @@ async function resolveSession(user) {
         console.warn('Could not load the session profile:', err?.message || err);
         return null;
     }
+    noteSignedIn(!profile.isAdmin); // the next game page may show its puzzle first (games/open-game-page.js)
 
     // Lets Analytics reports be segmented by guest vs. registered (e.g. "Active Users" filtered by
     // accountType) -- GA4 has no way to know this app's own guest/registered distinction on its
@@ -238,9 +241,7 @@ async function resolveSession(user) {
  * there isn't one. Returns { uid, profile, bonusApplied }.
  */
 export async function initShell() {
-    await loadHeaderFooter();
-
-    const user = await getSessionUser();
+    const [user] = await Promise.all([getSessionUser(), loadHeaderFooter()]);
     if (!user) {
         redirectToSignIn();
         return new Promise(() => {}); // never resolves; the redirect is already underway
@@ -261,9 +262,11 @@ export async function initShell() {
  * the caller is expected to show the guest/login/sign-up UI inline in that case.
  */
 export async function trySession() {
-    await loadHeaderFooter();
-    const user = await getSessionUser();
-    if (!user) return null;
+    const [user] = await Promise.all([getSessionUser(), loadHeaderFooter()]);
+    if (!user) {
+        noteSignedIn(false);
+        return null;
+    }
     return resolveSession(user);
 }
 

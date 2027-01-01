@@ -5,6 +5,7 @@ import {
     serverTimestamp,
 } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
 import { db } from '../../api/firebase-init.js';
+import { readDailyDoc } from '../../utils/daily-doc.js';
 import { getTodayDateString, formatDuration } from '../../utils/helpers.js';
 import { dailyPoints } from './bygone-scoring.js';
 
@@ -23,13 +24,10 @@ function dailyDocId(uid, dateString) {
  * Returns `{ challengeId, set: { events } }` (events are the snapshots stored in the set), or null.
  */
 export async function getTodayChallenge(dateString = getTodayDateString()) {
-    const metaSnap = await getDoc(doc(db, PUZZLES_COLLECTION, '_meta'));
-    if (!metaSnap.exists() || !metaSnap.data().totalCount) return null;
-    const { firstDate } = metaSnap.data();
-    const lookupDate = dateString < firstDate ? firstDate : dateString;
-    const snap = await getDoc(doc(db, PUZZLES_COLLECTION, lookupDate));
-    if (!snap.exists()) return null;
-    const { challengeNumber, events } = snap.data();
+    const puzzle = await readDailyDoc(PUZZLES_COLLECTION, dateString);
+    if (!puzzle) return null;
+
+    const { challengeNumber, events } = puzzle;
     return { challengeId: challengeNumber, set: { events } };
 }
 

@@ -1,7 +1,7 @@
 /**
  * Bygone page glue (T-301 page + routing, T-302 Daily; session BY-10).
  *
- * Same shape as waypoint-page.js: `trySessionOrGuest()` (the page stays crawlable for a visitor with
+ * Same shape as waypoint-page.js: `openGamePage()` (the page stays crawlable for a visitor with
  * no session), three mode tabs with one `activeRound` handle that is destroyed on every switch,
  * `?tab=daily|classic|tournament` picks the first tab.
  *
@@ -16,7 +16,7 @@
  * Odyssey (BY-12): list of active Odysseys → five sets on the clock with a progress strip (✓ solved,
  * ✕ not solved, the current one highlighted) → inline result + "Next Set" → final popup + shares.
  */
-import { trySessionOrGuest, showLoggedOutHeader } from '../../app.js';
+import { openGamePage, renderOrder } from '../open-game-page.js';
 import { renderPlayGate } from '../../utils/guest-start.js';
 import { icon } from '../../utils/icons.js';
 import { getQueryParam, showToast, escapeHtml, formatDuration } from '../../utils/helpers.js';
@@ -106,13 +106,14 @@ function shareTextForDaily({ challengeId, won, checksUsed, correct, clues, spotO
     return `🏛️ Daily Mind Challenge\n\nDaily Bygone #${challengeId} — ${how}\n${squares}  ${clueText}\n⭐ Score: ${score.toLocaleString()} points\n\nCan you put history in order? 👀\n\nPlay today's challenge:\n${DAILY_SHARE_URL}`;
 }
 
-async function renderDailyMode(mount, uid, profile, setActiveRound) {
-    const played = await checkPlayedToday(uid, 'bygone');
+/** `early`: today's puzzle is drawn before the player is known (games/open-game-page.js). */
+async function renderDailyMode(mount, uid, profile, setActiveRound, early = null) {
+    const [played, challenge] = await Promise.all([early ? null : checkPlayedToday(uid, 'bygone'), getTodayChallenge()]);
+    if (early && !early.isCurrent()) return;
     if (played) {
         renderAlreadyPlayedDaily(mount, played);
         return;
     }
-    const challenge = await getTodayChallenge();
     if (!challenge) {
         renderNoPuzzlesSeeded(mount);
         return;
@@ -128,6 +129,11 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
         seed: `daily-${challenge.challengeId}`,
         mode: 'daily',
         onComplete: async ({ won, checksUsed, correct, clues, spotOn, timeTakenSeconds }) => {
+            if (early) {
+                const session = await early.session;
+                if (!session) return;
+                ({ uid, profile } = session);
+            }
             let result;
             try {
                 result = await recordDailyResult(uid, profile, { challengeId: challenge.challengeId, won, checksUsed, correct, clues, spotOn, timeTakenSeconds });
@@ -448,19 +454,20 @@ async function playOdysseySet(mount, uid, profile, tournament, settings, setActi
     }));
 }
 
-function wireModeTabs(uid, profile, initialMode) {
+function wireModeTabs(player, initialMode, early) {
     const tabs = Array.from(document.querySelectorAll('.bygone-mode-tab'));
     const mount = document.getElementById('game-mount');
     let activeRound = null;
-    let renderId = 0;
+    const order = renderOrder(player, early);
 
     async function render(mode) {
-        const id = ++renderId;
+        if (order.stopped) return;
+        const turn = order.next(mode);
         activeRound?.destroy();
         activeRound = null;
         const setActiveRound = (round) => {
             // A slow load must not mount a round after the player switched tabs.
-            if (id !== renderId) round?.destroy();
+            if (!turn.isCurrent()) round?.destroy();
             else activeRound = round;
         };
         tabs.forEach((tab) => {
@@ -470,19 +477,26 @@ function wireModeTabs(uid, profile, initialMode) {
         });
         gamePage.setLabel('');
         mount.innerHTML = `<div class="loading-text">Loading&hellip;</div>`;
+        const who = await turn.player();
+        if (!who) return;
+        const { uid, profile } = who;
         try {
-            if (mode === 'daily') await renderDailyMode(mount, uid, profile, setActiveRound);
+            if (mode === 'daily') await renderDailyMode(mount, uid, profile, setActiveRound, who.early);
             else if (mode === 'classic') renderClassicMode(mount, uid, profile, setActiveRound);
             else await renderTournamentMode(mount, uid, profile, setActiveRound);
         } catch (err) {
             console.error('Bygone failed to load', err);
-            if (id === renderId) mount.innerHTML = `<div class="empty-state">Something went wrong loading Bygone &mdash; please refresh the page.</div>`;
+            if (turn.isCurrent()) mount.innerHTML = `<div class="empty-state">Something went wrong loading Bygone &mdash; please refresh the page.</div>`;
         }
     }
 
-    gamePage = initGamePage({ uid, profile, gameId: 'bygone' });
+    gamePage = initGamePage({ player, gameId: 'bygone' });
     tabs.forEach((tab) => tab.addEventListener('click', () => render(tab.dataset.mode)));
     render(initialMode);
+    return {
+        stop() { order.stop(); activeRound?.destroy(); },
+        dailyAgain() { if (order.isEarlyPuzzle()) render('daily'); },
+    };
 }
 
 function renderHowToPlayExample() {
@@ -490,22 +504,17 @@ function renderHowToPlayExample() {
     if (holder) holder.innerHTML = staticSetHtml(HTP_EXAMPLE, { label: 'A solved Bygone set of six events', className: 'htp-mini-bygone' });
 }
 
-async function init() {
+function init() {
     renderHowToPlayExample();
-    const session = await trySessionOrGuest();
     const mount = document.getElementById('game-mount');
-    if (!session) {
-        showLoggedOutHeader();
-        renderPlayGate(mount, 'Bygone');
-        return;
-    }
-    const { uid, profile } = session;
-    if (profile.isAdmin) {
-        renderAdminBlocked(mount);
-        return;
-    }
     const tab = getQueryParam('tab');
-    wireModeTabs(uid, profile, MODES.includes(tab) ? tab : 'daily');
+    openGamePage({
+        game: 'bygone',
+        mode: MODES.includes(tab) ? tab : 'daily',
+        wireModeTabs,
+        onNoPlayer: () => renderPlayGate(mount, 'Bygone'),
+        onAdmin: () => renderAdminBlocked(mount),
+    });
 }
 
 init();

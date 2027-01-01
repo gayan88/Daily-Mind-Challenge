@@ -83,7 +83,7 @@ async function run(browserType, name, launchOptions) {
     check(LAUNCHED ? robots === null : robots === 'noindex', LAUNCHED ? 'page has no noindex (launched)' : 'page has noindex (hidden game)');
     check(await page.$$eval('#htp-bygone-example .bg-card', (els) => els.length) === 6, 'How to Play shows a solved set of six');
     check(!!(await page.$('.htp-banner img[src="/assets/images/tile-bygone.png"]')), 'How to Play banner shows the Bygone logo tile');
-    check(await page.$$eval('.faq-item', (els) => els.length) === 20, 'FAQ has 20 questions');
+    check(await page.$$eval('.faq-item', (els) => els.length) === 21, 'FAQ has 21 questions');
     check(await page.$$eval('.bygone-mode-tab', (els) => els.map((e) => e.textContent.trim()).join('|')) === 'Daily|Classic|Odyssey', 'three mode tabs');
     await page.screenshot({ path: `${out}/${name}-y1-signed-out.png`, fullPage: true });
     await page.click('#game-mount [data-play-gate-start]');

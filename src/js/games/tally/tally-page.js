@@ -1,7 +1,7 @@
 /**
  * Tally page glue (T-301 page + routing, T-302 Daily; session TA-07).
  *
- * Same shape as waypoint-page.js: `trySessionOrGuest()` (the page stays crawlable for a visitor with
+ * Same shape as waypoint-page.js: `openGamePage()` (the page stays crawlable for a visitor with
  * no session), three mode tabs with one `activeRound` handle that is destroyed on every switch,
  * `?tab=daily|classic|tournament` picks the first tab.
  *
@@ -16,7 +16,7 @@
  * (five tile badges: ✓ solved, ✕ out of time, the current one highlighted, a finish badge) → inline
  * result + "Next Board" → final popup (banked boards, completion bonus, +25 clean) + shares.
  */
-import { trySessionOrGuest, showLoggedOutHeader } from '../../app.js';
+import { openGamePage, renderOrder } from '../open-game-page.js';
 import { renderPlayGate } from '../../utils/guest-start.js';
 import { icon } from '../../utils/icons.js';
 import { getQueryParam, showToast, escapeHtml, formatDuration } from '../../utils/helpers.js';
@@ -117,14 +117,14 @@ function shareTextForDaily({ challengeId, target, timeTaken, joins, nudges, bull
     return `🎯 Daily Mind Challenge\n\nDaily Tally #${challengeId}${bullseye ? ' — Bullseye! 🎯' : ''}\n🔢 Made ${target} in ${joins} join${joins === 1 ? '' : 's'} · ${timeTaken} · ${nudgeText}\n⭐ Score: ${score.toLocaleString()} points\n\nCan you make it? 👀\n\nPlay today's challenge:\n${DAILY_SHARE_URL}`;
 }
 
-async function renderDailyMode(mount, uid, profile, setActiveRound) {
-    const played = await checkPlayedToday(uid, 'tally');
+/** `early`: today's puzzle is drawn before the player is known (games/open-game-page.js). */
+async function renderDailyMode(mount, uid, profile, setActiveRound, early = null) {
+    const [played, challenge] = await Promise.all([early ? null : checkPlayedToday(uid, 'tally'), getTodayChallenge()]);
+    if (early && !early.isCurrent()) return;
     if (played) {
         renderAlreadyPlayedDaily(mount, played);
         return;
     }
-
-    const challenge = await getTodayChallenge();
     if (!challenge) {
         renderNoPuzzlesSeeded(mount);
         return;
@@ -141,6 +141,11 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
         puzzle: challenge.puzzle,
         mode: 'daily',
         onComplete: async ({ timeTakenSeconds, joins, nudges, restarts, bullseye }) => {
+            if (early) {
+                const session = await early.session;
+                if (!session) return;
+                ({ uid, profile } = session);
+            }
             let result;
             try {
                 result = await recordDailyResult(uid, profile, {
@@ -524,18 +529,19 @@ async function playRunBoard(mount, uid, profile, tournament, settings, setActive
     }));
 }
 
-function wireModeTabs(uid, profile, initialMode) {
+function wireModeTabs(player, initialMode, early) {
     const tabs = Array.from(document.querySelectorAll('.tally-mode-tab'));
     const mount = document.getElementById('game-mount');
     let activeRound = null;
-    let renderId = 0;
+    const order = renderOrder(player, early);
 
     function setActiveRound(round) {
         activeRound = round;
     }
 
     async function render(mode) {
-        const id = ++renderId;
+        if (order.stopped) return;
+        const turn = order.next(mode);
         activeRound?.destroy();
         activeRound = null;
         tabs.forEach((tab) => {
@@ -545,29 +551,36 @@ function wireModeTabs(uid, profile, initialMode) {
         });
         gamePage.setLabel('');
         mount.innerHTML = `<div class="loading-text">Loading&hellip;</div>`;
+        const who = await turn.player();
+        if (!who) return;
+        const { uid, profile } = who;
         try {
             if (mode === 'daily') await renderDailyMode(mount, uid, profile, (round) => {
                 // A slow load must not mount a round after the player switched tabs.
-                if (id !== renderId) round?.destroy();
+                if (!turn.isCurrent()) round?.destroy();
                 else setActiveRound(round);
-            });
+            }, who.early);
             else if (mode === 'classic') renderClassicMode(mount, uid, profile, (round) => {
-                if (id !== renderId) round?.destroy();
+                if (!turn.isCurrent()) round?.destroy();
                 else setActiveRound(round);
             });
             else await renderTournamentMode(mount, uid, profile, (round) => {
-                if (id !== renderId) round?.destroy();
+                if (!turn.isCurrent()) round?.destroy();
                 else setActiveRound(round);
             });
         } catch (err) {
             console.error('Tally failed to load', err);
-            if (id === renderId) mount.innerHTML = `<div class="empty-state">Something went wrong loading Tally &mdash; please refresh the page.</div>`;
+            if (turn.isCurrent()) mount.innerHTML = `<div class="empty-state">Something went wrong loading Tally &mdash; please refresh the page.</div>`;
         }
     }
 
-    gamePage = initGamePage({ uid, profile, gameId: 'tally' });
+    gamePage = initGamePage({ player, gameId: 'tally' });
     tabs.forEach((tab) => tab.addEventListener('click', () => render(tab.dataset.mode)));
     render(initialMode);
+    return {
+        stop() { order.stop(); activeRound?.destroy(); },
+        dailyAgain() { if (order.isEarlyPuzzle()) render('daily'); },
+    };
 }
 
 function renderHowToPlayExample() {
@@ -583,24 +596,17 @@ function renderHowToPlayExample() {
         <p class="htp-tally-caption">6&nbsp;+&nbsp;3&nbsp;=&nbsp;9 lands on the&nbsp;3. Then 9&nbsp;&times;&nbsp;9&nbsp;=&nbsp;81.</p>`;
 }
 
-async function init() {
+function init() {
     renderHowToPlayExample();
-    const session = await trySessionOrGuest();
     const mount = document.getElementById('game-mount');
-    if (!session) {
-        showLoggedOutHeader();
-        renderPlayGate(mount, 'Tally');
-        return;
-    }
-    const { uid, profile } = session;
-
-    if (profile.isAdmin) {
-        renderAdminBlocked(mount);
-        return;
-    }
-
     const tab = getQueryParam('tab');
-    wireModeTabs(uid, profile, MODES.includes(tab) ? tab : 'daily');
+    openGamePage({
+        game: 'tally',
+        mode: MODES.includes(tab) ? tab : 'daily',
+        wireModeTabs,
+        onNoPlayer: () => renderPlayGate(mount, 'Tally'),
+        onAdmin: () => renderAdminBlocked(mount),
+    });
 }
 
 init();

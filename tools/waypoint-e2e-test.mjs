@@ -69,7 +69,7 @@ async function run(browserType, name, launchOptions) {
     check(LAUNCHED ? robots === null : robots === 'noindex', LAUNCHED ? 'page has no noindex (launched)' : 'page has noindex (hidden game)');
     check(await page.$$eval('#htp-waypoint-example .wp-pin', (els) => els.length) === 8, 'How to Play example shows 8 pins');
     check(await page.$$eval('#htp-waypoint-example .wp-cell.wp-on', (els) => els.length) === 25, 'How to Play example route covers all 25 cells');
-    check(await page.$$eval('.faq-item', (els) => els.length) === 20, 'FAQ has 20 questions');
+    check(await page.$$eval('.faq-item', (els) => els.length) === 21, 'FAQ has 21 questions');
     check(await page.$$eval('.waypoint-mode-tab', (els) => els.map((e) => e.textContent.trim()).join('|')) === 'Daily|Classic|Expedition', 'three mode tabs');
     await page.screenshot({ path: `${out}/${name}-e1-signed-out.png`, fullPage: true });
 

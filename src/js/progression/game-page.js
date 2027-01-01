@@ -7,7 +7,7 @@ import { escapeHtml, getTodayDateString } from '../utils/helpers.js';
 
 // The game pages' shared part (docs/home-page-revamp.md, "Game pages"). A page needs
 // <body class="game-page"> and the #badge-bar and #journey-card markup (see sudoku.html):
-//   const page = initGamePage({ uid, profile, gameId });
+//   const page = initGamePage({ player, gameId }); // player = Promise<{ uid, profile } | null>, or uid + profile
 //   page.setLabel('#117'); page.renderDailyDone(mount, {...}); page.refresh(); // after a Classic
 // The popup after a Daily is picture-step.js#showPictureStep(). Styles: components.css ("Game pages").
 
@@ -113,11 +113,14 @@ function startCountdown(box, label) {
     tick();
 }
 
-export function initGamePage({ uid, profile, gameId }) {
+export function initGamePage({ uid, profile, gameId, player = Promise.resolve({ uid, profile }) }) {
     view.gameId = gameId;
     drawProgress(); // an empty week keeps the card's place while the scores load
 
     const loaded = (async () => {
+        const session = await player;
+        if (!session || session.profile.isAdmin) return;
+        ({ uid, profile } = session);
         const [scores, played, picture] = await Promise.all([
             getUserScores(uid),
             checkPlayedTodayAll(uid),

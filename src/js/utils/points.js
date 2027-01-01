@@ -12,6 +12,7 @@ import {
 import { db } from '../api/firebase-init.js';
 import { getTodayDateString } from './helpers.js';
 import { getConfig } from './config.js';
+import { noteLookFirst } from './early-start.js';
 import { XP_AMOUNTS, awardShareXp } from '../progression/xp-service.js';
 import { LAUNCHED_GAMES } from '../progression/game-registry.js';
 import { isSolvedPuzzle } from '../progression/progression-service.js';
@@ -85,7 +86,9 @@ export async function recordGameScore(uid, profile, gameType, score, timeTaken) 
 export async function checkPlayedToday(uid, gameType) {
     const today = getTodayDateString();
     const snap = await getDoc(doc(db, 'gameScores', gameScoreDocId(uid, gameType, today)));
-    return snap.exists() ? snap.data() : null;
+    if (!snap.exists()) return null;
+    noteLookFirst(gameType); // the next visit today opens on the "done" screen, not on the puzzle
+    return snap.data();
 }
 
 /** Same as checkPlayedToday but for every game's Daily Challenge in a single round-trip (used by

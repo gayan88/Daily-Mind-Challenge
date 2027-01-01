@@ -1,4 +1,4 @@
-import { trySessionOrGuest, showLoggedOutHeader } from '../../app.js';
+import { openGamePage, renderOrder } from '../open-game-page.js';
 import { renderPlayGate } from '../../utils/guest-start.js';
 import { icon } from '../../utils/icons.js';
 import { getTodayDateString, showToast, escapeHtml, getQueryParam, formatDuration } from '../../utils/helpers.js';
@@ -86,14 +86,14 @@ function shareTextForClassic(difficulty, puzzle, timeTaken, perfect, score) {
     return `🧵 Daily Mind Challenge\n\nClassic Quilt — ${DIFFICULTIES[difficulty].label}${puzzle.title ? `\n“${puzzle.title}”` : ''}\n${mosaic}\n🎉 Solved in ${timeTaken}${perfect ? ' · Perfect Stitch ✨' : ''}\n⭐ Score: ${score.toLocaleString()} points\n\nCan you stitch it faster? 👀\n\nPlay here:\n${CLASSIC_TAB_URL}`;
 }
 
-async function renderDailyMode(mount, uid, profile, setActiveRound) {
-    const played = await checkPlayedToday(uid, 'quilt');
+/** `early`: today's puzzle is drawn before the player is known (games/open-game-page.js). */
+async function renderDailyMode(mount, uid, profile, setActiveRound, early = null) {
+    const [played, challenge] = await Promise.all([early ? null : checkPlayedToday(uid, 'quilt'), getTodayChallenge()]);
+    if (early && !early.isCurrent()) return;
     if (played) {
         renderAlreadyPlayedDaily(mount, played);
         return;
     }
-
-    const challenge = await getTodayChallenge();
     if (!challenge) {
         renderNoPuzzlesSeeded(mount);
         return;
@@ -110,6 +110,11 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
         container: watchFirstMove(roundMount, 'quilt'),
         puzzle: challenge.puzzle,
         onComplete: async ({ timeTakenSeconds, perfect, undos, removals }) => {
+            if (early) {
+                const session = await early.session;
+                if (!session) return;
+                ({ uid, profile } = session);
+            }
             setActiveRound(null);
             const result = await recordDailyResult(uid, profile, {
                 challengeId: challenge.challengeId,
@@ -443,16 +448,19 @@ async function playRunTile(mount, uid, profile, tournament, settings, setActiveR
     }));
 }
 
-function wireModeTabs(uid, profile, initialMode) {
+function wireModeTabs(player, initialMode, early) {
     const tabs = Array.from(document.querySelectorAll('.quilt-mode-tab'));
     const mount = document.getElementById('game-mount');
     let activeRound = null;
+    const order = renderOrder(player, early);
 
     function setActiveRound(round) {
         activeRound = round;
     }
 
     async function render(mode) {
+        if (order.stopped) return;
+        const turn = order.next(mode);
         activeRound?.destroy();
         activeRound = null;
         tabs.forEach((tab) => {
@@ -461,8 +469,11 @@ function wireModeTabs(uid, profile, initialMode) {
         });
         gamePage.setLabel('');
         mount.innerHTML = `<div class="loading-text">Loading&hellip;</div>`;
+        const who = await turn.player();
+        if (!who) return;
+        const { uid, profile } = who;
         if (mode === 'daily') {
-            await renderDailyMode(mount, uid, profile, setActiveRound);
+            await renderDailyMode(mount, uid, profile, setActiveRound, who.early);
         } else if (mode === 'classic') {
             renderClassicMode(mount, uid, profile, setActiveRound);
         } else {
@@ -470,29 +481,26 @@ function wireModeTabs(uid, profile, initialMode) {
         }
     }
 
-    gamePage = initGamePage({ uid, profile, gameId: 'quilt' });
+    gamePage = initGamePage({ player, gameId: 'quilt' });
     tabs.forEach((tab) => tab.addEventListener('click', () => render(tab.dataset.mode)));
     render(initialMode);
+    return {
+        stop() { order.stop(); activeRound?.destroy(); },
+        dailyAgain() { if (order.isEarlyPuzzle()) render('daily'); },
+    };
 }
 
-async function init() {
-    const session = await trySessionOrGuest();
+function init() {
     const mount = document.getElementById('game-mount');
-    if (!session) {
-        showLoggedOutHeader();
-        renderSignInPrompt(mount);
-        return;
-    }
-    const { uid, profile } = session;
-
-    if (profile.isAdmin) {
-        renderAdminBlocked(mount);
-        return;
-    }
-
     const tab = getQueryParam('tab');
     const initialMode = tab === 'classic' || tab === 'tournament' ? tab : 'daily';
-    wireModeTabs(uid, profile, initialMode);
+    openGamePage({
+        game: 'quilt',
+        mode: initialMode,
+        wireModeTabs,
+        onNoPlayer: () => renderSignInPrompt(mount),
+        onAdmin: () => renderAdminBlocked(mount),
+    });
 }
 
 init();

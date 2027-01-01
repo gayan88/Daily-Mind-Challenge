@@ -1,7 +1,7 @@
 /**
  * Waypoint page glue (T-301 page + routing, T-302 Daily; session WP-07).
  *
- * Same shape as pounce-page.js: `trySessionOrGuest()` (the page stays crawlable for a visitor with
+ * Same shape as pounce-page.js: `openGamePage()` (the page stays crawlable for a visitor with
  * no session), three mode tabs with one `activeRound` handle that is destroyed on every switch,
  * `?tab=daily|classic|tournament` picks the first tab.
  *
@@ -16,7 +16,7 @@
  * route (five pins: ✓ solved, ✕ timed out, the current one highlighted, a flag at the end) →
  * inline result + "Next Board" → final popup (banked boards, completion bonus, +25 clean) + shares.
  */
-import { trySessionOrGuest, showLoggedOutHeader } from '../../app.js';
+import { openGamePage, renderOrder } from '../open-game-page.js';
 import { renderPlayGate } from '../../utils/guest-start.js';
 import { icon } from '../../utils/icons.js';
 import { getQueryParam, showToast, escapeHtml, formatDuration } from '../../utils/helpers.js';
@@ -113,14 +113,14 @@ function shareTextForDaily({ challengeId, size, timeTaken, tips, trueNorth, scor
     return `📍 Daily Mind Challenge\n\nDaily Waypoint #${challengeId}${trueNorth ? ' — True North! 🧭' : ''}\n🗺️ ${size}×${size} · ${timeTaken} · ${tipText}\n⭐ Score: ${score.toLocaleString()} points\n\nCan you find the one route? 👀\n\nPlay today's challenge:\n${DAILY_SHARE_URL}`;
 }
 
-async function renderDailyMode(mount, uid, profile, setActiveRound) {
-    const played = await checkPlayedToday(uid, 'waypoint');
+/** `early`: today's puzzle is drawn before the player is known (games/open-game-page.js). */
+async function renderDailyMode(mount, uid, profile, setActiveRound, early = null) {
+    const [played, challenge] = await Promise.all([early ? null : checkPlayedToday(uid, 'waypoint'), getTodayChallenge()]);
+    if (early && !early.isCurrent()) return;
     if (played) {
         renderAlreadyPlayedDaily(mount, played);
         return;
     }
-
-    const challenge = await getTodayChallenge();
     if (!challenge) {
         renderNoPuzzlesSeeded(mount);
         return;
@@ -138,6 +138,11 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
         puzzle: challenge.puzzle,
         mode: 'daily',
         onComplete: async ({ timeTakenSeconds, tips, clears, trueNorth }) => {
+            if (early) {
+                const session = await early.session;
+                if (!session) return;
+                ({ uid, profile } = session);
+            }
             let result;
             try {
                 result = await recordDailyResult(uid, profile, {
@@ -523,18 +528,19 @@ async function playExpeditionBoard(mount, uid, profile, tournament, settings, se
     }));
 }
 
-function wireModeTabs(uid, profile, initialMode) {
+function wireModeTabs(player, initialMode, early) {
     const tabs = Array.from(document.querySelectorAll('.waypoint-mode-tab'));
     const mount = document.getElementById('game-mount');
     let activeRound = null;
-    let renderId = 0;
+    const order = renderOrder(player, early);
 
     function setActiveRound(round) {
         activeRound = round;
     }
 
     async function render(mode) {
-        const id = ++renderId;
+        if (order.stopped) return;
+        const turn = order.next(mode);
         activeRound?.destroy();
         activeRound = null;
         tabs.forEach((tab) => {
@@ -544,29 +550,36 @@ function wireModeTabs(uid, profile, initialMode) {
         });
         gamePage.setLabel('');
         mount.innerHTML = `<div class="loading-text">Loading&hellip;</div>`;
+        const who = await turn.player();
+        if (!who) return;
+        const { uid, profile } = who;
         try {
             if (mode === 'daily') await renderDailyMode(mount, uid, profile, (round) => {
                 // A slow load must not mount a round after the player switched tabs.
-                if (id !== renderId) round?.destroy();
+                if (!turn.isCurrent()) round?.destroy();
                 else setActiveRound(round);
-            });
+            }, who.early);
             else if (mode === 'classic') renderClassicMode(mount, uid, profile, (round) => {
-                if (id !== renderId) round?.destroy();
+                if (!turn.isCurrent()) round?.destroy();
                 else setActiveRound(round);
             });
             else await renderTournamentMode(mount, uid, profile, (round) => {
-                if (id !== renderId) round?.destroy();
+                if (!turn.isCurrent()) round?.destroy();
                 else setActiveRound(round);
             });
         } catch (err) {
             console.error('Waypoint failed to load', err);
-            if (id === renderId) mount.innerHTML = `<div class="empty-state">Something went wrong loading Waypoint &mdash; please refresh the page.</div>`;
+            if (turn.isCurrent()) mount.innerHTML = `<div class="empty-state">Something went wrong loading Waypoint &mdash; please refresh the page.</div>`;
         }
     }
 
-    gamePage = initGamePage({ uid, profile, gameId: 'waypoint' });
+    gamePage = initGamePage({ player, gameId: 'waypoint' });
     tabs.forEach((tab) => tab.addEventListener('click', () => render(tab.dataset.mode)));
     render(initialMode);
+    return {
+        stop() { order.stop(); activeRound?.destroy(); },
+        dailyAgain() { if (order.isEarlyPuzzle()) render('daily'); },
+    };
 }
 
 function renderHowToPlayExample() {
@@ -578,24 +591,17 @@ function renderHowToPlayExample() {
     }
 }
 
-async function init() {
+function init() {
     renderHowToPlayExample();
-    const session = await trySessionOrGuest();
     const mount = document.getElementById('game-mount');
-    if (!session) {
-        showLoggedOutHeader();
-        renderPlayGate(mount, 'Waypoint');
-        return;
-    }
-    const { uid, profile } = session;
-
-    if (profile.isAdmin) {
-        renderAdminBlocked(mount);
-        return;
-    }
-
     const tab = getQueryParam('tab');
-    wireModeTabs(uid, profile, MODES.includes(tab) ? tab : 'daily');
+    openGamePage({
+        game: 'waypoint',
+        mode: MODES.includes(tab) ? tab : 'daily',
+        wireModeTabs,
+        onNoPlayer: () => renderPlayGate(mount, 'Waypoint'),
+        onAdmin: () => renderAdminBlocked(mount),
+    });
 }
 
 init();
