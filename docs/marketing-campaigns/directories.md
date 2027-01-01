@@ -21,6 +21,25 @@ Wordle, Connections, Sudoku and Word Search are not submitted.
 Curlie's Sudoku page (Sudoku-only sites), itch.io (hosts games rather than linking to a site), DLE.Directory and
 The Word Finder's library (both blocked the automated check; look by hand).
 
+## Second search, 1 Jan 2027 (nothing submitted yet, waiting for the owner's OK)
+
+Submission pages read on 1 Jan 2027, except where marked "not opened".
+
+| Order | Site | Free? | Account? | What the page says |
+|---|---|---|---|---|
+| A1 | [Foundplay](https://foundplay.io/submit) | Yes (Boost from $7.50, skip) | Email code or Google: owner | Browser games. Play opens our own site. Live right away or after a review. Claims 164,424 plays sent to makers in 7 days |
+| A2 | [Mydles](https://mydles.com/creators) | Yes | Not checked | 1,099 daily games, 16 categories (Logic, Math, History...). Direct link to us. Its own form opens from "Submit a game" |
+| A3 | [dledock](https://dledock.com/submit) | Yes | No, but an email is asked for | 454 games, an editor plays one round. Wants proof that the daily game has run for more than a day: Quilt and Pounce now, the new games from about 8 Jan. Close clones refused |
+| B1 | [Thinky Games](https://thinkygames.com/about/) | Not checked | Not checked | Puzzle news site, 1,000+ games, newsletter every two weeks. Has a "Submit a game" form. Not opened: blocks automated checks |
+| B2 | [The Word Finder library](https://www.thewordfinder.com/blog/?p=1761) | Not checked | Not checked | 500+ daily games, says makers can submit. Not opened: blocks automated checks |
+| B3 | [Cloudhiker](https://cloudhiker.net/submit) | Not checked | Not checked | Shows people random good websites. Not opened |
+| C | [Launching Next](https://www.launchingnext.com/submit/) ($99 fast lane, skip), [SaaSHub](https://www.saashub.com/submit), [Uneed](https://www.uneed.best/submit-a-tool), [PeerPush](https://peerpush.com/submit), Product Hunt | Free option (PeerPush not checked) | Mostly yes: owner | For new products; visitors are mostly makers, not puzzle players |
+
+**Not worth it:** Fazier (free only with its badge on our home page), BetaList (its page speaks of paying), Clueffy (no submit page seen),
+AI Built Games (only for games made with AI), Poki and CrazyGames (need their own code built into the game).
+
+**Listed yet? (1 Jan)** Wordleverse: Quilt and Pounce live. DLES.gg, The Dles, puzzled.online: not seen yet. Don't send again.
+
 ## Text to use
 
 **Links:** `https://dailymindchallenge.com/<game>?utm_source=<directory>&utm_medium=directory&utm_campaign=listing`.
