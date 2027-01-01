@@ -1,6 +1,7 @@
 import { getDoc } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
 import { profileDocRef } from '../auth/profile-ref.js';
 import { checkPlayedTodayAll } from '../utils/points.js';
+import { noteLookFirst } from '../utils/early-start.js';
 import { trackEvent } from '../utils/game-events.js';
 import { escapeHtml, getTodayDateString } from '../utils/helpers.js';
 import { LAUNCHED_GAMES, isGameLaunched } from './game-registry.js';
@@ -27,6 +28,7 @@ const joinNames = (ids) => ids.map(labelOf).join(', ').replace(/, ([^,]*)$/, ' a
  * (Bygone), so no praise that counts puzzles.
  */
 export async function showPictureStep(uid, gameId, { feat = '', won = true } = {}) {
+    noteLookFirst(gameId); // done for today
     if (!isGameLaunched(gameId)) return;
     const breakdown = document.querySelector('.modal-overlay[id$="-summary-modal"] [class$="-summary-breakdown"]');
     if (!breakdown) return;

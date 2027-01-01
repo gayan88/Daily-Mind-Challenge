@@ -1,4 +1,4 @@
-import { trySessionOrGuest, showLoggedOutHeader } from '../../app.js';
+import { openGamePage, renderOrder } from '../open-game-page.js';
 import { renderPlayGate } from '../../utils/guest-start.js';
 import { icon } from '../../utils/icons.js';
 import { getTodayDateString, showToast, getQueryParam, escapeHtml, formatDuration } from '../../utils/helpers.js';
@@ -103,14 +103,14 @@ function shareTextForDaily({ challengeId, size, timeTaken, mistakes, tips, perfe
     return `🐾 Daily Mind Challenge\n\nDaily Pounce #${challengeId}${perfect ? ' — Purrfect! ✨' : ''}\n${cats}  ${timeTaken} · ${hisses} · ${tipText}\n🧡 Adopted ${cat.description}\n⭐ Score: ${score.toLocaleString()} points\n\nCan you find every cat's spot? 👀\n\nPlay today's challenge:\n${window.location.origin}/pounce`;
 }
 
-async function renderDailyMode(mount, uid, profile, setActiveRound) {
-    const played = await checkPlayedToday(uid, 'pounce');
+/** `early`: today's puzzle is drawn before the player is known (games/open-game-page.js). */
+async function renderDailyMode(mount, uid, profile, setActiveRound, early = null) {
+    const [played, challenge] = await Promise.all([early ? null : checkPlayedToday(uid, 'pounce'), getTodayChallenge()]);
+    if (early && !early.isCurrent()) return;
     if (played) {
         renderAlreadyPlayedDaily(mount, played);
         return;
     }
-
-    const challenge = await getTodayChallenge();
     if (!challenge) {
         renderNoPuzzlesSeeded(mount);
         return;
@@ -129,6 +129,11 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
         mode: 'daily',
         seed: today,
         onComplete: async ({ timeTakenSeconds, mistakes, tips, perfect }) => {
+            if (early) {
+                const session = await early.session;
+                if (!session) return;
+                ({ uid, profile } = session);
+            }
             setActiveRound(null);
             const cat = cafeCat(today);
             const result = await recordDailyResult(uid, profile, {
@@ -498,16 +503,19 @@ async function playRunBoard(mount, uid, profile, tournament, settings, setActive
     }));
 }
 
-function wireModeTabs(uid, profile, initialMode) {
+function wireModeTabs(player, initialMode, early) {
     const tabs = Array.from(document.querySelectorAll('.pounce-mode-tab'));
     const mount = document.getElementById('game-mount');
     let activeRound = null;
+    const order = renderOrder(player, early);
 
     function setActiveRound(round) {
         activeRound = round;
     }
 
     async function render(mode) {
+        if (order.stopped) return;
+        const turn = order.next(mode);
         activeRound?.destroy();
         activeRound = null;
         tabs.forEach((tab) => {
@@ -516,14 +524,21 @@ function wireModeTabs(uid, profile, initialMode) {
         });
         gamePage.setLabel('');
         mount.innerHTML = `<div class="loading-text">Loading&hellip;</div>`;
-        if (mode === 'daily') await renderDailyMode(mount, uid, profile, setActiveRound);
+        const who = await turn.player();
+        if (!who) return;
+        const { uid, profile } = who;
+        if (mode === 'daily') await renderDailyMode(mount, uid, profile, setActiveRound, who.early);
         else if (mode === 'classic') renderClassicMode(mount, uid, profile, setActiveRound);
         else await renderTournamentMode(mount, uid, profile, setActiveRound);
     }
 
-    gamePage = initGamePage({ uid, profile, gameId: 'pounce' });
+    gamePage = initGamePage({ player, gameId: 'pounce' });
     tabs.forEach((tab) => tab.addEventListener('click', () => render(tab.dataset.mode)));
     render(initialMode);
+    return {
+        stop() { order.stop(); activeRound?.destroy(); },
+        dailyAgain() { if (order.isEarlyPuzzle()) render('daily'); },
+    };
 }
 
 function renderHowToPlayExample() {
@@ -531,24 +546,17 @@ function renderHowToPlayExample() {
     if (holder) holder.innerHTML = staticBoardHtml(HTP_EXAMPLE, { label: 'A solved 5 by 5 Pounce board', className: 'htp-mini-pounce', seed: 'htp' });
 }
 
-async function init() {
+function init() {
     renderHowToPlayExample();
-    const session = await trySessionOrGuest();
     const mount = document.getElementById('game-mount');
-    if (!session) {
-        showLoggedOutHeader();
-        renderSignInPrompt(mount);
-        return;
-    }
-    const { uid, profile } = session;
-
-    if (profile.isAdmin) {
-        renderAdminBlocked(mount);
-        return;
-    }
-
     const tab = getQueryParam('tab');
-    wireModeTabs(uid, profile, MODES.includes(tab) ? tab : 'daily');
+    openGamePage({
+        game: 'pounce',
+        mode: MODES.includes(tab) ? tab : 'daily',
+        wireModeTabs,
+        onNoPlayer: () => renderSignInPrompt(mount),
+        onAdmin: () => renderAdminBlocked(mount),
+    });
 }
 
 init();

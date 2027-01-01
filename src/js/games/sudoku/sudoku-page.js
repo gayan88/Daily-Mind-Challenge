@@ -1,4 +1,4 @@
-import { trySessionOrGuest, showLoggedOutHeader } from '../../app.js';
+import { openGamePage, renderOrder } from '../open-game-page.js';
 import { renderPlayGate } from '../../utils/guest-start.js';
 import { getTodayDateString, showToast, escapeHtml, getQueryParam, formatDuration } from '../../utils/helpers.js';
 import { getConfig } from '../../utils/config.js';
@@ -88,14 +88,14 @@ function shareTextForTournament(tournament, numPuzzles, score, puzzleResults) {
     return `🏆 Sudoku Tournament Complete!\n\nI completed ${tournament.name} 🎉\n\n🧩 Puzzles: ${numPuzzles}/${numPuzzles}\n⭐ Score: ${score.toLocaleString()} points\n\n${puzzleLines}\n\nThink you can beat my score? 👀\n\nJoin the tournament:\n${TOURNAMENTS_TAB_URL}`;
 }
 
-async function renderDailyMode(mount, uid, profile, setActiveRound) {
-    const played = await checkPlayedToday(uid, 'sudoku');
+/** `early`: today's puzzle is drawn before the player is known (games/open-game-page.js). */
+async function renderDailyMode(mount, uid, profile, setActiveRound, early = null) {
+    const [played, challenge] = await Promise.all([early ? null : checkPlayedToday(uid, 'sudoku'), getTodayChallenge()]);
+    if (early && !early.isCurrent()) return;
     if (played) {
         renderAlreadyPlayedDaily(mount, played);
         return;
     }
-
-    const challenge = await getTodayChallenge();
     if (!challenge) {
         renderNoPuzzlesSeeded(mount);
         return;
@@ -110,6 +110,11 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
         puzzle: challenge.puzzle,
         solution: challenge.solution,
         onComplete: async ({ errors, timeTakenSeconds }) => {
+            if (early) {
+                const session = await early.session;
+                if (!session) return;
+                ({ uid, profile } = session);
+            }
             setActiveRound(null);
             const result = await recordDailyResult(uid, profile, {
                 challengeId: challenge.challengeId,
@@ -387,16 +392,19 @@ async function playSudokuTournamentRound(mount, uid, profile, tournament, setAct
     }));
 }
 
-function wireModeTabs(uid, profile, initialMode) {
+function wireModeTabs(player, initialMode, early) {
     const tabs = Array.from(document.querySelectorAll('.sudoku-mode-tab'));
     const mount = document.getElementById('game-mount');
     let activeRound = null;
+    const order = renderOrder(player, early);
 
     function setActiveRound(round) {
         activeRound = round;
     }
 
     async function render(mode) {
+        if (order.stopped) return;
+        const turn = order.next(mode);
         activeRound?.destroy();
         activeRound = null;
         tabs.forEach((tab) => {
@@ -405,8 +413,11 @@ function wireModeTabs(uid, profile, initialMode) {
         });
         gamePage.setLabel('');
         mount.innerHTML = `<div class="loading-text">Loading&hellip;</div>`;
+        const who = await turn.player();
+        if (!who) return;
+        const { uid, profile } = who;
         if (mode === 'daily') {
-            await renderDailyMode(mount, uid, profile, setActiveRound);
+            await renderDailyMode(mount, uid, profile, setActiveRound, who.early);
         } else if (mode === 'classic') {
             renderClassicMode(mount, uid, profile, setActiveRound);
         } else {
@@ -414,28 +425,25 @@ function wireModeTabs(uid, profile, initialMode) {
         }
     }
 
-    gamePage = initGamePage({ uid, profile, gameId: 'sudoku' });
+    gamePage = initGamePage({ player, gameId: 'sudoku' });
     tabs.forEach((tab) => tab.addEventListener('click', () => render(tab.dataset.mode)));
     render(initialMode);
+    return {
+        stop() { order.stop(); activeRound?.destroy(); },
+        dailyAgain() { if (order.isEarlyPuzzle()) render('daily'); },
+    };
 }
 
-async function init() {
-    const session = await trySessionOrGuest();
+function init() {
     const mount = document.getElementById('game-mount');
-    if (!session) {
-        showLoggedOutHeader();
-        renderSignInPrompt(mount);
-        return;
-    }
-    const { uid, profile } = session;
-
-    if (profile.isAdmin) {
-        renderAdminBlocked(mount);
-        return;
-    }
-
     const initialMode = getQueryParam('tab') === 'tournament' ? 'tournament' : 'daily';
-    wireModeTabs(uid, profile, initialMode);
+    openGamePage({
+        game: 'sudoku',
+        mode: initialMode,
+        wireModeTabs,
+        onNoPlayer: () => renderSignInPrompt(mount),
+        onAdmin: () => renderAdminBlocked(mount),
+    });
 }
 
 init();

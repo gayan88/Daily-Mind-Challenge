@@ -46,7 +46,7 @@ check(await page.$eval('#game-mount', (el) => el.textContent.includes('Play now'
 // Decline the cookie banner (it covers the board's bottom rows on a phone; accepting loads ad/analytics scripts that freeze headless Chrome on localhost).
 await page.waitForSelector('#cookie-banner-decline', { visible: true, timeout: 10000 }).then(() => page.click('#cookie-banner-decline')).catch(() => {});
 check(await page.$$eval('#htp-pounce-example .pn-cat', (els) => els.length) === 5, 'How to Play example board shows 5 sleeping cats');
-check(await page.$$eval('.faq-item', (els) => els.length) === 20, 'FAQ has 20 questions');
+check(await page.$$eval('.faq-item', (els) => els.length) === 21, 'FAQ has 21 questions');
 await page.screenshot({ path: `${out}/e1-signed-out.png`, fullPage: true });
 
 // 2. Play now: an instant guest, straight into the Daily.

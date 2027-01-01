@@ -232,7 +232,7 @@ export async function loadSessionProfile(user) {
             const data = await createGuestProfile(user.uid);
             return normalizeGuest(user.uid, data);
         }
-        await updateDoc(ref, { lastLoginAt: serverTimestamp() });
+        updateDoc(ref, { lastLoginAt: serverTimestamp() }).catch(() => {}); // for the guest clean-up; nothing waits for it
         return normalizeGuest(user.uid, snap.data());
     }
 

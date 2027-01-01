@@ -296,7 +296,8 @@ check(!!(await fsGet(`registeredUsers/${guestA.uid}`)), 'members are untouched')
 // ---- 11. The cleaned-up guest comes back: a fresh guest, no error ------------------------------------
 await d.goto(`${site}/pounce`, { waitUntil: 'domcontentloaded' });
 await d.waitForSelector('#pounce-round-mount .pn-cell', { timeout: 90000 });
-const back = (await fsGet(`guests/${guestD.uid}`))?.fields;
+let back; // the board comes first, the account a moment later (docs/puzzle-first.md)
+for (let i = 0; i < 20 && !back; i++) { await wait(500); back = (await fsGet(`guests/${guestD.uid}`))?.fields; }
 check(!!back && GUEST_NAME.test(val(back.displayName)), `a cleaned-up guest returning gets a fresh guest profile (${nameD} -> ${val(back?.displayName)})`);
 
 check(errors.length === 0, `no unexpected page errors${errors.length ? `: ${errors.slice(0, 5).join(' | ')}` : ''}`);

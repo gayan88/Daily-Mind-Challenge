@@ -5,6 +5,7 @@ import {
     serverTimestamp,
 } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
 import { db } from '../../api/firebase-init.js';
+import { readDailyDoc } from '../../utils/daily-doc.js';
 import { getTodayDateString, formatDuration } from '../../utils/helpers.js';
 import { dailyPoints } from './tally-scoring.js';
 
@@ -25,16 +26,10 @@ function dailyDocId(uid, dateString) {
  * tiles, target, solution, grade }`, see tally-generator.js), or null.
  */
 export async function getTodayChallenge(dateString = getTodayDateString()) {
-    const metaSnap = await getDoc(doc(db, PUZZLES_COLLECTION, '_meta'));
-    if (!metaSnap.exists() || !metaSnap.data().totalCount) return null;
+    const puzzle = await readDailyDoc(PUZZLES_COLLECTION, dateString);
+    if (!puzzle) return null;
 
-    const { firstDate } = metaSnap.data();
-    const lookupDate = dateString < firstDate ? firstDate : dateString;
-
-    const puzzleSnap = await getDoc(doc(db, PUZZLES_COLLECTION, lookupDate));
-    if (!puzzleSnap.exists()) return null;
-
-    const { challengeNumber, difficulty = 'daily', size, tiles, target, solution, grade } = puzzleSnap.data();
+    const { challengeNumber, difficulty = 'daily', size, tiles, target, solution, grade } = puzzle;
     return {
         challengeId: challengeNumber,
         puzzle: { difficulty, size, tiles, target, solution, grade },

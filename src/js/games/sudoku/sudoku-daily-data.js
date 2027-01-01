@@ -5,6 +5,7 @@ import {
     serverTimestamp,
 } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
 import { db } from '../../api/firebase-init.js';
+import { readDailyDoc } from '../../utils/daily-doc.js';
 import { getTodayDateString, formatDuration } from '../../utils/helpers.js';
 
 const PUZZLES_COLLECTION = 'sudokuDailyPuzzles';
@@ -26,16 +27,10 @@ function dailyDocId(uid, dateString) {
  * yet") instead of silently repeating #1 forever.
  */
 export async function getTodayChallenge(dateString = getTodayDateString()) {
-    const metaSnap = await getDoc(doc(db, PUZZLES_COLLECTION, '_meta'));
-    if (!metaSnap.exists() || !metaSnap.data().totalCount) return null;
+    const daily = await readDailyDoc(PUZZLES_COLLECTION, dateString);
+    if (!daily) return null;
 
-    const { firstDate } = metaSnap.data();
-    const lookupDate = dateString < firstDate ? firstDate : dateString;
-
-    const puzzleSnap = await getDoc(doc(db, PUZZLES_COLLECTION, lookupDate));
-    if (!puzzleSnap.exists()) return null;
-
-    const { challengeNumber, puzzle, solution } = puzzleSnap.data();
+    const { challengeNumber, puzzle, solution } = daily;
     return { challengeId: challengeNumber, puzzle, solution };
 }
 

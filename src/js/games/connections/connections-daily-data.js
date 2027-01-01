@@ -5,6 +5,7 @@ import {
     serverTimestamp,
 } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
 import { db } from '../../api/firebase-init.js';
+import { readDailyDoc } from '../../utils/daily-doc.js';
 import { getTodayDateString, formatDuration } from '../../utils/helpers.js';
 import { mistakesBonus, timeBonus, scoreDocRef } from './connections-scoring.js';
 
@@ -20,17 +21,11 @@ const ATTEMPTS_COLLECTION = 'connectionsDailyAttempts';
  * Returns `{ challengeId, groups }` or null.
  */
 export async function getTodayChallenge(dateString = getTodayDateString()) {
-    const metaSnap = await getDoc(doc(db, PUZZLES_COLLECTION, '_meta'));
-    if (!metaSnap.exists() || !metaSnap.data().totalCount) return null;
-
-    const { firstDate } = metaSnap.data();
-    const lookupDate = dateString < firstDate ? firstDate : dateString;
-
-    const puzzleSnap = await getDoc(doc(db, PUZZLES_COLLECTION, lookupDate));
-    if (!puzzleSnap.exists()) return null;
+    const puzzle = await readDailyDoc(PUZZLES_COLLECTION, dateString);
+    if (!puzzle) return null;
 
     // `sky`: a puzzle written for Skyglow (tools/skyglow-dailies.mjs), used instead of the loaded one.
-    const { challengeNumber, groups, sky } = puzzleSnap.data();
+    const { challengeNumber, groups, sky } = puzzle;
     return { challengeId: challengeNumber, groups: sky ?? groups };
 }
 

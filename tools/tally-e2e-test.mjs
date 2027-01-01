@@ -69,7 +69,7 @@ async function run(browserType, name, launchOptions) {
     check(await page.$eval('.htp-logo', (img) => img.complete && img.naturalWidth === 400).catch(() => false), 'How to Play logo (tile-tally.png) loads');
     check(await page.$$eval('#htp-tally-example .ta-static', (els) => els.length) === 2, 'How to Play example: before and after boards');
     check((await page.textContent('#htp-tally-example .ta-tile.ta-hit').catch(() => '')).trim() === '81', 'How to Play example: 81 made');
-    check(await page.$$eval('.faq-item', (els) => els.length) === 21, 'FAQ has 21 questions');
+    check(await page.$$eval('.faq-item', (els) => els.length) === 22, 'FAQ has 22 questions');
     check(await page.$$eval('.tally-mode-tab', (els) => els.map((e) => e.textContent.trim()).join('|')) === 'Daily|Classic|Number Run', 'three mode tabs');
     await page.screenshot({ path: `${out}/tally-${name}-e1-signed-out.png`, fullPage: true });
 

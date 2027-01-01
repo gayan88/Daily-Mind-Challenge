@@ -1,10 +1,11 @@
 // Skyglow (/skyglow): the renewed Connections, with the same ids, data, scoring and history underneath
 // (docs/wordle-connections-plan.md). Only the board, the texts and the share line are its own.
-import { trySessionOrGuest, showLoggedOutHeader } from '../../app.js';
+import { openGamePage, renderOrder } from '../open-game-page.js';
 import { renderPlayGate } from '../../utils/guest-start.js';
 import { icon } from '../../utils/icons.js';
 import { showToast, escapeHtml, getQueryParam, getTodayDateString } from '../../utils/helpers.js';
 import { checkPlayedToday } from '../../utils/points.js';
+import { noteLookFirst } from '../../utils/early-start.js';
 import { rewardDailyCompletion } from '../../progression/daily-rewards.js';
 import { showPictureStep } from '../../progression/picture-step.js';
 import { initGamePage } from '../../progression/game-page.js';
@@ -110,24 +111,29 @@ function renderAlreadyPlayedDaily(mount, played) {
     });
 }
 
-async function renderDailyMode(mount, uid, profile, setActiveRound) {
+const retryTime = (attemptState) => (attemptState?.lastAttemptAt?.toMillis?.() ?? 0) + DAILY_RETRY_COOLDOWN_MS;
+
+/** `early`: today's puzzle is drawn before the player is known (games/open-game-page.js). */
+async function renderDailyMode(mount, uid, profile, setActiveRound, early = null) {
     // A gameScores doc for today only exists once solved -- the terminal state for the day.
-    const played = await checkPlayedToday(uid, 'connections');
+    const [played, challenge, attemptState] = await Promise.all([
+        early ? null : checkPlayedToday(uid, 'connections'),
+        getTodayChallenge(),
+        early ? null : getDailyAttemptState(uid),
+    ]);
+    if (early && !early.isCurrent()) return;
     if (played) {
         renderAlreadyPlayedDaily(mount, played);
         return;
     }
-
-    const challenge = await getTodayChallenge();
     if (!challenge) {
         mount.innerHTML = `<div class="empty-state">Today's Skyglow isn't ready yet &mdash; check back soon.</div>`;
         return;
     }
     gamePage.setLabel(`#${challenge.challengeId}`);
 
-    const attemptState = await getDailyAttemptState(uid);
     if (attemptState) {
-        const retryAtMs = (attemptState.lastAttemptAt?.toMillis?.() ?? 0) + DAILY_RETRY_COOLDOWN_MS;
+        const retryAtMs = retryTime(attemptState);
         if (Date.now() < retryAtMs) {
             renderRetryCountdown(mount, challenge.challengeId, retryAtMs, () => renderDailyMode(mount, uid, profile, setActiveRound));
             return;
@@ -145,9 +151,15 @@ async function renderDailyMode(mount, uid, profile, setActiveRound) {
         maxMistakes: MAX_MISTAKES,
         revealAnswersOnLoss: false,
         onComplete: async ({ won, mistakes, guesses, timeTakenSeconds }) => {
+            if (early) {
+                const session = await early.session;
+                if (!session) return;
+                ({ uid, profile } = session);
+            }
             await recordDailyAttempt(uid, won);
 
             if (!won) {
+                noteLookFirst('connections'); // an hour's wait: the next visit looks at that first
                 renderRetryCountdown(mount, challenge.challengeId, Date.now() + DAILY_RETRY_COOLDOWN_MS, () => renderDailyMode(mount, uid, profile, setActiveRound));
                 return;
             }
@@ -434,13 +446,16 @@ async function playTournamentRound(mount, uid, profile, tournament, setActiveRou
 
 /* ------------------------------------- Page wiring ------------------------------------- */
 
-function wireModeTabs(uid, profile, initialMode) {
+function wireModeTabs(player, initialMode, early) {
     const tabs = Array.from(document.querySelectorAll('.cx-mode-tab'));
     const mount = document.getElementById('game-mount');
     let activeRound = null;
+    const order = renderOrder(player, early);
     const setActiveRound = (round) => { activeRound = round; };
 
     async function render(mode) {
+        if (order.stopped) return;
+        const turn = order.next(mode);
         // Destroy first, so an abandoned round's timer/keydown listener can't fire on top of the next mode.
         activeRound?.destroy();
         activeRound = null;
@@ -450,8 +465,11 @@ function wireModeTabs(uid, profile, initialMode) {
         });
         gamePage.setLabel('');
         mount.innerHTML = `<div class="loading-text">Loading&hellip;</div>`;
+        const who = await turn.player();
+        if (!who) return;
+        const { uid, profile } = who;
         try {
-            if (mode === 'daily') await renderDailyMode(mount, uid, profile, setActiveRound);
+            if (mode === 'daily') await renderDailyMode(mount, uid, profile, setActiveRound, who.early);
             else if (mode === 'classic') renderClassicMode(mount, uid, profile, setActiveRound);
             else await renderTournamentsMode(mount, uid, profile, setActiveRound);
         } catch (err) {
@@ -459,29 +477,30 @@ function wireModeTabs(uid, profile, initialMode) {
         }
     }
 
-    gamePage = initGamePage({ uid, profile, gameId: 'connections' });
+    gamePage = initGamePage({ player, gameId: 'connections' });
     tabs.forEach((tab) => tab.addEventListener('click', () => render(tab.dataset.mode)));
     render(initialMode);
+    return {
+        stop() { order.stop(); activeRound?.destroy(); },
+        dailyAgain() { if (order.isEarlyPuzzle()) render('daily'); },
+    };
 }
 
-async function init() {
-    const session = await trySessionOrGuest();
+function init() {
     const mount = document.getElementById('game-mount');
-    if (!session) {
-        showLoggedOutHeader();
-        renderSignInPrompt(mount);
-        return;
-    }
-    const { uid, profile } = session;
-
-    if (profile.isAdmin) {
-        renderAdminBlocked(mount);
-        return;
-    }
-
     const tab = getQueryParam('tab');
     const initialMode = tab === 'tournaments' ? 'tournaments' : tab === 'classic' ? 'classic' : 'daily';
-    wireModeTabs(uid, profile, initialMode);
+    openGamePage({
+        game: 'connections',
+        mode: initialMode,
+        wireModeTabs,
+        onNoPlayer: () => renderSignInPrompt(mount),
+        onAdmin: () => renderAdminBlocked(mount),
+        mustWait: async (uid) => {
+            const [played, attemptState] = await Promise.all([checkPlayedToday(uid, 'connections'), getDailyAttemptState(uid)]);
+            return Boolean(played) || Date.now() < retryTime(attemptState);
+        },
+    });
 }
 
 init();

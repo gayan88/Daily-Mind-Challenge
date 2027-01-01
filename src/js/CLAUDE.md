@@ -33,6 +33,10 @@ Responsibilities shared by both:
 4. Notes where the visitor first came from (`utils/traffic-source.js#captureFirstTouch()`, first thing in `loadHeaderFooter()`) and, once a session exists, saves it once per player (`auth/player-source.js`), for the Stats page; nothing when cookies were declined.
 5. Shows the cookie consent banner if it's due (`utils/cookie-consent.js#initCookieConsentBanner()`, called from `loadHeaderFooter()` itself, so both entry points get it automatically) — session-independent, since consent is a per-browser choice, not a per-account one.
 
+## Puzzle first (since January 2027, `docs/puzzle-first.md`)
+
+A game page doesn't wait for the account before it shows today's puzzle. Each `<game>-page.js` calls `games/open-game-page.js#openGamePage()`; `utils/early-start.js` decides from two notes in the browser whether the puzzle may come first, and `utils/daily-doc.js#readDailyDoc()` reads it with one plain request instead of the Firestore SDK. In `renderDailyMode(..., early)`, `uid` and `profile` are unknown while `early` is set: wait for `early.session` before saving anything. `trySession()` / `initShell()` look for the account while the header loads, and nothing waits for the ad settings.
+
 ## No client-side router
 
 Every page is a real, separate `.html` file under `src/html/`, navigated between with plain `<a href>` links — there is no `router.js` and no single-page-app shell. If that ever changes, it would be a significant enough shift to warrant its own planning pass rather than being bolted on here.
