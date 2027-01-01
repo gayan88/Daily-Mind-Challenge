@@ -66,6 +66,13 @@
       { "source": "/terms-of-service", "destination": "/html/terms-of-service.html" },
       { "source": "/cookie-consent", "destination": "/html/cookie-consent.html" },
       { "source": "/about", "destination": "/html/about.html" },
+      { "source": "/guides", "destination": "/html/guides/index.html" },
+      { "source": "/guides/sudoku", "destination": "/html/guides/sudoku.html" },
+      { "source": "/guides/word-search", "destination": "/html/guides/word-search.html" },
+      { "source": "/guides/word-grouping", "destination": "/html/guides/word-grouping.html" },
+      { "source": "/guides/one-line-puzzle", "destination": "/html/guides/one-line-puzzle.html" },
+      { "source": "/guides/target-number", "destination": "/html/guides/target-number.html" },
+      { "source": "/guides/history-timeline", "destination": "/html/guides/history-timeline.html" },
       { "source": "/guides/shikaku", "destination": "/html/guides/shikaku.html" },
       { "source": "/guides/star-battle", "destination": "/html/guides/star-battle.html" }
     ]

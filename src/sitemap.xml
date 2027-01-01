@@ -61,6 +61,41 @@
         <priority>0.5</priority>
     </url>
     <url>
+        <loc>https://dailymindchallenge.com/guides</loc>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://dailymindchallenge.com/guides/sudoku</loc>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://dailymindchallenge.com/guides/word-search</loc>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://dailymindchallenge.com/guides/word-grouping</loc>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://dailymindchallenge.com/guides/one-line-puzzle</loc>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://dailymindchallenge.com/guides/target-number</loc>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://dailymindchallenge.com/guides/history-timeline</loc>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
         <loc>https://dailymindchallenge.com/guides/shikaku</loc>
         <changefreq>monthly</changefreq>
         <priority>0.6</priority>
