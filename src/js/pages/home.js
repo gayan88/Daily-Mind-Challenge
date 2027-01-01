@@ -610,10 +610,22 @@ async function init() {
 
 init();
 
-// "New here?": where the cards stand side by side they open and close together, so they keep one size.
-document.querySelectorAll('.help-card summary').forEach((summary) => summary.addEventListener('click', (e) => {
-    if (!window.matchMedia('(min-width: 700px)').matches) return;
+// "New here?": in one column (phones) a card opens itself. Side by side, the cards keep their size and
+// the tapped one shows its answer in the box below them.
+const helpCards = [...document.querySelectorAll('.help-card')];
+const helpAnswer = document.getElementById('help-answer');
+const helpWide = window.matchMedia('(min-width: 700px)');
+function showHelpAnswer(card) {
+    helpCards.forEach((c) => {
+        c.classList.toggle('help-card-on', c === card);
+        if (card) c.open = false;
+    });
+    helpAnswer.hidden = !card;
+    helpAnswer.replaceChildren(...(card ? [...card.children].map((el) => (el.matches('summary') ? el.firstElementChild : el).cloneNode(true)) : []));
+}
+helpCards.forEach((card) => card.querySelector('summary').addEventListener('click', (e) => {
+    if (!helpWide.matches) return;
     e.preventDefault();
-    const open = !summary.parentElement.open;
-    document.querySelectorAll('.help-card').forEach((card) => { card.open = open; });
+    showHelpAnswer(card.classList.contains('help-card-on') ? null : card);
 }));
+helpWide.addEventListener('change', () => { helpCards.forEach((c) => { c.open = false; }); showHelpAnswer(null); });

@@ -204,15 +204,22 @@ async function run(name, launch) {
         const helpProblems = await page.evaluate(readabilityProblems);
         check(helpProblems.length === 0, `${name} visitor: help answers are readable ${helpProblems.join('; ')}`);
         for (const s of await page.$$('.help-card summary')) await s.click();
-        // Side by side: one tap opens all six, all the same size.
+        // Side by side: the cards keep one size, and only the tapped one shows its answer, in the box below.
         for (const width of [768, 1280]) {
             await page.setViewportSize({ width, height: 900 });
-            const sizes = () => page.$$eval('details.help-card', (e) => [e.filter((d) => d.open).length, new Set(e.map((d) => Math.round(d.getBoundingClientRect().height))).size].join());
-            const before = await sizes();
-            await page.click('.help-card:nth-child(2) summary');
-            const after = await sizes();
-            await page.click('.help-card:nth-child(4) summary');
-            check(before === '0,1' && after === '6,1' && await sizes() === '0,1', `${name} visitor: help cards open together in one size at ${width} px`);
+            const state = () => page.evaluate(() => {
+                const cards = [...document.querySelectorAll('.help-card')];
+                const box = document.getElementById('help-answer');
+                return [new Set(cards.map((c) => Math.round(c.getBoundingClientRect().height))).size, cards.filter((c) => c.open).length,
+                    cards.flatMap((c, i) => (c.matches('.help-card-on') ? [i + 1] : [])).join('+'), box.hidden ? 'hidden' : box.querySelector('h3').textContent].join('|');
+            });
+            const seen = [await state()];
+            for (const n of [2, 4, 4]) { await page.click(`.help-card:nth-child(${n}) summary`); seen.push(await state()); }
+            check(seen.join(' / ') === '1|0||hidden / 1|0|2|How does the daily picture work? / 1|0|4|Do I need an account? / 1|0||hidden', `${name} visitor: help cards keep one size, one answer at a time, at ${width} px ${seen.join(' / ')}`);
+            await page.click('.help-card:nth-child(5) summary');
+            const boxProblems = await page.evaluate(readabilityProblems);
+            check(boxProblems.length === 0 && await page.isVisible('#help-answer a[href="/guides"]'), `${name} visitor: the answer box is readable at ${width} px ${boxProblems.join('; ')}`);
+            await page.click('.help-card:nth-child(5) summary');
         }
         await page.setViewportSize(SIZES.phone);
         await look(page, 'visitor');
