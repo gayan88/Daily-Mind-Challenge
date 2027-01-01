@@ -8,7 +8,7 @@
 import { readFileSync } from 'node:fs';
 import {
     addDays, dateRange, buildHistory, daysInLast7, isRegular, countRegulars, gameBreakdown,
-    daySummary, dailyRows, periodTotals, sourceIsFirstVisit, sourceRows,
+    daySummary, dailyRows, periodTotals, sourceIsFirstVisit, sourceRows, pictureCounts,
 } from '../src/js/stats/stats-calc.js';
 import { deriveSource, sourceLabel } from '../src/js/utils/traffic-source.js';
 
@@ -68,6 +68,18 @@ check(eq(rows.map((r) => [r.players, r.newPlayers, r.games]), [[1, 0, 1], [1, 1,
 const week = periodTotals(scores, '2026-12-15', '2026-12-21', histories);
 check(week.players === 4 && week.newPlayers === 3 && week.games === 8, 'period totals: 4 players, a, b and c new (d played before), 8 games');
 check(gameBreakdown([]).length === 0, 'empty breakdown');
+
+// ---------- completed pictures ----------
+const pics = [
+    { uid: 'a', date: '2026-12-20', gold: false, ms: T('2026-12-20', '09') },
+    { uid: 'a', date: '2026-12-21', gold: true, ms: T('2026-12-21', '09') },
+    { uid: 'b', date: '2026-12-21', gold: false, ms: T('2026-12-21', '20') },
+];
+const onDay = pictureCounts(pics, '2026-12-21');
+check(onDay.total === 2 && onDay.gold === 1 && onDay.byUid.get('a').gold && !onDay.byUid.has('d'), 'pictures of one day: 2, one with a gold frame');
+check(pictureCounts(pics, '2026-12-15', '2026-12-21').total === 3, 'pictures of a week');
+check(pictureCounts(pics, '2026-12-21', '2026-12-21', T('2026-12-21', '10')).total === 1, 'pictures "by this time"');
+check(pictureCounts(pics, '2026-12-19').total === 0, 'a day without completed pictures');
 
 // ---------- sources ----------
 const sources = new Map([

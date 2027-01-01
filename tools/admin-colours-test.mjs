@@ -22,6 +22,9 @@ for (let back = 0; back < 6; back++) {
     for (const [p, games] of [['Margaret', ['sudoku', 'wordle', 'pounce-classic']], ['Harold', ['quilt', 'sudoku-classic']], [`Visitor ${back}`, ['wordsearch']]]) {
         for (const gameType of games) await put(`gameScores/${p.replace(' ', '')}_${gameType}_${date}`, { userId: p.replace(' ', ''), displayName: p, isGuest: p !== 'Margaret', gameType, scoreDate: date, gameDate: date, score: 100, createdAt: at });
     }
+    // Margaret completes every picture (today's with the gold frame), Harold today's.
+    await put(`playerPictures/Margaret_${date}`, { uid: 'Margaret', date, goldFrame: back === 0, createdAt: at });
+    if (back === 0) await put(`playerPictures/Harold_${date}`, { uid: 'Harold', date, goldFrame: false, createdAt: at });
 }
 
 async function run(name, launch) {
@@ -51,6 +54,25 @@ async function run(name, launch) {
         await page.addStyleTag({ content: '*{transition:none!important}' });
         await page.evaluate(() => document.querySelectorAll('.admin-section, .admin-subsection').forEach((e) => e.classList.add('open')));
         await page.waitForTimeout(1500);
+        if (id === 'stats') {
+            const figures = () => page.evaluate(() => {
+                const line = (e) => e.innerText.replace(/\s+/g, ' ').trim();
+                const pick = (root) => [...document.querySelectorAll(`${root} .stats-card`)].map(line).find((t) => /^pictures completed/i.test(t)) ?? '';
+                const rows = [...document.querySelectorAll('#day-content .stats-table')][0];
+                return { day: pick('#day-content'), period: pick('#marketing-content'), who: [...rows.querySelectorAll('tbody tr')].map((r) => `${r.querySelector('b').textContent}: ${line(r.cells[3])}`).join(', '),
+                    days: [...[...document.querySelectorAll('#marketing-content .stats-table')].find((t) => /Most played/i.test(t.innerText)).querySelectorAll('tbody tr')].map((r) => r.cells[5].textContent) };
+            });
+            const f = await figures();
+            check(/^pictures completed 2 1 with a gold frame .*\(1\)$/i.test(f.day), `${name} stats: pictures completed today (${f.day})`);
+            check(/Margaret: Yes, gold frame/.test(f.who) && /Harold: Yes(,|$)/.test(f.who) && /Visitor 0: —/.test(f.who), `${name} stats: who completed it (${f.who})`);
+            check(/^pictures completed 7 1 with a gold frame$/i.test(f.period), `${name} stats: pictures of the last 7 days (${f.period})`);
+            check(f.days.length === 7 && f.days[0] === '2', `${name} stats: pictures day by day (${f.days.join(' ')})`);
+            await page.click('#period-pills [data-period="1"]');
+            await page.waitForFunction(() => /players today/i.test(document.querySelector('#marketing-content').innerText), null, { timeout: 15000 });
+            check(/^pictures completed 2 /i.test(await page.evaluate(() => [...document.querySelectorAll('#marketing-content .stats-card')].map((e) => e.innerText.replace(/\s+/g, ' ').trim()).find((t) => /^pictures/i.test(t)) ?? '')), `${name} stats: pictures in "Today"`);
+            await page.click('#period-pills [data-period="7"]');
+            await page.waitForFunction(() => /day by day/i.test(document.querySelector('#marketing-content').innerText), null, { timeout: 15000 });
+        }
         for (const width of [1280, 390]) {
             await page.setViewportSize({ width, height: 900 });
             const r = await page.evaluate(() => {
