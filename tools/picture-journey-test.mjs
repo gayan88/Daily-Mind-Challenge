@@ -9,6 +9,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { datesOfWeek, mondayOf } from '../src/js/games/splotch/splotch-painting.js';
 
 const out = process.argv[2] ?? '.';
 const site = `http://127.0.0.1:${process.argv[3] || 5002}`;
@@ -21,7 +22,7 @@ const check = (cond, msg) => { if (!cond) failures++; console.log(`${cond ? 'PAS
 for (const g of ['pounce', 'waypoint']) execFileSync('node', [join(tools, `${g}-emulator-seed.mjs`)], { stdio: 'ignore' });
 const enc = (v) => (Array.isArray(v) ? { arrayValue: { values: v.map(enc) } }
     : v && typeof v === 'object' ? { mapValue: { fields: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, enc(x)])) } }
-        : typeof v === 'number' ? { integerValue: String(v) } : { stringValue: v });
+        : typeof v === 'number' ? (Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v }) : { stringValue: v });
 async function put(path, data) {
     const res = await fetch(`http://127.0.0.1:8080/v1/projects/playdailymindchallenge/databases/(default)/documents/${path}`, { method: 'PATCH', headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: enc(data).mapValue.fields }) });
     if (!res.ok) throw new Error(`${path}: ${await res.text()}`);
@@ -36,6 +37,13 @@ const PUZZLES = {
 for (const [g, puzzle] of Object.entries(PUZZLES)) {
     await put(`${collectionOf(g)}/_meta`, { totalCount: 1, firstDate: today, lastDate: today });
     await put(`${collectionOf(g)}/${today}`, { challengeNumber: 1, ...puzzle });
+}
+// Splotch: this week's painting, like tools/game-looks-test.mjs.
+const [paintingHead, ...paintingDays] = readFileSync(new URL('../content/splotch/sit-only/weeks-2026-12.txt', import.meta.url), 'utf8').split('\n').filter((l) => l && !l.startsWith('#')).map((l) => l.split('|').map((c) => c.trim()));
+await put('wordleDailyWords/_meta', { totalCount: 1, firstDate: today, lastDate: today });
+for (const [i, date] of datesOfWeek(mondayOf(today)).entries()) {
+    const [word, shape, at, line] = paintingDays[i];
+    await put(`wordleDailyWords/${date}`, { challengeNumber: 1, word, splotch: { word, shape, at: at.split(',').map(Number), line, file: paintingHead[1], title: paintingHead[2] } });
 }
 
 const RESULT = {

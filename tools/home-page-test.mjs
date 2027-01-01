@@ -273,7 +273,7 @@ async function run(name, launch) {
         await page.setViewportSize(SIZES.phone);
         const headlines = [await text(page, 'h1')];
         let lines = await page.$eval('h1', (e) => e.offsetHeight);
-        for (const game of ['sudoku', 'quilt', 'pounce', 'wordsearch']) {
+        for (const game of ['sudoku', 'quilt', 'pounce', 'wordle']) {
             await page.evaluate(async (g) => {
                 const { auth } = await import('/js/api/firebase-init.js');
                 const { loadSessionProfile } = await import('/js/auth/user-profile.js');

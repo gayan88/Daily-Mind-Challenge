@@ -254,7 +254,7 @@ async function run(name, launch) {
         check(errors.length === 0, `${T} no page errors ${errors.slice(0, 3).join(' | ')}`);
         await context.close();
     };
-    const queue = (process.argv[4]?.split(',') ?? Object.keys(GAMES).filter((g) => g !== 'wordle')); // Wordle is hidden: its page redirects
+    const queue = (process.argv[4]?.split(',') ?? Object.keys(GAMES));
     await Promise.all([1, 2, 3].map(async () => {
         for (let g = queue.shift(); g; g = queue.shift()) await oneGame(g).catch((e) => check(false, `${name} ${g}: ${e.message.split('\n').slice(0, 3).join(' ')}`));
     }));
