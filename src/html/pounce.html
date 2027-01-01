@@ -4,20 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/png" href="/assets/images/logo-header.png">
-    <title>Pounce: Free Daily Cat Logic Puzzle – Daily Mind Challenge</title>
-    <meta name="description" content="Play Pounce free online — a daily cat logic puzzle. Give every row, column and colour region one cat, with no two cats touching. A new board every day.">
+    <title>Pounce: Daily Star Battle Puzzle with Cats</title>
+    <meta name="description" content="Play a free daily Star Battle puzzle online, with cats. Put one cat in every row, column and colour region, and never let two cats touch. No sign-up needed.">
     <link rel="canonical" href="https://dailymindchallenge.com/pounce">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://dailymindchallenge.com/pounce">
-    <meta property="og:title" content="Pounce: Free Daily Cat Logic Puzzle – Daily Mind Challenge">
-    <meta property="og:description" content="Play Pounce free online — a daily cat logic puzzle. Give every row, column and colour region one cat, with no two cats touching.">
+    <meta property="og:title" content="Pounce: Daily Star Battle Puzzle with Cats">
+    <meta property="og:description" content="Play a free daily Star Battle puzzle online, with cats. Put one cat in every row, column and colour region, and never let two cats touch. No sign-up needed.">
     <!-- Stand-in (the owner's logo on white) until the purpose-made 1.91:1 share image arrives (backlog O-05). -->
     <meta property="og:image" content="https://dailymindchallenge.com/assets/images/fb-share-pounce.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Pounce: Free Daily Cat Logic Puzzle – Daily Mind Challenge">
-    <meta name="twitter:description" content="Play Pounce free online — a daily cat logic puzzle. Give every row, column and colour region one cat, with no two cats touching.">
+    <meta name="twitter:title" content="Pounce: Daily Star Battle Puzzle with Cats">
+    <meta name="twitter:description" content="Play a free daily Star Battle puzzle online, with cats. Put one cat in every row, column and colour region, and never let two cats touch. No sign-up needed.">
     <meta name="twitter:image" content="https://dailymindchallenge.com/assets/images/fb-share-pounce.png">
     <link rel="stylesheet" href="/css/base.css">
     <link rel="stylesheet" href="/css/components.css">
@@ -34,7 +34,7 @@
       "@id": "https://dailymindchallenge.com/pounce#game",
       "name": "Daily Pounce",
       "url": "https://dailymindchallenge.com/pounce",
-      "description": "Play Pounce free online — a daily cat logic puzzle. Give every row, column and colour region one cat, with no two cats touching. A new board every day.",
+      "description": "Play a free daily Star Battle puzzle online, with cats. Put one cat in every row, column and colour region, and never let two cats touch. No sign-up needed.",
       "image": "https://dailymindchallenge.com/assets/images/fb-share-pounce.png",
       "genre": "Puzzle",
       "applicationCategory": "GameApplication",
@@ -92,6 +92,7 @@
                 <h1>Pounce <span id="game-label"></span></h1>
                 <a href="#how-to-play">How to play</a>
             </div>
+            <p class="game-kind">A daily Star Battle puzzle with cats</p>
             <div class="game-tabs">
                 <button class="pounce-mode-tab active" data-mode="daily" type="button">Daily</button>
                 <button class="pounce-mode-tab" data-mode="classic" type="button">Classic</button>
@@ -203,7 +204,7 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5.73.73 1.28 1.5 1.5 2.5"/></svg>
                     </span>
                     <div class="htp-row-body">
-                        <h3 class="htp-row-title">Tips &amp; Strategy</h3>
+                        <h3 class="htp-row-title">How to solve a Star Battle puzzle: tips</h3>
                         <ul class="htp-tips-list">
                             <li>Start with the smallest regions &mdash; a region with only two or three spots has very few choices.</li>
                             <li>Every time you place a cat, cross out its row, its column, its region and the eight cells around it. (Auto-&#10005; can do this for you.)</li>
@@ -212,6 +213,7 @@
                             <li>Two regions squeezed into the same two rows own those rows; nothing else in those rows can hold a cat.</li>
                             <li>Pawprints are strong clues: a 0 empties all eight cells around it, and a number that equals its open neighbours fills them all.</li>
                         </ul>
+                        <p class="htp-example"><strong>An example:</strong> A region has only two open spots left, side by side in row 3. One of them must hold the cat, so cross out every other spot in row 3. The spots straight above and below the pair touch both of them, so you can cross those out too.</p>
                     </div>
                 </div>
             </div>
@@ -229,6 +231,11 @@
                 <details class="faq-item">
                     <summary class="faq-question"><h3>What is Pounce?</h3></summary>
                     <p class="faq-answer">Pounce is a daily logic puzzle about cats looking for nap spots. It's in the Star Battle family of puzzles: place one cat in every row, column and colour region, with no two cats touching.</p>
+                </details>
+
+                <details class="faq-item">
+                    <summary class="faq-question"><h3>What is a Star Battle puzzle?</h3></summary>
+                    <p class="faq-answer">Star Battle is a logic puzzle on a grid split into regions. In the one-star version, every row, every column and every region holds exactly one star, and stars never touch, not even at the corners. Pounce follows the same rules with cats in place of stars, and adds pawprint clues on some boards.</p>
                 </details>
 
                 <details class="faq-item">

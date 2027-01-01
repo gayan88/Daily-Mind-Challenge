@@ -927,6 +927,10 @@
     margin-bottom: 0;
 }
 
+.htp-example {
+    margin-top: 12px;
+}
+
 /* ---------- FAQ card (Wordle/Sudoku/Word Search game pages) ----------
    Plain <details>/<summary> per question -- no JS needed, keyboard/screen-reader accessible by
    default, and the answer content is already in the DOM (not fetched or revealed only on click),
@@ -1888,6 +1892,14 @@
 .game-title-row h1 span {
     font-size: 16px;
     font-weight: 600;
+    color: var(--home-text);
+}
+
+/* What kind of puzzle it is, in the words people search for. */
+.game-kind {
+    margin: 2px 0 0;
+    font-size: 15px;
+    line-height: 1.35;
     color: var(--home-text);
 }
 
