@@ -152,6 +152,16 @@ async function run(name, launch) {
         await page.waitForSelector('#badge-bar i', { state: 'attached', timeout: 45000 });
         await page.waitForTimeout(500);
         await shot('daily');
+        if (await page.$('.game-kind')) { // the line under the name starts where the title and the tabs start, on every width
+            const off = [];
+            for (const width of [320, 390, 768, 1119, 1120, 1280, 1600]) {
+                await page.setViewportSize({ width, height: 844 });
+                const [kind, title, tabs] = await page.$$eval('.game-kind, .game-title-row, .game-tabs', (e) => ['game-kind', 'game-title-row', 'game-tabs'].map((c) => e.find((x) => x.classList.contains(c)).getBoundingClientRect().left));
+                if (Math.abs(kind - title) > 1 || Math.abs(kind - tabs) > 1) off.push(`${width}px: ${kind} / ${title} / ${tabs}`);
+            }
+            await page.setViewportSize({ width: 390, height: 844 });
+            check(!off.length, `${T} the line under the name lines up with the title and the tabs ${off.join(', ')}`);
+        }
         check(await text('h1') === `${label} #1`, `${T} title and number: ${await text('h1')}`);
         check(await text('#badge-bar') === 'Your first badge 25 to Expert', `${T} new player's bar`);
         const ends = await page.evaluate(() => {
