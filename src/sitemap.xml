@@ -96,6 +96,11 @@
         <priority>0.6</priority>
     </url>
     <url>
+        <loc>https://dailymindchallenge.com/guides/five-letter-words</loc>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
         <loc>https://dailymindchallenge.com/guides/shikaku</loc>
         <changefreq>monthly</changefreq>
         <priority>0.6</priority>

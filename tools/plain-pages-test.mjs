@@ -38,7 +38,7 @@ async function run(name, launch) {
             if (width === 1280 || width === 390) await page.screenshot({ path: `${out}/plain-${name}-${id.replace('/', '-')}-${width}.png` });
         }
     };
-    for (const id of ['about', 'privacy-policy', 'terms-of-service', 'cookie-consent', 'guides', 'guides/sudoku', 'guides/word-search', 'guides/word-grouping', 'guides/shikaku', 'guides/star-battle', 'guides/one-line-puzzle', 'guides/target-number', 'guides/history-timeline', 'no-such-page']) {
+    for (const id of ['about', 'privacy-policy', 'terms-of-service', 'cookie-consent', 'guides', 'guides/sudoku', 'guides/word-search', 'guides/word-grouping', 'guides/five-letter-words', 'guides/shikaku', 'guides/star-battle', 'guides/one-line-puzzle', 'guides/target-number', 'guides/history-timeline', 'no-such-page']) {
         const res = await page.goto(`${site}/${id}`, { waitUntil: 'domcontentloaded' });
         check(res.status() === (id === 'no-such-page' ? 404 : 200), `${name} ${id}: status ${res.status()}`);
         await page.waitForSelector('#site-footer a');

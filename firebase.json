@@ -73,6 +73,7 @@
       { "source": "/guides/one-line-puzzle", "destination": "/html/guides/one-line-puzzle.html" },
       { "source": "/guides/target-number", "destination": "/html/guides/target-number.html" },
       { "source": "/guides/history-timeline", "destination": "/html/guides/history-timeline.html" },
+      { "source": "/guides/five-letter-words", "destination": "/html/guides/five-letter-words.html" },
       { "source": "/guides/shikaku", "destination": "/html/guides/shikaku.html" },
       { "source": "/guides/star-battle", "destination": "/html/guides/star-battle.html" }
     ]
