@@ -2,9 +2,10 @@
 //   wordleDailyWords/{date}.splotch = { word, file, title, shape, at, line }   the day's word and its part of the painting
 //   wordleDailyAttempts/{uid}_{date}.won                                       that part is painted
 // So a day that was solved is painted, and an earlier day played later is only marked as painted: no score, no streak.
-import { collection, doc, getDoc, getDocs, query, where } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+import { collection, getDocs, query, where } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
 import { db } from '../../api/firebase-init.js';
 import { getDailyAttemptState, recordDailyAttempt } from '../wordle/wordle-daily-data.js';
+import { readPublicDoc } from '../../utils/daily-doc.js';
 import { addDaysToDateString, getTodayDateString } from '../../utils/helpers.js';
 import { datesOfWeek, mondayOf } from './splotch-painting.js';
 
@@ -12,7 +13,7 @@ const dayCache = new Map(); // date -> Promise<doc data | null>
 
 function readDay(date) {
     if (!dayCache.has(date)) {
-        const load = getDoc(doc(db, 'wordleDailyWords', date)).then((snap) => (snap.exists() ? snap.data() : null));
+        const load = readPublicDoc('wordleDailyWords', date);
         load.catch(() => dayCache.delete(date));
         dayCache.set(date, load);
     }
@@ -22,12 +23,13 @@ function readDay(date) {
 /**
  * The week of `date` for a player, or null when it has no painting: { monday, file, title, days: [7 x { date, future,
  * challengeId, word, shape, at, line, painted }] }. The words of days still to come are never read.
+ * Without a `uid` (the player isn't known yet) nothing is painted.
  */
 export async function getWeek(uid, date, today = getTodayDateString()) {
     const dates = datesOfWeek(mondayOf(date));
     const days = await Promise.all(dates.map(async (day) => {
         if (day > today) return { date: day, future: true, painted: false };
-        const [data, attempt] = await Promise.all([readDay(day), getDailyAttemptState(uid, day)]);
+        const [data, attempt] = await Promise.all([readDay(day), uid ? getDailyAttemptState(uid, day) : null]);
         const { word, shape, at, line, file, title } = data?.splotch ?? {};
         return { date: day, future: false, challengeId: data?.challengeNumber, word: word?.toUpperCase(), shape, at, line, file, title, painted: attempt?.won === true };
     }));

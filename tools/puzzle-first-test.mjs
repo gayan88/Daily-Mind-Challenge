@@ -38,6 +38,7 @@ const daily = {
     sudokuDailyPuzzles: { puzzle: `${solution.slice(0, 78)}000`, solution },
     wordsearchDailyPuzzles: { theme: 'Garden', words: ['ROSE', 'TULIP', 'DAISY', 'ORCHID', 'PEONY', 'VIOLET', 'LILY'] },
     connectionsDailyPuzzles: { groups },
+    wordleDailyWords: { word: 'plant' },
     quiltDailyPuzzles: generatePuzzle({ title: 'Heart', difficulty: 'medium', palette: ['#f4ebd9', '#c2415b'], pixels: HEART }),
 };
 for (const [col, puzzle] of Object.entries(daily)) {
@@ -46,11 +47,11 @@ for (const [col, puzzle] of Object.entries(daily)) {
 }
 
 const WON = {
-    won: true, errors: 0, guesses: [true, true, true, true], mistakes: 0, timeTakenSeconds: 200, wordsFound: 7, totalWords: 7, perfect: true, undos: 0, removals: 0, tips: 0, clears: 0,
+    won: true, errors: 0, attempts: 3, guessStates: [Array(5).fill('correct')], settled: true, guesses: [true, true, true, true], mistakes: 0, timeTakenSeconds: 200, wordsFound: 7, totalWords: 7, perfect: true, undos: 0, removals: 0, tips: 0, clears: 0,
     trueNorth: true, joins: 3, nudges: 0, restarts: 0, bullseye: true, checksUsed: 1, correct: 6, clues: 0, spotOn: true,
 };
-const GAMES = { sudoku: 'sudoku', wordsearch: 'wordsearch', quilt: 'quilt', pounce: 'pounce', waypoint: 'waypoint', tally: 'tally', bygone: 'bygone', skyglow: 'cx' };
-const typeOf = (game) => (game === 'skyglow' ? 'connections' : game);
+const GAMES = { sudoku: 'sudoku', wordsearch: 'wordsearch', quilt: 'quilt', pounce: 'pounce', waypoint: 'waypoint', tally: 'tally', bygone: 'bygone', skyglow: 'cx', splotch: 'wordle' };
+const typeOf = (game) => ({ skyglow: 'connections', splotch: 'wordle' })[game] ?? game;
 const AUTH = /localhost:9099/;
 
 async function scoresOf(uid) {

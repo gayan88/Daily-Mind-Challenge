@@ -11,10 +11,11 @@ import { checkPlayedToday } from '../utils/points.js';
  *   wireModeTabs  (player, mode, early) => { stop(), dailyAgain() }. `player` = Promise<session | null>. With
  *                 `early`, the Daily is drawn without waiting for it.
  *   onNoPlayer / onAdmin   what to show instead of the game
+ *   newPlayersOnly   only a first visit gets the puzzle before the account (Splotch)
  *   mustWait      (uid) => Promise<boolean>: today's puzzle may not be played (again) now
  */
-export async function openGamePage({ game, mode, wireModeTabs, onNoPlayer, onAdmin, mustWait = async (uid) => Boolean(await checkPlayedToday(uid, game)) }) {
-    const early = mode === 'daily' && canStartEarly(game);
+export async function openGamePage({ game, mode, wireModeTabs, onNoPlayer, onAdmin, newPlayersOnly = false, mustWait = async (uid) => Boolean(await checkPlayedToday(uid, game)) }) {
+    const early = mode === 'daily' && canStartEarly(game, { newPlayersOnly });
     const player = trySessionOrGuest();
     const tabs = early ? wireModeTabs(player, mode, true) : null;
     const session = await player;

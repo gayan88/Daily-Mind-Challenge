@@ -6,6 +6,7 @@ import {
     serverTimestamp,
 } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
 import { db } from '../../api/firebase-init.js';
+import { readDailyDoc } from '../../utils/daily-doc.js';
 import { getTodayDateString, formatDuration } from '../../utils/helpers.js';
 import { awardShareXp } from '../../progression/xp-service.js';
 
@@ -31,16 +32,8 @@ function dailyDocId(uid, dateString) {
  * and last but has no word of its own (a gap, or the calendar's simply run dry).
  */
 export async function getTodayChallenge(dateString = getTodayDateString()) {
-    const metaSnap = await getDoc(doc(db, WORDS_COLLECTION, '_meta'));
-    if (!metaSnap.exists() || !metaSnap.data().totalCount) return null;
-
-    const { firstDate } = metaSnap.data();
-    const lookupDate = dateString < firstDate ? firstDate : dateString;
-
-    const wordSnap = await getDoc(doc(db, WORDS_COLLECTION, lookupDate));
-    if (!wordSnap.exists()) return null;
-
-    return { challengeId: wordSnap.data().challengeNumber, word: wordSnap.data().word.toUpperCase() };
+    const day = await readDailyDoc(WORDS_COLLECTION, dateString);
+    return day && { challengeId: day.challengeNumber, word: day.word.toUpperCase() };
 }
 
 const ATTEMPTS_COLLECTION = 'wordleDailyAttempts';

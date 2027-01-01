@@ -27,6 +27,8 @@ export function noteLookFirst(game) {
     if (!games.includes(game)) write(LOOK_FIRST_KEY, JSON.stringify({ date: getTodayDateString(), games: [...games, game] }));
 }
 
-export function canStartEarly(game) {
-    return !isLikelyBot() && !lookFirstGames().includes(game) && (read(SIGNED_IN_KEY) === '1' || shouldAutoStartGuest());
+/** `newPlayersOnly`: a player who was here before is looked up first (Splotch: their painting is part of the puzzle). */
+export function canStartEarly(game, { newPlayersOnly = false } = {}) {
+    const wasHere = read(SIGNED_IN_KEY) === '1';
+    return !isLikelyBot() && !lookFirstGames().includes(game) && (wasHere ? !newPlayersOnly : shouldAutoStartGuest());
 }

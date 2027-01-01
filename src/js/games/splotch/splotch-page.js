@@ -1,10 +1,11 @@
 // Splotch (/splotch): the renewed Wordle, with the same ids, data, scoring and history underneath
 // (docs/wordle-connections-plan.md). The painting, the board, the texts and the share line are its own.
-import { trySessionOrGuest, showLoggedOutHeader } from '../../app.js';
+import { openGamePage, renderOrder } from '../open-game-page.js';
 import { renderPlayGate } from '../../utils/guest-start.js';
 import { icon } from '../../utils/icons.js';
 import { showToast, escapeHtml, getQueryParam, getTodayDateString, shareUrl } from '../../utils/helpers.js';
 import { checkPlayedToday } from '../../utils/points.js';
+import { noteLookFirst } from '../../utils/early-start.js';
 import { rewardDailyCompletion } from '../../progression/daily-rewards.js';
 import { showPictureStep } from '../../progression/picture-step.js';
 import { initGamePage } from '../../progression/game-page.js';
@@ -125,21 +126,33 @@ function weekStripHtml(week, selected, today) {
  * The Daily tab. `date` = the day on view: today, or an earlier day of this week's (or last week's) painting. Earlier
  * days are played for the painting only: no points, no streak.
  */
-async function renderDailyMode(mount, uid, profile, setActiveRound, date = getTodayDateString()) {
+const retryTime = (attempt) => (attempt?.lastAttemptAt?.toMillis?.() ?? 0) + DAILY_RETRY_COOLDOWN_MS;
+
+/** `early`: today's puzzle is drawn before the player is known (games/open-game-page.js). */
+async function renderDailyMode(mount, uid, profile, setActiveRound, date = getTodayDateString(), early = null) {
+    /** False when there is no player after all (the page then shows something else). */
+    const knowPlayer = async () => {
+        if (!early) return true;
+        const session = await early.session;
+        if (session) ({ uid, profile } = session);
+        return Boolean(session);
+    };
     const today = getTodayDateString();
     const isToday = date === today;
     const [played, challenge, week, lastWeek] = await Promise.all([
-        checkPlayedToday(uid, 'wordle'),
+        early ? null : checkPlayedToday(uid, 'wordle'),
         getTodayChallenge(),
         getWeek(uid, date, today),
-        getUnfinishedLastWeek(uid, today).catch(() => null),
+        early ? null : getUnfinishedLastWeek(uid, today).catch(() => null),
     ]);
+    if (early && !early.isCurrent()) return;
     if (!challenge && !week && !(isToday && played)) {
         renderNoWordsSeeded(mount);
         return;
     }
 
-    const show = (day) => {
+    const show = async (day) => {
+        if (!await knowPlayer()) return;
         setActiveRound(null);
         return renderDailyMode(mount, uid, profile, setActiveRound, day);
     };
@@ -192,9 +205,8 @@ async function renderDailyMode(mount, uid, profile, setActiveRound, date = getTo
             <div class="empty-state">😅 Not quite: that was the last guess for today's Splotch #${number}.<br><br>Try again in <strong data-retry></strong>.</div>`;
         startRetryCountdown(play.querySelector('[data-retry]'), retryAtMs, () => show(today));
     };
-    if (isToday) {
-        const attempt = await getDailyAttemptState(uid);
-        const retryAtMs = (attempt?.lastAttemptAt?.toMillis?.() ?? 0) + DAILY_RETRY_COOLDOWN_MS;
+    if (isToday && !early) {
+        const retryAtMs = retryTime(await getDailyAttemptState(uid));
         if (Date.now() < retryAtMs) {
             waitForRetry(retryAtMs);
             return;
@@ -251,9 +263,11 @@ async function renderDailyMode(mount, uid, profile, setActiveRound, date = getTo
     }
 
     async function finishToday({ won, attempts, guessStates, timeTakenSeconds, settled }) {
+        if (!await knowPlayer()) return;
         await recordDailyAttempt(uid, won);
         if (!won) {
             // No points, no word, no popup: straight to the countdown.
+            noteLookFirst('wordle'); // the next visit looks at the wait first
             const retryAtMs = Date.now() + DAILY_RETRY_COOLDOWN_MS;
             if (await settled) {
                 hint.remove();
@@ -890,14 +904,17 @@ async function renderChallengeMode(mount, uid, profile, deepLinkChallengeId, set
     renderSub('browse');
 }
 
-function wireModeTabs(uid, profile, initialMode, deepLinkChallengeId) {
+function wireModeTabs(player, initialMode, early, deepLinkChallengeId) {
     const tabs = Array.from(document.querySelectorAll('.wordle-mode-tab'));
     const mount = document.getElementById('game-mount');
     let pendingDeepLink = deepLinkChallengeId;
     let activeRound = null;
+    const order = renderOrder(player, early);
     const setActiveRound = (round) => { activeRound?.destroy(); activeRound = round; };
 
     async function render(mode) {
+        if (order.stopped) return;
+        const turn = order.next(mode);
         activeRound?.destroy();
         activeRound = null;
         tabs.forEach((tab) => {
@@ -906,8 +923,11 @@ function wireModeTabs(uid, profile, initialMode, deepLinkChallengeId) {
         });
         gamePage.setLabel('');
         mount.innerHTML = `<div class="loading-text">Loading&hellip;</div>`;
+        const who = await turn.player();
+        if (!who) return;
+        const { uid, profile } = who;
         if (mode === 'daily') {
-            await renderDailyMode(mount, uid, profile, setActiveRound);
+            await renderDailyMode(mount, uid, profile, setActiveRound, getTodayDateString(), who.early);
         } else if (mode === 'tournaments') {
             await renderTournamentsMode(mount, uid, profile, setActiveRound);
         } else {
@@ -916,29 +936,31 @@ function wireModeTabs(uid, profile, initialMode, deepLinkChallengeId) {
         }
     }
 
-    gamePage = initGamePage({ uid, profile, gameId: 'wordle' });
+    gamePage = initGamePage({ player, gameId: 'wordle' });
     tabs.forEach((tab) => tab.addEventListener('click', () => render(tab.dataset.mode)));
     render(initialMode);
+    return {
+        stop() { order.stop(); activeRound?.destroy(); },
+        dailyAgain() { if (order.isEarlyPuzzle()) render('daily'); },
+    };
 }
 
-async function init() {
-    const session = await trySessionOrGuest();
+function init() {
     const mount = document.getElementById('game-mount');
-    if (!session) {
-        showLoggedOutHeader();
-        renderSignInPrompt(mount);
-        return;
-    }
-    const { uid, profile } = session;
-
-    if (profile.isAdmin) {
-        renderAdminBlocked(mount);
-        return;
-    }
-
     const deepLinkChallengeId = getQueryParam('challenge');
-    const initialMode = deepLinkChallengeId ? 'challenges' : (getQueryParam('tab') === 'tournaments' ? 'tournaments' : 'daily');
-    wireModeTabs(uid, profile, initialMode, deepLinkChallengeId);
+    openGamePage({
+        game: 'wordle',
+        mode: deepLinkChallengeId ? 'challenges' : (getQueryParam('tab') === 'tournaments' ? 'tournaments' : 'daily'),
+        wireModeTabs: (player, mode, early) => wireModeTabs(player, mode, early, deepLinkChallengeId),
+        onNoPlayer: () => renderSignInPrompt(mount),
+        onAdmin: () => renderAdminBlocked(mount),
+        newPlayersOnly: true,
+        mustWait: async (uid) => {
+            const today = getTodayDateString();
+            const [played, attempt, week] = await Promise.all([checkPlayedToday(uid, 'wordle'), getDailyAttemptState(uid), getWeek(uid, today)]);
+            return Boolean(played) || Date.now() < retryTime(attempt) || Boolean(week?.days.some((d) => d.painted));
+        },
+    });
 }
 
 init();
