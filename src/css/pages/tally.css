@@ -1121,3 +1121,23 @@
 #game-mount .ta-controls {
     margin-top: 10px;
 }
+
+/* The line under the game's name (2027-01-01) takes 20 px at the top of a phone: won back here. */
+@media (max-width: 600px) {
+    #game-mount .ta-board {
+        gap: 8px;
+    }
+
+    #game-mount .ta-round .ta-target-value {
+        font-size: 32px;
+        padding: 4px 20px 7px;
+    }
+
+    #game-mount .ta-stats {
+        margin-bottom: 8px;
+    }
+
+    #game-mount .ta-controls {
+        margin-top: 6px;
+    }
+}
