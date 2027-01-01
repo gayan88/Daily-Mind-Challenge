@@ -456,37 +456,93 @@ button.picture-cta {
     scroll-margin-top: 90px;
 }
 
-/* The text about the site at the bottom of the page. */
-.about-site {
-    padding: 22px 20px;
-    border-radius: 20px;
+/* "New here?": small cards like the games above; the answers open on tap. */
+.help-cards {
+    display: grid;
+    gap: 10px;
+    align-items: start;
+}
+
+.help-card {
+    border-radius: 18px;
     background: white;
     box-shadow: var(--home-shadow);
     font-size: 17px;
-    line-height: 1.6;
+    line-height: 1.55;
     color: var(--home-text);
 }
 
-.about-site > * {
-    width: 100%;
-    max-width: 760px;
-    margin-inline: auto;
+.help-card summary,
+.help-card-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 58px;
+    padding: 10px 18px;
+    cursor: pointer;
+    list-style: none;
 }
 
-.about-site h3 {
-    margin-top: 8px;
-    font-size: 19px;
-    font-weight: 800;
+.help-card summary::-webkit-details-marker {
+    display: none;
+}
+
+.help-card h3,
+.help-card-link {
+    font-size: 17px;
+    font-weight: 700;
     line-height: 1.3;
     color: var(--home-ink);
 }
 
-.about-site ul {
-    padding-left: 20px;
+.help-card summary::after,
+.help-card-link::after {
+    content: '+';
+    flex: none;
+    font-size: 24px;
+    font-weight: 400;
+    line-height: 1;
+    color: var(--color-primary);
 }
 
-.about-site li + li {
-    margin-top: 8px;
+.help-card[open] summary::after {
+    content: '\2212';
+}
+
+.help-card-link {
+    color: var(--color-primary);
+    text-decoration: none;
+}
+
+.help-card-link::after {
+    content: '\2192';
+}
+
+.help-card > p,
+.help-card > ul {
+    padding: 0 18px 16px;
+}
+
+.help-card > ul {
+    padding-left: 36px;
+}
+
+.help-card li + li {
+    margin-top: 6px;
+}
+
+@media (min-width: 700px) {
+    .help-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+}
+
+@media (min-width: 960px) {
+    .help-cards {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
 }
 
 .home-section-head p {
