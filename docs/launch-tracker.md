@@ -39,7 +39,7 @@ Bygone, and with Wordle still playable. **Never launch from `sit` or `develop`:*
 | 12 | IndexNow for `/`, `/waypoint`, `/tally`, `/bygone` and `/skyglow` (deployment document, "IndexNow") | Claude | ✅ 2027-01-01: accepted (HTTP 200) |
 | 13 | Google Search Console: Request indexing for `/`, `/waypoint`, `/tally`, `/bygone` and `/skyglow` | Owner | ⬜ |
 | 14 | Launch posts (Facebook page and groups, share images); log them in the marketing tracker | Claude writes, owner posts | ⬜ |
-| 15 | Bring `sit` and `develop` up to `master`; update the CLAUDE.md files that still say "hidden" for Waypoint, Tally and Bygone | Claude | ⬜ |
+| 15 | Bring `sit` and `develop` up to `master`; update the CLAUDE.md files that still say "hidden" for Waypoint, Tally and Bygone | Claude | ✅ 1 Jan (with Splotch and the search words on SIT) |
 
 **If something goes badly wrong after the deploy:** Firebase console, Hosting, Release history, roll back to the release before. The new
 database rules can stay, because they only allow more for the new pages. Decide together before rolling back anything else.
