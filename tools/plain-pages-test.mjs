@@ -80,6 +80,14 @@ async function run(name, launch) {
     check(errors.length === 0, `${name}: no page errors ${errors.slice(0, 3).join(' | ')}`);
     await browser.close();
 }
+// The files themselves: every ad box starts empty and hidden, so nobody sees an unused one (utils/ads.js).
+for (const id of ['', 'sudoku', 'wordsearch', 'skyglow', 'quilt', 'pounce', 'waypoint', 'tally', 'bygone', 'splotch']) {
+    const res = await fetch(`${site}/${id}`);
+    if (id === 'splotch' && res.status === 404) continue; // live before 11 January 2027
+    const html = await res.text();
+    const boxes = html.match(/<div class="ad-space"[^>]*>[^<]*<\/div>/g) ?? [];
+    check(boxes.length >= 2 && boxes.every((b) => / hidden><\/div>$/.test(b)) && !/<div class="ad-block"(?![^>]* hidden>)/.test(html) && !/Ad Space/i.test(html), `${id || 'home'}: ${boxes.length} ad boxes start empty and hidden`);
+}
 await Promise.all([run('chrome', () => chromium.launch({ channel: 'chrome' })), run('webkit', () => webkit.launch())]);
 console.log(failures ? `\n${failures} check(s) failed` : '\nAll checks passed');
 process.exit(failures ? 1 : 0);
