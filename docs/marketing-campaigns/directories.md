@@ -1,4 +1,44 @@
-# Game directories
+# Directory tracker
+
+Which sites list our games, what we sent, and what comes next. **Last updated: 1 Jan 2027.**
+Claude updates this after every submission and at each monthly review. Nothing is sent without the owner's OK.
+
+**Score: 4 sites sent, 1 live (Wordleverse), 3 waiting.**
+
+## 1. What we have submitted
+
+| Site | Games sent | Date sent | Status | Last checked | Visits from it |
+|---|---|---|---|---|---|
+| [Wordleverse](https://wordleverse.net/games/pounce) | Quilt, Pounce | 21 Dec 2026 | ✅ Live the same day | 1 Jan | 3 (21 Dec) |
+| DLES.gg | Quilt, Pounce | 21 Dec 2026 | ⏳ Waiting, not seen yet (the site said about 14 months) | 1 Jan | not checked |
+| The Dles | Quilt, Pounce | 21 Dec 2026 | ⏳ Waiting, not seen yet | 1 Jan | not checked |
+| puzzled.online | Quilt, Pounce | 21 Dec 2026 | ⏳ Waiting, not seen yet (Pounce: no clear receipt) | 1 Jan | not checked |
+
+Do not send the same game to the same site twice.
+
+## 2. Next to submit
+
+| Order | Site | Send now | Send from about 8 Jan | Who | Needs | Status |
+|---|---|---|---|---|---|---|
+| 1 | [Mydles](https://mydles.com/creators) | Quilt, Pounce | Waypoint, Tally, Bygone, Skyglow | Claude | Owner's OK | ☐ |
+| 2 | [dledock](https://dledock.com/submit) | Quilt, Pounce | Waypoint, Tally, Bygone, Skyglow | Claude | Owner's OK + contact email | ☐ |
+| 3 | [Foundplay](https://foundplay.io/submit) | Quilt, Pounce | Waypoint, Tally, Bygone, Skyglow | Owner signs in, Claude fills in | Email sign-in | ☐ |
+| 4 | [Dailies.games](https://dailies.games/submit) | Quilt, Pounce | the new games | Owner, by hand | Only name + link | ☐ |
+| 5 | [browse.games](https://browse.games/submit) | Quilt, Pounce | the new games (3 a day at most) | Owner signs in | Google, Discord or GitHub | ☐ |
+| 6 | [Dle Hunt](https://dlehunt.com/submit) | Quilt, Pounce | the new games | Owner signs in | Google, Discord or email | ☐ |
+| 7 | [Dle Games](https://dlegames.io/submit) | Quilt, Pounce | the new games | Claude | Owner's OK; can take 3 months | ☐ |
+| 8 | Wordleverse, DLES.gg, The Dles, puzzled.online | – | Waypoint, Tally, Bygone, Skyglow | Claude | Owner's OK | ☐ |
+| 9 | Thinky Games, The Word Finder, Cloudhiker | look by hand first | – | Owner opens the page | They block Claude's check | ☐ |
+| 10 | Product Hunt, SaaSHub, Uneed, Launching Next, PeerPush | – | the whole site, last | Owner signs in | Low value: visitors are mostly makers | ☐ |
+
+Splotch: from about 18 Jan, a week after its release. Sudoku and Word Search are not sent: these sites prefer original games.
+
+**Skipped:** dailydle (owner, 21 Dec), Fazier, BetaList, Clueffy, AI Built Games, Poki, CrazyGames, browsergames.top,
+PuzzlerPlaza, Sudoku Index, Curlie, itch.io. Reasons are in the notes below.
+
+## 3. Notes from each check
+
+### First search, 21 Dec 2026
 
 Checked 21 Dec 2026 by reading each site's own submission page. **Quilt and Pounce were submitted to 4 sites on 21 Dec 2026
 (owner approved)**, with name and email left blank, so no site can notify us: search them by hand.
@@ -21,7 +61,7 @@ Wordle, Connections, Sudoku and Word Search are not submitted.
 Curlie's Sudoku page (Sudoku-only sites), itch.io (hosts games rather than linking to a site), DLE.Directory and
 The Word Finder's library (both blocked the automated check; look by hand).
 
-## Second search, 1 Jan 2027 (nothing submitted yet, waiting for the owner's OK)
+### Second search, 1 Jan 2027
 
 Submission pages read on 1 Jan 2027, except where marked "not opened".
 
@@ -40,7 +80,7 @@ AI Built Games (only for games made with AI), Poki and CrazyGames (need their ow
 
 **Listed yet? (1 Jan)** Wordleverse: Quilt and Pounce live. DLES.gg, The Dles, puzzled.online: not seen yet. Don't send again.
 
-## Text to use
+## 4. Text to use
 
 **Links:** `https://dailymindchallenge.com/<game>?utm_source=<directory>&utm_medium=directory&utm_campaign=listing`.
 If a form rejects the tags, use the plain link.
