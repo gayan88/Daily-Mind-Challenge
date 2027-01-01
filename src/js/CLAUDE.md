@@ -9,7 +9,7 @@ Plain ES modules, loaded via `<script type="module">` directly in each HTML page
 | `api/` | Firebase SDK initialization only |
 | `auth/` | Session/login logic + guest & registered profile documents |
 | `games/wordle/`, `games/sudoku/`, `games/wordsearch/`, `games/connections/`, `games/skyglow/` (the renewed Connections), `games/quilt/`, `games/pounce/` | Each game's engine, page glue, and daily-content data, colocated |
-| `games/waypoint/`, `games/tally/`, `games/bygone/` | Waypoint launches 1 January 2027; Tally and Bygone stay **hidden until 1 February and 1 March** (`launched: false` in `progression/game-registry.js`; see `docs/next-three-games-plan.md`) |
+| `games/waypoint/`, `games/tally/`, `games/bygone/` | Live since 1 January 2027 (see `docs/launch-tracker.md`) |
 | `leaderboard/` | Daily leaderboard queries + the leaderboard page |
 | `progression/` | Game-agnostic Points → Level engine (game registry + derived progress calculations) |
 | `admin/` | Moderation actions + the admin page |

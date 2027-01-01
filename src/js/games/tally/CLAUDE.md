@@ -1,5 +1,7 @@
 # src/js/games/tally
 
+**LIVE since 1 January 2027.** Notes below about being hidden describe the time before the launch.
+
 **Tally, the 8th game, built hidden since 2026-12-22 -- all three modes and Admin done (TA-11), badges wired (TA-12), release-tested in TA-13 (`docs/tally-release-notes.md`), share image made 2026-12-23; TA-14 is the hidden deploy.** A numbers puzzle with the **Neighbours** twist
 (owner's choice, TA-02): number tiles on a 3×3 grid (4×4 on Hard), a gold target; join a tile with a
 **neighbour** (the first tile straight up, down, left or right -- empty cells don't block) using

@@ -1,5 +1,7 @@
 # Launch tracker — Waypoint, Tally, Bygone
 
+> **LAUNCHED 1 January 2027, 8:35 am Sri Lanka time: 8 games and the new look.** Still open: steps 13 to 15, and Splotch on 11 January.
+
 > **Launch: Friday 1 January 2027**, all three together (owner, 2026-12-23). Status on 2026-12-24:
 > all building done, content loaded and play-tested; the three games are live but **hidden** since
 > 2026-12-23. Nothing is needed from the owner before 1 January. What's left is below. Claude updates this file as items are cleared. Full history: `docs/next-three-games-plan.md`.
@@ -30,11 +32,11 @@ Bygone, and with Wordle still playable. **Never launch from `sit` or `develop`:*
 | 5 | Merge `master` into the launch branch, so the launch is a simple step forward; all launch tests green | Claude | ✅ 2026-12-29 |
 | 6 | **31 Dec, morning.** Recheck the live content: Waypoint, Tally and Bygone: Dailies for 30 days, Classic pools and tournaments; `node tools/skyglow-dailies.mjs` and `node tools/daily-pictures.mjs load live --from 2027-01-01` (both only check) | Claude | ✅ 2026-12-31: all 8 games have 31 different Dailies for January, Classic pools and active tournaments; every test passes in Chrome and WebKit; Wordle no longer in the site's share picture. `daily-pictures.mjs load live` refuses until the files are deployed, as it should: check its plan in step 10 before `--write` |
 | 7 | **31 Dec, noon. Go or wait?** Wait = Waypoint alone in the current look, see "If the answer is wait" below | Owner | ✅ 2026-12-31: **go**, all 8 games (owner) |
-| 8 | **1 Jan. Approve the launch** | Owner | ⬜ |
-| 9 | On `master`: `git merge --ff-only feature/launch-8-games`, then `firebase deploy --only hosting,firestore:rules --project playdailymindchallenge` (pages and rules together: the new pages need the new rules) | Claude | ⬜ |
-| 10 | Right after the deploy: `node tools/skyglow-dailies.mjs live`, then `node tools/daily-pictures.mjs load live --from 2027-01-01 --write` | Claude | ⬜ |
-| 11 | Check the live site on phone and desktop size, Chrome and WebKit: home page and today's picture, Waypoint, Tally, Bygone, Skyglow, `/connections` and `/wordle` forward, no Wordle anywhere, an existing player's points, streak and badges, no console errors | Claude | ⬜ |
-| 12 | IndexNow for `/`, `/waypoint`, `/tally`, `/bygone` and `/skyglow` (deployment document, "IndexNow") | Claude | ⬜ |
+| 8 | **1 Jan. Approve the launch** | Owner | ✅ 2027-01-01, 8:33 am Sri Lanka time ("Launch now") |
+| 9 | On `master`: `git merge --ff-only feature/launch-8-games`, then `firebase deploy --only hosting,firestore:rules --project playdailymindchallenge` (pages and rules together: the new pages need the new rules) | Claude | ✅ 2027-01-01, 8:35 am: `master` = `ceeefce`, hosting and rules deployed |
+| 10 | Right after the deploy: `node tools/skyglow-dailies.mjs live`, then `node tools/daily-pictures.mjs load live --from 2027-01-01 --write` | Claude | ✅ 2027-01-01: 31 Skyglow Dailies (1 to 31 January) and 14 daily pictures (1 to 14 January) stored |
+| 11 | Check the live site on phone and desktop size, Chrome and WebKit: home page and today's picture, Waypoint, Tally, Bygone, Skyglow, `/connections` and `/wordle` forward, no Wordle anywhere, an existing player's points, streak and badges, no console errors | Claude | ✅ 2027-01-01: 44 of 44 page checks pass (11 pages, phone and desktop, Chrome and WebKit), addresses forward, no Wordle, no console errors. Player records unchanged by the launch (read from the database); not checked signed in as an existing player. The checks made 4 guest accounts |
+| 12 | IndexNow for `/`, `/waypoint`, `/tally`, `/bygone` and `/skyglow` (deployment document, "IndexNow") | Claude | ✅ 2027-01-01: accepted (HTTP 200) |
 | 13 | Google Search Console: Request indexing for `/`, `/waypoint`, `/tally`, `/bygone` and `/skyglow` | Owner | ⬜ |
 | 14 | Launch posts (Facebook page and groups, share images); log them in the marketing tracker | Claude writes, owner posts | ⬜ |
 | 15 | Bring `sit` and `develop` up to `master`; update the CLAUDE.md files that still say "hidden" for Waypoint, Tally and Bygone | Claude | ⬜ |

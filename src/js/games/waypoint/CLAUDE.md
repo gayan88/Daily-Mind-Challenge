@@ -1,5 +1,7 @@
 # src/js/games/waypoint
 
+**LIVE since 1 January 2027.** Notes below about being hidden describe the time before the launch.
+
 **Waypoint, the 7th game (was "Trail"), built hidden since 2026-12-06 -- all three modes and Admin
 done (WP-11), release-tested in WP-13 (`docs/waypoint-release-notes.md`); badges and share image done
 (WP-12, 2026-12-23), WP-14 is the hidden deploy.** Path drawing:

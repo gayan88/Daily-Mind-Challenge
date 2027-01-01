@@ -1,5 +1,7 @@
 # src/js/games/bygone
 
+**LIVE since 1 January 2027.** Notes below about being hidden describe the time before the launch.
+
 **Bygone, the 9th game (was "Timeline") -- built hidden: all three modes and Admin done (BY-14), release-tested
 in BY-16 (`docs/bygone-release-notes.md`); waits on the event batches (BY-03 – BY-06), and the hidden deploy (BY-17);
 badges and share image done (BY-15, 2026-12-23).** A daily history puzzle:
