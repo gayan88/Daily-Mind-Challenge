@@ -21,7 +21,8 @@ monthly review (next: 2 Jan 2027). The aim is the plan's goal, **players who com
 
 **Where:**
 - Now: the Facebook Page and Instagram (@playdailymindchallenge), posted together through Meta Business Suite.
-- Next: YouTube Shorts, once the owner makes the channel.
+- YouTube channel made by the owner on 30 Dec 2026: https://www.youtube.com/@playdailymindchallenge (id `UC6m3xtYntjI-5TlfAUnxiVg`).
+  Logo, banner and description set on 30 Dec (files in OneDrive `marketing/youtube/`); no videos yet. Links in Shorts can't be tapped, so the link goes in the channel profile (`dailymindchallenge.com/yt`, works from the 1 Jan launch).
 - Later, if the review says so: other places that take vertical video (TikTok, Pinterest).
 
 **Rules for every video:**

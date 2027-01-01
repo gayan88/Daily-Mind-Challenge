@@ -34,14 +34,14 @@
 | # | Channel | Who | Cost | Status |
 |---|---|---|---|---|
 | 1 | **Friends and family:** personal WhatsApp or Messenger messages to 20 to 30 people (text in section 8) | Owner | Free | To do |
-| 2 | **Facebook test ad:** Sudoku and Quilt ads, $5 a day | Claude builds, owner publishes | $35 | Done 6–13 Dec 2026: passed section 7. **No paid ads for now** (owner, 24 Dec: cost too high for ~3 lasting players) |
+| 2 | **Facebook test ad:** Sudoku and Quilt ads, $5 a day | Claude builds, owner publishes | $35 | Done 6–13 Dec 2026: passed section 7. Paused 24 Dec (cost too high for ~3 lasting players). **From January 2027: at most $40 a month, one 7-day test** (owner, 29 Dec; section 7a) |
 | 3 | **Share results in every game:** emoji results with a tagged link, so each player brings in more. Sudoku, Word Search and Pounce don't have this yet. | Claude | Free | To build |
 | 4 | **Facebook page:** one post a day (Claude writes them two weeks at a time); use "Invite friends" once | Owner posts | Free | To do |
 | 5 | **Hacker News "Show HN":** one post for the whole site | Owner posts, Claude writes | Free | After channel 3 |
 | 6 | **Facebook puzzle groups:** join 3 or 4, and share a game only where the group's rules allow it | Owner | Free | Ongoing |
 | 7 | **Reddit:** only if the ban appeal succeeds, and only after weeks of normal use of the account | Owner | Free | On hold (account banned 2026-12-05, appeal sent) |
 | 8 | **Search (Google, Bing):** Search Console "Request indexing" for every game page; daily puzzle pages later | Owner and Claude | Free | Slow, months |
-| 9 | **Short videos (Reels):** Penny, our cartoon presenter, in 1-minute vertical videos on the Facebook Page and Instagram (YouTube Shorts once the channel exists). Series and schedule in [marketing-campaigns/videos.md](marketing-campaigns/videos.md#video-plan) | Claude makes and schedules, owner replies to comments | Free | How to play series scheduled 21–31 Dec 2026 |
+| 9 | **Short videos (Reels):** Penny, our cartoon presenter, in 1-minute vertical videos on the Facebook Page and Instagram (YouTube Shorts: channel @playdailymindchallenge exists since 30 Dec 2026). Series and schedule in [marketing-campaigns/videos.md](marketing-campaigns/videos.md#video-plan) | Claude makes and schedules, owner replies to comments | Free | How to play series scheduled 21–31 Dec 2026 |
 
 ## 4. Weekly routine (every Saturday, about 30 minutes)
 
@@ -94,6 +94,37 @@ The figures come from Ads Manager and from Google Analytics' "facebook / paid" r
 | Cheap visits, but most visitors leave without playing | The first screen is the problem, not the ad. Fix the game page before spending more. |
 | People play, but nobody comes back on another day | Work on reasons to return (streak reminders, sharing) before spending more. |
 | Landing page view costs over $1 | Try new pictures or text, or cheaper countries, in the next test. Don't just add budget. |
+
+## 7a. Monthly ad budget: at most $40 (owner, 29 Dec 2026)
+
+One strong week a month with reels that already did well, not a little every day. $40 is a limit, not a target:
+if the ads don't bring lasting players, the money is not spent. The rules in section 2 still apply (Claude prepares a draft,
+only the owner publishes).
+
+**What we know:** DMC test 1 (6 to 13 Dec) cost $35.65: 293 visits, about 80 players, about 3 of them still playing.
+That is roughly **$12 for each lasting player**.
+
+| January 2027 | What we do | Cost |
+|---|---|---|
+| 1–15 Jan | No ads: launch, daily videos, fix problems | $0 |
+| 16–17 Jan | Pick the two reels with the best views and watch time; Claude prepares the draft, the owner checks and publishes | $0 |
+| 18–24 Jan | One campaign, both reels, $5 a day for 7 days, with an end date | $35 |
+| 25–31 Jan | Count how many of the new players still play | $0 |
+| Reserve | Tax or small extra charges | $5 |
+
+**Audience:** 55+, US, UK, Canada, Australia, New Zealand (65+ gave 84% of the ad visits in December). **Link:** straight to
+the game in the reel, tagged `utm_source=facebook&utm_medium=paid&utm_campaign=<test name>`. **Goal:** landing page views, so the
+result can be compared with December.
+
+**Decision,** by the cost of one lasting player (a new player from the ad who plays on 3 or more days in the week after it):
+
+| Cost per lasting player | What we do |
+|---|---|
+| Under $5 | Spend $40 again on the same kind of ad |
+| $5 to $12 | One more try, with a different reel or game |
+| Over $12 | Stop, and improve the site first |
+
+**Not paid for:** page likes, the "Boost post" button, cheap clicks from countries where people don't come back.
 
 ## 8. Ready-to-use text
 
@@ -148,4 +179,6 @@ For a fuller description of every game, aimed at an agency, see
 | 2026-12-27 | **Owner decision: rule 1 lifted for games 10 to 14** (Skerry, Guyline, Plumage, Fleece, Stipple), following docs/next-five-games-plan.md. One new game goes live on the 1st of each month from 1 February to 1 June 2027, and each launch is that month's marketing theme. No paid ads. The goal and its review on 31 January stay as they are. |
 | 2026-12-27 | **Owner decision: the renewed Wordle (Underpaint) and Connections (Skyglow) come first**, as Phase 1 of docs/seven-games-plan.md; rule 1 is lifted for them too. The five new games follow as Phase 2. Their first launch therefore moves from 1 February to 1 March (proposed dates, in that plan). |
 | 2026-12-28 | **Owner decision: one launch at a time.** Waypoint and Skyglow on 1 January, Underpaint on 11 January (countdown on the home page), Tally on 1 February, Bygone on 1 March, then the five new games from 1 April to 1 August. Dates in docs/seven-games-plan.md section 2. |
+| 2026-12-29 | **Owner decision: ads allowed again, at most $40 a month** (section 7a). This replaces "no paid ads" of 24 December. First test 18–24 January with the two best reels, $5 a day. |
+| 2026-12-31 | **January plan written** ([january-2027.md](marketing-campaigns/january-2027.md)), at the owner's request: one video and one photo a day, one Medium article a week, TikTok only after a test. **Approved by the owner.** |
 | 2027-01-02 | *Due:* first monthly review. Judge the How to play reels (views, `utm_campaign=howto` visits, new players those days) and decide whether the video channel and the daily playing series continue. |

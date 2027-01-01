@@ -4,6 +4,12 @@ Channel 6 of the [marketing plan](../marketing-plan.md). Written 9 Dec 2026. The
 makes the images and texts. Images: OneDrive `marketing/campaigns/2026-12-group-posts/` (made with
 `tools/make-group-post-images.mjs`).
 
+## Our own group
+
+[Daily Mind Challenge Community](https://www.facebook.com/groups/playdailymindchallenge), public, run by our Page, made 23 Aug 2026.
+Every game's "Share with Community" button opens it. Read 30 Dec 2026: 13 members, no new ones that week, last post 10 Dec, no rules,
+1 item in "Potential spam" (not opened). The cover and the description still name Wordle: change both on 1 January (proposed).
+
 ## Why groups, and why puzzles instead of ads
 
 Our Page reaches about 10 people a post. A good puzzle group has thousands of members who open it

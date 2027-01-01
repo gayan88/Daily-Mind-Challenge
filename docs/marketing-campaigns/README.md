@@ -22,6 +22,9 @@ Also here: [facebook-page.md](facebook-page.md), the Facebook Page's followers a
 [facebook-groups.md](facebook-groups.md): how we use Facebook puzzle groups, with ready puzzle posts.
 [videos.md](videos.md): the puzzle videos (Biscuit, Penny sketches, How to play), how to make and post them.
 [how-to-play-reels.md](how-to-play-reels.md): the six How to play Reels scheduled on Facebook + Instagram, 21–31 Dec 2026, with captions.
+[january-2027.md](january-2027.md): **the plan for January 2027**, with the calendar for every site (approved 31 Dec).
+[launch-texts-2027-01.md](launch-texts-2027-01.md): launch posts, page and group texts, puzzle photo posts.
+[story-reels-2027-01.md](story-reels-2027-01.md): files and post texts of the 41 story and guide videos.
 [badge-posts.md](badge-posts.md): posts celebrating players' new badges (screen names only, no tags), and how to make them.
 
 Ad account: 2149964778448495 (also holds unrelated drafts such as The Football Vault: never publish

@@ -64,9 +64,16 @@ Only the plan's existing channels (marketing-plan.md section 3). ✅ = done.
 | ✅ 22 Dec | Claude (owner approved) | Admin **Stats page** live (main f975c6c, rules + hosting): see source 0 above. Source tracking from 22 Dec | – |
 | Tue 22 Dec | Claude | Check pin 2 (7:30 pm) and the first TikTok (19:00) went out; are TikTok hashtags clickable? | new, 9 |
 | ✅ 27 Dec (due 26 Dec) | Claude | Weekly update: players and their sources done. GA, reels, pins and TikTok read the same day | – |
+| ✅ 30 Dec | Claude (owner approved) | YouTube channel [@playdailymindchallenge](https://www.youtube.com/@playdailymindchallenge): logo, characters banner and description set | 9 |
+| Fri 1 Jan, after the launch | Claude | YouTube: add the profile link `dailymindchallenge.com/yt` | 9 |
 | Before Sat 2 Jan | Claude | For the monthly review: read GA again, live site only (Host name = dailymindchallenge.com), and find out why TikTok shows 0 views | – |
 | Before 3 Jan | Claude | Next pin batch (campaign `pins2`), 1 a day | new |
+| Before 1 Jan | Owner | Watch and listen to the story reels and game guides; OK for the January calendar ([story-reels-2027-01.md](marketing-campaigns/story-reels-2027-01.md), proposed) | 9 |
+| Fri 1 Jan, after the launch | Claude (after owner OK) | Schedule part 1, 2–15 Jan (14 stories, 4 guides); part 2 on 15 Jan; decision Sat 30 Jan | 9 |
 | Sat 2 Jan | Both | **Monthly review** (plan section 6): reels, Pinterest, TikTok, directories (search each for Quilt/Pounce), Stats page "Where new players came from" | – |
+| Sat 2 Jan | Both | **For the review: Puzzle Books** (owner agreed 29 Dec; replaces the mixed-pack printables test; not built). **What:** a free large-print Sudoku PDF for seniors, 20 puzzles, one per page, answers at the back. Each puzzle has an ID (S-001) and its own QR code to a page on the site: play it, get a hint, or see the answer. **On the site:** a "Puzzle Books" page (`/books`), linked from the footer and the Sudoku page only; book puzzle pages (`/p/s001`), separate from the normal Sudoku, no sign-up, no points, streaks or leaderboard. **Order, starting after Splotch is live (11 Jan):** puzzle pages, then the PDF, then the Puzzle Books page. Share on Pinterest, in Facebook groups that allow it, and by email to a few care homes or libraries. **Count** page visits, downloads, scans and people who then play; decide after 8 weeks on a large-print Sudoku paperback on Amazon KDP ($9.99, brand Daily Mind Challenge). **To settle at the review:** final go-ahead; the `/p/s001` address style (can't change once printed); printed sample v3 (green cover, shorter QR message, "How to use this book" page). **Owner checks before then:** Payoneer account active; its bank details match KDP; KDP tax form still valid | new |
+| Sat 16 – Sun 17 Jan | Claude, then owner | Ad test for January ([plan section 7a](marketing-plan.md)): Claude picks the two best reels and prepares a draft ($5 a day, 18–24 Jan); owner checks and publishes | 2 |
+| Sun 31 Jan | Claude | Count the lasting players from the ad and the cost of each; decide for February | 2 |
 
 ## Goal
 
