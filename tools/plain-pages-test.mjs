@@ -4,11 +4,15 @@
 //   PATH="/opt/homebrew/opt/openjdk/bin:$PATH" firebase emulators:exec --only firestore,auth,hosting \
 //     --project playdailymindchallenge "node tools/plain-pages-test.mjs <screenshot-dir>"
 import { chromium, webkit } from 'playwright';
+import { outdatedPages } from './preload-lines.mjs';
 
 const out = process.argv[2] ?? '.';
 const site = 'http://127.0.0.1:5002';
 let failures = 0;
 const check = (cond, msg) => { if (!cond) failures++; console.log(`${cond ? 'PASS' : 'FAIL'} ${msg}`); };
+
+const outdated = outdatedPages();
+check(!outdated.length, `the game pages name all their scripts (else: node tools/preload-lines.mjs) ${outdated.join(', ')}`);
 
 async function run(name, launch) {
     const browser = await launch();

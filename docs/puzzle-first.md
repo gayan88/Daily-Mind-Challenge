@@ -20,6 +20,10 @@ Singapore and back, and the Firestore SDK needs several trips just to open its c
 Chosen instead of the first idea, files beside the pages: there is nothing to upload every day, and a puzzle
 changed in Admin shows at once.
 
+5. Each game page names all its scripts in its `<head>` (`<link rel="modulepreload">`), so the browser fetches them
+   together. Made by `node tools/preload-lines.mjs`: **run it after adding or removing an import**
+   (`tools/plain-pages-test.mjs` fails when it was forgotten). Saves about half a second on a first visit.
+
 ## When the account still comes first
 
 `utils/early-start.js#canStartEarly()`: search engines; a browser of a logged-out member; an admin; the Classic and
