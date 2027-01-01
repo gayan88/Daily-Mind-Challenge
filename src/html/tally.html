@@ -4,22 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/png" href="/assets/images/logo-header.png">
-    <meta name="robots" content="noindex">
-    <title>Tally - Daily Mind Challenge</title>
-    <!-- Hidden until launch (docs/next-three-games-plan.md section 2): remove noindex at launch (SH-4). -->
-    <meta name="description" content="Play Tally free: a daily numbers puzzle. Join neighbouring tiles with + − × ÷ to hit the target. New board every day, plus Classic and the Number Run.">
+    <title>Tally: Daily Math Puzzle, Target Number Game</title>
+    <meta name="description" content="Play a free daily math puzzle online. Join number tiles with + − × ÷ and reach the target number. A new board every day, no sign-up needed.">
     <link rel="canonical" href="https://dailymindchallenge.com/tally">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://dailymindchallenge.com/tally">
-    <meta property="og:title" content="Tally - Daily Mind Challenge">
-    <meta property="og:description" content="Play Tally free: a daily numbers puzzle. Join neighbouring tiles with + − × ÷ to hit the target. New board every day, plus Classic and the Number Run.">
+    <meta property="og:title" content="Tally: Daily Math Puzzle, Target Number Game">
+    <meta property="og:description" content="Play a free daily math puzzle online. Join number tiles with + − × ÷ and reach the target number. A new board every day, no sign-up needed.">
     <!-- fb-share-tally.png is made in TA-12 (tools/make-share-image.py). -->
     <meta property="og:image" content="https://dailymindchallenge.com/assets/images/fb-share-tally.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Tally - Daily Mind Challenge">
-    <meta name="twitter:description" content="Play Tally free: a daily numbers puzzle. Join neighbouring tiles with + − × ÷ to hit the target. New board every day, plus Classic and the Number Run.">
+    <meta name="twitter:title" content="Tally: Daily Math Puzzle, Target Number Game">
+    <meta name="twitter:description" content="Play a free daily math puzzle online. Join number tiles with + − × ÷ and reach the target number. A new board every day, no sign-up needed.">
     <meta name="twitter:image" content="https://dailymindchallenge.com/assets/images/fb-share-tally.png">
     <link rel="stylesheet" href="/css/base.css">
     <link rel="stylesheet" href="/css/components.css">
@@ -36,7 +34,7 @@
       "@id": "https://dailymindchallenge.com/tally#game",
       "name": "Daily Tally",
       "url": "https://dailymindchallenge.com/tally",
-      "description": "Play Tally free: a daily numbers puzzle. Join neighbouring tiles with + − × ÷ to hit the target. New board every day, plus Classic and the Number Run.",
+      "description": "Play a free daily math puzzle online. Join number tiles with + − × ÷ and reach the target number. A new board every day, no sign-up needed.",
       "image": "https://dailymindchallenge.com/assets/images/fb-share-tally.png",
       "genre": "Puzzle",
       "applicationCategory": "GameApplication",
@@ -94,6 +92,7 @@
                 <h1>Tally <span id="game-label"></span></h1>
                 <a href="#how-to-play">How to play</a>
             </div>
+            <p class="game-kind">A daily math puzzle: reach the target number</p>
             <div class="game-tabs" role="tablist" aria-label="Game mode">
                 <button class="tally-mode-tab active" data-mode="daily" role="tab" aria-selected="true" type="button">Daily</button>
                 <button class="tally-mode-tab" data-mode="classic" role="tab" aria-selected="false" type="button">Classic</button>
@@ -205,7 +204,7 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5.73.73 1.28 1.5 1.5 2.5"/></svg>
                     </span>
                     <div class="htp-row-body">
-                        <h3 class="htp-row-title">Tips &amp; Strategy</h3>
+                        <h3 class="htp-row-title">How to solve a target number puzzle: tips</h3>
                         <ul class="htp-tips-list">
                             <li>Work backwards from the target. 742 is 7 &times; 106: is there a 7, and can you build 106 next to it?</li>
                             <li>Big targets need &times;. Look for the large tile (25, 50, 75 or 100) and a small number to multiply it by, then fix the last few with + or &minus;.</li>
@@ -214,6 +213,7 @@
                             <li>Corners have the fewest neighbours. Use a corner tile early, while its neighbours are still useful.</li>
                             <li>Don't waste the numbers you need. Before a join, check the target is still reachable with what's left; Undo is free.</li>
                         </ul>
+                        <p class="htp-example"><strong>An example:</strong> The target is 106, and the tiles 50, 2 and 6 stand in a row. Tap 50, then ×, then 2: the answer 100 lands where the 2 was, right beside the 6. Now 100 + 6 makes 106.</p>
                     </div>
                 </div>
             </div>
@@ -231,6 +231,11 @@
                 <details class="faq-item">
                     <summary class="faq-question"><h3>What is Tally?</h3></summary>
                     <p class="faq-answer">Tally is a daily numbers puzzle. Number tiles sit on a grid with a gold target above it, and you join neighbouring tiles with + &minus; &times; &divide; until you make the target exactly.</p>
+                </details>
+
+                <details class="faq-item">
+                    <summary class="faq-question"><h3>What is a target number game?</h3></summary>
+                    <p class="faq-answer">In a target number game you get a few numbers and use adding, subtracting, multiplying and dividing to reach one target exactly. Tally puts the numbers on a board, and only neighbouring tiles can be joined. So you plan where each answer lands as well as the sum itself.</p>
                 </details>
 
                 <details class="faq-item">
@@ -366,6 +371,10 @@
                 <a href="/waypoint" class="more-game">
                     <img src="/assets/images/home-tile-waypoint.png" alt="" width="400" height="320" loading="lazy">
                     <span><b>Waypoint</b>One line past every map pin</span>
+                </a>
+                <a href="/bygone" class="more-game">
+                    <img src="/assets/images/home-tile-bygone.png" alt="" width="400" height="320" loading="lazy">
+                    <span><b>Bygone</b>Put six events on the timeline</span>
                 </a>
             </div>
         </div>

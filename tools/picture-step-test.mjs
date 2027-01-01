@@ -73,28 +73,28 @@ async function run(name, launch) {
             const { auth } = await import('/js/api/firebase-init.js');
             const { loadSessionProfile } = await import('/js/auth/user-profile.js');
             await loadSessionProfile(auth.currentUser);
-            await (await import('/js/progression/picture-data.js')).saveSlots(auth.currentUser.uid, ['sudoku', 'quilt', 'pounce', 'wordle']);
+            await (await import('/js/progression/picture-data.js')).saveSlots(auth.currentUser.uid, ['sudoku', 'quilt', 'pounce', 'waypoint']);
         });
         check(/revealed a piece[\s\S]*Your first Sudoku![\s\S]*Next piece: Quilt/.test(await finish(page, 'sudoku')), `${name}: a starred game reveals a piece`);
-        const offer = await finish(page, 'waypoint');
-        check(/Enjoyed Waypoint\?/.test(offer) && /Sudoku is already revealed today, so it stays/.test(offer), `${name}: a game not starred is offered`);
-        check(await page.$$eval('.picture-step [data-out]', (e) => e.map((b) => b.dataset.out).join()) === 'quilt,pounce,wordle', `${name}: only games not revealed can be replaced`);
+        const offer = await finish(page, 'tally');
+        check(/Enjoyed Tally\?/.test(offer) && /Sudoku is already revealed today, so it stays/.test(offer), `${name}: a game not starred is offered`);
+        check(await page.$$eval('.picture-step [data-out]', (e) => e.map((b) => b.dataset.out).join()) === 'quilt,pounce,waypoint', `${name}: only games not revealed can be replaced`);
         const sizes = await page.$$eval('.picture-step button, .picture-step a', (e) => e.map((b) => b.getBoundingClientRect()).every((r) => r.height >= 47.5 && r.right <= innerWidth && r.left >= 0));
         check(sizes, `${name}: buttons are at least 48 px and fit the phone`);
         await page.waitForTimeout(400);
         await page.screenshot({ path: `${out}/step-${name}-offer.png` });
         await page.click('.picture-step-no');
-        check(!/Enjoyed/.test(await stepText(page)) && await myGames(page) === 'sudoku,quilt,pounce,wordle', `${name}: Not now changes nothing`);
+        check(!/Enjoyed/.test(await stepText(page)) && await myGames(page) === 'sudoku,quilt,pounce,waypoint', `${name}: Not now changes nothing`);
         await finish(page, 'wordsearch');
-        await page.click('.picture-step [data-out="wordle"]');
+        await page.click('.picture-step [data-out="waypoint"]');
         await page.waitForFunction(() => /^Saved/.test(document.querySelector('.picture-step').innerText));
         check(/revealed a piece/.test(await stepText(page)) && (await page.$$('.picture-step .picture-piece')).length === 2 && await myGames(page) === 'sudoku,quilt,pounce,wordsearch', `${name}: starring it swaps it in and reveals its piece at once`);
         await finish(page, 'quilt');
         check(/whole picture/.test(await finish(page, 'pounce')), `${name}: the 4th piece completes the picture`);
         const saved = () => page.evaluate(async () => { const { auth } = await import('/js/api/firebase-init.js'); return (await import('/js/progression/picture-data.js')).getCollection(auth.currentUser.uid); });
         const list = await saved();
-        // Waypoint was also played today without being in the picture, so the frame is already gold.
-        check(list.length === 1 && list[0].goldFrame, `${name}: collected from the game page, gold because Waypoint was extra`);
+        // Tally was also played today without being in the picture, so the frame is already gold.
+        check(list.length === 1 && list[0].goldFrame, `${name}: collected from the game page, gold because Tally was extra`);
         check(!/Enjoyed/.test(await finish(page, 'connections')), `${name}: no offer once all 4 are revealed`);
     };
     // One browser session per game: tabs of one session share 6 connections to the emulator, and each
@@ -113,7 +113,7 @@ async function run(name, launch) {
     };
     // Three at a time, so the computer isn't overloaded.
     const everyGame = async () => {
-        const queue = [...GAMES];
+        const queue = GAMES.filter((g) => g !== 'wordle'); // hidden: its page redirects
         await Promise.all([1, 2, 3].map(async () => {
             for (let g = queue.shift(); g; g = queue.shift()) await oneGame(g).catch((e) => check(false, `${name} ${g}: ${e.message.split('\n')[0]}`));
         }));

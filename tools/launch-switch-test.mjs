@@ -4,6 +4,7 @@
 //   launched: true  -> page exists without noindex, rewrite in firebase.json, in sitemap.xml, home tile.
 //   launched: false -> page (once it exists) has noindex, rewrite present, NOT in sitemap.xml, no home
 //                      tile, and no other page links to it.
+//   retired: true   -> as hidden, but its address redirects instead of opening the page.
 //   A failure for a game that is being launched doubles as the launch checklist (task S-4).
 // Part 2 -- logic, with a made-up hidden game injected into a temporary copy of the registry:
 //   it gets no achievements, no profile Level card, doesn't change the "all N games" targets, and its
@@ -31,7 +32,7 @@ const { GAMES, LAUNCHED_GAMES } = await import(pathToFileURL(registryPath).href)
 
 const sitemap = read(join(src, 'sitemap.xml'));
 const homeHtml = read(join(src, 'html/index.html'));
-const rewrites = JSON.parse(read(join(root, 'firebase.json'))).hosting.rewrites;
+const { rewrites, redirects } = JSON.parse(read(join(root, 'firebase.json'))).hosting;
 const htmlFiles = [
     ...readdirSync(join(src, 'html')).filter((f) => f.endsWith('.html')).map((f) => join(src, 'html', f)),
     ...readdirSync(join(src, 'partials')).filter((f) => f.endsWith('.html')).map((f) => join(src, 'partials', f)),
@@ -63,7 +64,8 @@ for (const [id, game] of Object.entries(GAMES)) {
     } else {
         if (pageExists) {
             check(NOINDEX.test(page), `${id} (hidden): page has <meta name="robots" content="noindex">`);
-            check(hasRewrite, `${id} (hidden): /${address} rewrite in firebase.json (page works at its address)`);
+            if (game.retired) check(!hasRewrite && [`/${address}`, `/html/${address}.html`].every((a) => redirects.some((r) => r.source === a)), `${id} (retired): both its addresses redirect`);
+            else check(hasRewrite, `${id} (hidden): /${address} rewrite in firebase.json (page works at its address)`);
         } else {
             console.log(`INFO ${id} (hidden): no page yet`);
         }
@@ -103,6 +105,7 @@ try {
     check(reg.isGameLaunched('zztest') === false && reg.isGameLaunched('sudoku') === true, 'isGameLaunched()');
     check(reg.UNLAUNCHED_SCORE_TYPES.has('zztest') && reg.UNLAUNCHED_SCORE_TYPES.has('zztest-classic')
         && !reg.UNLAUNCHED_SCORE_TYPES.has('sudoku'), 'UNLAUNCHED_SCORE_TYPES holds only the hidden game\'s gameTypes');
+    check(Object.values(GAMES).filter((g) => g.retired).every((g) => !g.launched && g.scoreTypes.every((type) => !reg.UNLAUNCHED_SCORE_TYPES.has(type))), 'points from a retired game still count in the Overall totals');
     check(!ACHIEVEMENTS.some((a) => a.id.startsWith('zztest-')), 'hidden game gets no achievements');
 
     const allGames = ACHIEVEMENTS.filter((a) => a.family === 'all-games-level');

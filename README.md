@@ -1,6 +1,6 @@
 # Daily Mind Challenge
 
-A daily puzzle games site — Splotch, Sudoku, Word Search, Skyglow, Quilt, Pounce, and Waypoint — with guest/registered login, points, a daily leaderboard, and an admin panel. Splotch (the renewed Wordle, still `wordle` in the code) has three modes: Daily Challenge, Tournaments, and Challenge a Friend (shareable-link challenges).
+A daily puzzle games site — Splotch, Sudoku, Word Search, Skyglow, Quilt, Pounce, Waypoint, Tally, and Bygone — with guest/registered login, points, a daily leaderboard, and an admin panel. Splotch (the renewed Wordle, still `wordle` in the code) has three modes: Daily Challenge, Tournaments, and Challenge a Friend (shareable-link challenges).
 
 Plain HTML/CSS/JS, no build tooling. Firebase (Auth + Firestore) for the backend.
 

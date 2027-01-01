@@ -189,6 +189,7 @@ Since the home page revamp (`docs/home-page-revamp.md`):
 ## 7b. SEO / AdSense
 
 - Add the new game page to `src/sitemap.xml` and a rewrite to `firebase.json`.
+- **Search words** (owner, 2027-01-01): nobody searches for a new game's name, so the title, description, the `.game-kind` line under the name, the tips heading ("How to solve a ...") and one "What is a ...?" question use the words people type for that kind of puzzle (Shikaku, Star Battle, one line puzzle...). Title up to 60 characters, description up to 160, the same description in the `ld+json` block. No other company's game name in a title.
 - Give the page a Tips & Strategy row and a ~20-question FAQ (`.faq-card`) like the existing three -- thin pages were the cause of an AdSense "Low value content" rejection.
 - Add a `Disallow` in `robots.txt` only for session-gated pages.
 - **Social-share image (`fb-share-<game>.png`, 1200×630) -- generated, no art needed** (since 2026-11-13).

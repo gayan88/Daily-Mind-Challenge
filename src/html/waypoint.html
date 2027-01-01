@@ -4,21 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/png" href="/assets/images/logo-header.png">
-    <title>Waypoint - Daily Mind Challenge</title>
-    <!-- Hidden until launch (docs/next-three-games-plan.md section 2): remove noindex at launch (SH-4). -->
-    <meta name="description" content="Play Waypoint free: a daily path puzzle. Draw one line through every square, passing the numbered pins in order. Plus Classic and the Expedition.">
+    <title>Waypoint: Daily One Line Path Puzzle</title>
+    <meta name="description" content="Play a free daily one line puzzle online. Draw a single path through every square and pass the numbered pins in order. No sign-up needed.">
     <link rel="canonical" href="https://dailymindchallenge.com/waypoint">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://dailymindchallenge.com/waypoint">
-    <meta property="og:title" content="Waypoint - Daily Mind Challenge">
-    <meta property="og:description" content="Play Waypoint free: a daily path puzzle. Draw one line through every square, passing the numbered pins in order. Plus Classic and the Expedition.">
+    <meta property="og:title" content="Waypoint: Daily One Line Path Puzzle">
+    <meta property="og:description" content="Play a free daily one line puzzle online. Draw a single path through every square and pass the numbered pins in order. No sign-up needed.">
     <!-- fb-share-waypoint.png is made in WP-12 (tools/make-share-image.py). -->
     <meta property="og:image" content="https://dailymindchallenge.com/assets/images/fb-share-waypoint.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Waypoint - Daily Mind Challenge">
-    <meta name="twitter:description" content="Play Waypoint free: a daily path puzzle. Draw one line through every square, passing the numbered pins in order. Plus Classic and the Expedition.">
+    <meta name="twitter:title" content="Waypoint: Daily One Line Path Puzzle">
+    <meta name="twitter:description" content="Play a free daily one line puzzle online. Draw a single path through every square and pass the numbered pins in order. No sign-up needed.">
     <meta name="twitter:image" content="https://dailymindchallenge.com/assets/images/fb-share-waypoint.png">
     <link rel="stylesheet" href="/css/base.css">
     <link rel="stylesheet" href="/css/components.css">
@@ -35,7 +34,7 @@
       "@id": "https://dailymindchallenge.com/waypoint#game",
       "name": "Daily Waypoint",
       "url": "https://dailymindchallenge.com/waypoint",
-      "description": "Play Waypoint free: a daily path puzzle. Draw one line through every square, passing the numbered pins in order. Plus Classic and the Expedition.",
+      "description": "Play a free daily one line puzzle online. Draw a single path through every square and pass the numbered pins in order. No sign-up needed.",
       "image": "https://dailymindchallenge.com/assets/images/fb-share-waypoint.png",
       "genre": "Puzzle",
       "applicationCategory": "GameApplication",
@@ -93,6 +92,7 @@
                 <h1>Waypoint <span id="game-label"></span></h1>
                 <a href="#how-to-play">How to play</a>
             </div>
+            <p class="game-kind">A daily one line path puzzle</p>
             <div class="game-tabs" role="tablist" aria-label="Game mode">
                 <button class="waypoint-mode-tab active" data-mode="daily" role="tab" aria-selected="true" type="button">Daily</button>
                 <button class="waypoint-mode-tab" data-mode="classic" role="tab" aria-selected="false" type="button">Classic</button>
@@ -204,7 +204,7 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5.73.73 1.28 1.5 1.5 2.5"/></svg>
                     </span>
                     <div class="htp-row-body">
-                        <h3 class="htp-row-title">Tips &amp; Strategy</h3>
+                        <h3 class="htp-row-title">How to solve a one line path puzzle: tips</h3>
                         <ul class="htp-tips-list">
                             <li>Look at the corners first: a corner cell has only two ways in, so the line must use both of them (unless the route starts or ends there).</li>
                             <li>Any cell with only two open neighbours left must be passed straight through using both &mdash; draw those short pieces in your head before you start.</li>
@@ -213,6 +213,7 @@
                             <li>Hug the edges and walls: the line often runs along the edge of the board in long straight stretches.</li>
                             <li>Keep the next pin in mind. Leave a way open to it, and avoid passing beside a later pin you'll need to reach from another side.</li>
                         </ul>
+                        <p class="htp-example"><strong>An example:</strong> The top left corner has no pin in it, so the route neither starts nor ends there. The line must come in from one side and leave by the other. That means the square to the right, the corner and the square below are always joined, before you have drawn anything.</p>
                     </div>
                 </div>
             </div>
@@ -230,6 +231,11 @@
                 <details class="faq-item">
                     <summary class="faq-question"><h3>What is Waypoint?</h3></summary>
                     <p class="faq-answer">Waypoint is a daily path puzzle. You draw a single line that visits every cell of a grid exactly once, passing numbered map pins in order from 1 to the last pin.</p>
+                </details>
+
+                <details class="faq-item">
+                    <summary class="faq-question"><h3>What is a one line puzzle?</h3></summary>
+                    <p class="faq-answer">In a one line puzzle you fill the whole grid with a single line that never crosses itself and never visits a square twice. Waypoint adds numbered pins: the line starts at pin 1 and has to pass every pin in order, like the stops on a route.</p>
                 </details>
 
                 <details class="faq-item">
@@ -356,6 +362,14 @@
                 <a href="/skyglow" class="more-game">
                     <img src="/assets/images/home-tile-connections.png" alt="" width="400" height="320" loading="lazy">
                     <span><b>Skyglow</b>Join the words into constellations</span>
+                </a>
+                <a href="/tally" class="more-game">
+                    <img src="/assets/images/home-tile-tally.png" alt="" width="400" height="320" loading="lazy">
+                    <span><b>Tally</b>Join numbers to hit the target</span>
+                </a>
+                <a href="/bygone" class="more-game">
+                    <img src="/assets/images/home-tile-bygone.png" alt="" width="400" height="320" loading="lazy">
+                    <span><b>Bygone</b>Put six events on the timeline</span>
                 </a>
             </div>
         </div>

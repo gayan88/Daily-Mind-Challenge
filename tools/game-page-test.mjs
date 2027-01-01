@@ -94,7 +94,7 @@ async function run(name, launch) {
     }, root);
 
     const starred = async () => {
-        const page = await newPage({ width: 390, height: 844 }, ['sudoku', 'quilt', 'pounce', 'wordle']);
+        const page = await newPage({ width: 390, height: 844 }, ['sudoku', 'quilt', 'pounce', 'wordsearch']);
         await page.evaluate(() => localStorage.setItem('dmc_new_auto_guest', '1')); // as if the page had created the guest
         await open(page);
         check(await text(page, '#badge-bar') === 'Your first badge 25 to Expert' && await page.$('#badge-bar .badge-now.badge-locked'), `${name}: new player: the first badge, faded, and how far it is`);
@@ -184,8 +184,8 @@ async function run(name, launch) {
         check(true, `${name}: the main button opens the next game`);
     };
     const lastPiece = async () => {
-        const page = await newPage({ width: 1280, height: 900 }, ['wordle', 'quilt', 'pounce', 'sudoku']);
-        for (const g of ['wordle', 'quilt', 'pounce']) await score(page, g);
+        const page = await newPage({ width: 1280, height: 900 }, ['wordsearch', 'quilt', 'pounce', 'sudoku']);
+        for (const g of ['wordsearch', 'quilt', 'pounce']) await score(page, g);
         await open(page);
         const beside = await page.evaluate(() => { const c = document.getElementById('journey-card').getBoundingClientRect(); const g = document.querySelector('#game-mount .sudoku-grid').getBoundingClientRect(); return c.left > g.right && c.top < g.bottom && c.right <= innerWidth; });
         check(beside, `${name}: on a computer the card is beside the puzzle`);
@@ -215,7 +215,7 @@ async function run(name, launch) {
     };
     // A regular player with 24 puzzles: today's Daily, their fastest, earns the first badge.
     const regular = async () => {
-        const page = await newPage({ width: 390, height: 844 }, ['sudoku', 'quilt', 'pounce', 'wordle']);
+        const page = await newPage({ width: 390, height: 844 }, ['sudoku', 'quilt', 'pounce', 'wordsearch']);
         const uid = await page.evaluate(async () => (await import('/js/api/firebase-init.js')).auth.currentUser.uid);
         const add = (id, data) => put(`gameScores/${uid}_${id}`, { userId: uid, displayName: 'x', score: 60, errors: 1, timeTaken: '9:30', scoreDate: '2026-01-05', ...data });
         await Promise.all([
@@ -244,7 +244,7 @@ async function run(name, launch) {
     };
     // The save popup: went on without closing the finish popup -> the home page; its limits; signing up in it.
     const savePopup = async () => {
-        const page = await newPage({ width: 390, height: 844 }, ['sudoku', 'quilt', 'pounce', 'wordle']);
+        const page = await newPage({ width: 390, height: 844 }, ['sudoku', 'quilt', 'pounce', 'wordsearch']);
         const home = async (query = '') => {
             await page.goto(`${site}/${query}`, { waitUntil: 'domcontentloaded' });
             await page.waitForSelector('#user-menu-loggedin:not([hidden])', { timeout: 45000 });

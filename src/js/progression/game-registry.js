@@ -27,6 +27,9 @@
  * -- tools/launch-switch-test.mjs checks all of that. Launch = set `launched: true`, then add the
  * tile + sitemap entry and remove `noindex` (the test lists what's still missing).
  *
+ * `retired: true` (with `launched: false`) is a game players used to have: hidden in the same way, and
+ * its address redirects (firebase.json), but the points it gave still count in the Overall totals.
+ *
  * `path` is the page's address when it isn't `/<gameId>`; link with gamePath().
  *
  * Adding a new game: add one entry here with its gameId, label, `launched: false`, logo,
@@ -113,10 +116,10 @@ export const GAMES = {
             tournament: ['waypoint-tournament', 'waypoint-tournament-bonus'],
         },
     },
-    // Hidden until 1 February (Tally) and 1 March (Bygone) 2027, docs/seven-games-plan.md section 2.
+    // Launched 2027-01-01 together with Waypoint (owner, 2026-12-29), docs/seven-games-plan.md section 2.
     tally: {
         label: 'Tally',
-        launched: false,
+        launched: true,
         logo: '/assets/images/tile-tally.png',
         scoreTypes: ['tally', 'tally-classic', 'tally-tournament', 'tally-tournament-bonus'],
         modes: {
@@ -127,7 +130,7 @@ export const GAMES = {
     },
     bygone: {
         label: 'Bygone',
-        launched: false,
+        launched: true,
         logo: '/assets/images/tile-bygone.png',
         scoreTypes: ['bygone', 'bygone-classic', 'bygone-tournament', 'bygone-tournament-bonus'],
         modes: {
@@ -151,7 +154,7 @@ export function isGameLaunched(gameId) {
 }
 
 /** Every gameType belonging to an unlaunched game -- left out of Overall leaderboard totals so test
- * plays of a hidden game don't show up for players. Empty while every game is launched. */
+ * plays of a hidden game don't show up for players. A retired game's points were earned, so they stay. */
 export const UNLAUNCHED_SCORE_TYPES = new Set(
-    Object.values(GAMES).filter((game) => game.launched !== true).flatMap((game) => game.scoreTypes)
+    Object.values(GAMES).filter((game) => game.launched !== true && !game.retired).flatMap((game) => game.scoreTypes)
 );

@@ -66,7 +66,7 @@ const r = await page.evaluate(async () => {
     out.collection = await data.getCollection(uid);
 
     // Refused writes surface as errors, so the page can put the star back.
-    out.badSave = await data.saveSlots(uid, ['sudoku', 'sudoku', 'quilt', 'wordle']).then(() => 'saved', (e) => e.code);
+    out.badSave = await data.saveSlots(uid, ['sudoku', 'sudoku', 'quilt', 'wordsearch']).then(() => 'saved', (e) => e.code);
 
     const pic = async (d) => (await data.getPicture(d))?.sourceDate ?? null;
     out.pictures = [await pic('2026-03-20'), await pic('2026-03-29'), await pic('2026-03-23'), await pic('2026-01-10')];

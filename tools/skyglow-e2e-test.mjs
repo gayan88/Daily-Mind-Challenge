@@ -134,7 +134,7 @@ async function run(name, launch) {
         check(await page.locator('.daily-done .sg-board-still text').count() === 4, T("today's sky can be looked at again"));
         await page.goto(`${site}/profile`, { waitUntil: 'domcontentloaded' });
         await page.waitForFunction(() => /Skyglow/.test(document.getElementById('profile-badges')?.innerText ?? ''), null, { timeout: 30000 });
-        check(await page.locator('#profile-badges a[href="/skyglow"]').count() === 1 && !/Connections|Tally|Bygone/.test(await page.innerText('.content')), T('profile: Skyglow with its link, no hidden games'));
+        check(await page.locator('#profile-badges a[href="/skyglow"]').count() === 1 && !/Connections/.test(await page.innerText('.content')), T('profile: Skyglow with its link, not under its old name'));
         check(!page.errors.length, T(`no page errors ${page.errors.join(' | ')}`));
         await page.context().close();
     };

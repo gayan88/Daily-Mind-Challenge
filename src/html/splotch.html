@@ -4,19 +4,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/png" href="/assets/images/logo-header.png">
-    <title>Splotch: a Daily Word Game in a Painting</title>
-    <meta name="description" content="Play Splotch free: a daily five-letter word game inside a painting. Guess today's word, bring its part of the grey painting to life, and finish a new painting every week.">
+    <title>Splotch: Daily Five Letter Word Game</title>
+    <meta name="description" content="Play a free daily five letter word game online. Guess the word hidden in the painting in six tries and bring it back to colour. No sign-up needed.">
     <link rel="canonical" href="https://dailymindchallenge.com/splotch">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://dailymindchallenge.com/splotch">
-    <meta property="og:title" content="Splotch - Daily Mind Challenge">
-    <meta property="og:description" content="Play Splotch free: a daily five-letter word game inside a painting. Guess today's word, bring its part of the grey painting to life, and finish a new painting every week.">
+    <meta property="og:title" content="Splotch: Daily Five Letter Word Game">
+    <meta property="og:description" content="Play a free daily five letter word game online. Guess the word hidden in the painting in six tries and bring it back to colour. No sign-up needed.">
     <meta property="og:image" content="https://dailymindchallenge.com/assets/images/fb-share-splotch.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Splotch - Daily Mind Challenge">
-    <meta name="twitter:description" content="Play Splotch free: a daily five-letter word game inside a painting. Guess today's word, bring its part of the grey painting to life, and finish a new painting every week.">
+    <meta name="twitter:title" content="Splotch: Daily Five Letter Word Game">
+    <meta name="twitter:description" content="Play a free daily five letter word game online. Guess the word hidden in the painting in six tries and bring it back to colour. No sign-up needed.">
     <meta name="twitter:image" content="https://dailymindchallenge.com/assets/images/fb-share-splotch.png">
     <link rel="stylesheet" href="/css/base.css">
     <link rel="stylesheet" href="/css/components.css">
@@ -34,7 +34,7 @@
       "@id": "https://dailymindchallenge.com/splotch#game",
       "name": "Daily Splotch",
       "url": "https://dailymindchallenge.com/splotch",
-      "description": "Play Splotch free: a daily five-letter word game inside a painting. Guess today's word, bring its part of the grey painting to life, and finish a new painting every week.",
+      "description": "Play a free daily five letter word game online. Guess the word hidden in the painting in six tries and bring it back to colour. No sign-up needed.",
       "image": "https://dailymindchallenge.com/assets/images/fb-share-splotch.png",
       "genre": "Puzzle",
       "applicationCategory": "GameApplication",
@@ -92,6 +92,7 @@
                 <h1>Splotch <span id="game-label"></span></h1>
                 <a href="#how-to-play">How to play</a>
             </div>
+            <p class="game-kind">A daily five letter word game in a painting</p>
             <div class="game-tabs">
                 <button class="wordle-mode-tab active" data-mode="daily" type="button">Daily</button>
                 <button class="wordle-mode-tab" data-mode="tournaments" type="button">Tournaments</button>
@@ -192,7 +193,7 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5.73.73 1.28 1.5 1.5 2.5"/></svg>
                     </span>
                     <div class="htp-row-body">
-                        <h3 class="htp-row-title">Tips &amp; Strategy</h3>
+                        <h3 class="htp-row-title">How to guess the five letter word: tips</h3>
                         <ul class="htp-tips-list">
                             <li>Look at the painting first. Name the things you see and count the letters: only five-letter words can be right.</li>
                             <li>Parts that are in colour already are done. The word is in the part that is still grey.</li>
@@ -200,6 +201,7 @@
                             <li>A ringed letter belongs in the word. Try it in another place in your next guess.</li>
                             <li>Stuck after four guesses? Look where the painting glows.</li>
                         </ul>
+                        <p class="htp-example"><strong>An example:</strong> You guess LATER, and A, T, E and R are all filled in. Only the first letter is missing. Now look at the painting: is there a river, a lake or the sea in the grey part? Then try WATER.</p>
                     </div>
                 </div>
             </div>
@@ -217,6 +219,11 @@
                 <details class="faq-item">
                     <summary class="faq-question"><h3>Is there a new Splotch word every day?</h3></summary>
                     <p class="faq-answer">Yes. Everyone gets the same five-letter word, and a new one opens at the start of each day. All seven words of a week, Monday to Sunday, are in the same painting.</p>
+                </details>
+
+                <details class="faq-item">
+                    <summary class="faq-question"><h3>What is a five letter word game?</h3></summary>
+                    <p class="faq-answer">In a five letter word game you have a few tries to find a hidden word, and after each guess the letters show you how close you are. Splotch gives you one more clue: today's word is always something you can see in the painting.</p>
                 </details>
 
                 <details class="faq-item">
@@ -343,6 +350,14 @@
                 <a href="/waypoint" class="more-game">
                     <img src="/assets/images/home-tile-waypoint.png" alt="" width="400" height="320" loading="lazy">
                     <span><b>Waypoint</b>One line past every map pin</span>
+                </a>
+                <a href="/tally" class="more-game">
+                    <img src="/assets/images/home-tile-tally.png" alt="" width="400" height="320" loading="lazy">
+                    <span><b>Tally</b>Join numbers to hit the target</span>
+                </a>
+                <a href="/bygone" class="more-game">
+                    <img src="/assets/images/home-tile-bygone.png" alt="" width="400" height="320" loading="lazy">
+                    <span><b>Bygone</b>Put six events on the timeline</span>
                 </a>
             </div>
         </div>

@@ -93,7 +93,7 @@ function wireUserDropdown() {
     });
 }
 
-const FOOTER_SHARE_TEXT = '🧠 Daily Mind Challenge\n\nPlay daily Splotch, Sudoku, Word Search, Skyglow, Quilt, Pounce, and Waypoint puzzles, earn points, and climb the leaderboard!\n\nJoin me:\nhttps://dailymindchallenge.com';
+const FOOTER_SHARE_TEXT = '🧠 Daily Mind Challenge\n\nPlay daily Splotch, Sudoku, Word Search, Skyglow, Quilt, Pounce, Waypoint, Tally, and Bygone puzzles, earn points, and climb the leaderboard!\n\nJoin me:\nhttps://dailymindchallenge.com';
 
 function wireFooterShare() {
     const link = document.getElementById('footer-share-fb');

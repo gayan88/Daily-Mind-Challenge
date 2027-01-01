@@ -1,5 +1,5 @@
 // "Today's picture" from first game to gold frame (home page revamp, HR-09), in Chrome and WebKit: a
-// guest who signs up part-way and a member each finish all 7 Dailies on the real game pages, then open
+// guest who signs up part-way and a member each finish 6 Dailies on the real game pages, then open
 // the home page. Only the board is replaced (it finishes when the test says so); saving, XP, streak,
 // popup and picture are each page's own code. From the repo root:
 //   PATH="/opt/homebrew/opt/openjdk/bin:$PATH" firebase emulators:exec --only firestore,auth,hosting \
@@ -28,7 +28,6 @@ async function put(path, data) {
 }
 const collectionOf = (g) => readFileSync(join(tools, `../src/js/games/${g}/${g}-daily-data.js`), 'utf8').match(/const (?:WORDS|PUZZLES)_COLLECTION = '(\w+)'/)[1];
 const PUZZLES = {
-    wordle: { word: 'plant' },
     sudoku: { puzzle: '0'.repeat(81), solution: '1'.repeat(81) },
     wordsearch: { theme: 'Garden', words: ['ROSE', 'TULIP'] },
     connections: { groups: [1, 2, 3, 4].map((n) => ({ name: `Group ${n}`, words: ['A', 'B', 'C', 'D'].map((w) => w + n), difficulty: n })) },
@@ -118,7 +117,7 @@ async function run(name, launch) {
             collected: document.querySelectorAll('.album-picture-gold').length,
             signup: !document.getElementById('signup-card').hidden,
         }));
-        check(seen.count === '4 of 4' && seen.gold && seen.done === 7 && seen.collected === 1 && !seen.signup, `${name} ${who}: home shows all 7 finished, a gold picture in the collection, no sign-up box (${JSON.stringify(seen)})`);
+        check(seen.count === '4 of 4' && seen.gold && seen.done === 6 && seen.collected === 1 && !seen.signup, `${name} ${who}: home shows all 6 finished, a gold picture in the collection, no sign-up box (${JSON.stringify(seen)})`);
         check(page.errors.length === 0, `${name} ${who}: no page errors${page.errors.length ? `: ${page.errors.slice(0, 3).join(' | ')}` : ''}`);
     };
     const none = /^(?!.*(Enjoyed|revealed)).*Your first .*See today's picture$/;
@@ -129,7 +128,7 @@ async function run(name, launch) {
         await page.evaluate(async () => { await (await import('/js/utils/guest-start.js')).startGuestSession(); });
         await steps(page, 'guest', [['waypoint', /revealed a piece! Your first Waypoint! Next piece/], ['sudoku', /revealed a piece! Your first Sudoku!/], ['wordsearch', /Enjoyed Word Search\?.*instead of: Quilt Pounce/]]);
         await signUp(page, `g${name}${Date.now() % 1e8}`, true);
-        await steps(page, 'guest who signed up', [['quilt', /revealed a piece! Your first Quilt!/], ['pounce', /whole picture/], ['wordle', none], ['connections', none]]);
+        await steps(page, 'guest who signed up', [['quilt', /revealed a piece! Your first Quilt!/], ['pounce', /whole picture/], ['connections', none]]);
         await home(page, 'guest who signed up');
     };
     const member = async () => {
@@ -139,7 +138,7 @@ async function run(name, launch) {
         await page.click('.picture-step [data-out="quilt"]');
         await page.waitForFunction(() => /^Saved/.test(document.querySelector('.picture-step').innerText), null, { timeout: 20000 });
         check((await page.$$('.picture-step .picture-piece')).length === 2, `${name} member: starring Skyglow on its page reveals its piece`);
-        await steps(page, 'member', [['sudoku', /revealed a piece! Your first Sudoku!/], ['pounce', /whole picture/], ['quilt', /gold frame/], ['wordsearch', none], ['waypoint', none]]);
+        await steps(page, 'member', [['sudoku', /revealed a piece! Your first Sudoku!/], ['pounce', /whole picture/], ['quilt', /gold frame/], ['waypoint', none]]);
         await home(page, 'member');
     };
     await Promise.all([guest, member].map((f) => f().catch((e) => check(false, `${name} ${f.name}: ${e.message.split('\n')[0]}`))));

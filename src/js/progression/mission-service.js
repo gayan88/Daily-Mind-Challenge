@@ -11,7 +11,7 @@ import { db } from '../api/firebase-init.js';
 import { profileDocRef } from '../auth/profile-ref.js';
 import { getTodayDateString } from '../utils/helpers.js';
 // Launched games only: playing a hidden game (launched: false) doesn't count toward "different games".
-import { LAUNCHED_GAMES as GAMES } from './game-registry.js';
+import { LAUNCHED_GAMES as GAMES, isGameLaunched } from './game-registry.js';
 import { checkPlayedTodayAll } from '../utils/points.js';
 import { listWordleChallengesCreatedToday, getWordleChallengeAttemptCount } from '../games/wordle/wordle-challenge-data.js';
 
@@ -61,7 +61,7 @@ export const DAILY_MISSIONS = [
         progress: (ctx) => Math.min(ctx.pointsEarnedToday, 1000),
         evaluate: (ctx) => ctx.pointsEarnedToday >= 1000,
     },
-    {
+    ...(isGameLaunched('wordle') ? [{
         // Strict same-day mission, per explicit user decision: must create a NEW Splotch challenge
         // today AND have it reach 3 plays that same day -- rare, matching its outsized 300 XP
         // reward, rather than a one-time unlock whose progress carries across days.
@@ -72,7 +72,7 @@ export const DAILY_MISSIONS = [
         target: 3,
         progress: (ctx) => Math.min(ctx.wordleChallengeAttemptsToday, 3),
         evaluate: (ctx) => ctx.wordleChallengeAttemptsToday >= 3,
-    },
+    }] : []),
     {
         // Derived entirely from today's already-fetched gameScores docs (see
         // getTodayMissionContext() below) -- no new write path needed. "Copy Result & Share with
@@ -125,7 +125,7 @@ async function getTodayMissionContext(uid) {
     const [dailyChallenges, todaySnap, wordleChallengeAttemptsToday] = await Promise.all([
         checkPlayedTodayAll(uid),
         getDocs(query(collection(db, 'gameScores'), where('userId', '==', uid), where('scoreDate', '==', today))),
-        getTodaysWordleChallengeMaxAttempts(uid),
+        isGameLaunched('wordle') ? getTodaysWordleChallengeMaxAttempts(uid) : 0,
     ]);
 
     const dailyChallengesCompletedToday = Object.values(dailyChallenges).filter(Boolean).length;

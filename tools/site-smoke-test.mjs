@@ -49,7 +49,7 @@ const tabs = async (selector) => {
 
 await visit('/', '#game-grid', 'home (every launched game)', async () => {
     const n = await page.$$eval('#game-grid .game-card[data-game]', (els) => els.length);
-    if (n !== 7) errors.push(`expected 7 game cards, saw ${n}`);
+    if (n !== 9) errors.push(`expected 9 game cards, saw ${n}`);
 });
 for (const game of ['splotch', 'sudoku', 'wordsearch', 'skyglow', 'quilt', 'pounce', 'waypoint', 'tally', 'bygone']) {
     await visit(`/${game}`, '#game-mount', `${game}: every mode tab`, () => tabs(`.${{ skyglow: 'cx', splotch: 'wordle' }[game] ?? game}-mode-tab`));
@@ -60,6 +60,17 @@ await visit('/leaderboard', '.content', 'leaderboard (Pounce in the picker)', as
 await visit('/profile', '#profile-history', 'profile (Cat Café panel present)', async () => {
     if (!(await page.$('#profile-cafe'))) errors.push('no Cat Café panel');
 });
+
+// Short links for social posts (docs/marketing-campaigns/README.md): right page, right tags, never a missing page.
+for (const [link, want] of Object.entries({
+    '/fb': '/ facebook page short', '/fb/launch': '/ facebook page launch', ...Object.fromEntries(['splotch', 'sudoku', 'wordsearch', 'quilt', 'pounce', 'skyglow', 'waypoint', 'tally', 'bygone'].map((g) => [`/fb/${g}`, `/${g} facebook page short`])),
+    '/ig': '/ instagram social short', '/tt': '/ tiktok social short', '/yt': '/ youtube video short', '/pin': '/ pinterest organic short', '/fb?fbclid=abc': '/ facebook page short',
+})) {
+    const res = await fetch(`${site}${link}`);
+    const url = new URL(res.url);
+    const got = [url.pathname, ...['source', 'medium', 'campaign'].map((k) => url.searchParams.get(`utm_${k}`))].join(' ');
+    check(res.status === 200 && got === want, `short link ${link}: ${res.status} ${got}`);
+}
 
 await browser.close();
 process.exit(failures ? 1 : 0);

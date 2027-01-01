@@ -29,3 +29,18 @@ Also here: [facebook-page.md](facebook-page.md), the Facebook Page's followers a
 
 Ad account: 2149964778448495 (also holds unrelated drafts such as The Football Vault: never publish
 those with a campaign). Facebook Page: https://www.facebook.com/playdailymindchallenge.
+
+## Short links for posts (from 1 January 2027)
+
+Never paste a long `?utm_…` address in a post: it looks like spam. Use these; the site adds the tags itself (`redirects` in `firebase.json`).
+
+| Where | Home page | One game | Counted as |
+|---|---|---|---|
+| Facebook Page | `dailymindchallenge.com/fb` | `/fb/sudoku` (each game has its own line; add one for every new game) | facebook, page |
+| Launch reel and post | `dailymindchallenge.com/fb/launch` | | facebook, page, launch |
+| Instagram | `/ig` | | instagram, social |
+| TikTok | `/tt` | | tiktok, social |
+| YouTube | `/yt` | | youtube, video |
+| Pinterest | `/pin` | | pinterest, organic |
+
+The campaign is `short`. A big campaign gets its own line above the general ones, like `/fb/launch`.
