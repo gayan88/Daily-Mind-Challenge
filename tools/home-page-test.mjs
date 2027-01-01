@@ -204,6 +204,17 @@ async function run(name, launch) {
         const helpProblems = await page.evaluate(readabilityProblems);
         check(helpProblems.length === 0, `${name} visitor: help answers are readable ${helpProblems.join('; ')}`);
         for (const s of await page.$$('.help-card summary')) await s.click();
+        // Side by side: one tap opens all six, all the same size.
+        for (const width of [768, 1280]) {
+            await page.setViewportSize({ width, height: 900 });
+            const sizes = () => page.$$eval('details.help-card', (e) => [e.filter((d) => d.open).length, new Set(e.map((d) => Math.round(d.getBoundingClientRect().height))).size].join());
+            const before = await sizes();
+            await page.click('.help-card:nth-child(2) summary');
+            const after = await sizes();
+            await page.click('.help-card:nth-child(4) summary');
+            check(before === '0,1' && after === '6,1' && await sizes() === '0,1', `${name} visitor: help cards open together in one size at ${width} px`);
+        }
+        await page.setViewportSize(SIZES.phone);
         await look(page, 'visitor');
         await star(page, 'waypoint');
         await page.click('.star-box-choice[data-out="quilt"]');
