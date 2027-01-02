@@ -202,6 +202,29 @@ GA notes (13 Dec read): one facebook / page user made 36 starts and 36 finishes 
 | 2026-12-09 | $0.11 ✅ | too early: GA events cover only ~1 day (16 starts / 72 ad sessions) | 10 people on 2+ days, 2 on 3+ ✅ | Wait for full days 10–12 Dec |
 | **2026-12-13** | **$0.12 ✅** | **50 of 92 ad users started a game (54%), 31 finished one (34%) ✅** | **29 on 2+ days, 12 on 3+ days in the last 7 ✅** | **PASS: "the ads work". Next: DMC test 2, $10 a day for the Sudoku ad** |
 
+## Launch day, 1 January 2027 (read 00:35–02:00 on 2 January, may still rise)
+
+| Source | Figures |
+|---|---|
+| Google Analytics | 18 visitors (12 on 31 Dec), 13 new, 28 sessions; 10 from the US, 5 from Sri Lanka. Home page 40 views; 5 visitors started a game |
+| Stats page | 4 players, none new; 19 games finished (52 on 31 Dec). Goal: 3 of 10 regular players. Today's picture completed by 3 (one is the owner), 2 of them with the gold frame |
+| Launch video | Facebook 233 views, 3 likes, 6 shares; Instagram 4 views, 1 like; YouTube 48 views, 1 like, 13 s of 24 s on average (from only 4 engaged views) |
+| Followers | Facebook 123, Instagram 17, YouTube 2, TikTok 0 (its four videos still at 0 views) |
+
+## Are the first 200 viewers the right people? (2 January 2027)
+
+Every Facebook reel stops at about 200 views: October 218–279, 21 Dec 176, 23 Dec 230, 25 Dec 250, launch video 233 (after
+7 hours; 3 likes, 6 shares, **3 seconds watched on average**). YouTube: 48 views, 92.6% swiped away. Facebook doesn't show the
+countries for one video at this size, so we don't know whether these are the wrong people or the video is weak.
+
+- **No country restriction on the Page for now.** It only hides the Page, and most followers are in Malaysia, friends in Sri Lanka.
+- **The January ad is the test:** the same reels, shown to people aged 55+ in the US, UK, Canada, Australia and New Zealand. If they watch
+  much longer, the free viewers are the wrong people; if they also leave after about 3 seconds, the openings are weak.
+  Proposed, not decided: spend $10 of the $35 early, on 5–6 January.
+- **Proposed, not decided:** show the puzzle and its name in the first second, and new openings for the 15–31 January videos.
+- **9 January:** compare average seconds watched (6 or more is a good sign) and how many visitors start a game, not views. Restriction:
+  try it for one week only if the viewers turn out to be mostly in Malaysia.
+
 ## Facebook Page (@playdailymindchallenge)
 
 | Read on | Followers | Malaysia share | Last post | Views, last 30 days |

@@ -192,7 +192,9 @@ ad views and without the launch reel. The time changes only if one is at least 5
 - [ ] Claude makes the 8 puzzle photos (6 and 9 January are ready, `tools/make-puzzle-photos.mjs`)
 - [ ] Pictures 15 to 30 are saved with their names and checked (needed by 15 January)
 - [x] New Pinterest boards: Waypoint Line Puzzles, Bygone History Puzzles, Tally Number Puzzles (Skyglow goes on Word Puzzles)
-- [x] 2–14 January scheduled on 1 January (Facebook, Instagram, Pinterest; YouTube except 6, 7, 13 and 14 January, because of its daily upload limit: upload these on 2 January after 10:00)
+- [x] 2–14 January scheduled on 1 January (Facebook, Instagram, Pinterest; YouTube except 6, 7, 13 and 14 January, because of its daily upload limit: tried again 2 January 02:00, still refused; next try 2 January after 10:00)
 - [ ] Schedule 15–31 January on 14 January (YouTube takes about 10 uploads a day: spread them over two days)
+- [ ] Every day has a video on every channel (owner, 2 January): check for gaps at each posting job. Videos after 10 February are not planned yet
+- [ ] 9 January: compare the videos ([why](../marketing-tracker.md#are-the-first-200-viewers-the-right-people-2-january-2027))
 - [ ] Comment the puzzle answers on 7, 10 and 14 January ([texts](posts-2027-01-02-to-14.md))
 - [ ] 11 January: Splotch live before 7 pm, then make its Pinterest video pin (`/splotch`)
