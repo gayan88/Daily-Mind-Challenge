@@ -42,19 +42,42 @@ async function run(name, launch) {
             if (width === 1280 || width === 390) await page.screenshot({ path: `${out}/plain-${name}-${id.replace('/', '-')}-${width}.png` });
         }
     };
-    for (const id of ['about', 'privacy-policy', 'terms-of-service', 'cookie-consent', 'guides', 'guides/sudoku', 'guides/word-search', 'guides/word-grouping', 'guides/shikaku', 'guides/star-battle', 'guides/one-line-puzzle', 'guides/target-number', 'guides/history-timeline', 'no-such-page']) {
+    const textPages = ['about', 'privacy-policy', 'terms-of-service', 'cookie-consent', 'guides', 'guides/sudoku', 'guides/word-search', 'guides/word-grouping', 'guides/shikaku', 'guides/star-battle', 'guides/one-line-puzzle', 'guides/target-number', 'guides/history-timeline', 'no-such-page'];
+    // The header: who is playing (or a Login button), with the menu in the middle on a computer.
+    const header = async (id, who) => {
+        await page.setViewportSize({ width: 1280, height: 844 });
+        await page.waitForSelector(who ? '#user-trigger' : '#header-login-btn', { timeout: 45000 }).catch(() => {});
+        const seen = await page.evaluate(() => {
+            const nav = document.querySelector('.header-nav').getBoundingClientRect();
+            const shown = (s) => !!document.querySelector(s)?.checkVisibility();
+            return { off: Math.abs(nav.left + nav.width / 2 - document.documentElement.clientWidth / 2), login: shown('#header-login-btn'),
+                name: shown('#user-trigger') ? document.querySelector('#user-trigger .user-name-text').textContent : '', guest: shown('#user-trigger .user-guest-badge') };
+        });
+        check(seen.off <= 1 && seen.login === !who && (who === 'guest' ? seen.guest && !!seen.name : seen.name === (who || '') && !seen.guest), `${name} ${id}: header for ${who || 'a visitor'} ${JSON.stringify(seen)}`);
+    };
+    for (const id of textPages) {
         const res = await page.goto(`${site}/${id}`, { waitUntil: 'domcontentloaded' });
         check(res.status() === (id === 'no-such-page' ? 404 : 200), `${name} ${id}: status ${res.status()}`);
         await page.waitForSelector('#site-footer a');
         await look(id);
+        await header(id, '');
     }
     check(await page.$$eval('.notfound-actions a', (e) => e.map((a) => a.getAttribute('href')).join()) === '/,/#all-games', `${name} 404: links to the picture and all games`);
+    for (const [id, back] of [['no-such-page', '/'], ['guides/sudoku', '/guides/sudoku']]) {
+        await page.goto(`${site}/${id}`, { waitUntil: 'domcontentloaded' });
+        await page.click('#header-login-btn');
+        await page.waitForURL((u) => u.pathname === '/' && u.searchParams.get('redirect') === back, { timeout: 15000 }).catch(() => {});
+        check(new URL(page.url()).searchParams.get('redirect') === back, `${name} ${id}: Login comes back to ${back}`);
+    }
 
     await page.evaluate(async () => { await (await import('/js/utils/guest-start.js')).startGuestSession(); });
     await page.goto(`${site}/settings`, { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('a.btn[href="/?save=1"]', { timeout: 45000 });
     check(!await page.$('#display-name-input'), `${name} settings: a guest gets the way to save their progress`);
     await look('settings-guest');
+
+    await page.goto(`${site}/guides/sudoku`, { waitUntil: 'domcontentloaded' });
+    await header('guides/sudoku', 'guest');
 
     const username = `p${name}${Date.now() % 1e8}`;
     await page.evaluate(async (username) => {
@@ -75,6 +98,11 @@ async function run(name, launch) {
     check(await toast('Account updated'), `${name} settings: saving says so`);
     await open();
     check(await page.inputValue('#display-name-input') === 'Maggie', `${name} settings: the new name is kept`);
+    for (const id of textPages) {
+        await page.goto(`${site}/${id}`, { waitUntil: 'domcontentloaded' });
+        await header(id, 'Maggie');
+    }
+    await open();
     await page.fill('#new-password-input', 'short');
     await page.click('#change-password-btn');
     check(await toast('Password needs at least 8'), `${name} settings: a weak password is refused`);

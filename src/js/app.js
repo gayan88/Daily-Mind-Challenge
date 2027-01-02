@@ -144,11 +144,11 @@ function updateHeader(profile) {
  * open -- same `?redirect=` mechanism `initShell()`'s old redirect used, and the home page already
  * opens its modal automatically when that param is present.
  */
-export function showLoggedOutHeader() {
+export function showLoggedOutHeader(backTo = currentPageWithQuery()) {
     document.getElementById('user-menu-loggedout')?.removeAttribute('hidden');
     document.getElementById('user-menu-loggedin')?.setAttribute('hidden', '');
     document.getElementById('header-login-btn')?.addEventListener('click', () => {
-        window.location.href = `/?redirect=${encodeURIComponent(currentPageWithQuery())}`;
+        window.location.href = `/?redirect=${encodeURIComponent(backTo)}`;
     });
 }
 
@@ -268,6 +268,13 @@ export async function trySession() {
         return null;
     }
     return resolveSession(user);
+}
+
+/** For pages that are only text (guides, About, the legal pages, 404): the text is already in the HTML,
+ * so this only fills the header -- the player's name, or a Login button that comes back to `backTo`. */
+export async function openTextPage(backTo) {
+    const session = await trySession();
+    if (!session) showLoggedOutHeader(backTo);
 }
 
 function showLoginLineIfNew(session) {
